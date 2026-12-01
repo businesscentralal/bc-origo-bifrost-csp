@@ -1,0 +1,91 @@
+# Extension: Bifrost CSP
+
+## Customer
+Origo / AppSource
+
+## Prefix
+(none - objects use raw names with the mandatory `ori` suffix inside the `Origo.Bifrost.CSP` namespace)
+
+## Namespace
+Origo.Bifrost.CSP (tests: Origo.Bifrost.CSP.Test)
+
+## Object ID Range
+App:   73741100-73741149 (50 IDs from Origo's public range 73741100-73741299, assigned to Bifrost CSP 01.12.2026)
+Tests: 98400-98499
+
+| Type | ID | Name |
+| --- | --- | --- |
+| Codeunit | 73741100 | CSP Registration ori |
+| Permission set | 73741101 | BIFROST CSP ori |
+| Permission set | 73741102 | BIFROST CSPFull ori |
+| Permission set | 73741103 | BIFROST CSPRead ori |
+| Permission set extension | 73741104 | CSP Full Role ori |
+| Permission set extension | 73741105 | CSP Read Role ori |
+| Enum extension | 73741106 | CSP Message Type ori |
+| Test codeunit | 98400 | CSP Scaffold Tst ori |
+| Test permission set | 98401 | CSP Setup Test ori |
+
+Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
+(`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
+
+## Product scope (Gunnar, 01.12.2026)
+- A separate AppSource app focused on support and CSP (Microsoft Cloud Solution Provider) work.
+- **The approval part lives in this app, not in Bifröst Foundation.** Approvals are not added to general data or to
+  posting/statements.
+- The stories are written by the Bifröst architect; do not design beyond an open story.
+
+## Setup Notifications
+Setup notifications live **only** on Bifröst Foundation's `Setup ori` page. This app never raises a `Notification` of its own.
+It registers with Foundation through `App Registry ori.OnRegisterApps` (`app/src/Common/CSPRegistration.Codeunit.al`).
+If the app gets a setup page, pass its id to `AddApp` and add a Related link on the Bifröst page, as Bifrost Warehouse does.
+
+## Target BC Version
+28.0 (application 28.0.0.0, platform 28.0.0.0, runtime 17.0)
+
+## Supported Locales
+- en-US
+- is-IS
+
+## Source Control
+Platform: GitHub
+Organization: businesscentralal
+Repository: bc-origo-bifrost-csp
+Default branch: main
+
+## Dependencies
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.20.0)
+
+App ID `8f42bceb-ae75-4611-b786-3775d870a86c`, test app ID `70caae4d-a6b2-4d94-9145-1440168ae2c0`.
+
+## Build
+- AL-Go for GitHub with COSMO Alpaca, type AppSource App, artifact BC 28.5 w1. CodeCop, UICop and AppSourceCop run on
+  app and test app with `failOn: warning`.
+- CI probes the released Foundation `28.0.20`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
+  Foundation 28.0.20.865 (tag commit `9c6c0b0`). Moving the Foundation input means updating the pins in
+  `tools/appsource_gate.py`, `tools/stage_foundation_inputs.py` and `tools/check_build_inputs.py` together.
+- `deliverToAppSource.productId` is empty until the AppSource offer exists.
+
+## Deviations from Origo Standards
+- No setup table or install codeunit in the scaffold: Bifröst feature apps keep setup in Foundation.
+- No `.objidconfig`: object IDs are tracked in the table above, as in the other Bifröst apps.
+
+## Naming Rules
+- Every object carries the `ori` suffix (AppSource mandatory affix), max 30 characters; permission set names max 20.
+- Message type names have three parts: `Domain.Entity.Action` (`tools/Test-MessageTypeNames.ps1`).
+- Icelandic captions use "Bifröst".
+
+## Development Standards
+This project follows the **Origo BC Development Standards** (https://github.com/OrigoSoftwareSolutions/bc-dev-standards).
+Before writing any AL code, load `origo-bc-al-coding-standards`, `origo-bc-test-writer`, `origo-bc-documentation-writer`.
+- Namespace at the top of every file; XML documentation on every object and non-local procedure
+- Bilingual captions (en-US + is-IS) via `Comment = 'is-IS=...'`; regenerate `app/Translations/Bifrost CSP.is-IS.xlf` with `tools/Update-IcelandicXlf.ps1`; no en-US XLF
+- Implementation = code + tests + documentation (contract chapters of `Msg Contract ori`)
+
+## Message Type Conventions
+- One enum extension of Foundation's `Message Type ori` (`CSP Message Type ori`); keys are the published API contract and are never renamed.
+- Each type has an Impl codeunit implementing `Msg Interface ori`, `Msg Discovery ori` and `Msg Contract ori`.
+- Help text is public: no customer names, tenant ids, internal hosts or credentials.
+
+## Test App Rules
+- Unit tests never need credentials.
+- Every message type is tested in languages 1033 and 1039.
