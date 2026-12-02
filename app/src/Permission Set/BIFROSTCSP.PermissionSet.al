@@ -18,6 +18,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP AccessControl Applier ori" = X,
         codeunit "CSP Change Confirm Runner ori" = X,
         codeunit "CSP AccessCtrl Prepare ori" = X,
+        codeunit "CSP Request Get Impl ori" = X,
         codeunit "CSP User Helper ori" = X,
         codeunit "CSP User State Applier ori" = X,
         codeunit "CSP User Settings Applier ori" = X,

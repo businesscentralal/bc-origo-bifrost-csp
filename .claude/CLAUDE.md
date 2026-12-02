@@ -33,6 +33,7 @@ Tests: 98400-98499
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
+| Codeunit | 73741118 | CSP Request Get Impl ori |
 | Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
 | Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
@@ -56,6 +57,9 @@ Tests: 98400-98499
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
 | Test codeunit | 98421 | CSP AccessCtrl Prepare Tst ori |
 | Test codeunit | 98422 | CSP AccessCtrl NoSuper Tst ori (non-CSP scenarios, SUPER removed and restored) |
+| Test codeunit | 98408 | CSP Test Gate User ori |
+| Test codeunit | 98409 | CSP Request Get Tst ori |
+| Test codeunit / test message value | 98410 | CSP Test Request Get Probe ori / Test.CSP.ChangeRequest.Get |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 
