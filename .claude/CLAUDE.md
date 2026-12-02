@@ -44,7 +44,8 @@ Tests: 98400-98499
 | Test codeunit | 98405 | CSP Change Request Tst ori |
 | Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
-| Test codeunit | 98408 | CSP Request Get Tst ori |
+| Test codeunit | 98408 | CSP Test Gate User ori |
+| Test codeunit | 98409 | CSP Request Get Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

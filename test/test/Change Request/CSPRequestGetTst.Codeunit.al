@@ -10,7 +10,7 @@ using System.TestLibraries.Utilities;
 /// CSP.ChangeRequest.Get through Foundation's Dispatcher: a pending read, invalid input,
 /// a request past its expiry that is reported and not written, and the Support/CSP gate.
 /// </summary>
-codeunit 98408 "CSP Request Get Tst ori"
+codeunit 98409 "CSP Request Get Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
