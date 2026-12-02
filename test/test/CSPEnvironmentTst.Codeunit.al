@@ -322,26 +322,26 @@ codeunit 98422 "CSP Environment Tst ori"
     local procedure Initialize()
     var
         AccessControl: Record "Access Control";
-        BackupUser: Record User;
     begin
         PermissionsMock.Set('SUPER');
-        // The platform requires an enabled SUPER even while the caller's gate assignments are absent.
-        // Reuse one fixture user; test isolation rolls back both the user and its assignment.
-        BackupUser.SetRange("User Name", 'X-CSP22-SUPER');
-        if not BackupUser.FindFirst() then begin
-            BackupUser.Init();
-            BackupUser."User Security ID" := CreateGuid();
-            BackupUser."User Name" := 'X-CSP22-SUPER';
-            BackupUser.State := BackupUser.State::Enabled;
-            BackupUser.Insert(true);
+        // Retain the caller's SUPER for this company so native authentication stays valid.
+        // The CSP gate admits SUPER only with a blank Company Name (Gunnar's D1).
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", CompanyName());
+        if AccessControl.IsEmpty() then begin
             AccessControl.Init();
-            AccessControl."User Security ID" := BackupUser."User Security ID";
+            AccessControl."User Security ID" := UserSecurityId();
             AccessControl."Role ID" := 'SUPER';
+            AccessControl."Company Name" := CopyStr(CompanyName(), 1, MaxStrLen(AccessControl."Company Name"));
             AccessControl.Insert();
         end;
         AccessControl.Reset();
         AccessControl.SetRange("User Security ID", UserSecurityId());
-        AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori|SUPER');
+        AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
         AccessControl.DeleteAll();
     end;
 
