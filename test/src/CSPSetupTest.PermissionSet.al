@@ -4,7 +4,6 @@ using Origo.Bifrost;
 using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
 using System.Diagnostics;
-using System.Security.User;
 using System.Environment.Configuration;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -30,6 +29,7 @@ permissionset 98401 "CSP Setup Test ori"
         codeunit "CSP Test State Tst ori" = X,
         codeunit "CSP Test Applier Tst ori" = X,
         tabledata "Access Control" = RIMD,
+        codeunit "CSP Test Gate User ori" = X,
         codeunit "Library Assert" = X,
         codeunit "Library - Lower Permissions" = X,
         codeunit "Permissions Mock" = X;
