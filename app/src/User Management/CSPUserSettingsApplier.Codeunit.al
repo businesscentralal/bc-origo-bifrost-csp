@@ -161,7 +161,7 @@ codeunit 73741137 "CSP User Settings Applier ori" implements "CSP Change Applier
     var
         User: Record User;
         AllProfile: Record "All Profile";
-        TempUserSettings: Record "User Settings";
+        NewUserSettings: Record "User Settings";
         UserSettings: Codeunit "User Settings";
         Number: Integer;
     begin
@@ -176,32 +176,32 @@ codeunit 73741137 "CSP User Settings Applier ori" implements "CSP Change Applier
                     User.Modify(true);
                 end;
             else begin
-                UserSettings.GetUserSettings(UserSid, TempUserSettings);
+                UserSettings.GetUserSettings(UserSid, NewUserSettings);
                 case PropertyName of
                     'languageId':
                         begin
                             Evaluate(Number, Value);
-                            TempUserSettings."Language ID" := Number;
+                            NewUserSettings."Language ID" := Number;
                         end;
                     'localeId':
                         begin
                             Evaluate(Number, Value);
-                            TempUserSettings."Locale ID" := Number;
+                            NewUserSettings."Locale ID" := Number;
                         end;
                     'timeZone':
-                        TempUserSettings."Time Zone" := CopyStr(Value, 1, MaxStrLen(TempUserSettings."Time Zone"));
+                        NewUserSettings."Time Zone" := CopyStr(Value, 1, MaxStrLen(NewUserSettings."Time Zone"));
                     'profileId':
                         begin
                             AllProfile.SetRange("Profile ID", CopyStr(Value, 1, MaxStrLen(AllProfile."Profile ID")));
                             AllProfile.FindFirst();
-                            TempUserSettings."Profile ID" := AllProfile."Profile ID";
-                            TempUserSettings."App ID" := AllProfile."App ID";
-                            TempUserSettings.Scope := AllProfile.Scope;
+                            NewUserSettings."Profile ID" := AllProfile."Profile ID";
+                            NewUserSettings."App ID" := AllProfile."App ID";
+                            NewUserSettings.Scope := AllProfile.Scope;
                         end;
                     'company':
-                        TempUserSettings.Company := CopyStr(Value, 1, MaxStrLen(TempUserSettings.Company));
+                        NewUserSettings.Company := CopyStr(Value, 1, MaxStrLen(NewUserSettings.Company));
                 end;
-                UserSettings.UpdateUserSettings(TempUserSettings);
+                UserSettings.UpdateUserSettings(NewUserSettings);
             end;
         end;
     end;
