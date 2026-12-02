@@ -9,7 +9,7 @@ Bifrost CSP brings partner support and Microsoft Cloud Solution Provider (CSP) w
 together with the approvals that support and CSP requests need. Approvals live in this app, not in Bifröst
 Foundation, and are not added to general data or to posting and statements.
 
-**Status:** scaffold. The message types are built from stories in this repository.
+**Status:** CSP.Sessions.Get lists active sessions for a Support/CSP user. Further message types are built from stories in this repository.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
 `BIFROST CSPFull ori` or `BIFROST CSPRead ori` directly. The Foundation Full and Read roles do not include them.

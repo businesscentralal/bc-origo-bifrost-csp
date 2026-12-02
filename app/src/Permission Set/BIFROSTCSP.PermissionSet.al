@@ -1,5 +1,8 @@
 namespace Origo.Bifrost.CSP;
 
+using System.Diagnostics;
+using System.Environment;
+
 /// <summary>
 /// Grants prepare and confirm for CSP change requests, including the confirmation page and its runner.
 /// Holding this set (or BIFROST CSPFull ori) makes a user a Support/CSP user for the CSP Gate ori.
@@ -20,5 +23,8 @@ permissionset 73741101 "BIFROST CSP ori"
         table "CSP Change Request ori" = X,
         table "CSP Change Audit ori" = X,
         tabledata "CSP Change Request ori" = RIM,
-        tabledata "CSP Change Audit ori" = RI;
+        tabledata "CSP Change Audit ori" = RI,
+        codeunit "CSP Sessions Get Impl ori" = X,
+        tabledata "Active Session" = R,
+        tabledata "Database Locks" = R;
 }
