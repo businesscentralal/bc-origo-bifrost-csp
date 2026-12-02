@@ -100,7 +100,7 @@ codeunit 98439 "CSP Database Locks Tst ori"
     begin
         // Assumption: platform exposes Database Locks on the isolated test tenant; no stable live row count is assumed.
         PermissionsMock.Set('SUPER');
-        Initialize(true);
+        Initialize();
         ChangeRequest.Id := CreateGuid();
         ChangeRequest."Target Summary" := 'XLOCK-DIAGNOSTICS';
         ChangeRequest.Insert();
@@ -133,18 +133,34 @@ codeunit 98439 "CSP Database Locks Tst ori"
 
     local procedure VerifyGate(LanguageId: Integer; ExpectedText: Text)
     var
+        User: Record User;
+        PermissionsMock: Codeunit "Permissions Mock";
+        TestUser: Codeunit "CSP Test Gate User ori";
         Implementation: Interface "Msg Interface ori";
         Response: JsonObject;
         Token: JsonToken;
     begin
-        Initialize(false);
-        Implementation := "Message Type ori"::"CSP.DatabaseLocks.Get";
-        Assert.IsFalse(Implementation.IsEnabled(), 'Hide the type from a non-CSP user.');
-        Response := Call("Message Type ori"::"CSP.DatabaseLocks.Get", '{"maxCount":{}}', LanguageId);
+        // Story #9, AC02 | Time: independent | Risk: #14 lets the runner's SUPER pass; probe a disabled user instead.
+        PermissionsMock.Set('SUPER');
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPLOCK' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        TestUser.Set(User."User Security ID");
+        Implementation := "Message Type ori"::"Test.CSP.Probe";
+        Assert.IsFalse(Implementation.IsEnabled(), 'Hide the CSP probe from a user without any gate role.');
+        Response := Call("Message Type ori"::"Test.CSP.Probe", '{"maxCount":{}}', LanguageId);
+        TestUser.Set(UserSecurityId());
         AssertText(Response, 'status', 'Error');
         AssertText(Response, 'code', 'PermissionDenied');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The gate refusal is localized.');
+        Response.Get('nextStep', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('BIFROST CSP ori'), 'Recovery names the CSP role.');
+        Assert.IsTrue(Token.AsValue().AsText().Contains('BIFROST CSPFull ori'), 'Recovery names the full CSP role.');
+        Assert.IsTrue(Token.AsValue().AsText().Contains('SUPER'), 'Recovery names SUPER for all companies.');
+        Assert.IsFalse(Response.Contains('ran'), 'A refused probe must not execute.');
         Assert.IsFalse(Response.Contains('locks'), 'Refusal exposes no diagnostic activity.');
     end;
 
@@ -154,7 +170,7 @@ codeunit 98439 "CSP Database Locks Tst ori"
         ValueText: Text;
         Values: List of [Text];
     begin
-        Initialize(true);
+        Initialize();
         Values.Add('0');
         Values.Add('-1');
         Values.Add('1001');
@@ -220,7 +236,7 @@ codeunit 98439 "CSP Database Locks Tst ori"
         Response: JsonObject;
         ResponseText: Text;
     begin
-        Initialize(true);
+        Initialize();
         Response := Call("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["CSP.DatabaseLocks.Get"]}', LanguageId);
         Response.WriteTo(ResponseText);
         Assert.IsTrue(ResponseText.Contains('maxCount'), 'Runtime help publishes the limit.');
@@ -256,7 +272,7 @@ codeunit 98439 "CSP Database Locks Tst ori"
         Assert.AreEqual(Expected, Token.AsValue().AsText(), KeyName + ': ' + CopyStr(ResponseText, 1, 500));
     end;
 
-    local procedure Initialize(AllowCsp: Boolean)
+    local procedure Initialize()
     var
         AccessControl: Record "Access Control";
     begin
@@ -264,8 +280,6 @@ codeunit 98439 "CSP Database Locks Tst ori"
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
         AccessControl.DeleteAll();
-        if not AllowCsp then
-            exit;
         AccessControl.Init();
         AccessControl."User Security ID" := UserSecurityId();
         AccessControl."Role ID" := 'BIFROST CSP ori';
