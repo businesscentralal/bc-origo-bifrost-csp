@@ -7,7 +7,9 @@ using System.Security.AccessControl;
 /// The one gate for every CSP message type. A CSP type returns <see cref="IsEnabled"/> from its own IsEnabled,
 /// so it is hidden from Discovery for everyone but Support/CSP users, and calls <see cref="RefuseIfNotCsp"/>
 /// first in ExecuteBifrostTask, so a direct call from anyone else is refused with PermissionDenied.
-/// A Support/CSP user is a user assigned the permission set BIFROST CSP ori or BIFROST CSPFull ori.
+/// A Support/CSP user is a user assigned the permission set BIFROST CSP ori or BIFROST CSPFull ori, or a user holding
+/// SUPER for all companies (Access Control with a blank Company Name). A company-limited SUPER and SUPER (DATA) do not
+/// count. Passing the gate only lets the user stage and read; apply runs under the applier's own permissions.
 /// </summary>
 codeunit 73741107 "CSP Gate ori"
 {
@@ -19,19 +21,46 @@ codeunit 73741107 "CSP Gate ori"
     var
         CspRoleIdTok: Label 'BIFROST CSP ori', Locked = true;
         CspFullRoleIdTok: Label 'BIFROST CSPFull ori', Locked = true;
-        NotCspUserErr: Label 'This message type is only for Support/CSP users. Your user does not hold the permission set BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.';
-        ExpectedTxt: Label 'A user with the permission set BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Notandi með aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.';
-        NextStepTxt: Label 'Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori) to your user, then repeat the call.', Comment = 'is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.';
+        SuperRoleIdTok: Label 'SUPER', Locked = true;
+        CspRouteTok: Label 'CSP set', Locked = true;
+        SuperRouteTok: Label 'SUPER', Locked = true;
+        NotCspUserErr: Label 'This message type is only for Support/CSP users. Your user does not hold the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).', Comment = 'is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).';
+        ExpectedTxt: Label 'A user with the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).', Comment = 'is-IS=Notandi með aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).';
+        NextStepTxt: Label 'Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori, or SUPER for all companies) to your user, then repeat the call.', Comment = 'is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori, eða SUPER fyrir öll fyrirtæki) á notandann þinn og endurtaktu kallið.';
 
     /// <summary>True when the current user is a Support/CSP user.</summary>
-    /// <returns>True when the user holds BIFROST CSP ori or BIFROST CSPFull ori.</returns>
+    /// <returns>True when the user holds BIFROST CSP ori, BIFROST CSPFull ori or SUPER for all companies.</returns>
     procedure IsEnabled(): Boolean
+    begin
+        exit(GetRoute(UserSecurityId()) <> '');
+    end;
+
+    internal procedure IsEnabled(UserSid: Guid): Boolean
+    begin
+        exit(GetRoute(UserSid) <> '');
+    end;
+
+    /// <summary>Tells why the current user passes the gate, for the audit row.</summary>
+    /// <returns>'CSP set', 'SUPER', or blank when the user is refused.</returns>
+    procedure GetRoute(): Text[20]
+    begin
+        exit(GetRoute(UserSecurityId()));
+    end;
+
+    internal procedure GetRoute(UserSid: Guid): Text[20]
     var
         AccessControl: Record "Access Control";
     begin
-        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("User Security ID", UserSid);
         AccessControl.SetFilter("Role ID", '%1|%2', CspRoleIdTok, CspFullRoleIdTok);
-        exit(not AccessControl.IsEmpty());
+        if not AccessControl.IsEmpty() then
+            exit(CspRouteTok);
+        AccessControl.SetRange("Role ID", SuperRoleIdTok);
+        AccessControl.SetRange("Company Name", '');
+        AccessControl.SetRange(Scope, AccessControl.Scope::System);
+        if not AccessControl.IsEmpty() then
+            exit(SuperRouteTok);
+        exit('');
     end;
 
     /// <summary>Refuses the call with PermissionDenied when the user is not a Support/CSP user.</summary>
@@ -39,7 +68,12 @@ codeunit 73741107 "CSP Gate ori"
     /// <returns>True when the call was refused; the type must then exit without doing work.</returns>
     procedure RefuseIfNotCsp(var Argument: Record "Message Argument ori"): Boolean
     begin
-        if IsEnabled() then
+        exit(RefuseIfNotCsp(Argument, UserSecurityId()));
+    end;
+
+    internal procedure RefuseIfNotCsp(var Argument: Record "Message Argument ori"; UserSid: Guid): Boolean
+    begin
+        if IsEnabled(UserSid) then
             exit(false);
         Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, NotCspUserErr, '', '', ExpectedTxt, NextStepTxt);
         exit(true);
