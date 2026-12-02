@@ -13,7 +13,7 @@ Foundation, and are not added to general data or to posting and statements.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
 `BIFROST CSPFull ori` or `BIFROST CSPRead ori` directly. The Foundation Full and Read roles do not include them.
-Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user. `BIFROST CSPRead ori` can read
+Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user. A user holding `SUPER` for all companies is a Support/CSP user too (a company-limited `SUPER` and `SUPER (DATA)` are not). In SaaS, delegated admins normally arrive with `SUPER`; Helpdesk-plan users do not. The gate only allows staging and reading; applying a change still needs the applier's own permissions, and the audit row records the route (`CSP set` or `SUPER`). `BIFROST CSPRead ori` can read
 change requests only and does not include `BIFROST CSP ori`. Prepare and confirm, including the confirmation page,
 are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
 Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is

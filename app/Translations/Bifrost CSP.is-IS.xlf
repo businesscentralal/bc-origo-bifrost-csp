@@ -27,6 +27,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Entry No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies why the user passed the CSP gate: CSP set or SUPER. Blank when the user holds neither.</source>
+          <target>Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Gate Route</source>
+          <target>Aðgangsleið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsleið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 1948882305 - Field 3032596473 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Logged At</source>
           <target>Skráð þann</target>
@@ -460,21 +472,21 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType RejectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1767542269 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A user with the permission set BIFROST CSP ori or BIFROST CSPFull ori.</source>
-          <target>Notandi með aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notandi með aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <source>A user with the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).</source>
+          <target>Notandi með aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandi með aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType ExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1767542269 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori) to your user, then repeat the call.</source>
-          <target>Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</note>
+          <source>Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori, or SUPER for all companies) to your user, then repeat the call.</source>
+          <target>Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori, eða SUPER fyrir öll fyrirtæki) á notandann þinn og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori, eða SUPER fyrir öll fyrirtæki) á notandann þinn og endurtaktu kallið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType NextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1767542269 - NamedType 3967675019" size-unit="char" translate="yes" xml:space="preserve">
-          <source>This message type is only for Support/CSP users. Your user does not hold the permission set BIFROST CSP ori or BIFROST CSPFull ori.</source>
-          <target>Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <source>This message type is only for Support/CSP users. Your user does not hold the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).</source>
+          <target>Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType NotCspUserErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
