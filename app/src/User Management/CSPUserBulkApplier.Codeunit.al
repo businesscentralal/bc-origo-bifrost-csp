@@ -1,0 +1,205 @@
+namespace Origo.Bifrost.CSP;
+
+using System.Security.Encryption;
+
+/// <summary>
+/// Applies several user changes in one request. Payload: <c>steps</c>, an array of objects with <c>changeType</c>
+/// (UserState, UserSettings, UserCopy or AccessControl) and <c>payload</c> (that type's payload).
+/// A step that is no longer valid when the request is confirmed is skipped and recorded as Failed in the step table;
+/// the other steps are applied.
+/// </summary>
+codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori"
+{
+    Access = Public;
+
+    var
+        NoStepsErr: Label 'The payload must contain a steps array with 1 to %1 steps.', Comment = '%1 = the maximum number of steps, is-IS=Gögnin verða að innihalda steps lista með 1 til %1 skrefum.';
+        BadStepErr: Label 'Step %1 is not valid: %2', Comment = '%1 = step number, %2 = reason, is-IS=Skref %1 er ekki gilt: %2';
+        BadTypeErr: Label 'The change type %1 cannot be used in a bulk request.', Comment = '%1 = the change type, is-IS=Ekki er hægt að nota breytingartegundina %1 í magnbeiðni.';
+        NoneValidErr: Label 'None of the steps can be applied.', Comment = 'is-IS=Ekkert skrefanna er framkvæmanlegt.';
+        StepLbl: Label 'Step %1: %2', Comment = '%1 = step number, %2 = change type, is-IS=Skref %1: %2';
+        WillApplyLbl: Label 'Will be applied', Comment = 'is-IS=Verður framkvæmt';
+        WillSkipLbl: Label 'Will be skipped', Comment = 'is-IS=Verður sleppt';
+        SummaryTxt: Label '%1 of %2 steps applied, %3 failed.', Comment = '%1 = applied, %2 = total, %3 = failed, is-IS=%1 af %2 skrefum framkvæmd, %3 mistókust.';
+        OkTxt: Label 'Applied', Comment = 'is-IS=Framkvæmt';
+
+    /// <inheritdoc />
+    procedure Validate(var Request: Record "CSP Change Request ori")
+    var
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        Steps: JsonArray;
+        Index: Integer;
+        ValidCount: Integer;
+    begin
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do begin
+            if not TryLoadStep(Steps, Index, TempStepRequest) then
+                Error(BadStepErr, Index, GetLastErrorText());
+            if TryValidateStep(TempStepRequest) then
+                ValidCount += 1;
+        end;
+        if ValidCount = 0 then
+            Error(NoneValidErr);
+    end;
+
+    /// <inheritdoc />
+    procedure CheckConfirmer(var Request: Record "CSP Change Request ori")
+    var
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+        Steps: JsonArray;
+        Index: Integer;
+    begin
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do
+            if TryLoadStep(Steps, Index, TempStepRequest) then begin
+                Applier := TempStepRequest.Type;
+                Applier.CheckConfirmer(TempStepRequest);
+            end;
+    end;
+
+    /// <inheritdoc />
+    procedure Fingerprint(var Request: Record "CSP Change Request ori"): Text
+    var
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        CryptographyManagement: Codeunit "Cryptography Management";
+        Steps: JsonArray;
+        Index: Integer;
+        Combined: Text;
+    begin
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do
+            if TryLoadStep(Steps, Index, TempStepRequest) then
+                Combined += TempStepRequest."Target Summary" + '|';
+        exit(CopyStr(CryptographyManagement.GenerateHash(Combined, 2), 1, 250));
+    end;
+
+    /// <inheritdoc />
+    procedure Describe(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary)
+    var
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        Steps: JsonArray;
+        Index: Integer;
+        begin
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do
+            if TryLoadStep(Steps, Index, TempStepRequest) then
+                DescribeStep(Index, TempStepRequest, Lines);
+    end;
+
+    local procedure DescribeStep(Index: Integer; var TempStepRequest: Record "CSP Change Request ori" temporary; var Lines: Record "CSP Change Line ori" temporary)
+    var
+        TempStepLines: Record "CSP Change Line ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+    begin
+        if not TryValidateStep(TempStepRequest) then begin
+            Lines.AddLine(StrSubstNo(StepLbl, Index, Format(TempStepRequest.Type)), GetLastErrorText(), WillSkipLbl, true);
+            exit;
+        end;
+        Lines.AddLine(StrSubstNo(StepLbl, Index, Format(TempStepRequest.Type)), '', WillApplyLbl, false);
+        Applier := TempStepRequest.Type;
+        Applier.Describe(TempStepRequest, TempStepLines);
+        if TempStepLines.FindSet() then
+            repeat
+                Lines.AddLine(TempStepLines.Description, TempStepLines.Before, TempStepLines.After, TempStepLines.Warning);
+            until TempStepLines.Next() = 0;
+    end;
+
+    /// <inheritdoc />
+    procedure Apply(var Request: Record "CSP Change Request ori")
+    var
+        Step: Record "CSP Change Step ori";
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+        Steps: JsonArray;
+        Index: Integer;
+        Applied: Integer;
+        Failed: Integer;
+    begin
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do begin
+            Step.Init();
+            Step."Request Id" := Request.Id;
+            Step."Step No." := Index;
+            if not TryLoadStep(Steps, Index, TempStepRequest) then begin
+                Step.Status := Step.Status::Failed;
+                Step."Result Text" := CopyStr(GetLastErrorText(), 1, MaxStrLen(Step."Result Text"));
+                Failed += 1;
+            end else begin
+                Step."Change Type" := CopyStr(Format(TempStepRequest.Type), 1, MaxStrLen(Step."Change Type"));
+                Step.Target := TempStepRequest."Target Summary";
+                if TryValidateStep(TempStepRequest) then begin
+                    Applier := TempStepRequest.Type;
+                    Applier.Apply(TempStepRequest);
+                    Step.Status := Step.Status::Applied;
+                    Step."Result Text" := OkTxt;
+                    Applied += 1;
+                end else begin
+                    Step.Status := Step.Status::Failed;
+                    Step."Result Text" := CopyStr(GetLastErrorText(), 1, MaxStrLen(Step."Result Text"));
+                    Failed += 1;
+                end;
+            end;
+            Step.Insert();
+        end;
+        Request."Result Text" := CopyStr(StrSubstNo(SummaryTxt, Applied, Steps.Count(), Failed), 1, MaxStrLen(Request."Result Text"));
+        Request.Modify();
+    end;
+
+    /// <summary>The largest number of steps in one bulk request.</summary>
+    /// <returns>The maximum.</returns>
+    procedure GetMaxSteps(): Integer
+    begin
+        exit(50);
+    end;
+
+    local procedure GetSteps(var Request: Record "CSP Change Request ori"): JsonArray
+    var
+        Token: JsonToken;
+        Payload: JsonObject;
+    begin
+        Payload := Request.GetPayload();
+        if Payload.Get('steps', Token) then
+            if Token.IsArray() then
+                if (Token.AsArray().Count() >= 1) and (Token.AsArray().Count() <= GetMaxSteps()) then
+                    exit(Token.AsArray());
+        Error(NoStepsErr, GetMaxSteps());
+    end;
+
+    [TryFunction]
+    local procedure TryLoadStep(Steps: JsonArray; Index: Integer; var TempStepRequest: Record "CSP Change Request ori" temporary)
+    var
+        Helper: Codeunit "CSP User Helper ori";
+        Token: JsonToken;
+        PayloadToken: JsonToken;
+        StepObject: JsonObject;
+        ChangeType: Enum "CSP Change Type ori";
+        TypeName: Text;
+    begin
+        Steps.Get(Index - 1, Token);
+        StepObject := Token.AsObject();
+        TypeName := Helper.GetText(StepObject, 'changeType');
+        if not Evaluate(ChangeType, TypeName) then
+            Error(BadTypeErr, TypeName);
+        if ChangeType = ChangeType::UserBulk then
+            Error(BadTypeErr, TypeName);
+        StepObject.Get('payload', PayloadToken);
+        TempStepRequest.Reset();
+        TempStepRequest.DeleteAll();
+        TempStepRequest.Init();
+        TempStepRequest.Id := CreateGuid();
+        TempStepRequest.Type := ChangeType;
+        TempStepRequest."Target Summary" := CopyStr(Format(ChangeType) + ' ' + Helper.GetText(PayloadToken.AsObject(), 'userSecurityId'), 1, MaxStrLen(TempStepRequest."Target Summary"));
+        TempStepRequest.SetPayload(PayloadToken.AsObject());
+        TempStepRequest.Insert();
+    end;
+
+    [TryFunction]
+    local procedure TryValidateStep(var TempStepRequest: Record "CSP Change Request ori" temporary)
+    var
+        Applier: Interface "CSP Change Applier ori";
+    begin
+        Applier := TempStepRequest.Type;
+        Applier.Validate(TempStepRequest);
+    end;
+}
