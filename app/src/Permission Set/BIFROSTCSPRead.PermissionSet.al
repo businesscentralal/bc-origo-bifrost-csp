@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
+using System.Diagnostics;
+
 /// <summary>
 /// Read-only Bifrost CSP role. It does not include prepare or confirm.
 /// CSP.ChangeRequest.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
@@ -10,6 +12,8 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Access = Public;
     Caption = 'Bifrost CSP Read', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP (lestur)';
     Permissions =
+        codeunit "CSP Missing Indexes Get ori" = X,
+        tabledata "Database Missing Indexes" = R,
         table "CSP Change Request ori" = X,
         table "CSP Change Audit ori" = X,
         tabledata "CSP Change Request ori" = R,
