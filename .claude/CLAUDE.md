@@ -33,6 +33,18 @@ Tests: 98400-98499
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Interface | - | CSP Change Applier ori |
+| Codeunit | 73741130 | CSP Environment Impl ori |
+| Codeunit | 73741131 | CSP Apps Impl ori |
+| Codeunit | 73741132 | CSP Companies Impl ori |
+| Codeunit | 73741133 | CSP Job Queue Impl ori |
+| Codeunit | 73741134 | CSP Job Queue Log Impl ori |
+| Codeunit | 73741135 | CSP Features Impl ori |
+| Codeunit | 73741136 | CSP Retention Impl ori |
+| Codeunit | 73741137 | CSP Table Sizes Impl ori |
+| Codeunit | 73741138 | CSP License Impl ori |
+| Codeunit | 73741139 | CSP Environment Reader ori |
+| Codeunit | 73741140 | CSP Environment Contract ori |
+| Test codeunit | 98422 | CSP Environment Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
 | Test codeunit | 98402 | CSP Gate Tst ori |
