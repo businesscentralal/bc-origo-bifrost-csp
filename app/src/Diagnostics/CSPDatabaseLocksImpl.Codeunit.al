@@ -154,8 +154,15 @@ codeunit 73741139 "CSP Database Locks Impl ori" implements "Msg Interface ori", 
 
     /// <summary>Declares the bounded snapshot size.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Parameter: JsonObject;
     begin
-        Parameters.ReadFrom('[{"name":"maxCount","type":"integer","required":false,"default":100,"minimum":1,"maximum":1000,"description":"Maximum lock rows returned, from 1 to 1000. No paging: a repeat call takes a new snapshot."}]');
+        Parameter := ContractMgt.Parameter('maxCount', 'integer', false, 'Maximum lock rows returned, from 1 to 1000. No paging: a repeat call takes a new snapshot.');
+        Parameter.Add('default', 100);
+        Parameter.Add('minimum', 1);
+        Parameter.Add('maximum', 1000);
+        Parameters.Add(Parameter);
         exit(true);
     end;
 
