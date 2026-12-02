@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
+- Align `CSP.UserPermissions.Get` permission help and non-CSP test setup with the all-companies `SUPER` gate added by story #14. Both language tests exclude that assignment before checking refusal.
 - Apply on the CSP Change Confirmation page runs under BIFROST CSP ori: that set now grants codeunit 73741117 CSP Change Confirm Runner. BIFROST CSPRead ori does not include BIFROST CSP ori, so it can read change requests but cannot prepare or confirm them. BIFROST CSPFull ori includes both. An Access Control scope is stored as the Access Control Scope option (System or Tenant). Access-control tests create disabled users and roll each test back, so they stay inside the AL-Go container license of 10 full users.
 
 ### Added

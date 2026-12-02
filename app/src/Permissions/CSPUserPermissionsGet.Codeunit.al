@@ -354,14 +354,14 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori or BIFROST CSPFull ori."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or read your own permissions."},{"code":"MissingParameter","when":"No user identifier is supplied.","fix":"Supply userSecurityId, userName or subject."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type or filter is invalid or outside its bounds.","fix":"Follow the parameter contract."},{"code":"RecordNotFound","when":"The selected user, company or single object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
+        Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or read your own permissions."},{"code":"MissingParameter","when":"No user identifier is supplied.","fix":"Supply userSecurityId, userName or subject."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type or filter is invalid or outside its bounds.","fix":"Follow the parameter contract."},{"code":"RecordNotFound","when":"The selected user, company or single object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
         exit(true);
     end;
 
     /// <summary>Declares a read without changes to users, assignments or staging.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"read","changes":"None. Only temporary permission buffers are populated. Foundation request logging and metering follow Foundation policy.","idempotent":true,"permissionSet":"BIFROST CSP ori or BIFROST CSPFull ori","preconditions":["CSP gate passes","Microsoft permits viewing the selected user"]}');
+        Effect.ReadFrom('{"effect":"read","changes":"None. Only temporary permission buffers are populated. Foundation request logging and metering follow Foundation policy.","idempotent":true,"permissionSet":"BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)","preconditions":["CSP gate passes","Microsoft permits viewing the selected user"]}');
         exit(true);
     end;
 

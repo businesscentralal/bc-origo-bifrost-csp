@@ -472,8 +472,14 @@ codeunit 98430 "CSP User Permissions Tst ori"
         Response: JsonObject;
         ErrorText: Text;
     begin
+        // A non-CSP caller must have neither CSP membership nor all-companies SUPER.
+        // The test runner rolls back these assignment changes with the test codeunit.
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        AccessControl.SetRange(Scope, AccessControl.Scope::System);
         AccessControl.DeleteAll();
         MessageType := "Message Type ori"::"CSP.UserPermissions.Get";
         Assert.IsFalse(MessageType.IsEnabled(), 'Non-CSP user must not see the type.');
@@ -498,6 +504,8 @@ codeunit 98430 "CSP User Permissions Tst ori"
         Assert.IsTrue(LastResponse.Contains('userSecurityId'), 'Help must publish the user selector.');
         Assert.IsTrue(LastResponse.Contains('objectType'), 'Help must publish object filters.');
         Assert.IsTrue(LastResponse.Contains('read'), 'Help must declare a read effect.');
+        Assert.IsTrue(LastResponse.Contains('BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)'), 'Help must name every accepted gate assignment.');
+        Assert.IsTrue(LastResponse.Contains('Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).'), 'PermissionDenied help must explain every accepted assignment.');
     end;
 
     local procedure AssertMatchesPlatform(Entry: JsonObject)
