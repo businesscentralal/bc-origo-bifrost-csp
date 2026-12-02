@@ -49,8 +49,7 @@ codeunit 98422 "CSP Environment Tst ori"
     [Test]
     procedure Scenario_AC02_SuperOnly1033()
     begin
-        Initialize();
-        AssignRole('SUPER');
+        InitializeSuper();
         VerifyReads(1033);
     end;
 
@@ -58,8 +57,7 @@ codeunit 98422 "CSP Environment Tst ori"
     [Test]
     procedure Scenario_AC02_SuperOnly1039()
     begin
-        Initialize();
-        AssignRole('SUPER');
+        InitializeSuper();
         VerifyReads(1039);
     end;
 
@@ -329,6 +327,23 @@ codeunit 98422 "CSP Environment Tst ori"
         AccessControl.SetRange("Role ID", 'BIFROST CSP ori');
         AccessControl.DeleteAll();
         AssignRole('BIFROST CSP ori');
+    end;
+
+    local procedure InitializeSuper()
+    var
+        AccessControl: Record "Access Control";
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        PermissionsMock.Set('SUPER');
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        AccessControl.SetRange(Scope, AccessControl.Scope::System);
+        if AccessControl.IsEmpty() then
+            AssignRole('SUPER');
+        Assert.AreEqual('SUPER', CspGate.GetRoute(), 'The real caller must use only the SUPER gate route.');
     end;
 
     local procedure Initialize()
