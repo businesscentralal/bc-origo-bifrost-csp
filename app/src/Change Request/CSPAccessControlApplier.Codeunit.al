@@ -10,6 +10,8 @@ using System.Security.AccessControl;
 codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier ori"
 {
     Access = Public;
+    Permissions = tabledata "Access Control" = r,
+                  tabledata User = r;
 
     var
         SuperTok: Label 'SUPER', Locked = true;
