@@ -6,6 +6,7 @@ using System.Security.AccessControl;
 using System.Threading;
 using System.TestLibraries.Utilities;
 using System.TestLibraries.Security.AccessControl;
+using System.Utilities;
 
 /// <summary>Issue 22: environment reads, access control, paging and stalled-job diagnostics through Dispatcher.</summary>
 codeunit 98422 "CSP Environment Tst ori"
@@ -247,19 +248,62 @@ codeunit 98422 "CSP Environment Tst ori"
 
     local procedure VerifyAllRefused(LanguageId: Integer)
     var
+        AccessControl: Record "Access Control";
+        SecurityAccessControl: Record "Access Control";
+        TempAssignments: Record "Access Control" temporary;
+        CspGate: Codeunit "CSP Gate ori";
+        MessageHandler: Interface "Msg Interface ori";
         Request: JsonObject;
         Response: JsonObject;
         MessageTypes: List of [Enum "Message Type ori"];
         MessageType: Enum "Message Type ori";
+        SecurityCreated: Boolean;
     begin
-        Initialize();
+        PermissionsMock.Set('SUPER');
+        // SECURITY permits restoring assignments but does not pass the CSP gate.
+        SecurityAccessControl.SetRange("User Security ID", UserSecurityId());
+        SecurityAccessControl.SetRange("Role ID", 'SECURITY');
+        SecurityAccessControl.SetRange("Company Name", '');
+        SecurityAccessControl.SetRange(Scope, SecurityAccessControl.Scope::System);
+        SecurityCreated := SecurityAccessControl.IsEmpty();
+        if SecurityCreated then begin
+            SecurityAccessControl.Init();
+            SecurityAccessControl."User Security ID" := UserSecurityId();
+            SecurityAccessControl."Role ID" := 'SECURITY';
+            SecurityAccessControl.Scope := SecurityAccessControl.Scope::System;
+            SecurityAccessControl.Insert();
+        end;
+        // Keep these changes inside the test transaction and restore before it ends.
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori|SUPER');
+        if AccessControl.FindSet() then
+            repeat
+                TempAssignments := AccessControl;
+                TempAssignments.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll();
+        Assert.AreEqual('', CspGate.GetRoute(), 'The caller must have neither a CSP nor a SUPER gate route.');
         MessageTypes := EnvironmentMessageTypes();
         foreach MessageType in MessageTypes do begin
-            Response := Call(MessageType, Request, LanguageId);
+            MessageHandler := MessageType;
+            Assert.IsFalse(MessageHandler.IsEnabled(), 'A refused caller must not discover ' + Format(MessageType));
+            Response := Call(MessageType, Request, LanguageId, true);
+            Assert.AreEqual('Error', TextAt(Response, 'status'), 'The gate must return a structured error.');
             Assert.AreEqual('PermissionDenied', TextAt(Response, 'code'), 'Plain users must be refused.');
             Assert.IsFalse(Response.Contains('items'), 'No source rows may leak on a refusal.');
             Assert.IsFalse(Response.Contains('environment'), 'No environment data may leak on a refusal.');
+            if LanguageId = 1039 then
+                Assert.IsTrue(TextAt(Response, 'error').Contains('CSP-notendur'), 'The refusal must be Icelandic.')
+            else
+                Assert.IsTrue(TextAt(Response, 'error').Contains('Support/CSP users'), 'The refusal must be English.');
         end;
+        if TempAssignments.FindSet() then
+            repeat
+                AccessControl := TempAssignments;
+                AccessControl.Insert();
+            until TempAssignments.Next() = 0;
+        if SecurityCreated then
+            SecurityAccessControl.Delete();
     end;
 
     local procedure VerifyInvalidInputs(LanguageId: Integer)
@@ -365,32 +409,6 @@ codeunit 98422 "CSP Environment Tst ori"
         Assert.AreEqual('SUPER', CspGate.GetRoute(), 'The real caller must use only the SUPER gate route.');
     end;
 
-    local procedure Initialize()
-    var
-        AccessControl: Record "Access Control";
-    begin
-        PermissionsMock.Set('SUPER');
-        // Retain the caller's SUPER for this company so native authentication stays valid.
-        // The CSP gate admits SUPER only with a blank Company Name (Gunnar's D1).
-        AccessControl.SetRange("User Security ID", UserSecurityId());
-        AccessControl.SetRange("Role ID", 'SUPER');
-        AccessControl.SetRange("Company Name", CompanyName());
-        if AccessControl.IsEmpty() then begin
-            AccessControl.Init();
-            AccessControl."User Security ID" := UserSecurityId();
-            AccessControl."Role ID" := 'SUPER';
-            AccessControl."Company Name" := CopyStr(CompanyName(), 1, MaxStrLen(AccessControl."Company Name"));
-            AccessControl.Insert();
-        end;
-        AccessControl.Reset();
-        AccessControl.SetRange("User Security ID", UserSecurityId());
-        AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori');
-        AccessControl.DeleteAll();
-        AccessControl.SetRange("Role ID", 'SUPER');
-        AccessControl.SetRange("Company Name", '');
-        AccessControl.DeleteAll();
-    end;
-
     local procedure AssignRole(RoleId: Code[20])
     var
         AccessControl: Record "Access Control";
@@ -404,11 +422,18 @@ codeunit 98422 "CSP Environment Tst ori"
         AccessControl.Insert();
     end;
 
-    local procedure Call(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer) Response: JsonObject
+    local procedure Call(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer): JsonObject
+    begin
+        exit(Call(MessageType, Request, LanguageId, false));
+    end;
+
+    local procedure Call(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; GateRefusal: Boolean) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
         RequestContent: BigText;
         ResponseContent: BigText;
+        ResponseInStream: InStream;
         ResponseContentType: Text[100];
         ResponseTime: Duration;
         TaskId: Guid;
@@ -418,8 +443,15 @@ codeunit 98422 "CSP Environment Tst ori"
     begin
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'X-CSP22-test', '', '',
-            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        if GateRefusal then begin
+            // Use the real Dispatcher without committing the temporary gate assignments.
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'X-CSP22-test', '', '',
+                RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+            ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+            ResponseContent.Read(ResponseInStream);
+        end else
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'X-CSP22-test', '', '',
+                RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON.');
     end;
