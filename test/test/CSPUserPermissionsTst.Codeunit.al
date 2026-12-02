@@ -472,6 +472,15 @@ codeunit 98430 "CSP User Permissions Tst ori"
         Response: JsonObject;
         ErrorText: Text;
     begin
+        // Keep an enabled administrator while removing the caller's SUPER assignment.
+        // Business Central requires one when Dispatcher checks the caller's permissions.
+        TargetUser.State := TargetUser.State::Enabled;
+        TargetUser.Modify();
+        AccessControl.Init();
+        AccessControl."User Security ID" := TargetUser."User Security ID";
+        AccessControl."Role ID" := 'SUPER';
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
         // A non-CSP caller must have neither CSP membership nor all-companies SUPER.
         // The test runner rolls back these assignment changes with the test codeunit.
         AccessControl.SetRange("User Security ID", UserSecurityId());
