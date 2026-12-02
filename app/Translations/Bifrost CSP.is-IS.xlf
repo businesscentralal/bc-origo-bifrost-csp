@@ -393,6 +393,180 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori eða BIFROST CSPFull ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType NotCspUserErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Returns the SQL missing-index suggestions from the Database Missing Indexes page, sorted by estimated benefit. Support/CSP users only.</source>
+          <target>Skilar tillögum SQL um vantandi vísa af síðunni Vantandi vísar gagnagrunns, raðað eftir áætluðum ávinningi. Aðeins fyrir stoðþjónustu/CSP-notendur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar tillögum SQL um vantandi vísa af síðunni Vantandi vísar gagnagrunns, raðað eftir áætluðum ávinningi. Aðeins fyrir stoðþjónustu/CSP-notendur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3421990245" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a GUID, for example 437dbf0e-84ff-417a-965d-ed2bb9650972</source>
+          <target>GUID, til dæmis 437dbf0e-84ff-417a-965d-ed2bb9650972</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=GUID, til dæmis 437dbf0e-84ff-417a-965d-ed2bb9650972</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType GuidExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 411844913" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 has the wrong JSON type or format.</source>
+          <target>Gildi %1 er af rangri JSON-gerð eða sniði.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Gildi %1 er af rangri JSON-gerð eða sniði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType InvalidFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 642200393" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send tableName as text, extensionId as a GUID and top as a whole number.</source>
+          <target>Sendu tableName sem texta, extensionId sem GUID og top sem heiltölu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu tableName sem texta, extensionId sem GUID og top sem heiltölu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType InvalidFormatFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1173296568" size-unit="char" translate="yes" xml:space="preserve">
+          <source>tableName is not text, extensionId is not a GUID, or top is not a whole number.</source>
+          <target>tableName er ekki texti, extensionId er ekki GUID, eða top er ekki heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tableName er ekki texti, extensionId er ekki GUID, eða top er ekki heiltala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType InvalidFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>missing index, SQL index, index suggestion, performance, slow, database, diagnostics, support, CSP</source>
+          <target>vantandi vísir, SQL-vísir, tillaga að vísi, afköst, hægvirkt, gagnagrunnur, greining, stoðþjónusta, CSP</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vantandi vísir, SQL-vísir, tillaga að vísi, afköst, hægvirkt, gagnagrunnur, greining, stoðþjónusta, CSP</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3309742093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>tableName, extensionId or top</source>
+          <target>tableName, extensionId eða top</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tableName, extensionId eða top</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType KnownKeysExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2322904156" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori) to your user, then repeat the call.</source>
+          <target>Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotCspFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1880315669" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller does not hold BIFROST CSP ori or BIFROST CSPFull ori.</source>
+          <target>Kallandinn hefur ekki BIFROST CSP ori eða BIFROST CSPFull ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn hefur ekki BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotCspWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read only and idempotent: nothing is inserted, modified or deleted, and no index is created. A new key is a code change in the app that owns the table. The suggestions come from SQL Server and are reset when the database restarts, so an empty list is a valid answer. The type is hidden from Discovery and refused with PermissionDenied for users who are not Support/CSP users. The response holds table and column names only, never data values. Unknown request keys are refused before anything is read.</source>
+          <target>Eingöngu lestur og endurtekið: engu er bætt við, breytt eða eytt og enginn vísir er stofnaður. Nýr lykill er kóðabreyting í appinu sem á töfluna. Tillögurnar koma frá SQL Server og núllstillast þegar gagnagrunnurinn endurræsist, svo tómur listi er gilt svar. Tegundin er falin í Discovery og hafnað með PermissionDenied fyrir notendur sem eru ekki stoðþjónustu/CSP-notendur. Svarið inniheldur aðeins nöfn taflna og dálka, aldrei gagnagildi. Óþekktum lyklum beiðni er hafnað áður en nokkuð er lesið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eingöngu lestur og endurtekið: engu er bætt við, breytt eða eytt og enginn vísir er stofnaður. Nýr lykill er kóðabreyting í appinu sem á töfluna. Tillögurnar koma frá SQL Server og núllstillast þegar gagnagrunnurinn endurræsist, svo tómur listi er gilt svar. Tegundin er falin í Discovery og hafnað með PermissionDenied fyrir notendur sem eru ekki stoðþjónustu/CSP-notendur. Svarið inniheldur aðeins nöfn taflna og dálka, aldrei gagnagildi. Óþekktum lyklum beiðni er hafnað áður en nokkuð er lesið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2626517412" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central could not read the missing-index suggestions: %1</source>
+          <target>Business Central gat ekki lesið tillögur um vantandi vísa: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the platform error||is-IS=Business Central gat ekki lesið tillögur um vantandi vísa: %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotExposedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3293185988" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open the Database Missing Indexes page in Business Central to check whether the data is available, or ask the database administrator for VIEW SERVER STATE on-premises.</source>
+          <target>Opnaðu síðuna Vantandi vísar gagnagrunns í Business Central til að athuga hvort gögnin séu aðgengileg, eða biddu gagnagrunnsstjóra um VIEW SERVER STATE á staðbundnu kerfi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu síðuna Vantandi vísar gagnagrunns í Business Central til að athuga hvort gögnin séu aðgengileg, eða biddu gagnagrunnsstjóra um VIEW SERVER STATE á staðbundnu kerfi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotExposedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3193536349" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The platform does not expose the SQL missing-index data here, for example when the database login lacks VIEW SERVER STATE on-premises.</source>
+          <target>Kerfið birtir ekki gögn SQL um vantandi vísa hér, til dæmis þegar innskráning gagnagrunns hefur ekki VIEW SERVER STATE á staðbundnu kerfi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kerfið birtir ekki gögn SQL um vantandi vísa hér, til dæmis þegar innskráning gagnagrunns hefur ekki VIEW SERVER STATE á staðbundnu kerfi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType NotExposedWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads the missing-index suggestions that SQL Server has collected for this environment, the same data as the Database Missing Indexes page in Business Central. Each row names the table, the extension that owns it, the equality, inequality and include columns of the suggested index, how often queries would have used it (seeks and scans), the average query cost and impact, and the estimated benefit. Rows are sorted by estimated benefit, highest first, and the top parameter limits how many are returned. tableName and extensionId narrow the list.</source>
+          <target>Les tillögur um vantandi vísa sem SQL Server hefur safnað fyrir þetta umhverfi, sömu gögn og síðan Vantandi vísar gagnagrunns sýnir í Business Central. Hver lína nefnir töfluna, viðbótina sem á hana, jafnaðar-, ójafnaðar- og viðbótardálka tillögðu vísisins, hve oft fyrirspurnir hefðu notað hann (leitir og skannanir), meðalkostnað og meðaláhrif fyrirspurna, og áætlaðan ávinning. Línum er raðað eftir áætluðum ávinningi, hæsta fyrst, og færibreytan top takmarkar hve margar eru skilaðar. tableName og extensionId þrengja listann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les tillögur um vantandi vísa sem SQL Server hefur safnað fyrir þetta umhverfi, sömu gögn og síðan Vantandi vísar gagnagrunns sýnir í Business Central. Hver lína nefnir töfluna, viðbótina sem á hana, jafnaðar-, ójafnaðar- og viðbótardálka tillögðu vísisins, hve oft fyrirspurnir hefðu notað hann (leitir og skannanir), meðalkostnað og meðaláhrif fyrirspurna, og áætlaðan ávinning. Línum er raðað eftir áætluðum ávinningi, hæsta fyrst, og færibreytan top takmarkar hve margar eru skilaðar. tableName og extensionId þrengja listann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType OverviewLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1902290539" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have read permission for Database Missing Indexes.</source>
+          <target>Þú hefur ekki lesheimild á Vantandi vísa gagnagrunns.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki lesheimild á Vantandi vísa gagnagrunns.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType PermissionDeniedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1427289299" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask a user administrator to assign the permission set BIFROST CSPRead ori (or BIFROST CSPFull ori) to your user, then repeat the call.</source>
+          <target>Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSPRead ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSPRead ori (eða BIFROST CSPFull ori) á notandann þinn og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType PermissionDeniedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2512505270" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is a Support/CSP user but cannot read the Database Missing Indexes virtual table.</source>
+          <target>Kallandinn er stoðþjónustu/CSP-notandi en getur ekki lesið sýndartöfluna Vantandi vísar gagnagrunns.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er stoðþjónustu/CSP-notandi en getur ekki lesið sýndartöfluna Vantandi vísar gagnagrunns.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType PermissionDeniedWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use it to find which tables would gain most from a new key. It only reads suggestions; adding a key is a code change in the app that owns the table.</source>
+          <target>Notaðu hana til að finna hvaða töflur myndu græða mest á nýjum lykli. Hún les aðeins tillögur; nýr lykill er kóðabreyting í appinu sem á töfluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu hana til að finna hvaða töflur myndu græða mest á nýjum lykli. Hún les aðeins tillögur; nýr lykill er kóðabreyting í appinu sem á töfluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2794561414" size-unit="char" translate="yes" xml:space="preserve">
+          <source>tableName is longer than 128 characters.</source>
+          <target>tableName er lengra en 128 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tableName er lengra en 128 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TableNameTooLongErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2698796790" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send part of the table name, at most 128 characters.</source>
+          <target>Sendu hluta af heiti töflunnar, í mesta lagi 128 stafi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu hluta af heiti töflunnar, í mesta lagi 128 stafi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TableNameTooLongFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3556281403" size-unit="char" translate="yes" xml:space="preserve">
+          <source>tableName has more than 128 characters.</source>
+          <target>tableName hefur fleiri en 128 stafi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tableName hefur fleiri en 128 stafi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TableNameTooLongWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1879669363" size-unit="char" translate="yes" xml:space="preserve">
+          <source>text of at most 128 characters</source>
+          <target>texti sem er í mesta lagi 128 stafir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=texti sem er í mesta lagi 128 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TextExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3411630801" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a whole number from 1 to 1000</source>
+          <target>heiltala frá 1 til 1000</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heiltala frá 1 til 1000</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TopExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1974694042" size-unit="char" translate="yes" xml:space="preserve">
+          <source>top must be from 1 to 1000. The value %1 is outside that range.</source>
+          <target>top verður að vera frá 1 til 1000. Gildið %1 er utan þess bils.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the value sent||is-IS=top verður að vera frá 1 til 1000. Gildið %1 er utan þess bils.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TopOutOfRangeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 1243463050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send top from 1 to 1000, or leave it out to get the 100 suggestions with the highest benefit.</source>
+          <target>Sendu top frá 1 til 1000, eða slepptu henni til að fá þær 100 tillögur sem hafa mestan ávinning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu top frá 1 til 1000, eða slepptu henni til að fá þær 100 tillögur sem hafa mestan ávinning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TopOutOfRangeFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3469564047" size-unit="char" translate="yes" xml:space="preserve">
+          <source>top is less than 1 or more than 1000.</source>
+          <target>top er minna en 1 eða meira en 1000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=top er minna en 1 eða meira en 1000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType TopOutOfRangeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter '%1' is not declared by this message type. Nothing was read.</source>
+          <target>Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðategund. Ekkert var lesið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðategund. Ekkert var lesið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 2892628702" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown key. The declared parameters are listed by Help.Implementation.Get.</source>
+          <target>Fjarlægðu óþekkta lykilinn. Skilgreindar færibreytur eru taldar upp af Help.Implementation.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn. Skilgreindar færibreytur eru taldar upp af Help.Implementation.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType UnknownKeyFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3522475938 - NamedType 3136841475" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key other than tableName, extensionId or top.</source>
+          <target>Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType UnknownKeyWhenLbl</note>
+        </trans-unit>
         <trans-unit id="Page 1153644764 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirm a prepared change</source>
           <target>Staðfesta undirbúna breytingu</target>

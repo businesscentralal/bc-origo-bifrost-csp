@@ -1,7 +1,10 @@
 namespace Origo.Bifrost.CSP;
 
+using System.Diagnostics;
+
 /// <summary>
-/// Grants prepare and confirm for CSP change requests, including the confirmation page and its runner.
+/// Grants prepare and confirm for CSP change requests, including the confirmation page and its runner,
+/// and the reads of the CSP read message types (a user with only this set passes the gate, so they can run them).
 /// Holding this set (or BIFROST CSPFull ori) makes a user a Support/CSP user for the CSP Gate ori.
 /// BIFROST CSPRead ori does not include this set. It is not included in the Foundation Read or Full roles.
 /// </summary>
@@ -15,6 +18,8 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Change Request Mgt ori" = X,
         codeunit "CSP AccessControl Applier ori" = X,
         codeunit "CSP Change Confirm Runner ori" = X,
+        codeunit "CSP Missing Indexes Get ori" = X,
+        tabledata "Database Missing Indexes" = R,
         page "CSP Change Confirm ori" = X,
         page "CSP Change Lines ori" = X,
         table "CSP Change Request ori" = X,
