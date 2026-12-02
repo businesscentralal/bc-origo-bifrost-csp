@@ -335,13 +335,22 @@ codeunit 73741138 "CSP Missing Indexes Get ori" implements "Msg Interface ori", 
         Benefit: Decimal;
     begin
         Benefit := DatabaseMissingIndexes."Estimated Benefit";
+        // AL does not short-circuit 'and', so the bounds check and the List.Get must stay separate.
         Position := Benefits.Count();
-        while (Position > 0) and (Benefits.Get(Position) < Benefit) do
-            Position -= 1;
+        while Position > 0 do
+            if Benefits.Get(Position) < Benefit then
+                Position -= 1
+            else
+                break;
         if Position >= Top then
             exit;
-        Benefits.Insert(Position + 1, Benefit);
-        Indexes.Insert(Position, ToJson(DatabaseMissingIndexes));
+        if Position = Benefits.Count() then begin
+            Benefits.Add(Benefit);
+            Indexes.Add(ToJson(DatabaseMissingIndexes));
+        end else begin
+            Benefits.Insert(Position + 1, Benefit);
+            Indexes.Insert(Position, ToJson(DatabaseMissingIndexes));
+        end;
         if Benefits.Count() > Top then begin
             Benefits.RemoveAt(Benefits.Count());
             Indexes.RemoveAt(Indexes.Count() - 1);
