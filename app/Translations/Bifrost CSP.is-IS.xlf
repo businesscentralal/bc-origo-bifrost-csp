@@ -27,6 +27,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Entry No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies why the user passed the CSP gate: CSP set or SUPER. Blank when the user holds neither.</source>
+          <target>Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Gate Route</source>
+          <target>Aðgangsleið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsleið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 1948882305 - Field 3032596473 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Logged At</source>
           <target>Skráð þann</target>
@@ -375,6 +387,84 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Beiðninni var hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType RejectedTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 1407789873" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A platform that exposes Database Locks to the calling user.</source>
+          <target>Kerfi sem veitir notandanum aðgang að gagnagrunnslæsingum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kerfi sem veitir notandanum aðgang að gagnagrunnslæsingum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType AvailableExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 972133216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to check the Database Locks page and platform availability, then retry later.</source>
+          <target>Biddu stjórnanda um að athuga síðuna Gagnagrunnslæsingar og aðgengi kerfisins og reyndu aftur síðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að athuga síðuna Gagnagrunnslæsingar og aðgengi kerfisins og reyndu aftur síðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType AvailableNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 2836870124" size-unit="char" translate="yes" xml:space="preserve">
+          <source>maxCount must be a JSON integer from 1 to 1000.</source>
+          <target>maxCount verður að vera JSON-heiltala frá 1 til 1000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=maxCount verður að vera JSON-heiltala frá 1 til 1000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType LimitErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 3428892221" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An integer from 1 to 1000.</source>
+          <target>Heiltala frá 1 til 1000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiltala frá 1 til 1000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType LimitExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 320751228" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Omit maxCount or send an integer from 1 to 1000.</source>
+          <target>Slepptu maxCount eða sendu heiltölu frá 1 til 1000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu maxCount eða sendu heiltölu frá 1 til 1000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType LimitNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 774924109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This is a changing snapshot, not a blocking wait or a history. Empty locks is a valid success. truncated means more rows existed than maxCount; repeated calls are new snapshots, not pages. BC 28 exposes no per-lock wait duration: waitDurationMs is null and waitDurationAvailable is false. Transaction IDs are strings to preserve 64-bit precision. SQL statements and locked record values are never returned. SaaS and on-premises use the same public virtual table; when the platform refuses the read, the response is PreconditionFailed. The app never elevates permissions.</source>
+          <target>Þetta er breytileg stöðumynd, ekki bið eða ferill. Tómur locks-listi er gilt svar. truncated merkir að fleiri færslur voru til en maxCount; endurtekin köll sækja nýja stöðumynd, ekki næstu síðu. BC 28 birtir ekki biðtíma hverrar læsingar: waitDurationMs er null og waitDurationAvailable er false. Auðkenni færslna eru strengir til að varðveita 64 bita nákvæmni. SQL-fyrirspurnir og gildi læstra gagna eru aldrei birt. SaaS og staðbundin kerfi nota sömu opinberu sýndartöflu; ef kerfið hafnar lestri er svarið PreconditionFailed. Forritið hækkar aldrei aðgangsheimildir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þetta er breytileg stöðumynd, ekki bið eða ferill. Tómur locks-listi er gilt svar. truncated merkir að fleiri færslur voru til en maxCount; endurtekin köll sækja nýja stöðumynd, ekki næstu síðu. BC 28 birtir ekki biðtíma hverrar læsingar: waitDurationMs er null og waitDurationAvailable er false. Auðkenni færslna eru strengir til að varðveita 64 bita nákvæmni. SQL-fyrirspurnir og gildi læstra gagna eru aldrei birt. SaaS og staðbundin kerfi nota sömu opinberu sýndartöflu; ef kerfið hafnar lestri er svarið PreconditionFailed. Forritið hækkar aldrei aðgangsheimildir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType NotesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 2024792173" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read current database locks for support diagnostics. Returns the database object, lock mode and status, user and session IDs. No business record values are read or returned. Send {} or {"maxCount":100}.</source>
+          <target>Les núverandi gagnagrunnslæsingar fyrir bilanagreiningu stoðþjónustu. Skilar gagnagrunnshlut, læsingarham og stöðu, notanda og auðkennum setu. Engin viðskiptagögn eru lesin eða birt. Sendu {} eða {"maxCount":100}.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les núverandi gagnagrunnslæsingar fyrir bilanagreiningu stoðþjónustu. Skilar gagnagrunnshlut, læsingarham og stöðu, notanda og auðkennum setu. Engin viðskiptagögn eru lesin eða birt. Sendu {} eða {"maxCount":100}.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType OverviewTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to read database locks.</source>
+          <target>Þú hefur ekki heimild til að lesa gagnagrunnslæsingar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að lesa gagnagrunnslæsingar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 870608751" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read permission on Database Locks.</source>
+          <target>Lesheimild á gagnagrunnslæsingar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesheimild á gagnagrunnslæsingar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType PermissionExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 42286050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to grant access to database diagnostics, then repeat the call.</source>
+          <target>Biddu stjórnanda um að veita aðgang að greiningu gagnagrunns og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að veita aðgang að greiningu gagnagrunns og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType PermissionNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - NamedType 4114026249" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The platform could not provide a database-lock snapshot.</source>
+          <target>Ekki tókst að sækja stöðumynd af gagnagrunnslæsingum frá kerfinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að sækja stöðumynd af gagnagrunnslæsingum frá kerfinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - NamedType UnavailableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read current database locks, lock modes, waiting requests and their sessions. Support/CSP access required.</source>
+          <target>Les núverandi gagnagrunnslæsingar, læsingarham, beiðnir í bið og setur þeirra. Krefst aðgangs að stoðþjónustu/CSP.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les núverandi gagnagrunnslæsingar, læsingarham, beiðnir í bið og setur þeirra. Krefst aðgangs að stoðþjónustu/CSP.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3598477059 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>database locks, SQL locks, blocking, waiting sessions, lock contention</source>
+          <target>gagnagrunnslæsingar, SQL-læsingar, læst tafla, setur í bið, læsingarárekstrar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gagnagrunnslæsingar, SQL-læsingar, læst tafla, setur í bið, læsingarárekstrar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1767542269 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>A user with the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).</source>
           <target>Notandi með aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</target>
@@ -650,18 +740,6 @@
           <target>Bifröst - CSP (lestur)</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - CSP (lestur)</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRead ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies why the user passed the CSP gate: CSP set or SUPER. Blank when the user holds neither.</source>
-          <target>Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Table 1948882305 - Field 1232089722 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Gate Route</source>
-          <target>Aðgangsleið</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsleið</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Gate Route - Property Caption</note>
         </trans-unit>
       </group>
     </body>
