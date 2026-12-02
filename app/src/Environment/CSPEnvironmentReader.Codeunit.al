@@ -239,6 +239,8 @@ codeunit 73741139 "CSP Environment Reader ori"
             Source.ReadIsolation := IsolationLevel::ReadCommitted;
         if TableId = Database::"Retention Policy Setup" then
             Source.SetAutoCalcFields(2);
+        if TableId = Database::"Job Queue Entry" then
+            Source.SetAutoCalcFields(49);
         if (FilterField <> 0) and (NameFilter <> '') then begin
             Filter := Source.Field(FilterField);
             Filter.SetFilter(NameFilter);
@@ -339,13 +341,23 @@ codeunit 73741139 "CSP Environment Reader ori"
         Feature: Record "Feature Key";
         FeatureUpdate: Record "Feature Data Update Status";
         InstalledApp: Record "NAV App Installed App";
+        PossiblyStalled: Boolean;
+        PossiblyMissed: Boolean;
     begin
         case Source.Number() of
             Database::"Job Queue Entry":
                 begin
                     Source.SetTable(Job);
-                    Item.Add('possiblyStalled', (Job.Status = Job.Status::"In Process") and (Job."User Session Started" <> 0DT) and (ObservedAt - Job."User Session Started" > StalledMinutes * 60000));
-                    Item.Add('possiblyMissed', (Job.Status = Job.Status::Ready) and (Job."Earliest Start Date/Time" <> 0DT) and (ObservedAt - Job."Earliest Start Date/Time" > MissedMinutes * 60000));
+                    PossiblyStalled := false;
+                    PossiblyMissed := false;
+                    if Job.Status = Job.Status::"In Process" then
+                        if Job."User Session Started" <> 0DT then
+                            PossiblyStalled := ObservedAt - Job."User Session Started" > StalledMinutes * 60000;
+                    if Job.Status = Job.Status::Ready then
+                        if Job."Earliest Start Date/Time" <> 0DT then
+                            PossiblyMissed := ObservedAt - Job."Earliest Start Date/Time" > MissedMinutes * 60000;
+                    Item.Add('possiblyStalled', PossiblyStalled);
+                    Item.Add('possiblyMissed', PossiblyMissed);
                     AddLastRun(Job.ID, Item);
                 end;
             Database::"Feature Key":

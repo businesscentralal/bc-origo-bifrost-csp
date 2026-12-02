@@ -168,7 +168,11 @@ codeunit 98422 "CSP Environment Tst ori"
         InitializeCsp();
         SeedJob(FirstJob);
         SeedJob(SecondJob);
-        Request.Add('nameFilter', 'X-CSP22-*');
+        FirstJob.Description := CopyStr('X-CSP22-PAGE-' + Format(CreateGuid(), 0, 4), 1, MaxStrLen(FirstJob.Description));
+        FirstJob.Modify();
+        SecondJob.Description := FirstJob.Description;
+        SecondJob.Modify();
+        Request.Add('nameFilter', FirstJob.Description);
         Request.Add('top', 1);
         Response := Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033);
         Assert.IsTrue(BooleanAt(Response, 'hasMore'), 'One of two seeded rows remains.');
@@ -212,6 +216,7 @@ codeunit 98422 "CSP Environment Tst ori"
         Request: JsonObject;
         Response: JsonObject;
         TypeNo: Integer;
+        ResponseText: Text;
     begin
         Request.Add('top', 1);
         for TypeNo := 73741130 to 73741138 do begin
@@ -220,6 +225,8 @@ codeunit 98422 "CSP Environment Tst ori"
             Assert.IsTrue(Response.Contains('partial'), 'Availability must be explicit.');
             Assert.IsTrue(Response.Contains('notAvailable'), 'Availability reasons must be explicit.');
             Assert.IsTrue(Response.Contains('observedAt'), 'Observation time must be explicit.');
+            Response.WriteTo(ResponseText);
+            Assert.IsFalse(ResponseText.Contains('SourceReadFailed'), 'Readable sources must not fail: ' + Format(TypeNo));
         end;
     end;
 
