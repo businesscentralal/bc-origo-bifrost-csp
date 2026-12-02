@@ -33,6 +33,11 @@ table 73741110 "CSP Change Audit ori"
         {
             Caption = 'Detail', Comment = 'is-IS=Nánar';
         }
+        field(7; "Gate Route"; Text[20])
+        {
+            Caption = 'Gate Route', Comment = 'is-IS=Aðgangsleið';
+            ToolTip = 'Specifies why the user passed the CSP gate: CSP set or SUPER. Blank when the user holds neither.', Comment = 'is-IS=Tilgreinir hvers vegna notandinn komst gegnum CSP hliðið: CSP set eða SUPER. Autt þegar notandinn hefur hvorugt.';
+        }
     }
 
     keys

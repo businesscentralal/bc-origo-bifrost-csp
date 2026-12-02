@@ -11,8 +11,9 @@ codeunit 98404 "CSP Test Probe Impl ori" implements "Msg Interface ori"
     procedure IsEnabled(): Boolean
     var
         CspGate: Codeunit "CSP Gate ori";
+        TestUser: Codeunit "CSP Test Gate User ori";
     begin
-        exit(CspGate.IsEnabled());
+        exit(CspGate.IsEnabled(TestUser.Get()));
     end;
 
     procedure GetFilterTableNo(): Integer
@@ -32,11 +33,12 @@ codeunit 98404 "CSP Test Probe Impl ori" implements "Msg Interface ori"
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         CspGate: Codeunit "CSP Gate ori";
+        TestUser: Codeunit "CSP Test Gate User ori";
         Result: JsonObject;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if CspGate.RefuseIfNotCsp(Argument) then
+        if CspGate.RefuseIfNotCsp(Argument, TestUser.Get()) then
             exit;
         Result.Add('ran', true);
         Argument.SetResponseJson(Result);
