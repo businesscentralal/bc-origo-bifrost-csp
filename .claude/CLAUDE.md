@@ -33,6 +33,8 @@ Tests: 98400-98499
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
+| Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
+| Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
