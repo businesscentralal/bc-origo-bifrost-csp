@@ -6,6 +6,7 @@ using System.Environment;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>
 /// CSP#8 CSP.Sessions.Get through the dispatcher: a gated read of active sessions, in 1033 and 1039.
@@ -126,13 +127,15 @@ codeunit 98409 "CSP Sessions Get Tst ori"
     [Test]
     procedure Scenario_AC02_NonCspUser_Refused()
     begin
-        // Story CSP#8 AC02, both languages. Runs last. Clearing all-companies SUPER is visible for the
-        // rest of this codeunit transaction, and inserting that row back in the same transaction is refused.
-        // The test runner rolls the codeunit back, which returns the row. Time: not used.
+        // Story CSP#8 AC02, both languages. Runs last. The caller is often the only NavUserPassword SUPER
+        // user. The refusal goes through Dispatcher with commit omitted, so that removal is not stored.
+        // EndSessionTest puts the row back before the test runner checks that a SUPER user still exists.
+        // Time: not used.
         Initialize();
         ClearAllCompaniesSuper();
         VerifyRefused(1033, 'Support/CSP users');
         VerifyRefused(1039, 'CSP-notendur');
+        EndSessionTest();
     end;
 
     local procedure VerifyCurrentSession(LanguageId: Integer)
@@ -194,7 +197,9 @@ codeunit 98409 "CSP Sessions Get Tst ori"
         MessageType := "Message Type ori"::"CSP.Sessions.Get";
         Assert.IsFalse(CspGate.IsEnabled(), 'The user is not a CSP user.');
         Assert.IsFalse(MessageType.IsEnabled(), 'The type is hidden from a non-CSP user.');
-        Response := Call(LanguageId, '{}');
+        // Omit the dispatcher commit. Committing the removal of the only NavUserPassword SUPER user
+        // is refused by the platform, and the test runner checks that user again when the test ends.
+        Response := Call(LanguageId, '{}', true);
         AssertStatus(Response, 'Error');
         Assert.IsTrue(Response.Get('code', Token), 'code');
         Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), LastResponse);
@@ -320,10 +325,17 @@ codeunit 98409 "CSP Sessions Get Tst ori"
     end;
 
     local procedure Call(LanguageId: Integer; RequestText: Text) Response: JsonObject
+    begin
+        Response := Call(LanguageId, RequestText, false);
+    end;
+
+    local procedure Call(LanguageId: Integer; RequestText: Text; OmitCommit: Boolean) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
         RequestContent: BigText;
         ResponseContent: BigText;
+        ResponseInStream: InStream;
         ResponseContentType: Text[100];
         ResponseText: Text;
         ResponseTime: Duration;
@@ -331,8 +343,14 @@ codeunit 98409 "CSP Sessions Get Tst ori"
         MessageId: Guid;
     begin
         RequestContent.AddText(RequestText);
-        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.Sessions.Get", "Message Version ori"::"1.0", '', '', 'application/json',
-            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        if OmitCommit then begin
+            Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.Sessions.Get", "Message Version ori"::"1.0", '', '', 'application/json',
+                RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+            ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+            ResponseContent.Read(ResponseInStream);
+        end else
+            Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.Sessions.Get", "Message Version ori"::"1.0", '', '', 'application/json',
+                RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'The answer is JSON.');
         LastResponse := CopyStr(ResponseText, 1, 500);

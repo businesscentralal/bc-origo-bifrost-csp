@@ -5,7 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
-- CSP Sessions Get tests use codeunit 98409. Codeunit 98408 stays CSP Test Gate User ori. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The test codeunit rolls that row back.
+- CSP Sessions Get tests use codeunit 98409. Codeunit 98408 stays CSP Test Gate User ori. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The refusal call omits the dispatcher commit, and EndSessionTest puts the row back before the test runner checks that a NavUserPassword SUPER user still exists.
 - Merge of main: test codeunit `CSP User Mgmt Tst ori` moved from 98430 to 98431, because main already uses 98430 for `CSP User Permissions Tst ori`.
 - User copy fingerprint lists the missing permission sets (role, company, scope, app) and the setting values that would be copied. Swapping one set for SUPER after prepare makes the request stale, so the requester cannot confirm a privileged grant that four eyes did not cover. A bulk confirmation checks each step with that step's own permission check.
 - Align `CSP.UserPermissions.Get` permission help and non-CSP test setup with the all-companies `SUPER` gate added by story #14. Both language tests exclude that assignment before checking refusal.

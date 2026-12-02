@@ -31,10 +31,6 @@ codeunit 98408 "CSP Test Gate User ori"
     end;
 
     /// <summary>
-    /// Removes the current user's all-companies SUPER rows so CSP Gate ori refuses the call.
-    /// Story #14 treats that row as access. RestoreAllCompaniesSuper puts the same rows back.
-    /// </summary>
-    /// <summary>
     /// Remembers the current user's CSP role rows and removes them for one sessions test.
     /// </summary>
     procedure BeginSessionTest()
@@ -54,6 +50,13 @@ codeunit 98408 "CSP Test Gate User ori"
         CspSnapshotted := true;
     end;
 
+    /// <summary>
+    /// Removes the current user's all-companies SUPER rows so CSP Gate ori refuses the call.
+    /// Story #14 treats that row as access. The caller must invoke RestoreAllCompaniesSuper,
+    /// through EndSessionTest, before the test returns. A dispatcher call made while the row
+    /// is gone must omit its commit when this user is the only NavUserPassword SUPER user:
+    /// committing that removal is refused, and the test runner checks the same rule at the end.
+    /// </summary>
     procedure ClearAllCompaniesSuper()
     var
         AccessControl: Record "Access Control";
