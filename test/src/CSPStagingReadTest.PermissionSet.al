@@ -9,7 +9,7 @@ using System.TestLibraries.Utilities;
 /// <summary>
 /// Test helpers for running with only the read role: execute on the test codeunit and libraries, no write on CSP tables.
 /// D365 READ supplies execute on Base Application objects (read-only data): Base Application event subscribers,
-/// such as the Change Log subscriber in codeunit 36951 on BC 28.5, run on every insert during the read-role tests.
+/// such as the Change Log subscriber in codeunit 36951 on BC 28.5, run on every insert during the read-role test in 98409.
 /// </summary>
 permissionset 98410 "CSP Read Test ori"
 {

@@ -11,14 +11,12 @@ using System.TestLibraries.Utilities;
 /// <summary>
 /// Supplies platform reads and execute on the test codeunits and libraries for the restricted tests.
 /// Product execute and administrator permissions must come from the real product roles.
-/// D365 READ supplies execute on Base Application objects (read-only data): Base Application event subscribers,
-/// such as the Change Log subscriber in codeunit 36951 on BC 28.5, run on every insert during the restricted tests.
 /// </summary>
 permissionset 98401 "CSP Setup Test ori"
 {
     Assignable = true;
     Caption = 'Setup test platform', Locked = true;
-    IncludedPermissionSets = "Guided Experience - View", "D365 READ";
+    IncludedPermissionSets = "Guided Experience - View";
     Permissions =
         tabledata "NAV App Setting" = r,
         tabledata "Setup ori" = R,

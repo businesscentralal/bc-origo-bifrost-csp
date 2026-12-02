@@ -349,6 +349,9 @@ codeunit 98409 "CSP Staging Tst ori"
         PermissionsMock.Set('SUPER');
         LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
         LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        // Base Application event subscribers (the Change Log subscriber in codeunit 36951 on BC 28.5) run on every
+        // request insert and need execute on Base Application objects; D365 READ adds that with read-only data.
+        LowerPermissions.AddPermissionSet('D365 READ');
         // Tests in this codeunit share one transaction, and asserterror rolls back to the start of the test:
         // count target rows relative to the rows present when the test starts.
         TargetBaseline := Target.Count();
