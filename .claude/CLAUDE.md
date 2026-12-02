@@ -22,6 +22,23 @@ Tests: 98400-98499
 | Permission set extension | 73741104 | CSP Full Role ori |
 | Permission set extension | 73741105 | CSP Read Role ori |
 | Enum extension | 73741106 | CSP Message Type ori |
+| Enum | 73741107 | CSP Change Type ori |
+| Enum | 73741108 | CSP Request Status ori |
+| Table | 73741109 | CSP Change Request ori |
+| Table | 73741110 | CSP Change Audit ori |
+| Table | 73741111 | CSP Change Line ori (temporary) |
+| Codeunit | 73741112 | CSP Change Request Mgt ori |
+| Codeunit | 73741113 | CSP AccessControl Applier ori |
+| Page | 73741114 | CSP Change Confirm ori |
+| Page | 73741115 | CSP Change Lines ori |
+| Enum | 73741116 | CSP Audit Event ori |
+| Codeunit | 73741117 | CSP Change Confirm Runner ori |
+| Interface | - | CSP Change Applier ori |
+| Test codeunit | 98403 | CSP Test State Tst ori |
+| Test codeunit | 98404 | CSP Test Applier Tst ori |
+| Test enum extension | 98402 | CSP Test Change Type Tst ori |
+| Test codeunit | 98405 | CSP Change Request Tst ori |
+| Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
 

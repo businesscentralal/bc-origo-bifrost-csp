@@ -3,6 +3,528 @@
   <file datatype="xml" source-language="en-US" target-language="is-IS" original="Bifrost CSP">
     <body>
       <group id="body">
+        <trans-unit id="Table 1948882305 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Change Audit</source>
+          <target>CSP breytingarskrá</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarskrá</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 2652908163 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Event</source>
+          <target>Atburður</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Atburður</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Audit Event - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 2642869315 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Detail</source>
+          <target>Nánar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nánar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Detail - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 3032596473 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Logged At</source>
+          <target>Skráð þann</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráð þann</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Logged At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 2928927360 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Request Id</source>
+          <target>Auðkenni beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Request Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 3776794752 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User Id</source>
+          <target>Notandi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field User Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Change Line</source>
+          <target>CSP breytingarlína</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarlína</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3768250944 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the value after the change.</source>
+          <target>Tilgreinir gildið eftir breytingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gildið eftir breytingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field After - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3768250944 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>After</source>
+          <target>Eftir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eftir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field After - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 1255758483 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the value before the change.</source>
+          <target>Tilgreinir gildið fyrir breytingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gildið fyrir breytingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Before - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 1255758483 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Before</source>
+          <target>Áður</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Áður</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Before - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3461834954 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what is changed.</source>
+          <target>Tilgreinir hverju er breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hverju er breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Description - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3461834954 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <target>Lýsing</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lýsing</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Description - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3320823955 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line No.</source>
+          <target>Línunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Línunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Line No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3955473374 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies that this line needs extra attention, for example a SUPER or SECURITY grant.</source>
+          <target>Tilgreinir að þessi lína krefjist sérstakrar athygli, til dæmis SUPER eða SECURITY heimild.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir að þessi lína krefjist sérstakrar athygli, til dæmis SUPER eða SECURITY heimild.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Warning - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2736666032 - Field 3955473374 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning</source>
+          <target>Viðvörun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðvörun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Line ori - Field Warning - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Change Request</source>
+          <target>CSP breytingarbeiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarbeiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3682785842 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the decision was made.</source>
+          <target>Tilgreinir hvenær ákvörðunin var tekin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær ákvörðunin var tekin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Confirmed At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3682785842 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirmed At</source>
+          <target>Staðfest þann</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðfest þann</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Confirmed At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 437009332 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies who made the decision.</source>
+          <target>Tilgreinir hver tók ákvörðunina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hver tók ákvörðunina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Confirmed By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 437009332 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirmed By</source>
+          <target>Staðfest af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðfest af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Confirmed By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 904549807 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the request can no longer be confirmed.</source>
+          <target>Tilgreinir hvenær ekki er lengur hægt að staðfesta beiðnina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær ekki er lengur hægt að staðfesta beiðnina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Expires At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 904549807 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expires At</source>
+          <target>Rennur út</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rennur út</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Expires At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 221125148 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fingerprint</source>
+          <target>Fingrafar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fingrafar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Fingerprint - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 415504711 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the identifier of the change request.</source>
+          <target>Tilgreinir auðkenni breytingarbeiðninnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir auðkenni breytingarbeiðninnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Id - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 415504711 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id</source>
+          <target>Auðkenni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 4208776898 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Payload</source>
+          <target>Gögn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gögn</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Payload - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 280799871 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the change was prepared.</source>
+          <target>Tilgreinir hvenær breytingin var undirbúin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær breytingin var undirbúin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Requested At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 280799871 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Requested At</source>
+          <target>Beðið um þann</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beðið um þann</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Requested At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 79791429 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies who prepared the change.</source>
+          <target>Tilgreinir hver undirbjó breytinguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hver undirbjó breytinguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Requested By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 79791429 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Requested By</source>
+          <target>Beðið um af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beðið um af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Requested By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3490851775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies that the person who prepared the change cannot confirm it (four eyes). Off by default.</source>
+          <target>Tilgreinir að sá sem undirbjó breytinguna geti ekki staðfest hana (fjögur augu). Slökkt sjálfgefið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir að sá sem undirbjó breytinguna geti ekki staðfest hana (fjögur augu). Slökkt sjálfgefið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Require Different Confirmer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3490851775 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Require Different Confirmer</source>
+          <target>Krefjast annars staðfestanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Krefjast annars staðfestanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Require Different Confirmer - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 991505128 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the outcome or the reason a confirmation was refused.</source>
+          <target>Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Result Text - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 991505128 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Result</source>
+          <target>Niðurstaða</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstaða</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Result Text - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies where the request is in its life cycle.</source>
+          <target>Tilgreinir stöðu beiðninnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir stöðu beiðninnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 513339096 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status</source>
+          <target>Staða</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Status - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the change is applied to.</source>
+          <target>Tilgreinir hverju breytingin er beitt á.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hverju breytingin er beitt á.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Target Summary - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 903080439 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target</source>
+          <target>Viðfang</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfang</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Target Summary - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 1878130204 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the kind of change.</source>
+          <target>Tilgreinir tegund breytingarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir tegund breytingarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Type - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 1878130204 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Type</source>
+          <target>Tegund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tegund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 3525439093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user already has this permission set.</source>
+          <target>Notandinn er þegar með þetta heimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er þegar með þetta heimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType AlreadyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 18180718" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assigned</source>
+          <target>Úthlutað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType AssignedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The action must be Add or Remove.</source>
+          <target>Aðgerðin verður að vera Add eða Remove.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add eða Remove.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType BadActionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set %1 for user %2</source>
+          <target>Heimildasett %1 fyrir notandann %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Heimildasett %1 fyrir notandann %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 29097818" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The last enabled SUPER user cannot lose SUPER.</source>
+          <target>Síðasti virki SUPER notandinn getur ekki misst SUPER.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Síðasti virki SUPER notandinn getur ekki misst SUPER.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType LastSuperErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain %1.</source>
+          <target>Gögnin verða að innihalda %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the property name, is-IS=Gögnin verða að innihalda %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to change user permission sets.</source>
+          <target>Þú þarft heimild til að breyta heimildasettum notenda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta heimildasettum notenda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 299185268" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user does not have this permission set.</source>
+          <target>Notandinn er ekki með þetta heimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki með þetta heimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NotAssignedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2249649033" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Not assigned</source>
+          <target>Ekki úthlutað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki úthlutað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NotAssignedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 207498239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user does not exist.</source>
+          <target>Notandinn er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NoUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 3628299709" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User</source>
+          <target>Notandi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType UserLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2300139140" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: this grants full control (%1).</source>
+          <target>VIÐVÖRUN: þetta veitir full yfirráð (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType WarningLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 3754034863" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The change was applied.</source>
+          <target>Breytingin var framkvæmd.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytingin var framkvæmd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType AppliedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 650720518" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The state changed after the request was prepared. Prepare a new request.</source>
+          <target>Ástandið breyttist eftir að beiðnin var undirbúin. Undirbúðu nýja beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ástandið breyttist eftir að beiðnin var undirbúin. Undirbúðu nýja beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType ChangedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 4209710841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You may not confirm this change: %1</source>
+          <target>Þú mátt ekki staðfesta þessa breytingu: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the reason, is-IS=Þú mátt ekki staðfesta þessa breytingu: %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType DeniedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 340344825" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request expired at %1.</source>
+          <target>Beiðnin rann út %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the expiry time, is-IS=Beiðnin rann út %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType ExpiredTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 4287165928" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A different person than the one who prepared the request must confirm it.</source>
+          <target>Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType FourEyesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 3886226461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The change request does not exist.</source>
+          <target>Breytingarbeiðnin er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytingarbeiðnin er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType NotFoundTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 3069169126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request is %1 and cannot be confirmed again.</source>
+          <target>Beiðnin er %1 og ekki hægt að staðfesta hana aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að staðfesta hana aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType NotPendingTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 2188873306" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request was rejected.</source>
+          <target>Beiðninni var hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðninni var hafnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType RejectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirm a prepared change</source>
+          <target>Staðfesta undirbúna breytingu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesta undirbúna breytingu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Property AboutTitle</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Property 247559172" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the change before and after, then choose Apply or Reject. A change is only made when you choose Apply.</source>
+          <target>Skoðaðu breytinguna fyrir og eftir og veldu síðan Framkvæma eða Hafna. Breyting er aðeins gerð þegar þú velur Framkvæma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoðaðu breytinguna fyrir og eftir og veldu síðan Framkvæma eða Hafna. Breyting er aðeins gerð þegar þú velur Framkvæma.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Property AboutText</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Change Confirmation</source>
+          <target>CSP breytingarstaðfesting</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarstaðfesting</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>General</source>
+          <target>Almennt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Almennt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control General - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 3471137671 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Change</source>
+          <target>Breyting</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyting</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Lines - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 4190434391 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning</source>
+          <target>Viðvörun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðvörun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control WarningGroup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 3084754828 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies a warning about this change.</source>
+          <target>Tilgreinir viðvörun um þessa breytingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir viðvörun um þessa breytingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control WarningField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 3084754828 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning</source>
+          <target>Viðvörun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðvörun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control WarningField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 1068937304 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Applies the change as you. Refused when the request is no longer pending, has expired or the state has changed.</source>
+          <target>Framkvæmir breytinguna sem þú. Synjað ef beiðnin er ekki lengur í bið, er útrunnin eða ástandið hefur breyst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmir breytinguna sem þú. Synjað ef beiðnin er ekki lengur í bið, er útrunnin eða ástandið hefur breyst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Apply - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 1068937304 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Apply</source>
+          <target>Framkvæma</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæma</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Apply - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 113888489 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Rejects the change. Nothing is applied.</source>
+          <target>Hafnar breytingunni. Engu er beitt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hafnar breytingunni. Engu er beitt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Reject - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 113888489 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reject</source>
+          <target>Hafna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hafna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Reject - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2796344337 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Change</source>
+          <target>Breyting</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyting</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Lines ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Applied</source>
+          <target>Framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Applied - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 1249475212 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created</source>
+          <target>Stofnuð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnuð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Created - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 1481297009 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expired</source>
+          <target>Útrunnin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útrunnin</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Expired - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 3826689261 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Failed</source>
+          <target>Mistókst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mistókst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Failed - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 4146842754 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Refused</source>
+          <target>Synjað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Synjað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Refused - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 496445946 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Rejected</source>
+          <target>Hafnað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hafnað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Rejected - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1811821725 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Access control</source>
+          <target>Aðgangsstýring</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsstýring</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue AccessControl - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1786256907 - EnumValue 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Applied</source>
+          <target>Framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Request Status ori - EnumValue Applied - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1786256907 - EnumValue 1481297009 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expired</source>
+          <target>Útrunnin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útrunnin</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Request Status ori - EnumValue Expired - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1786256907 - EnumValue 3826689261 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Failed</source>
+          <target>Mistókst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mistókst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Request Status ori - EnumValue Failed - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1786256907 - EnumValue 3481143665 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Pending</source>
+          <target>Í bið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í bið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Request Status ori - EnumValue Pending - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1786256907 - EnumValue 496445946 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Rejected</source>
+          <target>Hafnað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hafnað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Request Status ori - EnumValue Rejected - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PermissionSet 1767616317 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost CSP</source>
           <target>Bifröst - CSP</target>
