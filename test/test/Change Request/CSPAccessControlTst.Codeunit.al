@@ -34,6 +34,31 @@ codeunit 98406 "CSP AccessControl Tst ori"
         AccessControl.SetRange("User Security ID", UserSid);
         AccessControl.SetRange("Role ID", 'D365 BASIC');
         Assert.IsFalse(AccessControl.IsEmpty(), 'The role must be assigned.');
+        AccessControl.FindFirst();
+        Assert.AreEqual(AccessControl.Scope::System, AccessControl.Scope, 'A missing scope is the Access Control System option.');
+    end;
+
+    /// <summary>A tenant scope is stored as the Access Control Tenant option.</summary>
+    [Test]
+    procedure Scenario_AC03_TenantScope_StoredAsTenant()
+    var
+        AccessControl: Record "Access Control";
+        RequestPayload: JsonObject;
+        ConfirmUrl: Text;
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        RequestPayload := Payload('Add', UserSid, 'D365 BASIC');
+        RequestPayload.Add('scope', 'Tenant');
+        RequestId := Mgt.Create("CSP Change Type ori"::AccessControl, RequestPayload, 'Test', ConfirmUrl);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", 'D365 BASIC');
+        AccessControl.FindFirst();
+        Assert.AreEqual(AccessControl.Scope::Tenant, AccessControl.Scope, 'Tenant scope must be the Access Control Tenant option.');
     end;
 
     /// <summary>Confirming a remove deletes the assignment.</summary>

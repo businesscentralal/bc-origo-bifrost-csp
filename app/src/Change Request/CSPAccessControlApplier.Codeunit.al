@@ -215,10 +215,12 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
     end;
 
     local procedure GetScope(Payload: JsonObject): Option System,Tenant
+    var
+        AccessControl: Record "Access Control";
     begin
         if LowerCase(GetText(Payload, 'scope', false)) = 'tenant' then
-            exit(1);
-        exit(0);
+            exit(AccessControl.Scope::Tenant);
+        exit(AccessControl.Scope::System);
     end;
 
     local procedure GetText(Payload: JsonObject; PropertyName: Text): Text

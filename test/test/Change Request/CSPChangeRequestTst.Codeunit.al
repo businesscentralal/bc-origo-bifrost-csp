@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
@@ -15,6 +16,7 @@ codeunit 98405 "CSP Change Request Tst ori"
         State: Codeunit "CSP Test State Tst ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        PermissionsMock: Codeunit "Permissions Mock";
 
     /// <summary>A pending request is applied once by its confirmer, in English.</summary>
     [Test]
@@ -144,6 +146,23 @@ codeunit 98405 "CSP Change Request Tst ori"
         Assert.ExpectedError('Test apply failed.');
     end;
 
+    /// <summary>
+    /// The CSP set grants the confirm runner that ConfirmAndRecord runs, and the Full role includes that set.
+    /// The Read role does not. A direct ConfirmAndRecord call is not used here: Codeunit.Run commits, and the test runner stops that transaction.
+    /// </summary>
+    [Test]
+    procedure Scenario_Roles_ReadCannotPrepareOrConfirm()
+    begin
+        PermissionsMock.Set('SUPER');
+        AssertExecute('BIFROST CSP ori', Codeunit::"CSP Change Confirm Runner ori", true);
+        AssertExecute('BIFROST CSPFull ori', Codeunit::"CSP Change Confirm Runner ori", true);
+        AssertExecute('BIFROST CSPRead ori', Codeunit::"CSP Change Confirm Runner ori", false);
+        AssertExecute('BIFROST CSPRead ori', Codeunit::"CSP Change Request Mgt ori", false);
+        AssertExecute('BIFROST CSPRead ori', Codeunit::"CSP AccessControl Applier ori", false);
+        AssertInsert('BIFROST CSPRead ori', false);
+        AssertInsert('BIFROST CSP ori', true);
+    end;
+
     /// <summary>The confirmation URL points at the page, and the lines describe the change.</summary>
     [Test]
     procedure Scenario_AC03_UrlAndDescribe()
@@ -165,6 +184,7 @@ codeunit 98405 "CSP Change Request Tst ori"
 
     local procedure Initialize()
     begin
+        PermissionsMock.Set('SUPER');
         LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
         LowerPermissions.AddPermissionSet('CSP Setup Test ori');
     end;
@@ -203,5 +223,27 @@ codeunit 98405 "CSP Change Request Tst ori"
     local procedure CreateJson() Result: JsonObject
     begin
         Result.Add('value', 1);
+    end;
+
+    local procedure AssertExecute(RoleId: Code[20]; ObjectId: Integer; Expected: Boolean)
+    var
+        ExpandedPermission: Record "Expanded Permission";
+    begin
+        ExpandedPermission.SetRange("Role ID", RoleId);
+        ExpandedPermission.SetRange("Object Type", ExpandedPermission."Object Type"::Codeunit);
+        ExpandedPermission.SetRange("Object ID", ObjectId);
+        ExpandedPermission.SetRange("Execute Permission", ExpandedPermission."Execute Permission"::Yes);
+        Assert.AreEqual(Expected, not ExpandedPermission.IsEmpty(), RoleId + ' execute ' + Format(ObjectId));
+    end;
+
+    local procedure AssertInsert(RoleId: Code[20]; Expected: Boolean)
+    var
+        ExpandedPermission: Record "Expanded Permission";
+    begin
+        ExpandedPermission.SetRange("Role ID", RoleId);
+        ExpandedPermission.SetRange("Object Type", ExpandedPermission."Object Type"::"Table Data");
+        ExpandedPermission.SetRange("Object ID", Database::"CSP Change Request ori");
+        ExpandedPermission.SetRange("Insert Permission", ExpandedPermission."Insert Permission"::Yes);
+        Assert.AreEqual(Expected, not ExpandedPermission.IsEmpty(), RoleId + ' insert change request');
     end;
 }

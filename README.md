@@ -13,5 +13,7 @@ Foundation, and are not added to general data or to posting and statements.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
 `BIFROST CSPFull ori` or `BIFROST CSPRead ori` alongside the appropriate Foundation role; the Foundation Full and
-Read roles include the matching CSP set. Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
+Read roles include the matching CSP set. `BIFROST CSPRead ori` can read change requests only. Prepare and confirm,
+including the confirmation page, are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
+Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
 recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
