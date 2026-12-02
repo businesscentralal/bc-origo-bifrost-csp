@@ -32,11 +32,13 @@ Tests: 98400-98499
 | Page | 73741115 | CSP Change Lines ori |
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
+| Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
+| Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
 | Codeunit | 73741135 | CSP User Helper ori |
 | Codeunit | 73741136 | CSP User State Applier ori |
 | Codeunit | 73741137 | CSP User Settings Applier ori |
-| Codeunit | 73741139 | CSP User Copy Applier ori |
+| Codeunit | 73741143 | CSP User Copy Applier ori |
 | Table | 73741140 | CSP Change Step ori |
 | Codeunit | 73741141 | CSP User Bulk Applier ori |
 | Codeunit | 73741142 | CSP Msg Users Prepare ori |

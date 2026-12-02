@@ -10,7 +10,7 @@ using System.Security.Encryption;
 /// The fingerprint is the sorted missing assignments (role, company, scope, app) and the setting values
 /// that would be copied, so a swap that keeps the same counts is still stale.
 /// </summary>
-codeunit 73741139 "CSP User Copy Applier ori" implements "CSP Change Applier ori"
+codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori"
 {
     Access = Public;
 
