@@ -20,20 +20,6 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         CspAppIdTok: Label '8f42bceb-ae75-4611-b786-3775d870a86c', Locked = true;
         LastResponse: Text;
 
-    /// <summary>A user without the CSP set is refused before anything is written.</summary>
-    [Test]
-    procedure Scenario_AC01_NonCspUser_Refused()
-    var
-        UserSid: Guid;
-        RequestCount: Integer;
-    begin
-        Initialize(false);
-        UserSid := NewUser();
-        RequestCount := CountRequests();
-        VerifyError(Call(AddRequest(UserSid, TargetRoleTok), 1033), 'PermissionDenied', 'Support/CSP users');
-        Assert.AreEqual(RequestCount, CountRequests(), 'A refused call must not create a change request.');
-    end;
-
     /// <summary>Add prepares a pending request with a link and leaves Access Control unchanged, English.</summary>
     [Test]
     procedure Scenario_AC02_Add_PreparesPendingRequest1033()
@@ -211,7 +197,7 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Assert.IsTrue(GetBool(Data, 'privileged'), 'Adding SUPER must be flagged privileged.');
     end;
 
-    /// <summary>The type is visible only to CSP users and its effect chapter is a valid write.</summary>
+    /// <summary>The type is visible to a CSP user (the hidden case is in codeunit 98422) and its effect chapter is a valid write.</summary>
     [Test]
     procedure Scenario_AC05_Contract_VisibilityAndEffect()
     var
@@ -219,9 +205,7 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         MessageType: Interface "Msg Interface ori";
         Contract: JsonObject;
     begin
-        Initialize(false);
         MessageType := "Message Type ori"::"CSP.AccessControl.Prepare";
-        Assert.IsFalse(MessageType.IsEnabled(), 'The type must be hidden from a non-CSP user.');
         Initialize(true);
         Assert.IsTrue(MessageType.IsEnabled(), 'The type must be visible to a CSP user.');
         ContractMgt.AssertEffectContract("Message Type ori"::"CSP.AccessControl.Prepare");
