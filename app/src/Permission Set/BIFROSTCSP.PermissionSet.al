@@ -2,7 +2,8 @@ namespace Origo.Bifrost.CSP;
 
 /// <summary>
 /// Grants prepare and confirm for CSP change requests, including the confirmation page and its runner.
-/// The Read role does not include this set. Message types add their own execute permissions here as they are built.
+/// Holding this set (or BIFROST CSPFull ori) makes a user a Support/CSP user for the CSP Gate ori.
+/// BIFROST CSPRead ori does not include this set. It is not included in the Foundation Read or Full roles.
 /// </summary>
 permissionset 73741101 "BIFROST CSP ori"
 {

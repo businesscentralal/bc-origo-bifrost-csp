@@ -19,9 +19,8 @@ Tests: 98400-98499
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
 | Permission set | 73741103 | BIFROST CSPRead ori |
-| Permission set extension | 73741104 | CSP Full Role ori |
-| Permission set extension | 73741105 | CSP Read Role ori |
 | Enum extension | 73741106 | CSP Message Type ori |
+| Codeunit | 73741107 | CSP Gate ori |
 | Enum | 73741107 | CSP Change Type ori |
 | Enum | 73741108 | CSP Request Status ori |
 | Table | 73741109 | CSP Change Request ori |
@@ -34,13 +33,16 @@ Tests: 98400-98499
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Interface | - | CSP Change Applier ori |
-| Test codeunit | 98403 | CSP Test State Tst ori |
-| Test codeunit | 98404 | CSP Test Applier Tst ori |
-| Test enum extension | 98402 | CSP Test Change Type Tst ori |
-| Test codeunit | 98405 | CSP Change Request Tst ori |
-| Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
+| Test codeunit | 98402 | CSP Gate Tst ori |
+| Test enum extension | 98402 | CSP Test Change Type Tst ori |
+| Test enum extension | 98403 | CSP Test Message Type ori |
+| Test codeunit | 98403 | CSP Test State Tst ori |
+| Test codeunit | 98404 | CSP Test Probe Impl ori |
+| Test codeunit | 98405 | CSP Change Request Tst ori |
+| Test codeunit | 98406 | CSP AccessControl Tst ori |
+| Test codeunit | 98407 | CSP Test Applier Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

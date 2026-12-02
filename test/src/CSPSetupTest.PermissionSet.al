@@ -24,10 +24,12 @@ permissionset 98401 "CSP Setup Test ori"
         tabledata "CSP Change Request ori" = RIMD,
         tabledata "CSP Change Audit ori" = RIMD,
         codeunit "CSP Scaffold Tst ori" = X,
+        codeunit "CSP Gate Tst ori" = X,
         codeunit "CSP Change Request Tst ori" = X,
         codeunit "CSP AccessControl Tst ori" = X,
         codeunit "CSP Test State Tst ori" = X,
         codeunit "CSP Test Applier Tst ori" = X,
+        tabledata "Access Control" = RIMD,
         codeunit "Library Assert" = X,
         codeunit "Library - Lower Permissions" = X,
         codeunit "Permissions Mock" = X;

@@ -135,12 +135,14 @@ codeunit 98406 "CSP AccessControl Tst ori"
     begin
         Initialize();
         OtherSid := NewUser();
+        EnableUser(OtherSid);
         AssignRole(OtherSid, 'SUPER');
         UserSid := NewUser();
         AssignRole(UserSid, 'SUPER');
         RequestId := Prepare('Remove', UserSid, 'SUPER');
         Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Assert.IsFalse(HasRole(UserSid, 'SUPER'), 'SUPER must be removed.');
+        DisableUser(OtherSid);
     end;
 
     /// <summary>A change of the user's permission sets after preparing refuses the confirmation.</summary>
@@ -237,12 +239,32 @@ codeunit 98406 "CSP AccessControl Tst ori"
     var
         User: Record User;
     begin
+        // Disabled so the insert does not take a full-user seat. The AL-Go test container allows 10 full users.
         User.Init();
         User."User Security ID" := CreateGuid();
         User."User Name" := CopyStr('CSPTST' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
-        User.State := User.State::Enabled;
-        User.Insert();
+        User.State := User.State::Disabled;
+        User.Insert(true);
         exit(User."User Security ID");
+    end;
+
+    local procedure EnableUser(UserSid: Guid)
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        User.Validate(State, User.State::Enabled);
+        User.Modify(true);
+    end;
+
+    local procedure DisableUser(UserSid: Guid)
+    var
+        User: Record User;
+    begin
+        if not User.Get(UserSid) then
+            exit;
+        User.Validate(State, User.State::Disabled);
+        User.Modify(true);
     end;
 
     local procedure AssignRole(UserSid: Guid; RoleId: Text)

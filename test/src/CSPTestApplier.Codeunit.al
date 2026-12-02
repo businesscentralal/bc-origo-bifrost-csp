@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP.Test;
 using Origo.Bifrost.CSP;
 
 /// <summary>A test change type that proves the applier interface. Its behaviour is set in the test state codeunit.</summary>
-codeunit 98404 "CSP Test Applier Tst ori" implements "CSP Change Applier ori"
+codeunit 98407 "CSP Test Applier Tst ori" implements "CSP Change Applier ori"
 {
     var
         State: Codeunit "CSP Test State Tst ori";

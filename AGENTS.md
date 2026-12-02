@@ -3,9 +3,10 @@
 - Namespace: `Origo.Bifrost.CSP` / `Origo.Bifrost.CSP.Test`
 - Follow OrigoSoftwareSolutions/bc-dev-standards and `.claude/CLAUDE.md`.
 - Permissions: `BIFROST CSP ori` prepares and confirms change requests, including codeunit `CSP Change Confirm Runner ori`.
-  `BIFROST CSPRead ori` is read-only and does not include that set. `BIFROST CSPFull ori` includes both. Foundation's
-  `BIFROST Read ori` / `BIFROST Full ori` include the matching CSP set. Do not grant or read Foundation's `Setup ori`
-  table directly.
+  Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user for `CSP Gate ori`.
+  `BIFROST CSPRead ori` is read-only and does not include `BIFROST CSP ori`. `BIFROST CSPFull ori` includes Read and
+  `BIFROST CSP ori`. These sets are not included in Foundation's `BIFROST Read ori` or `BIFROST Full ori`. Do not grant
+  or read Foundation's `Setup ori` table directly.
 - Product and test app Foundation floor is 28.0.20.0. CI probes and the AppSource gate approves the released Foundation
   28.0.20.865 (release `28.0.20`, build `865`, tag commit `9c6c0b0`); `application` floor 28.0.0.0. CodeCop, UICop and
   AppSourceCop run on app and test app with `failOn: warning`.
