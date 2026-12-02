@@ -1,0 +1,280 @@
+namespace Origo.Bifrost.CSP;
+
+using Origo.Bifrost;
+
+/// <summary>
+/// Message type CSP.Users.Prepare: prepares a user change (enable or disable, settings, copy from a
+/// template user, or a bulk of those) as a change request. Nothing is changed until a person confirms the request
+/// on the CSP Change Confirmation page.
+/// </summary>
+codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "Msg Contract ori"
+{
+    Access = Internal;
+
+    var
+        MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
+        BadTypeErr: Label 'The change type must be one of UserState, UserSettings, UserCopy or UserBulk.', Comment = 'is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.';
+        ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
+        NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
+
+    /// <summary>The type is only available to Support/CSP users.</summary>
+    /// <returns>True for a Support/CSP user.</returns>
+    procedure IsEnabled(): Boolean
+    var
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        exit(CspGate.IsEnabled());
+    end;
+
+    /// <summary>The type works on no table.</summary>
+    /// <returns>0.</returns>
+    procedure GetFilterTableNo(): Integer
+    begin
+    end;
+
+    /// <summary>Describes the type for Bifrost discovery.</summary>
+    /// <returns>The description.</returns>
+    procedure GetDescription(): Text[250]
+    begin
+        exit('Prepares a user change (enable/disable, settings, copy from template, bulk) as a change request to confirm in Business Central. Changes nothing itself.');
+    end;
+
+    /// <summary>The type stages a change.</summary>
+    /// <returns>Inbound.</returns>
+    procedure GetMessageDirection(): Enum "Msg Direction ori"
+    begin
+        exit("Msg Direction ori"::Inbound);
+    end;
+
+    /// <summary>Returns the request and response contract as markdown.</summary>
+    /// <param name="Argument">Receives the markdown help.</param>
+    procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
+    var
+        Help: TextBuilder;
+    begin
+        Help.AppendLine('# CSP.Users.Prepare');
+        Help.AppendLine();
+        Help.AppendLine('Prepares a user change as a change request. Nothing is changed by this call: a person with the needed access confirms the request on the CSP Change Confirmation page, opened from `confirmUrl`. The request expires after 60 minutes.');
+        Help.AppendLine();
+        Help.AppendLine('Request: `changeType` and `payload`.');
+        Help.AppendLine();
+        Help.AppendLine('| changeType | payload |');
+        Help.AppendLine('|---|---|');
+        Help.AppendLine('| UserState | `userSecurityId`, `state` (Enabled or Disabled), `acknowledgeSelf` (true, only to disable your own account). The last enabled SUPER user cannot be disabled. |');
+        Help.AppendLine('| UserSettings | `userSecurityId` and at least one of `fullName`, `contactEmail`, `languageId`, `localeId`, `timeZone`, `profileId`, `company`. |');
+        Help.AppendLine('| UserCopy | `userSecurityId` (target), `templateUserSecurityId`. Copies the permission sets and settings the target lacks; refused when nothing would be copied. |');
+        Help.AppendLine('| UserBulk | `steps`: 1 to 50 objects with `changeType` and `payload`. A step that is no longer valid at confirmation is skipped and recorded as failed; the others are applied. |');
+        Help.AppendLine();
+        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when someone other than the requester must confirm, which applies when SUPER or SECURITY would be granted).');
+        Argument.SetResponseMarkdown(Help.ToText());
+    end;
+
+    /// <summary>Prepares the change request.</summary>
+    /// <param name="Argument">The Bifrost request and response.</param>
+    procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        Request: Record "CSP Change Request ori";
+        CspGate: Codeunit "CSP Gate ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        Helper: Codeunit "CSP User Helper ori";
+        PayloadToken: JsonToken;
+        RequestJson: JsonObject;
+        ResponseJson: JsonObject;
+        ChangeType: Enum "CSP Change Type ori";
+        RequestId: Guid;
+        TypeName: Text;
+        ConfirmUrl: Text;
+        FourEyes: Boolean;
+    begin
+        Argument.AssertIsLicensed();
+        Argument.AssertVersion1();
+        if CspGate.RefuseIfNotCsp(Argument) then
+            exit;
+        RequestJson := Argument.GetRequestJson();
+        if not RequestJson.Get('payload', PayloadToken) or not PayloadToken.IsObject() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, MissingErr, '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        TypeName := Helper.GetText(RequestJson, 'changeType', false);
+        if (TypeName = '') or not Evaluate(ChangeType, TypeName) or not (ChangeType in [ChangeType::UserState, ChangeType::UserSettings, ChangeType::UserCopy, ChangeType::UserBulk]) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, BadTypeErr, '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        FourEyes := NeedsFourEyes(ChangeType, PayloadToken.AsObject());
+        if not TryValidate(ChangeType, PayloadToken.AsObject()) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), CopyStr(Format(ChangeType), 1, 250), FourEyes, ConfirmUrl);
+        Request.Get(RequestId);
+        ResponseJson.Add('requestId', Format(RequestId, 0, 4));
+        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('confirmUrl', ConfirmUrl);
+        ResponseJson.Add('expiresAt', Request."Expires At");
+        ResponseJson.Add('fourEyes', FourEyes);
+        Argument.SetResponseJson(ResponseJson);
+    end;
+
+    [TryFunction]
+    local procedure TryValidate(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject)
+    var
+        TempProbe: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+    begin
+        TempProbe.Id := CreateGuid();
+        TempProbe.Type := ChangeType;
+        TempProbe.SetPayload(Payload);
+        TempProbe.Insert();
+        Applier := ChangeType;
+        Applier.Validate(TempProbe);
+    end;
+
+    local procedure NeedsFourEyes(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject): Boolean
+    var
+        TempProbe: Record "CSP Change Request ori" temporary;
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        Helper: Codeunit "CSP User Helper ori";
+        Token: JsonToken;
+        StepToken: JsonToken;
+        Steps: JsonArray;
+        Index: Integer;
+    begin
+        case ChangeType of
+            ChangeType::UserCopy:
+                begin
+                    TempProbe.Id := CreateGuid();
+                    TempProbe.SetPayload(Payload);
+                    TempProbe.Insert();
+                    exit(TryGrantsPrivileged(CopyApplier, TempProbe));
+                end;
+            ChangeType::UserBulk:
+                if Payload.Get('steps', Token) and Token.IsArray() then begin
+                    Steps := Token.AsArray();
+                    for Index := 0 to Steps.Count() - 1 do begin
+                        Steps.Get(Index, StepToken);
+                        if StepToken.IsObject() then
+                            if StepToken.AsObject().Get('payload', Token) and Token.IsObject() then
+                                if Helper.GetText(StepToken.AsObject(), 'changeType', false) = Format(ChangeType::UserCopy) then begin
+                                    TempProbe.Reset();
+                                    TempProbe.DeleteAll();
+                                    TempProbe.Id := CreateGuid();
+                                    TempProbe.SetPayload(Token.AsObject());
+                                    TempProbe.Insert();
+                                    if TryGrantsPrivileged(CopyApplier, TempProbe) then
+                                        exit(true);
+                                end;
+                    end;
+                end;
+        end;
+    end;
+
+    local procedure TryGrantsPrivileged(CopyApplier: Codeunit "CSP User Copy Applier ori"; var TempProbe: Record "CSP Change Request ori" temporary): Boolean
+    begin
+        exit(CopyApplier.GrantsPrivileged(TempProbe));
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Envelope">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetEnvelope(var Envelope: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Target">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetTarget(var Target: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Declares the request parameters.</summary>
+    /// <param name="Parameters">Receives the parameters chapter.</param>
+    /// <returns>True.</returns>
+    procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Parameters.Add(ContractMgt.Parameter('changeType', 'string', true, 'UserState, UserSettings, UserCopy or UserBulk.'));
+        Parameters.Add(ContractMgt.Parameter('payload', 'object', true, 'The payload of the change type; see the notes for each type.'));
+        exit(true);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Response">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetResponse(var Response: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Errors">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetErrors(var Errors: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Effect">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetEffect(var Effect: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Metering">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetMetering(var Metering: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Related">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetRelated(var Related: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Workflow">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetWorkflow(var Workflow: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Examples">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetExamples(var Examples: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Returns a one-sentence overview.</summary>
+    /// <param name="Overview">Receives the overview.</param>
+    /// <returns>True.</returns>
+    procedure GetOverview(var Overview: Text): Boolean
+    begin
+        Overview := 'Prepares a user change as a change request. Nothing is changed until a person confirms it in Business Central.';
+        exit(true);
+    end;
+
+    /// <summary>Returns the help of the type as its notes chapter.</summary>
+    /// <param name="Notes">Receives the notes.</param>
+    /// <returns>True when the type has help.</returns>
+    procedure GetNotes(var Notes: Text): Boolean
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        this.GetMessageHelpAsMarkdownDocument(TempArgument);
+        Notes := TempArgument.GetResponseText();
+        exit(Notes <> '');
+    end;
+}

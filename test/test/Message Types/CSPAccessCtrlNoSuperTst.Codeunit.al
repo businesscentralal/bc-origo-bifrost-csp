@@ -17,12 +17,12 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
     Subtype = Test;
 
     var
+        TempSuper: Record "Access Control" temporary;
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
         TargetRoleTok: Label 'BIFROST CSPRead ori', Locked = true;
-        TempSuper: Record "Access Control" temporary;
         LastResponse: Text;
 
     /// <summary>A user without the CSP set and without all-company SUPER is refused before anything is written.</summary>
@@ -99,9 +99,9 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
     var
         Dispatcher: Codeunit "Dispatcher ori";
         ResponseTempBlob: Codeunit "Temp Blob";
-        ResponseInStream: InStream;
         RequestContent: BigText;
         ResponseContent: BigText;
+        ResponseInStream: InStream;
         ResponseContentType: Text[100];
         ResponseTime: Duration;
         TaskId: Guid;
