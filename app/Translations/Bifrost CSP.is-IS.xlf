@@ -471,6 +471,48 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType NotCspUserErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A valid user, company and object filter, as described in the message contract.</source>
+          <target>Gildur notandi, fyrirtæki og hlutasía eins og lýst er í skilaboðasamningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gildur notandi, fyrirtæki og hlutasía eins og lýst er í skilaboðasamningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - NamedType 2924870870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is invalid.</source>
+          <target>Gildi %1 er ógilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter; is-IS=Gildi %1 er ógilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - NamedType InvalidInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - NamedType 3235125436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specify a user name or user security ID.</source>
+          <target>Tilgreindu notandanafn eða öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - NamedType MissingUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named parameter and repeat the read. Use Help.Implementation.Get for CSP.UserPermissions.Get.</source>
+          <target>Leiðréttu tilgreinda færibreytu og endurtaktu lesturinn. Notaðu Help.Implementation.Get fyrir CSP.UserPermissions.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu lesturinn. Notaðu Help.Implementation.Get fyrir CSP.UserPermissions.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested user, company or object does not exist.</source>
+          <target>Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read a user's effective permissions in a company, with the permission sets and entitlements for a selected object.</source>
+          <target>Lesa virkar heimildir notanda í fyrirtæki, ásamt aðgangsmengjum og réttindum fyrir valinn hlut.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt aðgangsmengjum og réttindum fyrir valinn hlut.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetDescription - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1569380309 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions</source>
+          <target>virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Page 1153644764 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirm a prepared change</source>
           <target>Staðfesta undirbúna breytingu</target>
