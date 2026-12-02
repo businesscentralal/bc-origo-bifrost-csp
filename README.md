@@ -9,7 +9,7 @@ Bifrost CSP brings partner support and Microsoft Cloud Solution Provider (CSP) w
 together with the approvals that support and CSP requests need. Approvals live in this app, not in Bifröst
 Foundation, and are not added to general data or to posting and statements.
 
-**Status:** support/CSP access gate, staged change confirmation, and permission diagnostics.
+**Status:** support/CSP access gate, staged change confirmation, permission diagnostics and database-lock diagnostics.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
 `BIFROST CSPFull ori` or `BIFROST CSPRead ori` directly. The Foundation Full and Read roles do not include them.
@@ -42,3 +42,30 @@ continuation. List results omit sources. Object type codes are 0 TableData, 1 Ta
 The caller must pass `CSP Gate ori`. Microsoft also requires administrative permission to read
 another user's permissions. This type does not modify users, assignments, change requests or audits.
 Read the full contract with `Help.Implementation.Get`, subject `CSP.UserPermissions.Get`.
+## CSP.DatabaseLocks.Get
+
+```json
+{"type":"CSP.DatabaseLocks.Get","data":{"maxCount":100}}
+```
+
+Reads the public `Database Locks` virtual table immediately, under the calling user's permissions.
+It never changes business data, releases locks, ends sessions or stages a change request.
+Use `Help.Implementation.Get` with subject `CSP.DatabaseLocks.Get` for the full contract and examples.
+Descriptions, refusal messages and runtime help support English (1033) and Icelandic (1039).
+
+- `maxCount` is optional (default 100), and must be a JSON integer from 1 to 1000.
+- `locks` contains `transactionId`, `objectName`, `resourceType`, `requestMode`, `requestStatus`,
+  `userName`, `sqlSessionId`, `sessionId`, `alObjectId`, `alObjectName` and `waitDurationMs`.
+- `count` is the number of returned locks. `truncated` is true if more rows existed than the limit.
+  Every call is a fresh snapshot; there is no paging or historical comparison.
+- Transaction IDs are strings to preserve 64-bit precision. Lock mode/status names are language-neutral.
+- BC's public table has no per-lock wait duration: `waitDurationMs` is null and
+  `waitDurationAvailable` is false. Unavailable user/session fields may be blank or zero.
+- The shared CSP gate controls discovery and direct calls. Reading diagnostics also requires the
+  caller's platform permissions. `BIFROST CSP ori` grants execution, without elevating table access.
+- A refused gate/read permission returns `PermissionDenied`; invalid limits return `InvalidParameter`.
+  A platform that cannot expose the snapshot returns `PreconditionFailed` with recovery guidance.
+- SQL statements and locked record values are never returned. An empty snapshot is a valid success.
+
+The same public virtual-table route applies to SaaS and on-premises. Actual availability is enforced
+by the platform; this app does not substitute cumulative wait statistics for a live lock wait duration.
