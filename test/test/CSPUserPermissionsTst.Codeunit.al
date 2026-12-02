@@ -5,6 +5,7 @@ using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Exercises CSP.UserPermissions.Get through Dispatcher with isolated demo users and permission sets.</summary>
 codeunit 98430 "CSP User Permissions Tst ori"
@@ -468,19 +469,26 @@ codeunit 98430 "CSP User Permissions Tst ori"
     local procedure VerifyGate(LanguageId: Integer)
     var
         AccessControl: Record "Access Control";
+        SecurityAccessControl: Record "Access Control";
+        TempSuperAccessControl: Record "Access Control" temporary;
+        SecurityCreated: Boolean;
         MessageType: Interface "Msg Interface ori";
         Response: JsonObject;
         ErrorText: Text;
     begin
-        // Keep an enabled administrator while removing the caller's SUPER assignment.
-        // Business Central requires one when Dispatcher checks the caller's permissions.
-        TargetUser.State := TargetUser.State::Enabled;
-        TargetUser.Modify();
-        AccessControl.Init();
-        AccessControl."User Security ID" := TargetUser."User Security ID";
-        AccessControl."Role ID" := 'SUPER';
-        AccessControl.Scope := AccessControl.Scope::System;
-        AccessControl.Insert();
+        // SECURITY allows restoring the caller's assignments without passing the CSP gate.
+        SecurityAccessControl.SetRange("User Security ID", UserSecurityId());
+        SecurityAccessControl.SetRange("Role ID", 'SECURITY');
+        SecurityAccessControl.SetRange("Company Name", '');
+        SecurityAccessControl.SetRange(Scope, SecurityAccessControl.Scope::System);
+        SecurityCreated := SecurityAccessControl.IsEmpty();
+        if SecurityCreated then begin
+            SecurityAccessControl.Init();
+            SecurityAccessControl."User Security ID" := UserSecurityId();
+            SecurityAccessControl."Role ID" := 'SECURITY';
+            SecurityAccessControl.Scope := SecurityAccessControl.Scope::System;
+            SecurityAccessControl.Insert();
+        end;
         // A non-CSP caller must have neither CSP membership nor all-companies SUPER.
         // The test runner rolls back these assignment changes with the test codeunit.
         AccessControl.SetRange("User Security ID", UserSecurityId());
@@ -489,10 +497,15 @@ codeunit 98430 "CSP User Permissions Tst ori"
         AccessControl.SetRange("Role ID", 'SUPER');
         AccessControl.SetRange("Company Name", '');
         AccessControl.SetRange(Scope, AccessControl.Scope::System);
+        if AccessControl.FindSet() then
+            repeat
+                TempSuperAccessControl := AccessControl;
+                TempSuperAccessControl.Insert();
+            until AccessControl.Next() = 0;
         AccessControl.DeleteAll();
         MessageType := "Message Type ori"::"CSP.UserPermissions.Get";
         Assert.IsFalse(MessageType.IsEnabled(), 'Non-CSP user must not see the type.');
-        Response := Call(SingleObjectRequest(), '', LanguageId);
+        Response := Dispatch("Message Type ori"::"CSP.UserPermissions.Get", SingleObjectRequest(), '', LanguageId, true);
         AssertFailure(Response, 'PermissionDenied');
         ErrorText := TextValue(Response, 'error');
         if LanguageId = 1039 then
@@ -500,6 +513,14 @@ codeunit 98430 "CSP User Permissions Tst ori"
         else
             Assert.IsTrue(ErrorText.Contains('Support/CSP users'), LastResponse);
         Assert.IsTrue(TextValue(Response, 'nextStep').Contains('BIFROST CSP ori'), LastResponse);
+        // Restore before the test runner ends this test and validates tenant administrators.
+        if TempSuperAccessControl.FindSet() then
+            repeat
+                AccessControl := TempSuperAccessControl;
+                AccessControl.Insert();
+            until TempSuperAccessControl.Next() = 0;
+        if SecurityCreated then
+            SecurityAccessControl.Delete();
     end;
 
     local procedure VerifyContract(LanguageId: Integer)
@@ -620,11 +641,18 @@ codeunit 98430 "CSP User Permissions Tst ori"
         exit(Dispatch("Message Type ori"::"CSP.UserPermissions.Get", Request, Subject, LanguageId));
     end;
 
-    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer) Response: JsonObject
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer): JsonObject
+    begin
+        exit(Dispatch(MessageType, Request, Subject, LanguageId, false));
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer; GateRefusal: Boolean) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
         RequestContent: BigText;
         ResponseContent: BigText;
+        ResponseInStream: InStream;
         ResponseContentType: Text[100];
         ResponseTime: Duration;
         TaskId: Guid;
@@ -633,10 +661,17 @@ codeunit 98430 "CSP User Permissions Tst ori"
     begin
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        // Microsoft's native effective-permission helper otherwise uses the test runner's
-        // mocked SUPER rights for every target user. Exercise real platform calculation.
-        PermissionsMock.Stop();
-        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        if GateRefusal then begin
+            // Test the real assignment gate through Dispatcher without committing the
+            // temporary removal of the tenant's only administrator or recalculating it.
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+            ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+            ResponseContent.Read(ResponseInStream);
+        end else begin
+            // Native effective rights must use committed fixture users and real permissions.
+            PermissionsMock.Stop();
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        end;
         PermissionsMock.Start();
         PermissionsMock.Set('SUPER');
         Clear(LastResponse);
