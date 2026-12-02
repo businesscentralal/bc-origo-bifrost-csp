@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using System.Environment.Configuration;
+using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
@@ -18,6 +19,8 @@ permissionset 98401 "CSP Setup Test ori"
         tabledata "NAV App Setting" = r,
         tabledata "Setup ori" = R,
         codeunit "CSP Scaffold Tst ori" = X,
+        codeunit "CSP Gate Tst ori" = X,
+        tabledata "Access Control" = RIMD,
         codeunit "Library Assert" = X,
         codeunit "Library - Lower Permissions" = X,
         codeunit "Permissions Mock" = X;

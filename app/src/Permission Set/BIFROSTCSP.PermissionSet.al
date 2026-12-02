@@ -1,7 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 /// <summary>
-/// Grants Bifrost CSP scaffold execution. Message types add their own permissions here as they are built.
+/// Grants Bifrost CSP scaffold execution. Holding this set (or BIFROST CSPFull ori) makes a user a Support/CSP user for the CSP Gate ori. It is not included in the Foundation Read or Full roles.
 /// </summary>
 permissionset 73741101 "BIFROST CSP ori"
 {
