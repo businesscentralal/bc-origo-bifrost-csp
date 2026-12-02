@@ -1,11 +1,14 @@
 namespace Origo.Bifrost.CSP;
 
 using System.Security.AccessControl;
+using System.Security.Encryption;
 
 /// <summary>
 /// Copies permission set assignments and user settings from a template user to a target user, as
 /// Business Central's Copy User does. Payload: <c>userSecurityId</c> (the target) and <c>templateUserSecurityId</c>.
 /// Only what the target does not have yet is copied; a request that would copy nothing is refused.
+/// The fingerprint is the sorted missing assignments (role, company, scope, app) and the setting values
+/// that would be copied, so a swap that keeps the same counts is still stale.
 /// </summary>
 codeunit 73741139 "CSP User Copy Applier ori" implements "CSP Change Applier ori"
 {
@@ -23,7 +26,8 @@ codeunit 73741139 "CSP User Copy Applier ori" implements "CSP Change Applier ori
         NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
-        FingerprintTok: Label 'Perms=%1;Settings=%2;', Locked = true;
+        PermissionTokenTok: Label 'P|%1|%2|%3|%4', Locked = true;
+        SettingTokenTok: Label 'S|%1|%2', Locked = true;
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")
@@ -51,11 +55,23 @@ codeunit 73741139 "CSP User Copy Applier ori" implements "CSP Change Applier ori
     /// <inheritdoc />
     procedure Fingerprint(var Request: Record "CSP Change Request ori"): Text
     var
+        CryptographyManagement: Codeunit "Cryptography Management";
+        Tokens: List of [Text];
         Target: Guid;
         Template: Guid;
+        PropertyName: Text;
+        Canonical: Text;
     begin
         GetUsers(Request, Target, Template);
-        exit(StrSubstNo(FingerprintTok, CountMissingPermissions(Target, Template), CountSettingChanges(Target, Template)));
+        AppendMissingPermissionTokens(Target, Template, Tokens);
+        foreach PropertyName in CopiedSettings() do
+            if ChangesSetting(Target, Template, PropertyName) then
+                Tokens.Add(StrSubstNo(SettingTokenTok, PropertyName, SettingsApplier.GetCurrent(Template, PropertyName)));
+        Canonical := JoinSorted(Tokens);
+        // Text[250] is the stored fingerprint. Hash a longer list so a change past the cut is still stale.
+        if StrLen(Canonical) <= MaxStrLen(Request.Fingerprint) then
+            exit(Canonical);
+        exit(CopyStr('H:' + CryptographyManagement.GenerateHash(Canonical, 2), 1, MaxStrLen(Request.Fingerprint)));
     end;
 
     /// <inheritdoc />
@@ -181,6 +197,40 @@ codeunit 73741139 "CSP User Copy Applier ori" implements "CSP Change Applier ori
             if ChangesSetting(Target, Template, PropertyName) then
                 Count += 1;
         exit(Count);
+    end;
+
+    local procedure AppendMissingPermissionTokens(Target: Guid; Template: Guid; var Tokens: List of [Text])
+    var
+        Source: Record "Access Control";
+    begin
+        Source.SetRange("User Security ID", Template);
+        if Source.FindSet() then
+            repeat
+                if not HasAssignment(Target, Source) then
+                    Tokens.Add(StrSubstNo(PermissionTokenTok, Source."Role ID", Source."Company Name", Format(Source.Scope), Format(Source."App ID", 0, 4)));
+            until Source.Next() = 0;
+    end;
+
+    local procedure JoinSorted(Tokens: List of [Text]) Result: Text
+    var
+        Sorted: List of [Text];
+        Token: Text;
+        Index: Integer;
+        Placed: Boolean;
+    begin
+        foreach Token in Tokens do begin
+            Placed := false;
+            for Index := 1 to Sorted.Count() do
+                if not Placed then
+                    if Token < Sorted.Get(Index) then begin
+                        Sorted.Insert(Index, Token);
+                        Placed := true;
+                    end;
+            if not Placed then
+                Sorted.Add(Token);
+        end;
+        foreach Token in Sorted do
+            Result += Token + ';';
     end;
 
     local procedure ChangesSetting(Target: Guid; Template: Guid; PropertyName: Text): Boolean

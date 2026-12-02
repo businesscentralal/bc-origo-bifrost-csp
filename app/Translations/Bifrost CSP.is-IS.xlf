@@ -519,12 +519,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekkert skrefanna er framkvæmanlegt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType NoneValidErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1215513874 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You need permission to change users and permission sets.</source>
-          <target>Þú þarft heimild til að breyta notendum og heimildasettum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta notendum og heimildasettum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType NoPermissionErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 493077839" size-unit="char" translate="yes" xml:space="preserve">
           <source>The payload must contain a steps array with 1 to %1 steps.</source>
           <target>Gögnin verða að innihalda steps lista með 1 til %1 skrefum.</target>

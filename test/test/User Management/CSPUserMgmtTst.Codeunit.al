@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Environment.Configuration;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -298,6 +299,70 @@ codeunit 98430 "CSP User Mgmt Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
     end;
 
+    /// <summary>Swapping a template permission set for SUPER changes the fingerprint, so the requester cannot confirm a privileged grant that four eyes did not cover.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_SwappedSuper_StaleFingerprint()
+    var
+        Request: Record "CSP Change Request ori";
+        AccessControl: Record "Access Control";
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        AssignRole(Template, 'D365 READ');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Assert.IsFalse(Request."Require Different Confirmer", 'A copy without SUPER does not require four eyes.');
+        Assert.IsTrue(Request.Fingerprint.Contains('D365 READ'), 'The fingerprint must list the missing permission set.');
+        Assert.IsTrue(Request.Fingerprint.Contains('D365 BASIC'), 'The fingerprint must list every missing permission set.');
+        AccessControl.SetRange("User Security ID", Template);
+        AccessControl.SetRange("Role ID", 'D365 READ');
+        AccessControl.DeleteAll(false);
+        AssignRole(Template, 'SUPER');
+        Assert.AreNotEqual(Request.Fingerprint, CopyApplier.Fingerprint(Request), 'A swap that keeps the same count must change the fingerprint.');
+        Assert.IsTrue(CopyApplier.Fingerprint(Request).Contains('SUPER'), 'The new fingerprint must list SUPER.');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'The requester must not confirm the swapped SUPER grant.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'A stale copy is failed. ' + ResultText);
+        Assert.IsFalse(HasRole(Target, 'SUPER'), 'SUPER must not be copied.');
+        Assert.IsFalse(HasRole(Target, 'D365 BASIC'), 'Nothing may be copied from a stale request.');
+    end;
+
+    /// <summary>Changing a template setting value after prepare makes the copy request stale.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_ChangedSetting_StaleFingerprint()
+    var
+        Request: Record "CSP Change Request ori";
+        UserPersonalization: Record "User Personalization";
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        SetLanguage(Template, 1033);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Assert.IsTrue(Request.Fingerprint.Contains('languageId'), 'The fingerprint must name the setting that would be copied.');
+        Assert.IsTrue(Request.Fingerprint.Contains('1033'), 'The fingerprint must contain the setting value.');
+        SetLanguage(Template, 1039);
+        Assert.AreNotEqual(Request.Fingerprint, CopyApplier.Fingerprint(Request), 'A changed setting value must change the fingerprint.');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A copy with a changed setting must be refused.');
+        Assert.IsFalse(UserPersonalization.Get(Target), 'The target settings must stay unchanged.');
+    end;
+
     /// <summary>A copy confirmer without permission is refused.</summary>
     [Test]
     procedure Scenario_AC03_Copy_ConfirmerWithoutPermission_Refused()
@@ -387,6 +452,30 @@ codeunit 98430 "CSP User Mgmt Tst ori"
         Payload.Add('steps', Steps);
         asserterror Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
         Assert.ExpectedError('cannot be used in a bulk request');
+    end;
+
+    /// <summary>A bulk of user settings is refused when the confirmer cannot change users, even if permission sets can be changed.</summary>
+    [Test]
+    procedure Scenario_AC04_Bulk_ConfirmerWithoutUserPermission_Refused()
+    var
+        Payload: JsonObject;
+        Steps: JsonArray;
+        UserSid: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(UserSid, 'Blocked Name')));
+        Payload.Add('steps', Steps);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A bulk confirmer without user permission must be refused.');
+        Assert.IsTrue(ResultText.Contains('permission to change users'), 'The refusal must be the step permission check. ' + ResultText);
+        PermissionsMock.Set('SUPER');
+        Assert.AreEqual('', GetFullName(UserSid), 'Nothing may be applied.');
     end;
 
     /// <summary>Through the Dispatcher in English: a CSP user prepares a user change and gets a link.</summary>
@@ -575,6 +664,16 @@ codeunit 98430 "CSP User Mgmt Tst ori"
     begin
         User.Get(UserSid);
         exit(User.State = User.State::Enabled);
+    end;
+
+    local procedure SetLanguage(UserSid: Guid; LanguageId: Integer)
+    var
+        TempUserSettings: Record "User Settings" temporary;
+        UserSettings: Codeunit "User Settings";
+    begin
+        UserSettings.GetUserSettings(UserSid, TempUserSettings);
+        TempUserSettings."Language ID" := LanguageId;
+        UserSettings.UpdateUserSettings(TempUserSettings);
     end;
 
     local procedure SetFullName(UserSid: Guid; FullName: Text)

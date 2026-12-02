@@ -1,6 +1,5 @@
 namespace Origo.Bifrost.CSP;
 
-using System.Security.AccessControl;
 using System.Security.Encryption;
 
 /// <summary>
@@ -18,7 +17,6 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         BadStepErr: Label 'Step %1 is not valid: %2', Comment = '%1 = step number, %2 = reason, is-IS=Skref %1 er ekki gilt: %2';
         BadTypeErr: Label 'The change type %1 cannot be used in a bulk request.', Comment = '%1 = the change type, is-IS=Ekki er hægt að nota breytingartegundina %1 í magnbeiðni.';
         NoneValidErr: Label 'None of the steps can be applied.', Comment = 'is-IS=Ekkert skrefanna er framkvæmanlegt.';
-        NoPermissionErr: Label 'You need permission to change users and permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta notendum og heimildasettum.';
         StepLbl: Label 'Step %1: %2', Comment = '%1 = step number, %2 = change type, is-IS=Skref %1: %2';
         WillApplyLbl: Label 'Will be applied', Comment = 'is-IS=Verður framkvæmt';
         WillSkipLbl: Label 'Will be skipped', Comment = 'is-IS=Verður sleppt';
@@ -47,10 +45,17 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
     /// <inheritdoc />
     procedure CheckConfirmer(var Request: Record "CSP Change Request ori")
     var
-        AccessControl: Record "Access Control";
+        TempStepRequest: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+        Steps: JsonArray;
+        Index: Integer;
     begin
-        if not (AccessControl.ReadPermission() and AccessControl.WritePermission()) then
-            Error(NoPermissionErr);
+        Steps := GetSteps(Request);
+        for Index := 1 to Steps.Count() do
+            if TryLoadStep(Steps, Index, TempStepRequest) then begin
+                Applier := TempStepRequest.Type;
+                Applier.CheckConfirmer(TempStepRequest);
+            end;
     end;
 
     /// <inheritdoc />

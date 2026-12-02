@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
+- User copy fingerprint lists the missing permission sets (role, company, scope, app) and the setting values that would be copied. Swapping one set for SUPER after prepare makes the request stale, so the requester cannot confirm a privileged grant that four eyes did not cover. A bulk confirmation checks each step with that step's own permission check.
 - Apply on the CSP Change Confirmation page runs under BIFROST CSP ori: that set now grants codeunit 73741117 CSP Change Confirm Runner. BIFROST CSPRead ori does not include BIFROST CSP ori, so it can read change requests but cannot prepare or confirm them. BIFROST CSPFull ori includes both. An Access Control scope is stored as the Access Control Scope option (System or Tenant). Access-control tests create disabled users and roll each test back, so they stay inside the AL-Go container license of 10 full users.
 
 ### Added
