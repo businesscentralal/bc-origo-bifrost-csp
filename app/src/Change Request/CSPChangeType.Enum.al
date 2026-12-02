@@ -14,4 +14,10 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Caption = 'Access control', Comment = 'is-IS=Aðgangsstýring';
         Implementation = "CSP Change Applier ori" = "CSP AccessControl Applier ori";
     }
+    /// <summary>Several steps applied together as one request (for example offboarding). The steps are in the payload.</summary>
+    value(1; Bundle)
+    {
+        Caption = 'Bundle', Comment = 'is-IS=Samsett beiðni';
+        Implementation = "CSP Change Applier ori" = "CSP Bundle Applier ori";
+    }
 }

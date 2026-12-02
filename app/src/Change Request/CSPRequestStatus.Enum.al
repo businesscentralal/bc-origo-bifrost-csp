@@ -5,7 +5,7 @@ enum 73741108 "CSP Request Status ori"
 {
     Extensible = false;
 
-    /// <summary>Waiting for a person to confirm.</summary>
+    /// <summary>Staged and waiting for a person to confirm. Confirmable; Validate moves it to Validated.</summary>
     value(0; Pending)
     {
         Caption = 'Pending', Comment = 'is-IS=Í bið';
@@ -29,5 +29,15 @@ enum 73741108 "CSP Request Status ori"
     value(4; Failed)
     {
         Caption = 'Failed', Comment = 'is-IS=Mistókst';
+    }
+    /// <summary>The dry-run passed: the change is valid, the state is unchanged and the preview lines were shown. Still confirmable.</summary>
+    value(5; Validated)
+    {
+        Caption = 'Validated', Comment = 'is-IS=Sannreynd';
+    }
+    /// <summary>Withdrawn by the person who prepared it. Nothing was applied.</summary>
+    value(6; Cancelled)
+    {
+        Caption = 'Cancelled', Comment = 'is-IS=Afturkölluð';
     }
 }

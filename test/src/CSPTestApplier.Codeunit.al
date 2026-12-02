@@ -9,10 +9,13 @@ codeunit 98407 "CSP Test Applier Tst ori" implements "CSP Change Applier ori"
         State: Codeunit "CSP Test State Tst ori";
         DeniedErr: Label 'Test confirmer denied.', Locked = true;
         ApplyErr: Label 'Test apply failed.', Locked = true;
+        InvalidErr: Label 'Test payload invalid.', Locked = true;
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")
     begin
+        if GetFlag(Request, 'invalid') then
+            Error(InvalidErr);
     end;
 
     /// <inheritdoc />
@@ -36,9 +39,25 @@ codeunit 98407 "CSP Test Applier Tst ori" implements "CSP Change Applier ori"
 
     /// <inheritdoc />
     procedure Apply(var Request: Record "CSP Change Request ori")
+    var
+        Target: Record "CSP Test Target Tst ori";
+        Token: JsonToken;
     begin
-        if State.GetFailApply() then
+        if State.GetFailApply() or GetFlag(Request, 'fail') then
             Error(ApplyErr);
+        Target.Init();
+        if Request.GetPayload().Get('value', Token) then
+            Target.Value := Token.AsValue().AsInteger();
+        Target.Insert();
         State.CountApply();
+    end;
+
+    local procedure GetFlag(var Request: Record "CSP Change Request ori"; Name: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if Request.GetPayload().Get(Name, Token) then
+            exit(Token.AsValue().AsBoolean());
+        exit(false);
     end;
 }
