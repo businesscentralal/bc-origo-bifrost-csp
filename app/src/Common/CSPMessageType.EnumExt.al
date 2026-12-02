@@ -7,17 +7,28 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Reads the status of one prepared CSP change request.</summary>
+    value(73741118; "CSP.ChangeRequest.Get")
+    {
+        Caption = 'CSP.ChangeRequest.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Request Get Impl ori",
+                         "Msg Discovery ori" = "CSP Request Get Impl ori",
+                         "Msg Contract ori" = "CSP Request Get Impl ori";
+    }
+
     value(73741142; "CSP.Users.Prepare")
     {
         Caption = 'CSP.Users.Prepare', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Msg Users Prepare ori", "Msg Contract ori" = "CSP Msg Users Prepare ori";
     }
+
     /// <summary>Reads effective permissions and their sources without changing access.</summary>
     value(73741130; "CSP.UserPermissions.Get")
     {
         Caption = 'CSP.UserPermissions.Get', Locked = true;
         Implementation = "Msg Interface ori" = "CSP User Permissions Get ori", "Msg Discovery ori" = "CSP User Permissions Get ori", "Msg Contract ori" = "CSP User Permissions Get ori";
     }
+
     /// <summary>Reads a bounded snapshot of current database locks.</summary>
     value(73741139; "CSP.DatabaseLocks.Get")
     {
