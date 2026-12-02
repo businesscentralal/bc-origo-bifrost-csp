@@ -7,6 +7,11 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    value(73741142; "CSP.Users.Prepare")
+    {
+        Caption = 'CSP.Users.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Msg Users Prepare ori", "Msg Contract ori" = "CSP Msg Users Prepare ori";
+    }
     /// <summary>Reads effective permissions and their sources without changing access.</summary>
     value(73741130; "CSP.UserPermissions.Get")
     {
