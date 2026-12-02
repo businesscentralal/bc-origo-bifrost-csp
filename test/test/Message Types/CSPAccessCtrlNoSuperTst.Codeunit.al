@@ -3,6 +3,7 @@ namespace Origo.Bifrost.CSP.Test;
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
+using System.Utilities;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
@@ -21,6 +22,7 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
         TargetRoleTok: Label 'BIFROST CSPRead ori', Locked = true;
+        TempSuper: Record "Access Control" temporary;
         LastResponse: Text;
 
     /// <summary>A user without the CSP set and without all-company SUPER is refused before anything is written.</summary>
@@ -36,7 +38,7 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         DropSuper();
         VerifyError(Call(AddRequest(UserSid, TargetRoleTok), 1033), 'PermissionDenied', 'Support/CSP users');
         Assert.AreEqual(RequestCount, CountRequests(), 'A refused call must not create a change request.');
-        PermissionsMock.Set('SUPER');
+        RestoreSuper();
     end;
 
     /// <summary>The type is hidden from a caller without a CSP route.</summary>
@@ -49,7 +51,7 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         MessageType := "Message Type ori"::"CSP.AccessControl.Prepare";
         DropSuper();
         Assert.IsFalse(MessageType.IsEnabled(), 'The type must be hidden from a non-CSP user.');
-        PermissionsMock.Set('SUPER');
+        RestoreSuper();
     end;
 
     local procedure Initialize()
@@ -62,20 +64,42 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         AccessControl.DeleteAll();
     end;
 
-    /// <summary>Removes the caller's all-company SUPER without triggers: Business Central refuses to remove the last SUPER user.</summary>
+    /// <summary>Removes the caller's all-company SUPER without triggers (Business Central refuses to remove the last SUPER user) and remembers the rows.</summary>
     local procedure DropSuper()
     var
         AccessControl: Record "Access Control";
     begin
+        TempSuper.Reset();
+        TempSuper.DeleteAll();
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetRange("Role ID", 'SUPER');
         AccessControl.SetRange("Company Name", '');
+        if AccessControl.FindSet() then
+            repeat
+                TempSuper := AccessControl;
+                TempSuper.Insert();
+            until AccessControl.Next() = 0;
         AccessControl.DeleteAll(false);
+    end;
+
+    /// <summary>Puts the removed SUPER rows back before the test ends: the runner validates that a SUPER user exists.</summary>
+    local procedure RestoreSuper()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        if TempSuper.FindSet() then
+            repeat
+                AccessControl := TempSuper;
+                if AccessControl.Insert() then;
+            until TempSuper.Next() = 0;
+        TempSuper.DeleteAll();
     end;
 
     local procedure Call(RequestJson: JsonObject; LanguageId: Integer) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
+        ResponseInStream: InStream;
         RequestContent: BigText;
         ResponseContent: BigText;
         ResponseContentType: Text[100];
@@ -88,7 +112,9 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         RequestJson.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
         Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.AccessControl.Prepare", "Message Version ori"::"1.0", 'csp-accessctrl-prepare-test', '', '',
-            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+            RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+        ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+        ResponseContent.Read(ResponseInStream);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
         LastResponse := CopyStr(ResponseText, 1, 800);
