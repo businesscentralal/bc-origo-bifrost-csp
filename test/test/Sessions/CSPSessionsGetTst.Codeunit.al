@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Environment;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -11,7 +12,7 @@ using System.TestLibraries.Utilities;
 /// Time assumption: the snapshot is not based on WorkDate or Today.
 /// Cross-story risk: uses CSP Gate ori from #1. It does not write a change request.
 /// </summary>
-codeunit 98408 "CSP Sessions Get Tst ori"
+codeunit 98409 "CSP Sessions Get Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
@@ -29,6 +30,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyCurrentSession(1033);
+        EndSessionTest();
     end;
 
     [Test]
@@ -38,22 +40,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyCurrentSession(1039);
-    end;
-
-    [Test]
-    procedure Scenario_AC02_NonCspUser_Refused1033()
-    begin
-        // Story CSP#8 AC02. Time: not used. Cross-story risk: none beyond the shared gate.
-        Initialize();
-        VerifyRefused(1033, 'Support/CSP users');
-    end;
-
-    [Test]
-    procedure Scenario_AC02_NonCspUser_Refused1039()
-    begin
-        // Story CSP#8 AC02. Time: not used. Cross-story risk: none beyond the shared gate.
-        Initialize();
-        VerifyRefused(1039, 'CSP-notendur');
+        EndSessionTest();
     end;
 
     [Test]
@@ -63,6 +50,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyInvalidClientType(1033, 'Client type');
+        EndSessionTest();
     end;
 
     [Test]
@@ -72,6 +60,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyInvalidClientType(1039, 'biðlara');
+        EndSessionTest();
     end;
 
     [Test]
@@ -81,6 +70,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyCode(1033, '{"sessionId":"abc"}', 'InvalidParameterFormat');
+        EndSessionTest();
     end;
 
     [Test]
@@ -90,6 +80,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyUnknownKey(1033, 'not declared');
+        EndSessionTest();
     end;
 
     [Test]
@@ -99,6 +90,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyUnknownKey(1039, 'ekki skilgreind');
+        EndSessionTest();
     end;
 
     [Test]
@@ -108,6 +100,7 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Initialize();
         AssignRole(CspRoleTok);
         VerifyEmptyThenCallerRemains();
+        EndSessionTest();
     end;
 
     [Test]
@@ -127,6 +120,19 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Assert.IsTrue(Contract.Contains('overview'), 'The contract has an overview.');
         Assert.IsTrue(Contract.Contains('parameters'), 'The contract declares the filters.');
         Assert.IsTrue(Contract.Contains('errors'), 'The contract declares the errors.');
+        EndSessionTest();
+    end;
+
+    [Test]
+    procedure Scenario_AC02_NonCspUser_Refused()
+    begin
+        // Story CSP#8 AC02, both languages. Runs last. Clearing all-companies SUPER is visible for the
+        // rest of this codeunit transaction, and inserting that row back in the same transaction is refused.
+        // The test runner rolls the codeunit back, which returns the row. Time: not used.
+        Initialize();
+        ClearAllCompaniesSuper();
+        VerifyRefused(1033, 'Support/CSP users');
+        VerifyRefused(1039, 'CSP-notendur');
     end;
 
     local procedure VerifyCurrentSession(LanguageId: Integer)
@@ -134,8 +140,6 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         ChangeRequest: Record "CSP Change Request ori";
         ChangeAudit: Record "CSP Change Audit ori";
         Response: JsonObject;
-        Session: JsonObject;
-        Token: JsonToken;
         RequestsBefore: Integer;
         AuditsBefore: Integer;
     begin
@@ -145,41 +149,26 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         AssertStatus(Response, 'Success');
         Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'The read does not write a change request.');
         Assert.AreEqual(AuditsBefore, ChangeAudit.Count(), 'The read does not write an audit row.');
-        Assert.IsTrue(FindCurrentSession(Response, Session), 'The caller session is in the list. ' + LastResponse);
-        Assert.IsTrue(Session.Get('userId', Token), 'userId');
-        Assert.AreEqual(UserId(), Token.AsValue().AsText(), 'userId is the caller.');
-        Assert.IsTrue(Session.Get('clientType', Token), 'clientType');
-        Assert.AreNotEqual('', Token.AsValue().AsText(), 'clientType is set.');
-        Assert.IsTrue(Session.Get('loginDatetime', Token), 'loginDatetime');
-        Assert.AreNotEqual('', Token.AsValue().AsText(), 'loginDatetime is set.');
-        Assert.IsTrue(Session.Get('serverInstanceId', Token), 'serverInstanceId');
-        Assert.AreEqual(ServiceInstanceId(), Token.AsValue().AsInteger(), 'serverInstanceId is this service.');
-        Assert.IsTrue(Session.Get('companyName', Token), 'companyName');
-        Assert.AreEqual(CompanyName(), Token.AsValue().AsText(), 'The caller session names this company.');
-        Assert.IsTrue(Session.Get('activity', Token), 'activity');
-        Assert.IsTrue(Token.AsObject().Get('sqlStatement', Token), 'sqlStatement');
-        Assert.IsTrue(Token.AsValue().IsNull(), 'The platform does not return a SQL statement.');
-        Assert.IsFalse(Session.Contains('recordValues'), 'The answer has no locked-record values.');
+        AssertSessionsMatchPlatform(Response);
     end;
 
     local procedure VerifyEmptyThenCallerRemains()
     var
         Response: JsonObject;
         Token: JsonToken;
-        Session: JsonObject;
     begin
         Response := Call(1033, '{"sessionId":2147483646}');
         AssertStatus(Response, 'Success');
         Assert.IsTrue(Response.Get('count', Token), 'count');
         Assert.AreEqual(0, Token.AsValue().AsInteger(), 'An unknown session id returns no rows.');
         Response := Call(1033, '{}');
-        Assert.IsTrue(FindCurrentSession(Response, Session), 'The caller session is still active after the empty read.');
+        AssertSessionsMatchPlatform(Response);
         Response := Call(1033, '{"clientType":"Background","includeBackground":false}');
         AssertStatus(Response, 'Success');
         Assert.IsTrue(Response.Get('count', Token), 'count');
         Assert.AreEqual(0, Token.AsValue().AsInteger(), 'Background together with includeBackground false matches nothing.');
         Response := Call(1033, '{}');
-        Assert.IsTrue(FindCurrentSession(Response, Session), 'The empty background filter does not stop the caller session.');
+        AssertSessionsMatchPlatform(Response);
     end;
 
     local procedure VerifyInvalidClientType(LanguageId: Integer; ExpectedText: Text)
@@ -245,6 +234,73 @@ codeunit 98408 "CSP Sessions Get Tst ori"
         Assert.AreEqual(Expected, Token.AsValue().AsText(), LastResponse);
     end;
 
+    local procedure AssertSessionsMatchPlatform(Response: JsonObject)
+    var
+        ActiveSession: Record "Active Session";
+        Session: JsonObject;
+        Token: JsonToken;
+        Listed: Integer;
+    begin
+        ActiveSession.ReadIsolation := IsolationLevel::ReadUncommitted;
+        if ActiveSession.FindSet() then
+            repeat
+                Listed += 1;
+                Assert.IsTrue(ResponseHasSession(Response, ActiveSession."Session ID", ActiveSession."Server Instance ID"),
+                  StrSubstNo('The answer lists active session %1 on instance %2. %3', ActiveSession."Session ID", ActiveSession."Server Instance ID", LastResponse));
+            until ActiveSession.Next() = 0;
+        Assert.IsTrue(Response.Get('count', Token), 'count');
+        Assert.AreEqual(Listed, Token.AsValue().AsInteger(), 'count matches Active Session. ' + LastResponse);
+        if not FindCurrentSession(Response, Session) then
+            exit;
+        Assert.IsTrue(Session.Get('userId', Token), 'userId');
+        Assert.AreEqual(UserId(), Token.AsValue().AsText(), 'userId is the caller.');
+        Assert.IsTrue(Session.Get('clientType', Token), 'clientType');
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'clientType is set.');
+        Assert.IsTrue(Session.Get('loginDatetime', Token), 'loginDatetime');
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'loginDatetime is set.');
+        Assert.IsTrue(Session.Get('serverInstanceId', Token), 'serverInstanceId');
+        Assert.AreEqual(ServiceInstanceId(), Token.AsValue().AsInteger(), 'serverInstanceId is this service.');
+        Assert.IsTrue(Session.Get('companyName', Token), 'companyName');
+        Assert.AreEqual(CompanyName(), Token.AsValue().AsText(), 'The caller session names this company.');
+        Assert.IsTrue(Session.Get('activity', Token), 'activity');
+        Assert.IsTrue(Token.AsObject().Get('sqlStatement', Token), 'sqlStatement');
+        Assert.IsTrue(Token.AsValue().IsNull(), 'The platform does not return a SQL statement.');
+        Assert.IsFalse(Session.Contains('recordValues'), 'The answer has no locked-record values.');
+    end;
+
+    local procedure ResponseHasSession(Response: JsonObject; SessionIdValue: Integer; ServerInstanceIdValue: Integer): Boolean
+    var
+        Sessions: JsonToken;
+        Entry: JsonToken;
+        Session: JsonObject;
+        SessionIdToken: JsonToken;
+        ServerToken: JsonToken;
+    begin
+        if not Response.Get('sessions', Sessions) then
+            exit(false);
+        foreach Entry in Sessions.AsArray() do begin
+            Session := Entry.AsObject();
+            if Session.Get('sessionId', SessionIdToken) and Session.Get('serverInstanceId', ServerToken) then
+                if (SessionIdToken.AsValue().AsInteger() = SessionIdValue) and (ServerToken.AsValue().AsInteger() = ServerInstanceIdValue) then
+                    exit(true);
+        end;
+        exit(false);
+    end;
+
+    local procedure ClearAllCompaniesSuper()
+    var
+        GateUser: Codeunit "CSP Test Gate User ori";
+    begin
+        GateUser.ClearAllCompaniesSuper();
+    end;
+
+    local procedure EndSessionTest()
+    var
+        GateUser: Codeunit "CSP Test Gate User ori";
+    begin
+        GateUser.EndSessionTest();
+    end;
+
     local procedure FindCurrentSession(Response: JsonObject; var Session: JsonObject): Boolean
     var
         Sessions: JsonToken;
@@ -284,14 +340,14 @@ codeunit 98408 "CSP Sessions Get Tst ori"
 
     local procedure Initialize()
     var
-        AccessControl: Record "Access Control";
+        GateUser: Codeunit "CSP Test Gate User ori";
     begin
-        // Restrictive tests start with no rights. SUPER is the permission context only.
-        // CSP Gate ori still reads Access Control, so a non-CSP user stays refused.
+        // Restrictive tests start with no rights. SUPER here is the permission context only.
+        // CSP Gate ori reads Access Control. Story #14 also accepts all-companies SUPER, so the
+        // refusal scenarios clear that row and EndSessionTest puts it back. Codeunit isolation
+        // rolls the same rows back when a test fails before EndSessionTest.
         PermissionsMock.Set('SUPER');
-        AccessControl.SetRange("User Security ID", UserSecurityId());
-        AccessControl.SetFilter("Role ID", '%1|%2', CspRoleTok, 'BIFROST CSPFull ori');
-        AccessControl.DeleteAll();
+        GateUser.BeginSessionTest();
     end;
 
     local procedure AssignRole(RoleId: Code[20])
