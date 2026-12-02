@@ -54,8 +54,9 @@ codeunit 73741138 "CSP Missing Indexes Get ori" implements "Msg Interface ori", 
     procedure IsEnabled(): Boolean
     var
         CspGate: Codeunit "CSP Gate ori";
+        GateSession: Codeunit "CSP Gate Session ori";
     begin
-        exit(CspGate.IsEnabled());
+        exit(CspGate.IsEnabled(GateSession.Get()));
     end;
 
     /// <summary>The virtual table this type reads.</summary>
@@ -253,10 +254,11 @@ codeunit 73741138 "CSP Missing Indexes Get ori" implements "Msg Interface ori", 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         CspGate: Codeunit "CSP Gate ori";
+        GateSession: Codeunit "CSP Gate Session ori";
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if CspGate.RefuseIfNotCsp(Argument) then
+        if CspGate.RefuseIfNotCsp(Argument, GateSession.Get()) then
             exit;
         ReadMissingIndexes(Argument);
     end;

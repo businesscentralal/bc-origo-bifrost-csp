@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
+- CSP.MissingIndexes.Get tests no longer treat the runner's all-company SUPER as a non-CSP user. The non-CSP scenarios use a disabled user with no CSP set and no SUPER, and the CSP scenarios assign BIFROST CSP ori or BIFROST CSPFull ori and require the gate route CSP set. The type asks the gate about CSP Gate Session ori, which production leaves unset so a normal call still uses the signed-in user. The gate rules are unchanged.
 - Apply on the CSP Change Confirmation page runs under BIFROST CSP ori: that set now grants codeunit 73741117 CSP Change Confirm Runner. BIFROST CSPRead ori does not include BIFROST CSP ori, so it can read change requests but cannot prepare or confirm them. BIFROST CSPFull ori includes both. An Access Control scope is stored as the Access Control Scope option (System or Tenant). Access-control tests create disabled users and roll each test back, so they stay inside the AL-Go container license of 10 full users.
 
 ### Added

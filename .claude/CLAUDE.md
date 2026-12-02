@@ -33,6 +33,7 @@ Tests: 98400-98499
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
+| Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
 | Interface | - | CSP Change Applier ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |

@@ -1,30 +1,40 @@
 namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
+using Origo.Bifrost.CSP;
 using System.Diagnostics;
 using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
-/// <summary>Tests CSP.MissingIndexes.Get through Foundation's Dispatcher, in 1033 and 1039.</summary>
+/// <summary>
+/// Tests CSP.MissingIndexes.Get through Foundation's Dispatcher, in 1033 and 1039.
+/// The runner keeps SUPER. Gate scenarios use a disabled user, as the CSP gate tests do.
+/// </summary>
 codeunit 98438 "CSP Missing Indexes Tst ori"
 {
     Subtype = Test;
 
     var
         Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
+        CspAppIdTok: Label '{8f42bceb-ae75-4611-b786-3775d870a86c}', Locked = true;
         LastResponse: Text;
 
-    /// <summary>A user without a CSP set does not see the type in Discovery.</summary>
+    /// <summary>A user without a CSP set or all-company SUPER does not see the type in Discovery.</summary>
     [Test]
     procedure Scenario_Gate_NonCspUser_TypeIsHidden()
     var
         MessageType: Interface "Msg Interface ori";
     begin
         Initialize();
+        UseNewUser();
+        AssertRoute('');
         MessageType := "Message Type ori"::"CSP.MissingIndexes.Get";
         Assert.IsFalse(MessageType.IsEnabled(), 'CSP.MissingIndexes.Get must be hidden from a non-CSP user.');
+        Finish();
     end;
 
     /// <summary>A direct call from a non-CSP user is refused with PermissionDenied, English.</summary>
@@ -32,7 +42,10 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_Gate_NonCspUser_Refused1033()
     begin
         Initialize();
+        UseNewUser();
+        AssertRoute('');
         VerifyError(Call('{}', 1033), 'PermissionDenied', 'Support/CSP users');
+        Finish();
     end;
 
     /// <summary>A direct call from a non-CSP user is refused with PermissionDenied, Icelandic.</summary>
@@ -40,7 +53,10 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_Gate_NonCspUser_Refused1039()
     begin
         Initialize();
+        UseNewUser();
+        AssertRoute('');
         VerifyError(Call('{}', 1039), 'PermissionDenied', 'CSP-notendur');
+        Finish();
     end;
 
     /// <summary>A CSP user sees the type and reads every suggestion, sorted by benefit, in English.</summary>
@@ -48,8 +64,11 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_HappyPath_CspUser_ReadsAll1033()
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         VerifyReadsAll(1033);
+        Finish();
     end;
 
     /// <summary>A CSP Full user reads the same list in Icelandic.</summary>
@@ -57,8 +76,11 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_HappyPath_CspFullUser_ReadsAll1039()
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspFullRoleTok);
+        AssertRoute('CSP set');
         VerifyReadsAll(1039);
+        Finish();
     end;
 
     /// <summary>top = 1 returns at most one row and flags truncation when there are more.</summary>
@@ -69,7 +91,9 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
         TotalCount: Integer;
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         Response := Call('{"top":1}', 1033);
         VerifySuccess(Response);
         TotalCount := GetInt(Response, 'totalCount');
@@ -79,6 +103,7 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
         else
             Assert.AreEqual(1, GetInt(Response, 'count'), 'top = 1 returns one row.');
         Assert.AreEqual(TotalCount > 1, GetBool(Response, 'truncated'), 'truncated must be true only when rows were cut.');
+        Finish();
     end;
 
     /// <summary>A table name that matches nothing gives an empty, successful list.</summary>
@@ -88,12 +113,15 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
         Response: JsonObject;
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         Response := Call('{"tableName":"zz No Such CSP Table zz","extensionId":"00000000-0000-0000-0000-000000000001"}', 1033);
         VerifySuccess(Response);
         Assert.AreEqual(0, GetInt(Response, 'totalCount'), 'No suggestion can match.');
         Assert.AreEqual(0, GetInt(Response, 'count'), 'No rows are returned.');
         Assert.IsFalse(GetBool(Response, 'truncated'), 'An empty list is not truncated.');
+        Finish();
     end;
 
     /// <summary>An unknown key is refused before anything is read, in both languages.</summary>
@@ -101,9 +129,12 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_Invalid_UnknownKey()
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         VerifyError(Call('{"table":"Customer"}', 1033), 'UnknownParameter', 'not declared');
         VerifyError(Call('{"table":"Customer"}', 1039), 'UnknownParameter', 'ekki skilgreind');
+        Finish();
     end;
 
     /// <summary>top outside 1..1000 is InvalidParameter; top as text is InvalidParameterFormat.</summary>
@@ -111,11 +142,14 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_Invalid_Top()
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         VerifyError(Call('{"top":0}', 1033), 'InvalidParameter', 'from 1 to 1000');
         VerifyError(Call('{"top":1001}', 1039), 'InvalidParameter', 'frá 1 til 1000');
         VerifyError(Call('{"top":"5"}', 1033), 'InvalidParameterFormat', 'top');
         VerifyError(Call('{"top":2.5}', 1033), 'InvalidParameterFormat', 'top');
+        Finish();
     end;
 
     /// <summary>A malformed extensionId and a too long tableName are refused.</summary>
@@ -123,10 +157,13 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
     procedure Scenario_Invalid_ExtensionIdAndTableName()
     begin
         Initialize();
+        UseNewUser();
         AssignRole(CspRoleTok);
+        AssertRoute('CSP set');
         VerifyError(Call('{"extensionId":"not-a-guid"}', 1033), 'InvalidParameterFormat', 'extensionId');
         VerifyError(Call('{"extensionId":42}', 1039), 'InvalidParameterFormat', 'extensionId');
         VerifyError(Call('{"tableName":"' + PadStr('', 129, 'x') + '"}', 1033), 'InvalidParameter', '128');
+        Finish();
     end;
 
     /// <summary>The contract has every chapter and declares a read effect.</summary>
@@ -143,6 +180,7 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
         Assert.AreEqual('read', Token.AsValue().AsText(), 'The type is read-only.');
         Assert.IsTrue(Contract.Contains('parameters'), 'The contract must list parameters.');
         Assert.IsTrue(Contract.Contains('errors'), 'The contract must list errors.');
+        Finish();
     end;
 
     local procedure VerifyReadsAll(LanguageId: Integer)
@@ -250,24 +288,54 @@ codeunit 98438 "CSP Missing Indexes Tst ori"
         LastResponse := CopyStr(ResponseText, 1, 500);
     end;
 
+    local procedure AssertRoute(Expected: Text)
+    var
+        CspGate: Codeunit "CSP Gate ori";
+        GateSession: Codeunit "CSP Gate Session ori";
+    begin
+        Assert.AreEqual(Expected, CspGate.GetRoute(GateSession.Get()), 'The gate route must be ' + Expected + '.');
+    end;
+
+    /// <summary>Drops any user left by the previous test so the runner's own roles are not what the gate sees.</summary>
     local procedure Initialize()
     var
-        AccessControl: Record "Access Control";
+        GateSession: Codeunit "CSP Gate Session ori";
     begin
-        AccessControl.SetRange("User Security ID", UserSecurityId());
-        AccessControl.SetFilter("Role ID", '%1|%2', CspRoleTok, CspFullRoleTok);
-        AccessControl.DeleteAll();
+        GateSession.UseSignedInUser();
+    end;
+
+    /// <summary>A disabled user (no licence seat) that the gate is asked about. The runner keeps SUPER.</summary>
+    local procedure UseNewUser()
+    var
+        User: Record User;
+        GateSession: Codeunit "CSP Gate Session ori";
+    begin
+        PermissionsMock.Set('SUPER');
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPIDX' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        GateSession.Set(User."User Security ID");
     end;
 
     local procedure AssignRole(RoleId: Code[20])
     var
         AccessControl: Record "Access Control";
+        GateSession: Codeunit "CSP Gate Session ori";
     begin
         AccessControl.Init();
-        AccessControl."User Security ID" := UserSecurityId();
+        AccessControl."User Security ID" := GateSession.Get();
         AccessControl."Role ID" := RoleId;
-        Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
+        Evaluate(AccessControl."App ID", CspAppIdTok);
         AccessControl.Scope := AccessControl.Scope::System;
         AccessControl.Insert();
+    end;
+
+    local procedure Finish()
+    var
+        GateSession: Codeunit "CSP Gate Session ori";
+    begin
+        GateSession.UseSignedInUser();
     end;
 }
