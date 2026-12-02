@@ -15,6 +15,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Change Request Mgt ori" = X,
         codeunit "CSP AccessControl Applier ori" = X,
         codeunit "CSP Change Confirm Runner ori" = X,
+        codeunit "CSP Request Get Impl ori" = X,
         page "CSP Change Confirm ori" = X,
         page "CSP Change Lines ori" = X,
         table "CSP Change Request ori" = X,

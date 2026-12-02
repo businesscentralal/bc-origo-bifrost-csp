@@ -1,0 +1,367 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+
+/// <summary>
+/// CSP.ChangeRequest.Get through Foundation's Dispatcher: a pending read, invalid input,
+/// a request past its expiry that is reported and not written, and the Support/CSP gate.
+/// </summary>
+codeunit 98408 "CSP Request Get Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+
+    var
+        Assert: Codeunit "Library Assert";
+        State: Codeunit "CSP Test State Tst ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        PermissionsMock: Codeunit "Permissions Mock";
+        CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
+        FixedRequestIdTok: Label 'c5700004-0000-4000-8000-000000000004', Locked = true;
+        LastResponse: Text;
+
+    /// <summary>A CSP user reads a pending request, in English.</summary>
+    [Test]
+    procedure Scenario_Read_Pending_1033()
+    begin
+        VerifyPending(1033);
+    end;
+
+    /// <summary>A CSP user reads a pending request, in Icelandic. Status names stay the contract names.</summary>
+    [Test]
+    procedure Scenario_Read_Pending_1039()
+    begin
+        VerifyPending(1039);
+    end;
+
+    /// <summary>A missing request id is refused, in English.</summary>
+    [Test]
+    procedure Scenario_Read_MissingRequestId_1033()
+    begin
+        VerifyMissing(1033, 'Provide requestId.');
+    end;
+
+    /// <summary>A missing request id is refused, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Read_MissingRequestId_1039()
+    begin
+        VerifyMissing(1039, 'Tilgreindu requestId.');
+    end;
+
+    /// <summary>A request id that is not a GUID is refused.</summary>
+    [Test]
+    procedure Scenario_Read_NotAGuid()
+    var
+        Response: JsonObject;
+    begin
+        Initialize(true);
+        Response := Call(1033, '{"requestId":"not-a-guid"}');
+        CheckRefusal(Response, 'InvalidParameterFormat', 'requestId');
+    end;
+
+    /// <summary>An unknown request id is refused and no request is created.</summary>
+    [Test]
+    procedure Scenario_Read_UnknownRequest()
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Before: Integer;
+    begin
+        Initialize(true);
+        Before := Request.Count();
+        Response := Call(1033, '{"requestId":"11111111-1111-1111-1111-111111111111"}');
+        CheckRefusal(Response, 'RecordNotFound', 'requestId');
+        Assert.AreEqual(Before, Request.Count(), 'A read must not create a request.');
+    end;
+
+    /// <summary>A key this type does not accept is refused.</summary>
+    [Test]
+    procedure Scenario_Read_UnknownKey()
+    var
+        Response: JsonObject;
+    begin
+        Initialize(true);
+        Response := Call(1033, '{"requestId":"11111111-1111-1111-1111-111111111111","payload":"x"}');
+        CheckRefusal(Response, 'UnknownParameter', 'payload');
+    end;
+
+    /// <summary>A pending request past its expiry is reported as Expired and the stored row is unchanged.</summary>
+    [Test]
+    procedure Scenario_Read_PastExpiry_DoesNotWrite()
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        AuditBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Request.Get(RequestId);
+        Request."Expires At" := CurrentDateTime() - 60000;
+        Request.Modify();
+        Audit.SetRange("Request Id", RequestId);
+        AuditBefore := Audit.Count();
+
+        Response := Call(1033, RequestBody(RequestId, true));
+
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('Expired', TextValue(Response, 'requestStatus'), 'A pending request past its expiry is reported as Expired.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The read must not store Expired.');
+        Assert.AreEqual('', Request."Result Text", 'The read must not write a result.');
+        Assert.AreEqual(AuditBefore, Audit.Count(), 'The read must not write an audit row.');
+    end;
+
+    /// <summary>An applied request is reported as Applied. Braces around the id are accepted.</summary>
+    [Test]
+    procedure Scenario_Read_Applied_BracedId()
+    var
+        Response: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply the test change. ' + ResultText);
+        Response := Call(1033, RequestBody(RequestId, true));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('Applied', TextValue(Response, 'requestStatus'), LastResponse);
+        Assert.AreEqual(LowerCase(Format(RequestId, 0, 4)), TextValue(Response, 'requestId'), 'The id is returned without braces.');
+        Assert.AreEqual('TestChange', TextValue(Response, 'type'), 'The change type name is the contract name.');
+    end;
+
+    /// <summary>A stored Failed status is returned as Failed.</summary>
+    [Test]
+    procedure Scenario_Read_StoredFailed()
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        RequestId: Guid;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Request.Get(RequestId);
+        Request.Status := Request.Status::Failed;
+        Request."Result Text" := 'Fingerprint changed.';
+        Request.Modify();
+        Response := Call(1039, RequestBody(RequestId, false));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('Failed', TextValue(Response, 'requestStatus'), 'Stored Failed stays Failed in either language.');
+        Assert.AreEqual('Fingerprint changed.', TextValue(Response, 'resultText'), 'The stored result is returned.');
+    end;
+
+    /// <summary>A prepared Access Control request with a fixed id is read as Pending.</summary>
+    [Test]
+    procedure Scenario_Read_FixedRequest()
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        AuditBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := SeedRequest();
+        Audit.SetRange("Request Id", RequestId);
+        AuditBefore := Audit.Count();
+        Response := Call(1033, RequestBody(RequestId, false));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('Pending', TextValue(Response, 'requestStatus'), LastResponse);
+        Assert.AreEqual('TestChange', TextValue(Response, 'type'), LastResponse);
+        Assert.AreEqual(AuditBefore, Audit.Count(), 'The read must not write an audit row.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The read must leave the seeded request pending.');
+    end;
+
+    /// <summary>Removes the fixed request and the CSP role row this codeunit may have committed.</summary>
+    [Test]
+    procedure Scenario_Read_RemoveFixedRequest()
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RequestId: Guid;
+    begin
+        Initialize(false);
+        Evaluate(RequestId, FixedRequestIdTok);
+        Audit.SetRange("Request Id", RequestId);
+        Audit.DeleteAll();
+        if Request.Get(RequestId) then
+            Request.Delete();
+    end;
+
+    /// <summary>A user without the CSP set is refused, in English.</summary>
+    [Test]
+    procedure Scenario_Read_NonCsp_1033()
+    begin
+        VerifyNonCsp(1033, 'Support/CSP users');
+    end;
+
+    /// <summary>A user without the CSP set is refused, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Read_NonCsp_1039()
+    begin
+        VerifyNonCsp(1039, 'CSP-notendur');
+    end;
+
+    local procedure VerifyPending(LanguageId: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        AuditBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Request.Get(RequestId);
+        Audit.SetRange("Request Id", RequestId);
+        AuditBefore := Audit.Count();
+
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('Pending', TextValue(Response, 'requestStatus'), LastResponse);
+        Assert.AreEqual(LowerCase(Format(RequestId, 0, 4)), TextValue(Response, 'requestId'), LastResponse);
+        Assert.AreEqual('TestChange', TextValue(Response, 'type'), LastResponse);
+        Assert.AreEqual(Request."Target Summary", TextValue(Response, 'targetSummary'), LastResponse);
+        Assert.AreEqual(Request."Requested By", TextValue(Response, 'requestedBy'), LastResponse);
+        Assert.AreEqual('', TextValue(Response, 'confirmedBy'), 'A pending request has no confirmer.');
+        Assert.AreNotEqual('', TextValue(Response, 'confirmUrl'), 'The confirmation link is returned.');
+        Assert.IsFalse(Response.Contains('payload'), 'The payload is not part of the status read.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The read must leave the request pending.');
+        Assert.AreEqual(AuditBefore, Audit.Count(), 'The read must not write an audit row.');
+    end;
+
+    local procedure VerifyMissing(LanguageId: Integer; ExpectedText: Text)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize(true);
+        Response := Call(LanguageId, '{}');
+        CheckRefusal(Response, 'MissingParameter', 'requestId');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure VerifyNonCsp(LanguageId: Integer; ExpectedText: Text)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize(false);
+        Response := Call(LanguageId, '{}');
+        CheckRefusal(Response, 'PermissionDenied', '');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal must be in the call language. ' + LastResponse);
+        Response.Get('nextStep', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('BIFROST CSP ori'), 'nextStep must name the permission set.');
+    end;
+
+    local procedure CheckRefusal(Response: JsonObject; ExpectedCode: Text; ExpectedParameter: Text)
+    var
+        Token: JsonToken;
+    begin
+        Assert.AreEqual('Error', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual(ExpectedCode, TextValue(Response, 'code'), LastResponse);
+        if ExpectedParameter <> '' then begin
+            Assert.IsTrue(Response.Get('parameter', Token), 'The error must name the parameter. ' + LastResponse);
+            Assert.AreEqual(ExpectedParameter, Token.AsValue().AsText(), LastResponse);
+        end;
+    end;
+
+    local procedure Call(LanguageId: Integer; RequestText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseText: Text;
+    begin
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.ChangeRequest.Get", "Message Version ori"::"1.0", 'csp-change-request-get', '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON. ' + ResponseText);
+        LastResponse := CopyStr(ResponseText, 1, 500);
+    end;
+
+    local procedure RequestBody(RequestId: Guid; Braces: Boolean): Text
+    var
+        IdText: Text;
+    begin
+        IdText := Format(RequestId, 0, 4);
+        if Braces then
+            IdText := '{' + IdText + '}';
+        exit('{"requestId":"' + IdText + '"}');
+    end;
+
+    local procedure SeedRequest(): Guid
+    var
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+    begin
+        Evaluate(RequestId, FixedRequestIdTok);
+        if not Request.Get(RequestId) then begin
+            Request.Init();
+            Request.Id := RequestId;
+            Request."Requested By" := CopyStr(UserId(), 1, MaxStrLen(Request."Requested By"));
+            Request."Requested At" := CurrentDateTime();
+            Request.Insert();
+        end;
+        Request.Type := Request.Type::TestChange;
+        Request."Target Summary" := 'CSP Get seed';
+        Request."Expires At" := CurrentDateTime() + 3600000;
+        Request.Status := Request.Status::Pending;
+        Request."Result Text" := '';
+        Request.Modify();
+        exit(RequestId);
+    end;
+
+    local procedure NewRequest(): Guid
+    var
+        ConfirmUrl: Text;
+        Payload: JsonObject;
+    begin
+        State.Reset();
+        Payload.Add('value', 1);
+        exit(Mgt.Create("CSP Change Type ori"::TestChange, Payload, 'Target', ConfirmUrl));
+    end;
+
+    local procedure TextValue(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get(Name, Token), 'Missing ' + Name + '. ' + LastResponse);
+        exit(Token.AsValue().AsText());
+    end;
+
+    local procedure Initialize(AsCsp: Boolean)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        PermissionsMock.Set('SUPER');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", '%1|%2', CspRoleTok, 'BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        if not AsCsp then
+            exit;
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSecurityId();
+        AccessControl."Role ID" := CspRoleTok;
+        Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+}
