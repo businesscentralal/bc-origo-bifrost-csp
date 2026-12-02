@@ -314,8 +314,13 @@ codeunit 98422 "CSP Environment Tst ori"
     end;
 
     local procedure InitializeCsp()
+    var
+        AccessControl: Record "Access Control";
     begin
-        Initialize();
+        PermissionsMock.Set('SUPER');
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("Role ID", 'BIFROST CSP ori');
+        AccessControl.DeleteAll();
         AssignRole('BIFROST CSP ori');
     end;
 
