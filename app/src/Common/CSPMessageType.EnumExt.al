@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>
-/// Registers the Bifrost CSP message contracts with Foundation. Diagnostics run through the shared CSP gate.
+/// Registers approved Bifrost CSP message contracts with Foundation.
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
@@ -11,6 +11,12 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
     {
         Caption = 'CSP.Users.Prepare', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Msg Users Prepare ori", "Msg Contract ori" = "CSP Msg Users Prepare ori";
+    }
+    /// <summary>Reads effective permissions and their sources without changing access.</summary>
+    value(73741130; "CSP.UserPermissions.Get")
+    {
+        Caption = 'CSP.UserPermissions.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP User Permissions Get ori", "Msg Discovery ori" = "CSP User Permissions Get ori", "Msg Contract ori" = "CSP User Permissions Get ori";
     }
     /// <summary>Reads a bounded snapshot of current database locks.</summary>
     value(73741139; "CSP.DatabaseLocks.Get")

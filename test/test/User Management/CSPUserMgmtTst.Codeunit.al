@@ -8,7 +8,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Tests of the user management change types and the CSP.Users.Prepare message type.</summary>
-codeunit 98430 "CSP User Mgmt Tst ori"
+codeunit 98431 "CSP User Mgmt Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

@@ -42,7 +42,7 @@ Tests: 98400-98499
 | Table | 73741140 | CSP Change Step ori |
 | Codeunit | 73741141 | CSP User Bulk Applier ori |
 | Codeunit | 73741142 | CSP Msg Users Prepare ori |
-| Test codeunit | 98430 | CSP User Mgmt Tst ori |
+| Test codeunit | 98431 | CSP User Mgmt Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
 | Test codeunit | 98402 | CSP Gate Tst ori |
@@ -53,6 +53,8 @@ Tests: 98400-98499
 | Test codeunit | 98405 | CSP Change Request Tst ori |
 | Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
+| Codeunit | 73741130 | CSP User Permissions Get ori |
+| Test codeunit | 98430 | CSP User Permissions Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
