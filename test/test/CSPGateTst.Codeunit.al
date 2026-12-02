@@ -13,13 +13,13 @@ codeunit 98402 "CSP Gate Tst ori"
 
     var
         Assert: Codeunit "Library Assert";
-        CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
-        CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
-        SuperRoleTok: Label 'SUPER', Locked = true;
-        SuperDataRoleTok: Label 'SUPER (DATA)', Locked = true;
-        TestUser: Codeunit "CSP Test Gate User ori";
         PermissionsMock: Codeunit "Permissions Mock";
+        TestUser: Codeunit "CSP Test Gate User ori";
+        CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
+        CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         LastResponse: Text;
+        SuperDataRoleTok: Label 'SUPER (DATA)', Locked = true;
+        SuperRoleTok: Label 'SUPER', Locked = true;
 
     /// <summary>A user without any gate role: type hidden, gate false.</summary>
     [Test]
@@ -92,9 +92,12 @@ codeunit 98402 "CSP Gate Tst ori"
     /// <summary>SUPER limited to one company does not pass the gate (D1).</summary>
     [Test]
     procedure Scenario_AC01_CompanyLimitedSuper_Refused()
+    var
+        CurrentCompanyName: Text[30];
     begin
         UseNewUser();
-        AssignRole(SuperRoleTok, CompanyName());
+        CurrentCompanyName := CopyStr(CompanyName(), 1, MaxStrLen(CurrentCompanyName));
+        AssignRole(SuperRoleTok, CurrentCompanyName);
         VerifyRefused(1033, 'Support/CSP users');
     end;
 
