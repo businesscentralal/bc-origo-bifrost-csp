@@ -2,13 +2,13 @@ namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
 
-/// <summary>List retention policies, periods and retention log errors.</summary>
+/// <summary>List retention policies and periods, with explicit log availability.</summary>
 codeunit 73741136 "CSP Retention Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 
     var
-        DescriptionTxt: Label 'List retention policies, periods and retention log errors.', Comment = 'is-IS=Birta varðveislureglur, tímabil og villur í varðveisluskrá.';
+        DescriptionTxt: Label 'List retention policies and periods, with explicit log availability.', Comment = 'is-IS=Birta varðveislureglur og tímabil ásamt upplýsingum um aðgengi að skrám.';
         KeywordsTxt: Label 'support, environment, retentionpolicies', Comment = 'is-IS=stoðþjónusta, umhverfi, birta varðveislureglur, tímabil og villur í varðveisluskrá';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>

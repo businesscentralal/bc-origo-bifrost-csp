@@ -89,7 +89,7 @@ codeunit 73741139 "CSP Environment Reader ori"
             if not Evaluate(JobId, JobIdText) then
                 Error(InvalidInputErr);
         // Validate the BC filter grammar before opening any source.
-        Company.SetFilter(Name, NameFilter);
+        Company.SetFilter("Display Name", NameFilter);
         if Request.Get('company', Token) then
             if SelectedCompany = '' then
                 Error(InvalidInputErr);

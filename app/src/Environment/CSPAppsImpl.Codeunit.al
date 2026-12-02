@@ -2,13 +2,13 @@ namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
 
-/// <summary>List published extensions, installation state and dependencies.</summary>
+/// <summary>List installed extensions, deployment status and dependencies.</summary>
 codeunit 73741131 "CSP Apps Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 
     var
-        DescriptionTxt: Label 'List published extensions, installation state and dependencies.', Comment = 'is-IS=Birta útgefnar viðbætur, uppsetningarstöðu og háðar viðbætur.';
+        DescriptionTxt: Label 'List installed extensions, deployment status and dependencies.', Comment = 'is-IS=Birta uppsettar viðbætur, stöðu uppsetninga og háðar viðbætur.';
         KeywordsTxt: Label 'support, environment, apps', Comment = 'is-IS=stoðþjónusta, umhverfi, birta útgefnar viðbætur, uppsetningarstöðu og háðar viðbætur';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>

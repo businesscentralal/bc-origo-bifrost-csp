@@ -328,9 +328,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType WarningLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2947372666 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
-          <source>List published extensions, installation state and dependencies.</source>
-          <target>Birta útgefnar viðbætur, uppsetningarstöðu og háðar viðbætur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Birta útgefnar viðbætur, uppsetningarstöðu og háðar viðbætur.</note>
+          <source>List installed extensions, deployment status and dependencies.</source>
+          <target>Birta uppsettar viðbætur, stöðu uppsetninga og háðar viðbætur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birta uppsettar viðbætur, stöðu uppsetninga og háðar viðbætur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Apps Impl ori - NamedType DescriptionTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2947372666 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
@@ -604,9 +604,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP License Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3154902900 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
-          <source>List retention policies, periods and retention log errors.</source>
-          <target>Birta varðveislureglur, tímabil og villur í varðveisluskrá.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Birta varðveislureglur, tímabil og villur í varðveisluskrá.</note>
+          <source>List retention policies and periods, with explicit log availability.</source>
+          <target>Birta varðveislureglur og tímabil ásamt upplýsingum um aðgengi að skrám.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birta varðveislureglur og tímabil ásamt upplýsingum um aðgengi að skrám.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Impl ori - NamedType DescriptionTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3154902900 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
@@ -616,9 +616,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1427486632 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Read the largest tables in a company by size and record count.</source>
-          <target>Lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda.</note>
+          <source>Report table-size availability; statistics are unavailable to Cloud AL.</source>
+          <target>Birta aðgengi að töflustærðum; tölfræði er óaðgengileg í Cloud AL.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birta aðgengi að töflustærðum; tölfræði er óaðgengileg í Cloud AL.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Table Sizes Impl ori - NamedType DescriptionTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1427486632 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">

@@ -2,13 +2,13 @@ namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
 
-/// <summary>Read the largest tables in a company by size and record count.</summary>
+/// <summary>Report table-size availability; statistics are unavailable to Cloud AL.</summary>
 codeunit 73741137 "CSP Table Sizes Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 
     var
-        DescriptionTxt: Label 'Read the largest tables in a company by size and record count.', Comment = 'is-IS=Lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda.';
+        DescriptionTxt: Label 'Report table-size availability; statistics are unavailable to Cloud AL.', Comment = 'is-IS=Birta aðgengi að töflustærðum; tölfræði er óaðgengileg í Cloud AL.';
         KeywordsTxt: Label 'support, environment, tablesizes', Comment = 'is-IS=stoðþjónusta, umhverfi, lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
