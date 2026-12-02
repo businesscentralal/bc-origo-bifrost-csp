@@ -34,6 +34,8 @@ Tests: 98400-98499
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
 | Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
+| Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
+| Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
