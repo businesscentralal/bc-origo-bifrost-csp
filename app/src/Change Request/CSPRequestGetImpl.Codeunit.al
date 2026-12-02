@@ -32,6 +32,15 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         exit(CspGate.IsEnabled());
     end;
 
+    /// <summary>The type is visible only when the given user is a Support/CSP user. Used by tests with a chosen user.</summary>
+    /// <param name="UserSid">The user the CSP gate checks.</param>
+    internal procedure IsEnabled(UserSid: Guid): Boolean
+    var
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        exit(CspGate.IsEnabled(UserSid));
+    end;
+
     /// <summary>Returns the change request table this read is about.</summary>
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -214,12 +223,20 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Reads one change request through Bifrost Foundation.</summary>
     /// <param name="Argument">The message argument and response record.</param>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    begin
+        ExecuteBifrostTask(Argument, UserSecurityId());
+    end;
+
+    /// <summary>Reads one change request after the CSP gate has checked the given user. Used by tests with a chosen user.</summary>
+    /// <param name="Argument">The message argument and response record.</param>
+    /// <param name="UserSid">The user the CSP gate checks.</param>
+    internal procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori"; UserSid: Guid)
     var
         CspGate: Codeunit "CSP Gate ori";
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if CspGate.RefuseIfNotCsp(Argument) then
+        if CspGate.RefuseIfNotCsp(Argument, UserSid) then
             exit;
         ReadStatus(Argument);
     end;

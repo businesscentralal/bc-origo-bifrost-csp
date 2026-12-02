@@ -21,8 +21,11 @@ codeunit 98409 "CSP Request Get Tst ori"
         Mgt: Codeunit "CSP Change Request Mgt ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         PermissionsMock: Codeunit "Permissions Mock";
+        TestUser: Codeunit "CSP Test Gate User ori";
+        RequestGetProbe: Codeunit "CSP Test Request Get Probe ori";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         FixedRequestIdTok: Label 'c5700004-0000-4000-8000-000000000004', Locked = true;
+        EmptyGuid: Guid;
         LastResponse: Text;
 
     /// <summary>A CSP user reads a pending request, in English.</summary>
@@ -195,14 +198,14 @@ codeunit 98409 "CSP Request Get Tst ori"
             Request.Delete();
     end;
 
-    /// <summary>A user without the CSP set is refused, in English.</summary>
+    /// <summary>A user with no CSP set and no SUPER for all companies is refused by the type itself, in English.</summary>
     [Test]
     procedure Scenario_Read_NonCsp_1033()
     begin
         VerifyNonCsp(1033, 'Support/CSP users');
     end;
 
-    /// <summary>A user without the CSP set is refused, in Icelandic.</summary>
+    /// <summary>A user with no CSP set and no SUPER for all companies is refused by the type itself, in Icelandic.</summary>
     [Test]
     procedure Scenario_Read_NonCsp_1039()
     begin
@@ -257,7 +260,10 @@ codeunit 98409 "CSP Request Get Tst ori"
         Token: JsonToken;
     begin
         Initialize(false);
-        Response := Call(LanguageId, '{}');
+        UseNonCspUser();
+        Assert.IsFalse(RequestGetProbe.IsEnabled(), 'Hide CSP.ChangeRequest.Get from a user without a CSP set or SUPER for all companies.');
+        Response := CallAs("Message Type ori"::"Test.CSP.ChangeRequest.Get", LanguageId, '{}');
+        TestUser.Set(EmptyGuid);
         CheckRefusal(Response, 'PermissionDenied', '');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal must be in the call language. ' + LastResponse);
@@ -278,6 +284,24 @@ codeunit 98409 "CSP Request Get Tst ori"
     end;
 
     local procedure Call(LanguageId: Integer; RequestText: Text) Response: JsonObject
+    begin
+        Response := CallAs("Message Type ori"::"CSP.ChangeRequest.Get", LanguageId, RequestText);
+    end;
+
+    /// <summary>A disabled user (no licence seat) with no CSP set and no SUPER, for the type's own refusal.</summary>
+    local procedure UseNonCspUser()
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPGET' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        TestUser.Set(User."User Security ID");
+    end;
+
+    local procedure CallAs(MessageType: Enum "Message Type ori"; LanguageId: Integer; RequestText: Text) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
         RequestContent: BigText;
@@ -289,7 +313,7 @@ codeunit 98409 "CSP Request Get Tst ori"
         ResponseText: Text;
     begin
         RequestContent.AddText(RequestText);
-        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.ChangeRequest.Get", "Message Version ori"::"1.0", 'csp-change-request-get', '', '',
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'csp-change-request-get', '', '',
             RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON. ' + ResponseText);
@@ -350,6 +374,7 @@ codeunit 98409 "CSP Request Get Tst ori"
     var
         AccessControl: Record "Access Control";
     begin
+        TestUser.Set(EmptyGuid);
         PermissionsMock.Set('SUPER');
         LowerPermissions.AddPermissionSet('CSP Setup Test ori');
         AccessControl.SetRange("User Security ID", UserSecurityId());
