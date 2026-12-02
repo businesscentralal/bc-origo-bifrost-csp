@@ -32,6 +32,8 @@ Tests: 98400-98499
 | Page | 73741115 | CSP Change Lines ori |
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
+| Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
+| Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
 | Codeunit | 73741130 | CSP Environment Impl ori |
 | Codeunit | 73741131 | CSP Apps Impl ori |
@@ -42,7 +44,7 @@ Tests: 98400-98499
 | Codeunit | 73741136 | CSP Retention Impl ori |
 | Codeunit | 73741137 | CSP Table Sizes Impl ori |
 | Codeunit | 73741138 | CSP License Impl ori |
-| Codeunit | 73741139 | CSP Environment Reader ori |
+| Codeunit | 73741141 | CSP Environment Reader ori |
 | Codeunit | 73741140 | CSP Environment Contract ori |
 | Test codeunit | 98422 | CSP Environment Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |

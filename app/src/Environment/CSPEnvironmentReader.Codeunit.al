@@ -10,7 +10,7 @@ using System.Azure.Identity;
 using System.Threading;
 
 /// <summary>Reads environment diagnostics without elevated table permissions or target-table writes.</summary>
-codeunit 73741139 "CSP Environment Reader ori"
+codeunit 73741141 "CSP Environment Reader ori"
 {
     Access = Internal;
 
