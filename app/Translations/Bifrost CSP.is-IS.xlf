@@ -429,11 +429,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt aðgangsmengjum og réttindum fyrir valinn hlut.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetDescription - NamedType DescriptionTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1569380309 - Method 1027590672 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Codeunit 1569380309 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions</source>
           <target>virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsTxt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirm a prepared change</source>

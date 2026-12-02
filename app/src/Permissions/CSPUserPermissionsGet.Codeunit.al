@@ -48,9 +48,9 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Returns localized permission troubleshooting terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsTxt: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
+        KeywordsLbl: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
     begin
-        exit(KeywordsTxt);
+        exit(KeywordsLbl);
     end;
 
     /// <summary>Explains when to choose this read.</summary>
