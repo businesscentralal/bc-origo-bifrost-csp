@@ -5,14 +5,17 @@ using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
 using System.Threading;
 using System.TestLibraries.Utilities;
+using System.TestLibraries.Security.AccessControl;
 
 /// <summary>Issue 22: environment reads, access control, paging and stalled-job diagnostics through Dispatcher.</summary>
 codeunit 98422 "CSP Environment Tst ori"
 {
     Subtype = Test;
+    TestPermissions = Restrictive;
 
     var
         Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
 
     /// <summary>CSP users can call all nine types in English.</summary>
     [Test]
@@ -319,7 +322,21 @@ codeunit 98422 "CSP Environment Tst ori"
     local procedure Initialize()
     var
         AccessControl: Record "Access Control";
+        BackupUser: Record User;
     begin
+        PermissionsMock.Set('SUPER');
+        // Preserve the platform's last-SUPER invariant while changing the caller's gate assignments.
+        // Test isolation rolls back this disabled fixture user and every permission assignment.
+        BackupUser.Init();
+        BackupUser."User Security ID" := CreateGuid();
+        BackupUser."User Name" := CopyStr('X-CSP22-' + Format(BackupUser."User Security ID", 0, 4), 1, MaxStrLen(BackupUser."User Name"));
+        BackupUser.State := BackupUser.State::Disabled;
+        BackupUser.Insert(true);
+        AccessControl.Init();
+        AccessControl."User Security ID" := BackupUser."User Security ID";
+        AccessControl."Role ID" := 'SUPER';
+        AccessControl.Insert();
+        AccessControl.Reset();
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori|SUPER');
         AccessControl.DeleteAll();

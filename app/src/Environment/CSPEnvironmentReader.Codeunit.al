@@ -80,8 +80,9 @@ codeunit 73741139 "CSP Environment Reader ori"
         MissedMinutes := ReadInteger(Request, 'missedAfterMinutes', 5, 1, 1440);
         NameFilter := ReadText(Request, 'nameFilter', '', 250);
         SelectedCompany := CopyStr(ReadText(Request, 'company', CompanyName(), MaxStrLen(SelectedCompany)), 1, MaxStrLen(SelectedCompany));
-        if not Company.Get(SelectedCompany) then
-            Error(InvalidInputErr);
+        if Company.ReadPermission() then
+            if not Company.Get(SelectedCompany) then
+                Error(InvalidInputErr);
         Clear(JobId);
         JobIdText := ReadText(Request, 'jobId', '', 38);
         if JobIdText <> '' then
@@ -236,6 +237,8 @@ codeunit 73741139 "CSP Environment Reader ori"
         end;
         if TableId < 2000000000 then
             Source.ReadIsolation := IsolationLevel::ReadCommitted;
+        if TableId = Database::"Retention Policy Setup" then
+            Source.SetAutoCalcFields(2);
         if (FilterField <> 0) and (NameFilter <> '') then begin
             Filter := Source.Field(FilterField);
             Filter.SetFilter(NameFilter);
