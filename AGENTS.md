@@ -3,7 +3,7 @@
 - Namespace: `Origo.Bifrost.CSP` / `Origo.Bifrost.CSP.Test`
 - Follow OrigoSoftwareSolutions/bc-dev-standards and `.claude/CLAUDE.md`.
 - Permissions: `BIFROST CSP ori` prepares and confirms change requests, including codeunit `CSP Change Confirm Runner ori`.
-  Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user for `CSP Gate ori`.
+  Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user for `CSP Gate ori`. A user holding `SUPER` for all companies (Access Control with blank Company Name, scope System) also passes the gate; a company-limited `SUPER` and `SUPER (DATA)` do not (Gunnar D1, 02.12.2026). The gate only lets the user stage and read; apply runs under the applier's own permissions. `CSP Change Audit` records the gate route (`CSP set` or `SUPER`).
   `BIFROST CSPRead ori` is read-only and does not include `BIFROST CSP ori`. `BIFROST CSPFull ori` includes Read and
   `BIFROST CSP ori`. These sets are not included in Foundation's `BIFROST Read ori` or `BIFROST Full ori`. Do not grant
   or read Foundation's `Setup ori` table directly.
