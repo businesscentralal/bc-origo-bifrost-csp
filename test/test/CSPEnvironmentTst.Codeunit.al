@@ -325,17 +325,20 @@ codeunit 98422 "CSP Environment Tst ori"
         BackupUser: Record User;
     begin
         PermissionsMock.Set('SUPER');
-        // Preserve the platform's last-SUPER invariant while changing the caller's gate assignments.
-        // Test isolation rolls back this disabled fixture user and every permission assignment.
-        BackupUser.Init();
-        BackupUser."User Security ID" := CreateGuid();
-        BackupUser."User Name" := CopyStr('X-CSP22-' + Format(BackupUser."User Security ID", 0, 4), 1, MaxStrLen(BackupUser."User Name"));
-        BackupUser.State := BackupUser.State::Disabled;
-        BackupUser.Insert(true);
-        AccessControl.Init();
-        AccessControl."User Security ID" := BackupUser."User Security ID";
-        AccessControl."Role ID" := 'SUPER';
-        AccessControl.Insert();
+        // The platform requires an enabled SUPER even while the caller's gate assignments are absent.
+        // Reuse one fixture user; test isolation rolls back both the user and its assignment.
+        BackupUser.SetRange("User Name", 'X-CSP22-SUPER');
+        if not BackupUser.FindFirst() then begin
+            BackupUser.Init();
+            BackupUser."User Security ID" := CreateGuid();
+            BackupUser."User Name" := 'X-CSP22-SUPER';
+            BackupUser.State := BackupUser.State::Enabled;
+            BackupUser.Insert(true);
+            AccessControl.Init();
+            AccessControl."User Security ID" := BackupUser."User Security ID";
+            AccessControl."Role ID" := 'SUPER';
+            AccessControl.Insert();
+        end;
         AccessControl.Reset();
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetFilter("Role ID", 'BIFROST CSP ori|BIFROST CSPFull ori|SUPER');
