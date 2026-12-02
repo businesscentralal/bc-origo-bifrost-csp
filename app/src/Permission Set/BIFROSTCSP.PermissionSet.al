@@ -13,6 +13,7 @@ permissionset 73741101 "BIFROST CSP ori"
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
     Permissions =
         codeunit "CSP Registration ori" = X,
+        codeunit "CSP User Permissions Get ori" = X,
         codeunit "CSP Database Locks Impl ori" = X,
         codeunit "CSP Change Request Mgt ori" = X,
         codeunit "CSP AccessControl Applier ori" = X,
