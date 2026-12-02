@@ -346,6 +346,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     local procedure LogEvent(RequestId: Guid; AuditEvent: Enum "CSP Audit Event ori"; Detail: Text)
     var
         Audit: Record "CSP Change Audit ori";
+        CspGate: Codeunit "CSP Gate ori";
     begin
         Audit.Init();
         Audit."Request Id" := RequestId;
@@ -353,6 +354,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Audit."User Id" := CopyStr(UserId(), 1, MaxStrLen(Audit."User Id"));
         Audit."Logged At" := CurrentDateTime();
         Audit.Detail := CopyStr(Detail, 1, MaxStrLen(Audit.Detail));
+        Audit."Gate Route" := CspGate.GetRoute();
         Audit.Insert();
     end;
 
