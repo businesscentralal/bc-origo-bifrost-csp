@@ -5,7 +5,7 @@ using Origo.Bifrost;
 /// <summary>Registers approved Bifrost CSP message contracts with Foundation.</summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
-    value(73741142; "CSP.Environment.Get")
+    value(73741144; "CSP.Environment.Get")
     {
         Caption = 'CSP.Environment.Get', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Environment Impl ori",
@@ -77,6 +77,11 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP License Impl ori";
     }
 
+    value(73741142; "CSP.Users.Prepare")
+    {
+        Caption = 'CSP.Users.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Msg Users Prepare ori", "Msg Contract ori" = "CSP Msg Users Prepare ori";
+    }
     /// <summary>Reads effective permissions and their sources without changing access.</summary>
     value(73741130; "CSP.UserPermissions.Get")
     {

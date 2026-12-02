@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>Report table-size availability; statistics are unavailable to Cloud AL.</summary>
-codeunit 73741137 "CSP Table Sizes Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741147 "CSP Table Sizes Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 

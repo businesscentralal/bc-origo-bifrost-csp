@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>List feature settings and data update status.</summary>
-codeunit 73741135 "CSP Features Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741145 "CSP Features Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 

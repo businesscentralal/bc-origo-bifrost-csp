@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>List retention policies and periods, with explicit log availability.</summary>
-codeunit 73741136 "CSP Retention Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741146 "CSP Retention Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 
