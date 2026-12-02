@@ -13,6 +13,8 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Access = Public;
     Caption = 'Bifrost CSP Read', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP (lestur)';
     Permissions =
+        codeunit "CSP Missing Indexes Get ori" = X,
+        tabledata "Database Missing Indexes" = R,
         table "CSP Change Request ori" = X,
         table "CSP Change Audit ori" = X,
         tabledata "CSP Change Request ori" = R,
