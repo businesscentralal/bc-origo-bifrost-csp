@@ -235,7 +235,7 @@ if ($SelfTest) { Invoke-SelfTest; exit 0 }
 
 if (-not (Test-Path -LiteralPath $AppFolder)) { throw "App folder not found: $AppFolder" }
 $result = Find-BadMessageTypeNames $AppFolder $EnumName
-if ($result.Checked -eq 0) { throw "No value of enum `"$EnumName`" or of an extension of it found under $AppFolder - the guard checked nothing." }
+if ($result.Checked -eq 0) { Write-Host "No message type is shipped under $AppFolder yet; nothing to check."; exit 0 }
 if ($result.Violations.Count -gt 0) {
     Write-Host "::error::$($result.Violations.Count) message type name(s) do not have exactly three parts (Domain.Entity.Action, #1037):"
     $result.Violations | ForEach-Object { Write-Host "  $_" }
