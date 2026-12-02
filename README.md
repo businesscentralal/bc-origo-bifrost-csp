@@ -12,6 +12,9 @@ Foundation, and are not added to general data or to posting and statements.
 **Status:** scaffold. The message types are built from stories in this repository.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
-`BIFROST CSPFull ori` or `BIFROST CSPRead ori` alongside the appropriate Foundation role; the Foundation Full and
-Read roles include the matching CSP set. Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
+`BIFROST CSPFull ori` or `BIFROST CSPRead ori` directly. The Foundation Full and Read roles do not include them.
+Holding `BIFROST CSP ori` or `BIFROST CSPFull ori` makes the user a Support/CSP user. `BIFROST CSPRead ori` can read
+change requests only and does not include `BIFROST CSP ori`. Prepare and confirm, including the confirmation page,
+are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
+Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
 recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).

@@ -1,0 +1,130 @@
+namespace Origo.Bifrost.CSP;
+
+/// <summary>
+/// A sensitive CSP change that was prepared and waits for a person to confirm it in Business Central.
+/// </summary>
+table 73741109 "CSP Change Request ori"
+{
+    Caption = 'CSP Change Request', Comment = 'is-IS=CSP breytingarbeiðni';
+    DataClassification = CustomerContent;
+    LookupPageId = "CSP Change Confirm ori";
+    DrillDownPageId = "CSP Change Confirm ori";
+
+    fields
+    {
+        field(1; Id; Guid)
+        {
+            Caption = 'Id', Comment = 'is-IS=Auðkenni';
+            ToolTip = 'Specifies the identifier of the change request.', Comment = 'is-IS=Tilgreinir auðkenni breytingarbeiðninnar.';
+        }
+        field(2; Type; Enum "CSP Change Type ori")
+        {
+            Caption = 'Type', Comment = 'is-IS=Tegund';
+            ToolTip = 'Specifies the kind of change.', Comment = 'is-IS=Tilgreinir tegund breytingarinnar.';
+        }
+        field(3; "Target Summary"; Text[250])
+        {
+            Caption = 'Target', Comment = 'is-IS=Viðfang';
+            ToolTip = 'Specifies what the change is applied to.', Comment = 'is-IS=Tilgreinir hverju breytingin er beitt á.';
+        }
+        field(4; Payload; Blob)
+        {
+            Caption = 'Payload', Comment = 'is-IS=Gögn';
+        }
+        field(5; "Requested By"; Code[50])
+        {
+            Caption = 'Requested By', Comment = 'is-IS=Beðið um af';
+            ToolTip = 'Specifies who prepared the change.', Comment = 'is-IS=Tilgreinir hver undirbjó breytinguna.';
+            Editable = false;
+        }
+        field(6; "Requested At"; DateTime)
+        {
+            Caption = 'Requested At', Comment = 'is-IS=Beðið um þann';
+            ToolTip = 'Specifies when the change was prepared.', Comment = 'is-IS=Tilgreinir hvenær breytingin var undirbúin.';
+            Editable = false;
+        }
+        field(7; "Expires At"; DateTime)
+        {
+            Caption = 'Expires At', Comment = 'is-IS=Rennur út';
+            ToolTip = 'Specifies when the request can no longer be confirmed.', Comment = 'is-IS=Tilgreinir hvenær ekki er lengur hægt að staðfesta beiðnina.';
+            Editable = false;
+        }
+        field(8; Fingerprint; Text[250])
+        {
+            Caption = 'Fingerprint', Comment = 'is-IS=Fingrafar';
+            Editable = false;
+        }
+        field(9; Status; Enum "CSP Request Status ori")
+        {
+            Caption = 'Status', Comment = 'is-IS=Staða';
+            ToolTip = 'Specifies where the request is in its life cycle.', Comment = 'is-IS=Tilgreinir stöðu beiðninnar.';
+            Editable = false;
+        }
+        field(10; "Confirmed By"; Code[50])
+        {
+            Caption = 'Confirmed By', Comment = 'is-IS=Staðfest af';
+            ToolTip = 'Specifies who made the decision.', Comment = 'is-IS=Tilgreinir hver tók ákvörðunina.';
+            Editable = false;
+        }
+        field(11; "Confirmed At"; DateTime)
+        {
+            Caption = 'Confirmed At', Comment = 'is-IS=Staðfest þann';
+            ToolTip = 'Specifies when the decision was made.', Comment = 'is-IS=Tilgreinir hvenær ákvörðunin var tekin.';
+            Editable = false;
+        }
+        field(12; "Result Text"; Text[250])
+        {
+            Caption = 'Result', Comment = 'is-IS=Niðurstaða';
+            ToolTip = 'Specifies the outcome or the reason a confirmation was refused.', Comment = 'is-IS=Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.';
+            Editable = false;
+        }
+        field(13; "Require Different Confirmer"; Boolean)
+        {
+            Caption = 'Require Different Confirmer', Comment = 'is-IS=Krefjast annars staðfestanda';
+            ToolTip = 'Specifies that the person who prepared the change cannot confirm it (four eyes). Off by default.', Comment = 'is-IS=Tilgreinir að sá sem undirbjó breytinguna geti ekki staðfest hana (fjögur augu). Slökkt sjálfgefið.';
+            Editable = false;
+        }
+    }
+
+    keys
+    {
+        key(PK; Id)
+        {
+            Clustered = true;
+        }
+        key(Status; Status, "Expires At")
+        {
+        }
+    }
+
+    /// <summary>Stores the JSON payload.</summary>
+    /// <param name="Value">The payload.</param>
+    procedure SetPayload(Value: JsonObject)
+    var
+        OutStr: OutStream;
+        Text: Text;
+    begin
+        Value.WriteTo(Text);
+        Clear(Payload);
+        Payload.CreateOutStream(OutStr, TextEncoding::UTF8);
+        OutStr.WriteText(Text);
+    end;
+
+    /// <summary>Reads the JSON payload.</summary>
+    /// <returns>The payload, empty when none is stored.</returns>
+    procedure GetPayload(): JsonObject
+    var
+        Result: JsonObject;
+        InStr: InStream;
+        Text: Text;
+    begin
+        CalcFields(Payload);
+        if not Payload.HasValue() then
+            exit(Result);
+        Payload.CreateInStream(InStr, TextEncoding::UTF8);
+        InStr.ReadText(Text);
+        if Text <> '' then
+            Result.ReadFrom(Text);
+        exit(Result);
+    end;
+}

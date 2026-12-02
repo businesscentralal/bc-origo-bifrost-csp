@@ -1,0 +1,244 @@
+namespace Origo.Bifrost.CSP;
+
+using System.Security.AccessControl;
+
+/// <summary>
+/// Applies a permission set add or remove for a user. Payload: <c>action</c> (Add or Remove), <c>userSecurityId</c>,
+/// <c>roleId</c>, and optionally <c>appId</c>, <c>scope</c> (System or Tenant) and <c>companyName</c>.
+/// The last enabled SUPER user can never lose SUPER, and SUPER or SECURITY grants carry a warning.
+/// </summary>
+codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier ori"
+{
+    Access = Public;
+
+    var
+        SuperTok: Label 'SUPER', Locked = true;
+        SecurityTok: Label 'SECURITY', Locked = true;
+        AddTok: Label 'Add', Locked = true;
+        RemoveTok: Label 'Remove', Locked = true;
+        BadActionErr: Label 'The action must be Add or Remove.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
+        MissingErr: Label 'The payload must contain %1.', Comment = '%1 = the property name, is-IS=Gögnin verða að innihalda %1.';
+        NoUserErr: Label 'The user does not exist.', Comment = 'is-IS=Notandinn er ekki til.';
+        AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þetta heimildasett.';
+        NotAssignedErr: Label 'The user does not have this permission set.', Comment = 'is-IS=Notandinn er ekki með þetta heimildasett.';
+        LastSuperErr: Label 'The last enabled SUPER user cannot lose SUPER.', Comment = 'is-IS=Síðasti virki SUPER notandinn getur ekki misst SUPER.';
+        NoPermissionErr: Label 'You need permission to change user permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasettum notenda.';
+        DescriptionLbl: Label 'Permission set %1 for user %2', Comment = '%1 = role id, %2 = user name, is-IS=Heimildasett %1 fyrir notandann %2';
+        AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
+        NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
+        WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
+        UserLbl: Label 'User', Comment = 'is-IS=Notandi';
+        StateFingerprintTok: Label 'Assigned=%1;Supers=%2;UserEnabled=%3', Locked = true;
+
+    /// <inheritdoc />
+    procedure Validate(var Request: Record "CSP Change Request ori")
+    var
+        AccessControl: Record "Access Control";
+        Payload: JsonObject;
+        Action: Text;
+        UserSid: Guid;
+        RoleId: Text;
+    begin
+        Payload := Request.GetPayload();
+        Action := GetText(Payload, 'action');
+        if not (Action in [AddTok, RemoveTok]) then
+            Error(BadActionErr);
+        UserSid := GetUserSid(Payload);
+        RoleId := GetRoleId(Payload);
+        if not UserExists(UserSid) then
+            Error(NoUserErr);
+        FilterAssignment(AccessControl, Payload, UserSid, RoleId);
+        if Action = AddTok then begin
+            if not AccessControl.IsEmpty() then
+                Error(AlreadyErr);
+        end else begin
+            if AccessControl.IsEmpty() then
+                Error(NotAssignedErr);
+            if IsSuper(RoleId) and (CountOtherEnabledSupers(UserSid) = 0) then
+                Error(LastSuperErr);
+        end;
+    end;
+
+    /// <inheritdoc />
+    procedure CheckConfirmer(var Request: Record "CSP Change Request ori")
+    var
+        AccessControl: Record "Access Control";
+    begin
+        if not (AccessControl.WritePermission() and AccessControl.ReadPermission()) then
+            Error(NoPermissionErr);
+    end;
+
+    /// <inheritdoc />
+    procedure Fingerprint(var Request: Record "CSP Change Request ori"): Text
+    var
+        AccessControl: Record "Access Control";
+        Payload: JsonObject;
+        UserSid: Guid;
+        RoleId: Text;
+        Assigned: Integer;
+        UserEnabled: Integer;
+    begin
+        Payload := Request.GetPayload();
+        UserSid := GetUserSid(Payload);
+        RoleId := GetRoleId(Payload);
+        FilterAssignment(AccessControl, Payload, UserSid, RoleId);
+        if not AccessControl.IsEmpty() then
+            Assigned := 1;
+        if IsEnabled(UserSid) then
+            UserEnabled := 1;
+        exit(StrSubstNo(StateFingerprintTok, Assigned, CountOtherEnabledSupers(CreateGuid()), UserEnabled));
+    end;
+
+    /// <inheritdoc />
+    procedure Describe(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary)
+    var
+        AccessControl: Record "Access Control";
+        User: Record User;
+        Payload: JsonObject;
+        UserSid: Guid;
+        RoleId: Text;
+        IsAdd: Boolean;
+        UserName: Text;
+    begin
+        Payload := Request.GetPayload();
+        UserSid := GetUserSid(Payload);
+        RoleId := GetRoleId(Payload);
+        IsAdd := GetText(Payload, 'action') = AddTok;
+        if User.Get(UserSid) then
+            UserName := User."User Name";
+        FilterAssignment(AccessControl, Payload, UserSid, RoleId);
+        Lines.AddLine(UserLbl, UserName, UserName, false);
+        if IsAdd then
+            Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), NotAssignedLbl, AssignedLbl, false)
+        else
+            Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
+        if IsAdd and IsPrivileged(RoleId) then
+            Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(RoleId)), '', '', true);
+    end;
+
+    /// <inheritdoc />
+    procedure Apply(var Request: Record "CSP Change Request ori")
+    var
+        AccessControl: Record "Access Control";
+        Payload: JsonObject;
+        UserSid: Guid;
+        RoleId: Text;
+    begin
+        Payload := Request.GetPayload();
+        UserSid := GetUserSid(Payload);
+        RoleId := GetRoleId(Payload);
+        if GetText(Payload, 'action') = AddTok then begin
+            AccessControl.Init();
+            AccessControl."User Security ID" := UserSid;
+            AccessControl."Role ID" := CopyStr(RoleId, 1, MaxStrLen(AccessControl."Role ID"));
+            AccessControl."Company Name" := CopyStr(GetText(Payload, 'companyName', false), 1, MaxStrLen(AccessControl."Company Name"));
+            AccessControl.Scope := GetScope(Payload);
+            AccessControl."App ID" := GetAppId(Payload);
+            AccessControl.Insert(true);
+        end else begin
+            FilterAssignment(AccessControl, Payload, UserSid, RoleId);
+            AccessControl.DeleteAll(true);
+        end;
+    end;
+
+    local procedure FilterAssignment(var AccessControl: Record "Access Control"; Payload: JsonObject; UserSid: Guid; RoleId: Text)
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", CopyStr(RoleId, 1, MaxStrLen(AccessControl."Role ID")));
+        AccessControl.SetRange("Company Name", CopyStr(GetText(Payload, 'companyName', false), 1, MaxStrLen(AccessControl."Company Name")));
+        AccessControl.SetRange(Scope, GetScope(Payload));
+        AccessControl.SetRange("App ID", GetAppId(Payload));
+    end;
+
+    local procedure CountOtherEnabledSupers(ExceptUserSid: Guid): Integer
+    var
+        AccessControl: Record "Access Control";
+        Count: Integer;
+    begin
+        AccessControl.SetRange("Role ID", SuperTok);
+        AccessControl.SetRange("Company Name", '');
+        if AccessControl.FindSet() then
+            repeat
+                if (AccessControl."User Security ID" <> ExceptUserSid) and IsEnabled(AccessControl."User Security ID") then
+                    Count += 1;
+            until AccessControl.Next() = 0;
+        exit(Count);
+    end;
+
+    local procedure IsSuper(RoleId: Text): Boolean
+    begin
+        exit(UpperCase(RoleId) = SuperTok);
+    end;
+
+    local procedure IsPrivileged(RoleId: Text): Boolean
+    begin
+        exit(UpperCase(RoleId) in [SuperTok, SecurityTok]);
+    end;
+
+    local procedure UserExists(UserSid: Guid): Boolean
+    var
+        User: Record User;
+    begin
+        exit(User.Get(UserSid));
+    end;
+
+    local procedure IsEnabled(UserSid: Guid): Boolean
+    var
+        User: Record User;
+    begin
+        exit(User.Get(UserSid) and (User.State = User.State::Enabled));
+    end;
+
+    local procedure GetUserSid(Payload: JsonObject): Guid
+    var
+        Result: Guid;
+    begin
+        if not Evaluate(Result, GetText(Payload, 'userSecurityId')) then
+            Error(MissingErr, 'userSecurityId');
+        exit(Result);
+    end;
+
+    local procedure GetRoleId(Payload: JsonObject): Text
+    begin
+        exit(GetText(Payload, 'roleId'));
+    end;
+
+    local procedure GetAppId(Payload: JsonObject): Guid
+    var
+        Result: Guid;
+        AppText: Text;
+    begin
+        AppText := GetText(Payload, 'appId', false);
+        if AppText <> '' then
+            Evaluate(Result, AppText);
+        exit(Result);
+    end;
+
+    local procedure GetScope(Payload: JsonObject): Option System,Tenant
+    var
+        AccessControl: Record "Access Control";
+    begin
+        if LowerCase(GetText(Payload, 'scope', false)) = 'tenant' then
+            exit(AccessControl.Scope::Tenant);
+        exit(AccessControl.Scope::System);
+    end;
+
+    local procedure GetText(Payload: JsonObject; PropertyName: Text): Text
+    begin
+        exit(GetText(Payload, PropertyName, true));
+    end;
+
+    local procedure GetText(Payload: JsonObject; PropertyName: Text; Required: Boolean): Text
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get(PropertyName, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    if Token.AsValue().AsText() <> '' then
+                        exit(Token.AsValue().AsText());
+        if Required then
+            Error(MissingErr, PropertyName);
+        exit('');
+    end;
+}
