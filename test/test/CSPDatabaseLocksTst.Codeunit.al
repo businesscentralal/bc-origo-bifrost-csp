@@ -240,7 +240,7 @@ codeunit 98439 "CSP Database Locks Tst ori"
         ResponseText: Text;
     begin
         RequestContent.AddText(Payload);
-        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'csp-lock-test', '', '',
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'csp-lock-test', '',
             RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON: ' + CopyStr(ResponseText, 1, 250));
