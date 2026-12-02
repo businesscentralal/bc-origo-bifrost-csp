@@ -9,7 +9,7 @@ Bifrost CSP brings partner support and Microsoft Cloud Solution Provider (CSP) w
 together with the approvals that support and CSP requests need. Approvals live in this app, not in Bifröst
 Foundation, and are not added to general data or to posting and statements.
 
-**Status:** scaffold. The message types are built from stories in this repository.
+**Status:** support/CSP access gate, staged change confirmation, and permission diagnostics.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. Assign `BIFROST CSP ori`,
 `BIFROST CSPFull ori` or `BIFROST CSPRead ori` directly. The Foundation Full and Read roles do not include them.
@@ -18,3 +18,27 @@ change requests only and does not include `BIFROST CSP ori`. Prepare and confirm
 are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
 Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
 recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
+
+
+## CSP.UserPermissions.Get
+
+```json
+{"type":"CSP.UserPermissions.Get","version":"1.0","subject":"CSP-DEMO","data":{"objectType":0,"objectId":18}}
+```
+
+Reads a user's effective permissions in the current company. Supply `data.userSecurityId` (GUID),
+`data.userName`, or `subject` (user name or GUID), in that order of precedence. An invalid supplied
+identifier never falls back to another identifier. `companyName` selects an existing company.
+
+A positive `objectId` requires `objectType` and returns the object's effective R/I/M/D/X rights plus
+permission-set, security-group, inherent and entitlement sources exposed by Microsoft. Rights use the
+stable tokens `None`, `Yes`, and `Indirect`. SaaS entitlement sources can reduce the effective rights.
+
+Omit `objectId` to list objects in type/ID order, including objects with no permissions. Use `top`
+(default 100, range 1–500) and `skip` (default 0, range 0–1000000); `hasMore` and `nextSkip` indicate
+continuation. List results omit sources. Object type codes are 0 TableData, 1 Table, 3 Report,
+5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query, and 10 System; -1 means all types.
+
+The caller must pass `CSP Gate ori`. Microsoft also requires administrative permission to read
+another user's permissions. This type does not modify users, assignments, change requests or audits.
+Read the full contract with `Help.Implementation.Get`, subject `CSP.UserPermissions.Get`.

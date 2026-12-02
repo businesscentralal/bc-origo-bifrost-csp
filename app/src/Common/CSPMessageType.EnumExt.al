@@ -3,9 +3,14 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>
-/// Registers the Bifrost CSP message contracts with Foundation. The scaffold has no values yet;
-/// the first story adds CSP.* message types here.
+/// Registers approved Bifrost CSP message contracts with Foundation.
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Reads effective permissions and their sources without changing access.</summary>
+    value(73741130; "CSP.UserPermissions.Get")
+    {
+        Caption = 'CSP.UserPermissions.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP User Permissions Get ori", "Msg Discovery ori" = "CSP User Permissions Get ori", "Msg Contract ori" = "CSP User Permissions Get ori";
+    }
 }
