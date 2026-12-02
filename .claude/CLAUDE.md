@@ -35,7 +35,7 @@ Tests: 98400-98499
 | Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
 | Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
-| Codeunit | 73741130 | CSP Environment Impl ori |
+| Codeunit | 73741142 | CSP Environment Impl ori |
 | Codeunit | 73741131 | CSP Apps Impl ori |
 | Codeunit | 73741132 | CSP Companies Impl ori |
 | Codeunit | 73741133 | CSP Job Queue Impl ori |
@@ -57,6 +57,8 @@ Tests: 98400-98499
 | Test codeunit | 98405 | CSP Change Request Tst ori |
 | Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
+| Codeunit | 73741130 | CSP User Permissions Get ori |
+| Test codeunit | 98430 | CSP User Permissions Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

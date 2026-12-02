@@ -72,12 +72,14 @@ codeunit 98422 "CSP Environment Tst ori"
         English: Text;
         Icelandic: Text;
         SavedLanguage: Integer;
-        TypeNo: Integer;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
     begin
         SavedLanguage := GlobalLanguage();
-        for TypeNo := 73741130 to 73741138 do begin
-            Contract := "Message Type ori".FromInteger(TypeNo);
-            Discovery := "Message Type ori".FromInteger(TypeNo);
+        MessageTypes := EnvironmentMessageTypes();
+        foreach MessageType in MessageTypes do begin
+            Contract := MessageType;
+            Discovery := MessageType;
             GlobalLanguage(1033);
             Assert.IsTrue(Contract.GetOverview(English), 'English overview must exist.');
             GlobalLanguage(1039);
@@ -213,30 +215,47 @@ codeunit 98422 "CSP Environment Tst ori"
     var
         Request: JsonObject;
         Response: JsonObject;
-        TypeNo: Integer;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
         ResponseText: Text;
     begin
         Request.Add('top', 1);
-        for TypeNo := 73741130 to 73741138 do begin
-            Response := Call("Message Type ori".FromInteger(TypeNo), Request, LanguageId);
-            Assert.AreEqual('Success', TextAt(Response, 'status'), 'The gated read must succeed: ' + Format(TypeNo));
+        MessageTypes := EnvironmentMessageTypes();
+        foreach MessageType in MessageTypes do begin
+            Response := Call(MessageType, Request, LanguageId);
+            Assert.AreEqual('Success', TextAt(Response, 'status'), 'The gated read must succeed: ' + Format(MessageType));
             Assert.IsTrue(Response.Contains('partial'), 'Availability must be explicit.');
             Assert.IsTrue(Response.Contains('notAvailable'), 'Availability reasons must be explicit.');
             Assert.IsTrue(Response.Contains('observedAt'), 'Observation time must be explicit.');
             Response.WriteTo(ResponseText);
-            Assert.IsFalse(ResponseText.Contains('SourceReadFailed'), 'Readable sources must not fail: ' + Format(TypeNo));
+            Assert.IsFalse(ResponseText.Contains('SourceReadFailed'), 'Readable sources must not fail: ' + Format(MessageType));
         end;
+    end;
+
+    local procedure EnvironmentMessageTypes() MessageTypes: List of [Enum "Message Type ori"]
+    begin
+        MessageTypes.Add("Message Type ori"::"CSP.Environment.Get");
+        MessageTypes.Add("Message Type ori"::"CSP.Apps.List");
+        MessageTypes.Add("Message Type ori"::"CSP.Companies.List");
+        MessageTypes.Add("Message Type ori"::"CSP.JobQueue.List");
+        MessageTypes.Add("Message Type ori"::"CSP.JobQueueLog.Get");
+        MessageTypes.Add("Message Type ori"::"CSP.Features.List");
+        MessageTypes.Add("Message Type ori"::"CSP.RetentionPolicies.List");
+        MessageTypes.Add("Message Type ori"::"CSP.TableSizes.Get");
+        MessageTypes.Add("Message Type ori"::"CSP.License.Get");
     end;
 
     local procedure VerifyAllRefused(LanguageId: Integer)
     var
         Request: JsonObject;
         Response: JsonObject;
-        TypeNo: Integer;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
     begin
         Initialize();
-        for TypeNo := 73741130 to 73741138 do begin
-            Response := Call("Message Type ori".FromInteger(TypeNo), Request, LanguageId);
+        MessageTypes := EnvironmentMessageTypes();
+        foreach MessageType in MessageTypes do begin
+            Response := Call(MessageType, Request, LanguageId);
             Assert.AreEqual('PermissionDenied', TextAt(Response, 'code'), 'Plain users must be refused.');
             Assert.IsFalse(Response.Contains('items'), 'No source rows may leak on a refusal.');
             Assert.IsFalse(Response.Contains('environment'), 'No environment data may leak on a refusal.');
