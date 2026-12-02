@@ -5,7 +5,7 @@ using System.Environment;
 
 /// <summary>
 /// Read-only Bifrost CSP role. It does not include prepare or confirm.
-/// Message types add their read permissions here as they are built.
+/// CSP.ChangeRequest.Get and CSP.Sessions.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
 /// </summary>
 permissionset 73741103 "BIFROST CSPRead ori"
 {
@@ -19,5 +19,6 @@ permissionset 73741103 "BIFROST CSPRead ori"
         tabledata "CSP Change Audit ori" = R,
         codeunit "CSP Sessions Get Impl ori" = X,
         tabledata "Active Session" = R,
-        tabledata "Database Locks" = R;
+        tabledata "Database Locks" = R,
+        codeunit "CSP Request Get Impl ori" = X;
 }

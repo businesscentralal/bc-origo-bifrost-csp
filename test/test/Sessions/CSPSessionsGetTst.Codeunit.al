@@ -13,7 +13,7 @@ using System.Utilities;
 /// Time assumption: the snapshot is not based on WorkDate or Today.
 /// Cross-story risk: uses CSP Gate ori from #1. It does not write a change request.
 /// </summary>
-codeunit 98409 "CSP Sessions Get Tst ori"
+codeunit 98411 "CSP Sessions Get Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

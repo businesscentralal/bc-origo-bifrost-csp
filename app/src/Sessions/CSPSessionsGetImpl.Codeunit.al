@@ -8,7 +8,7 @@ using System.Environment;
 /// CSP.Sessions.Get. Lists active sessions for a Support/CSP user.
 /// The call reads only. It never stops a session and never writes a change request.
 /// </summary>
-codeunit 73741118 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
     InherentPermissions = X;
