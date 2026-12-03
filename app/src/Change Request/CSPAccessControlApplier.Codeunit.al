@@ -29,6 +29,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
         NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
+        RemoveWarningLbl: Label 'WARNING: this removes full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).';
         UserLbl: Label 'User', Comment = 'is-IS=Notandi';
         StateFingerprintTok: Label 'Assigned=%1;Supers=%2;UserEnabled=%3', Locked = true;
 
@@ -114,8 +115,11 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
             Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), NotAssignedLbl, AssignedLbl, false)
         else
             Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
-        if IsAdd and IsPrivileged(RoleId) then
-            Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(RoleId)), '', '', true);
+        if IsPrivileged(RoleId) then
+            if IsAdd then
+                Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(RoleId)), '', '', true)
+            else
+                Lines.AddLine(StrSubstNo(RemoveWarningLbl, UpperCase(RoleId)), '', '', true);
     end;
 
     /// <inheritdoc />
