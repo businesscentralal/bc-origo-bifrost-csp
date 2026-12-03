@@ -94,3 +94,17 @@ Descriptions, refusal messages and runtime help support English (1033) and Icela
 
 The same public virtual-table route applies to SaaS and on-premises. Actual availability is enforced
 by the platform; this app does not substitute cumulative wait statistics for a live lock wait duration.
+
+## User reads (issue #16, draft)
+
+```json
+{"type":"CSP.Users.List","data":{"search":"demo","state":"Disabled","top":20}}
+{"type":"CSP.Users.Get","data":{"userName":"DEMO"}}
+{"type":"CSP.DormantUsers.Get","data":{"days":90}}
+```
+
+All three reads use the shared CSP gate and existing source permissions. Follow `nextCursor` with unchanged filters; it is an exclusive user security GUID in the server's primary-key order, not a snapshot. User names are exact matches; search and fullName are literal case-insensitive substrings. Plan filtering uses a GUID and the public local assignment API. Company filtering uses direct assignments for that company or all companies, not group-derived effective access. Session details remain in `CSP.Sessions.Get` with `userId`.
+
+The detail response includes user settings, direct permission assignments, recognized plan IDs, current session count, current-company job ownership and approval references. `partial` and `notAvailable` name sources that cannot be read. Missing data must not be treated as an empty source.
+
+Historical dormancy remains unfinished: the public Cloud AL login API exposes penultimate login for another user, not their latest login. The draft returns unknown history and no dormant classifications. It does not substitute penultimate login or an active-session timestamp. Application/group/device/agent and identifiable system accounts are excluded before activity reads. Full plan enumeration/names and security-group memberships are explicitly unavailable; no external identity lookups occur. The API's local contract descriptions are translated into Icelandic; Foundation controls the language policy of rendered help chapters.
