@@ -441,7 +441,7 @@ codeunit 98440 "CSP Permission Find Tst ori"
         Ids.Add(18);
         Ids.Add(22);
         Ids.Add(101);
-        Ids.Add(1);
+        Ids.Add(Codeunit::"CSP Permission Find Impl ori");
         for Index := 1 to Types.Count() do begin
             TypeName := Types.Get(Index);
             if LanguageId = 1033 then
@@ -531,7 +531,7 @@ codeunit 98440 "CSP Permission Find Tst ori"
         Request: JsonObject;
         Response: JsonObject;
     begin
-        Request.Add('messageType', 'CSP.PermissionSets.Find');
+        Request.ReadFrom('{"messageTypes":["CSP.PermissionSets.Find"]}');
         Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, LanguageId);
         Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
         Assert.IsTrue(LastResponse.Contains('indirectPermissionSets'), 'Response contract covers indirect grants.');

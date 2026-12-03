@@ -15,8 +15,9 @@ codeunit 73741101 "CSP Permission Find Impl ori" implements "Msg Interface ori",
     procedure IsEnabled(): Boolean
     var
         Gate: Codeunit "CSP Gate ori";
+        GateSession: Codeunit "CSP Gate Session ori";
     begin
-        exit(Gate.IsEnabled());
+        exit(Gate.IsEnabled(GateSession.Get()));
     end;
 
     /// <summary>Parameters are documented in the contract; no implicit table filter.</summary>

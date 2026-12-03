@@ -22,6 +22,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
     procedure Execute(var Argument: Record "Message Argument ori")
     var
         Gate: Codeunit "CSP Gate ori";
+        GateSession: Codeunit "CSP Gate Session ori";
         Request: JsonObject;
         Result: JsonObject;
         Parsed: JsonObject;
@@ -36,7 +37,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if Gate.RefuseIfNotCsp(Argument) then
+        if Gate.RefuseIfNotCsp(Argument, GateSession.Get()) then
             exit;
         Clear(Partial);
         Clear(Unavailable);
@@ -237,6 +238,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         if Scope = 0 then begin
             if not Metadata.ReadPermission() or not MetadataRelation.ReadPermission() then begin
                 MarkUnavailable('grantingEntries', 'PermissionDenied');
+                Visited.Remove(VisitKey);
                 exit;
             end;
             Metadata.SetRange("App ID", AppId);
@@ -257,6 +259,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         end else begin
             if not TenantPermission.ReadPermission() or not TenantRelation.ReadPermission() then begin
                 MarkUnavailable('grantingEntries', 'PermissionDenied');
+                Visited.Remove(VisitKey);
                 exit;
             end;
             TenantPermission.SetRange("App ID", AppId);
