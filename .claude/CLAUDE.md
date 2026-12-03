@@ -47,7 +47,7 @@ Tests: 98400-98499
 | Codeunit | 73741145 | CSP Features Impl ori |
 | Codeunit | 73741146 | CSP Retention Impl ori |
 | Codeunit | 73741147 | CSP Table Sizes Impl ori |
-| Codeunit | 73741119 | CSP License Impl ori (CSP.License.Get, enum value 73741119) |
+| Codeunit | 73741120 | CSP License Impl ori (CSP.License.Get, enum value 73741120) |
 | Codeunit | 73741148 | CSP Environment Reader ori |
 | Codeunit | 73741140 | CSP Environment Contract ori |
 | Test codeunit | 98422 | CSP Environment Tst ori |

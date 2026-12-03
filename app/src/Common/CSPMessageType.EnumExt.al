@@ -71,7 +71,7 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP Table Sizes Impl ori";
     }
 
-    value(73741119; "CSP.License.Get")
+    value(73741120; "CSP.License.Get")
     {
         Caption = 'CSP.License.Get', Locked = true;
         Implementation = "Msg Interface ori" = "CSP License Impl ori",
