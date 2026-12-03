@@ -192,26 +192,23 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
     local procedure VerifyExclude(LanguageId: Integer)
     var
         AccessControl: Record "Access Control";
-        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        PermissionSetRelation: Codeunit "Permission Set Relation";
+        NullGuid: Guid;
         ExcludeRoleId: Code[20];
         Response: JsonObject;
     begin
-        // [GIVEN] The user's only set includes the Customer-read set and excludes Customer read.
+        // [GIVEN] The user's only set includes the demo set (indirect Customer modify) and excludes Customer modify.
         ExcludeRoleId := CreateSet(true, '');
-        TenantPermissionSetRel.Init();
-        TenantPermissionSetRel."Role ID" := ExcludeRoleId;
-        TenantPermissionSetRel."Related Role ID" := RoleId;
-        TenantPermissionSetRel."Related Scope" := TenantPermissionSetRel."Related Scope"::Tenant;
-        TenantPermissionSetRel.Type := TenantPermissionSetRel.Type::Include;
-        TenantPermissionSetRel.Insert(true);
+        // Through the System Application API, as the Permission Set page does.
+        PermissionSetRelation.AddNewPermissionSetRelation(NullGuid, ExcludeRoleId, 1, NullGuid, RoleId, 1, 0);
         AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
         AccessControl.DeleteAll();
         AssignRole(TargetUser."User Security ID", ExcludeRoleId, true);
-        // [WHEN] Read on Customer is checked.
-        Response := Call(CheckRequest(18, 'read'), LanguageId);
+        // [WHEN] Modify on Customer is checked.
+        Response := Call(CheckRequest(18, 'modify'), LanguageId);
         // [THEN] The Exclude entry and its set are named as the blocking entry.
         AssertSuccess(Response);
-        Assert.IsFalse(BoolValue(Response, 'allowed'), 'The Exclude entry must remove the effective right. ' + CopyStr(LastResponse, StrPos(LastResponse, 'grantingSources'), 400));
+        Assert.AreEqual('None', TextValue(Response, 'effectiveRight'), 'The Exclude entry must remove the effective right. ' + CopyStr(LastResponse, StrPos(LastResponse, 'grantingSources'), 400));
         Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
         Assert.IsFalse(HasReason(Response, 'MissingPermission', ''), LastResponse);
         Assert.AreEqual('EditPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
@@ -391,8 +388,10 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
         TenantPermission."Execute Permission" := TenantPermission."Execute Permission"::" ";
         TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Indirect;
         if IsExclude then begin
+            // Customer read is also inherent, so the excluded right is modify.
             TenantPermission.Type := TenantPermission.Type::Exclude;
-            TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::" ";
+            TenantPermission."Read Permission" := TenantPermission."Read Permission"::" ";
+            TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Yes;
         end;
         if SecurityFilter <> '' then begin
             TenantPermission."Read Permission" := TenantPermission."Read Permission"::" ";
