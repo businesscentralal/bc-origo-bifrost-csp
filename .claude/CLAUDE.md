@@ -92,7 +92,7 @@ Tests: 98400-98499
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 | Codeunit / message value | 73741106 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
 | Test codeunit | 98442 | CSP Eff Perm Check Tst ori |
-| Codeunit / message value | 73741125 | CSP Super Users Get ori / CSP.SuperUsers.Get (#19) |
+| Codeunit | 73741128 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98443 | CSP Super Users Tst ori |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
