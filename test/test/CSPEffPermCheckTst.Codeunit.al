@@ -173,10 +173,10 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
         Token: JsonToken;
         BeforeChanges: Integer;
     begin
-        // [GIVEN] The demo user's only set grants Customer read, not insert.
+        // [GIVEN] The demo user has no set granting Reminder Level (293); the tenant Inherent set grants Customer insert on some tenants.
         BeforeChanges := Changes.Count();
-        // [WHEN] Insert on Customer table data is checked.
-        Response := Call(CheckRequest(18, 'insert'), LanguageId);
+        // [WHEN] Insert on Reminder Level table data is checked.
+        Response := Call(CheckRequest(293, 'insert'), LanguageId);
         // [THEN] Not allowed, MissingPermission, and a Prepare template; nothing staged.
         AssertSuccess(Response);
         Assert.IsFalse(BoolValue(Response, 'allowed'), LastResponse);
