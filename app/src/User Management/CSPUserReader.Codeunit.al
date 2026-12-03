@@ -107,6 +107,7 @@ codeunit 73741104 "CSP User Reader ori"
         if not TargetUser.ReadPermission() then
             AddMissing(Missing, 'users', 'PermissionDenied')
         else begin
+            TargetUser.ReadIsolation := IsolationLevel::ReadCommitted;
             TargetUser.SetCurrentKey("User Security ID");
             if UserName <> '' then
                 TargetUser.SetRange("User Name", UserName);
@@ -204,6 +205,7 @@ codeunit 73741104 "CSP User Reader ori"
             AddMissing(Missing, 'permissionSets', 'PermissionDenied');
             exit;
         end;
+        AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
         AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
         if AccessControl.FindSet() then
             repeat
@@ -317,7 +319,8 @@ codeunit 73741104 "CSP User Reader ori"
                 AddMissing(Missing, 'company', 'PermissionDenied');
                 exit(false);
             end;
-            AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+            AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
             AccessControl.SetFilter("Company Name", '%1|%2', '', CompanyFilter);
             if AccessControl.IsEmpty() then
                 exit(false);

@@ -191,12 +191,12 @@ codeunit 73741105 "CSP User Contract ori"
 
     local procedure AddField(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text)
     var
-        Field: JsonObject;
+        ResponseField: JsonObject;
     begin
-        Field.Add('name', Name);
-        Field.Add('type', JsonType);
-        Field.Add('description', Description);
-        Fields.Add(Field);
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        Fields.Add(ResponseField);
     end;
 
     local procedure AddSchema(var Fields: JsonArray; Schema: Text)

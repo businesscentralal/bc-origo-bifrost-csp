@@ -3,6 +3,7 @@ namespace Origo.Bifrost.CSP.Test;
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
+using System.Environment.Configuration;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 using System.Utilities;
@@ -225,6 +226,7 @@ codeunit 98416 "CSP User Reads Tst ori"
     local procedure VerifyPartial(LanguageId: Integer)
     var
         TargetUser: Record User;
+        Personalization: Record "User Personalization";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Request: JsonObject;
         Response: JsonObject;
@@ -240,6 +242,12 @@ codeunit 98416 "CSP User Reads Tst ori"
         Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
         Assert.AreEqual('Success', TextAt(Response, 'status'), 'A missing read permission yields a successful partial response.');
         Assert.IsTrue(HasMissing(Response, 'users', 'PermissionDenied'), 'User source is explicitly unavailable to the restricted caller.');
+        LowerPermissions.AddPermissionSet('CSP User Read ori');
+        Assert.IsTrue(TargetUser.ReadPermission(), 'Base User data is now readable.');
+        Assert.IsFalse(Personalization.ReadPermission(), 'Optional settings source remains restricted.');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual(1, IntegerAt(Response, 'count'), 'Readable base user survives an optional-source refusal.');
+        Assert.IsTrue(HasMissing(Response, 'settings', 'PermissionDenied'), 'Unavailable settings are explicitly identified.');
         PermissionsMock.Set('SUPER');
         TargetUser.Delete(true);
     end;

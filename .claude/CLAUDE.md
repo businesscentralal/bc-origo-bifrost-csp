@@ -22,6 +22,7 @@ Tests: 98400-98499
 | Codeunit | 73741105 | CSP User Contract ori |
 | Test codeunit | 98416 | CSP User Reads Tst ori |
 | Test permission set | 98416 | CSP User Exec ori (execute only; no table data) |
+| Test permission set | 98417 | CSP User Read ori (User read only) |
 | Codeunit | 73741100 | CSP Registration ori |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
