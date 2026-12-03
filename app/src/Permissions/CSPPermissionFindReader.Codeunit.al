@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Security.AccessControl;
 
 /// <summary>Finds permission sets using native expansion and traces raw include/exclude sources without granting access.</summary>
-codeunit 73741103 "CSP Permission Find Reader ori"
+codeunit 73741109 "CSP Permission Find Reader ori"
 {
     Access = Internal;
 

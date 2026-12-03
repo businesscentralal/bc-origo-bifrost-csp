@@ -4,7 +4,7 @@ using Origo.Bifrost;
 using System.Reflection;
 
 /// <summary>Validates object searches and English or Icelandic permission error text without evaluating filters.</summary>
-codeunit 73741102 "CSP Permission Find Input ori"
+codeunit 73741108 "CSP Permission Find Input ori"
 {
     Access = Internal;
 
