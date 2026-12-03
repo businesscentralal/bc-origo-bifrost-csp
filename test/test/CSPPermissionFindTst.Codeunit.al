@@ -517,6 +517,9 @@ codeunit 98440 "CSP Permission Find Tst ori"
         Serialized: Text;
     begin
         InvalidRequests.Add('{}');
+        InvalidRequests.Add('{"objectType":"TableData","objectName":"XPF No Such Object","permission":"read"}');
+        InvalidRequests.Add('{"objectType":"TableData","objectId":18,"objectName":"Customer","permission":"read"}');
+        InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":[["read"]]}');
         InvalidRequests.Add('{"errorText":"garbage"}');
         InvalidRequests.Add('{"errorText":"TableData 18 Customer: Read","objectId":18}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":0,"permission":"read"}');

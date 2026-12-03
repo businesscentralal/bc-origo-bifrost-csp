@@ -46,8 +46,9 @@ codeunit 73741102 "CSP Permission Find Input ori"
                     exit(Invalid('objectName', Argument));
                 Object.SetRange("Object Type", ObjectType);
                 Object.SetRange(Name, NameText);
-                if not Object.FindFirst() then
+                if Object.Count() <> 1 then
                     exit(Invalid('objectName', Argument));
+                Object.FindFirst();
                 ObjectId := Object."Object ID";
                 Object.Reset();
             end else
@@ -140,7 +141,7 @@ codeunit 73741102 "CSP Permission Find Input ori"
             if (Items.Count() = 0) or (Items.Count() > 5) then
                 exit(false);
             foreach Item in Items do
-                if not ParsePermissions(Item, Rights) then
+                if Item.IsArray() or not ParsePermissions(Item, Rights) then
                     exit(false);
             exit(true);
         end;
