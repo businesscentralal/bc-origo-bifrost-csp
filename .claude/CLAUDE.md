@@ -21,7 +21,7 @@ Tests: 98400-98499
 | Codeunit | 73741103 | CSP Permission Find Reader ori |
 | Codeunit | 73741104 | CSP Permission Find Help ori |
 | Table | 73741101 | CSP Permission Candidate ori (temporary) |
-| Test codeunit | 98440 | CSP Permission Find Tst ori |
+| Test codeunit | 98445 | CSP Permission Find Tst ori |
 | Test permission sets | 98441–98444 | XPF Narrow/Include/Indirect/Wildcard ori (installed MCP fixtures) |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |

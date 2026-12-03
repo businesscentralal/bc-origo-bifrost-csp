@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Exercises permission-set reverse lookup through Dispatcher with isolated tenant metadata.</summary>
-codeunit 98440 "CSP Permission Find Tst ori"
+codeunit 98445 "CSP Permission Find Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
