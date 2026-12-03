@@ -7,6 +7,15 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Prepares a permission set add or remove as a change request (CSP#3).</summary>
+    value(73741121; "CSP.AccessControl.Prepare")
+    {
+        Caption = 'CSP.AccessControl.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP AccessCtrl Prepare ori",
+                         "Msg Discovery ori" = "CSP AccessCtrl Prepare ori",
+                         "Msg Contract ori" = "CSP AccessCtrl Prepare ori";
+    }
+
     value(73741144; "CSP.Environment.Get")
     {
         Caption = 'CSP.Environment.Get', Locked = true;

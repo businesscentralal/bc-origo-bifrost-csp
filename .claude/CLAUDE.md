@@ -32,6 +32,7 @@ Tests: 98400-98499
 | Page | 73741115 | CSP Change Lines ori |
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
+| Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
 | Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
 | Codeunit | 73741118 | CSP Request Get Impl ori |
@@ -50,7 +51,7 @@ Tests: 98400-98499
 | Codeunit | 73741120 | CSP License Impl ori (CSP.License.Get, enum value 73741120) |
 | Codeunit | 73741148 | CSP Environment Reader ori |
 | Codeunit | 73741140 | CSP Environment Contract ori |
-| Test codeunit | 98422 | CSP Environment Tst ori |
+| Test codeunit | 98423 | CSP Environment Tst ori |
 | Codeunit | 73741135 | CSP User Helper ori |
 | Codeunit | 73741136 | CSP User State Applier ori |
 | Codeunit | 73741137 | CSP User Settings Applier ori |
@@ -69,6 +70,8 @@ Tests: 98400-98499
 | Test codeunit | 98405 | CSP Change Request Tst ori |
 | Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
+| Test codeunit | 98421 | CSP AccessCtrl Prepare Tst ori |
+| Test codeunit | 98422 | CSP AccessCtrl NoSuper Tst ori (non-CSP scenarios, SUPER removed and restored) |
 | Test codeunit | 98438 | CSP Missing Indexes Tst ori |
 | Test codeunit | 98408 | CSP Test Gate User ori |
 | Test codeunit | 98409 | CSP Request Get Tst ori |

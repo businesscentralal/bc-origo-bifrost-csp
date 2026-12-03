@@ -33,7 +33,7 @@ permissionset 98401 "CSP Setup Test ori"
         codeunit "CSP Test Applier Tst ori" = X,
         codeunit "CSP User Mgmt Tst ori" = X,
         tabledata "CSP Change Step ori" = RIMD,
-        tabledata "Access Control" = RIMD,
+        tabledata "Access Control" = R,
         codeunit "CSP Test Gate User ori" = X,
         codeunit "CSP Gate Session ori" = X,
         codeunit "CSP Missing Indexes Tst ori" = X,

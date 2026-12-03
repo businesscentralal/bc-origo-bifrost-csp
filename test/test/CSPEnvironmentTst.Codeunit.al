@@ -9,7 +9,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.Utilities;
 
 /// <summary>Issue 22: environment reads, access control, paging and stalled-job diagnostics through Dispatcher.</summary>
-codeunit 98422 "CSP Environment Tst ori"
+codeunit 98423 "CSP Environment Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

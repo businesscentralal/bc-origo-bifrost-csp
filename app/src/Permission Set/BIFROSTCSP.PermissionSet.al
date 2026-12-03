@@ -32,6 +32,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Change Request Mgt ori" = X,
         codeunit "CSP AccessControl Applier ori" = X,
         codeunit "CSP Change Confirm Runner ori" = X,
+        codeunit "CSP AccessCtrl Prepare ori" = X,
         codeunit "CSP Missing Indexes Get ori" = X,
         tabledata "Database Missing Indexes" = R,
         codeunit "CSP Request Get Impl ori" = X,
