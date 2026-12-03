@@ -25,7 +25,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 {"type":"CSP.JobQueue.List","data":{"top":20,"stalledAfterMinutes":30,"missedAfterMinutes":5}}
 ```
 
-The environment reads use `CSP Gate ori` and the caller's permissions. No target records, settings, permissions or licenses are changed. Descriptions and contract labels are translated into English (1033) and Icelandic (1039). The current Foundation help endpoint deliberately renders contract chapters in English even for LCID 1039; issue #22 AC1 remains pending clarification of this shared behavior.
+The environment reads use `CSP Gate ori` and the caller's permissions. No target records, settings, permissions or licenses are changed. Catalogue descriptions, help labels, errors and nextStep support English (1033) and Icelandic (1039). Contract chapters follow Foundation's canonical English policy (core #777/#1239), including requests with LCID 1039, as accepted for issue #22 AC1.
 
 | Message | Read result |
 | --- | --- |
