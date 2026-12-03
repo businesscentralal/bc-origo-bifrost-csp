@@ -1509,6 +1509,42 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu kallið aftur. Ef það mistekst áfram sýnir þessi vettvangur ekki virkar lotur í forritinu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method RespondUnavailable - NamedType NextStepUnavailableTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An optional existing company name and an optional whole number of dormant days, as described in the message contract.</source>
+          <target>Valfrjálst fyrirtækisnafn sem er til og valfrjáls heiltala fyrir daga án innskráningar eins og lýst er í skilaboðasamningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst fyrirtækisnafn sem er til og valfrjáls heiltala fyrir daga án innskráningar eins og lýst er í skilaboðasamningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 2924870870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is invalid.</source>
+          <target>Gildi %1 er ógilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter; is-IS=Gildi %1 er ógilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType InvalidInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named parameter and repeat the read. Use Help.Implementation.Get for CSP.SuperUsers.Get.</source>
+          <target>Leiðréttu tilgreinda færibreytu og endurtaktu lesturinn. Notaðu Help.Implementation.Get fyrir CSP.SuperUsers.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu lesturinn. Notaðu Help.Implementation.Get fyrir CSP.SuperUsers.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested company does not exist.</source>
+          <target>Umbeðið fyrirtæki er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðið fyrirtæki er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Audit SUPER and SECURITY: every user holding them directly or through a security group, with company, state, last login and dormant flag.</source>
+          <target>Úttekt á SUPER og SECURITY: allir notendur sem hafa þær beint eða í gegnum öryggishóp, með fyrirtæki, stöðu, síðustu innskráningu og merki um óvirkni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úttekt á SUPER og SECURITY: allir notendur sem hafa þær beint eða í gegnum öryggishóp, með fyrirtæki, stöðu, síðustu innskráningu og merki um óvirkni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - Method GetDescription - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>super users, administrators, security audit, SUPER, SECURITY, dormant administrators, security groups, admin list</source>
+          <target>ofurnotendur, kerfisstjórar, öryggisúttekt, SUPER, SECURITY, óvirkir stjórnendur, öryggishópar, listi stjórnenda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ofurnotendur, kerfisstjórar, öryggisúttekt, SUPER, SECURITY, óvirkir stjórnendur, öryggishópar, listi stjórnenda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1427486632 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>Report table-size availability; statistics are unavailable to Cloud AL.</source>
           <target>Birta aðgengi að töflustærðum; tölfræði er óaðgengileg í Cloud AL.</target>

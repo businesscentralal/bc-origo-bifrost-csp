@@ -146,4 +146,13 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Eff Perm Check ori",
                          "Msg Contract ori" = "CSP Eff Perm Check ori";
     }
+
+    /// <summary>Audits SUPER and SECURITY holders, direct and through security groups (CSP#19).</summary>
+    value(73741125; "CSP.SuperUsers.Get")
+    {
+        Caption = 'CSP.SuperUsers.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Super Users Get ori",
+                         "Msg Discovery ori" = "CSP Super Users Get ori",
+                         "Msg Contract ori" = "CSP Super Users Get ori";
+    }
 }

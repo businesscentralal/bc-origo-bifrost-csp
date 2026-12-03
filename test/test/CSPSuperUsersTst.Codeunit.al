@@ -1,0 +1,362 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
+/// <summary>Exercises CSP.SuperUsers.Get (CSP#19, AC4) through Dispatcher with isolated demo users.</summary>
+codeunit 98443 "CSP Super Users Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+    RequiredTestIsolation = Codeunit;
+
+    var
+        TargetUser: Record User;
+        Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
+        LastResponse: Text;
+
+    /// <summary>A user holding SUPER directly is listed with grantedVia Direct and a dormant flag. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_DirectSuper_Listed1033()
+    begin
+        // [SCENARIO] A user holding SUPER directly is listed with grantedVia Direct and a dormant flag.
+        Initialize();
+        VerifyDirect(1033);
+    end;
+
+    /// <summary>A user holding SUPER directly is listed with grantedVia Direct and a dormant flag. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_DirectSuper_Listed1039()
+    begin
+        // [SCENARIO] A user holding SUPER directly is listed with grantedVia Direct and a dormant flag.
+        Initialize();
+        VerifyDirect(1039);
+    end;
+
+    /// <summary>A company filter keeps the named company grants and reports companies. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_CompanyFilter_LimitsRows1033()
+    begin
+        // [SCENARIO] A company filter keeps the named company grants and reports companies.
+        Initialize();
+        VerifyCompanyFilter(1033);
+    end;
+
+    /// <summary>A company filter keeps the named company grants and reports companies. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_CompanyFilter_LimitsRows1039()
+    begin
+        // [SCENARIO] A company filter keeps the named company grants and reports companies.
+        Initialize();
+        VerifyCompanyFilter(1039);
+    end;
+
+    /// <summary>Invalid dormantDays and an unknown company are refused. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_InvalidInput_Refused1033()
+    begin
+        // [SCENARIO] Invalid dormantDays and an unknown company are refused.
+        Initialize();
+        VerifyInvalid(1033);
+    end;
+
+    /// <summary>Invalid dormantDays and an unknown company are refused. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_InvalidInput_Refused1039()
+    begin
+        // [SCENARIO] Invalid dormantDays and an unknown company are refused.
+        Initialize();
+        VerifyInvalid(1039);
+    end;
+
+    /// <summary>A user outside the CSP gate is refused with PermissionDenied. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_PlainUser_Refused1033()
+    begin
+        // [SCENARIO] A user outside the CSP gate is refused with PermissionDenied.
+        Initialize();
+        VerifyGate(1033);
+    end;
+
+    /// <summary>A user outside the CSP gate is refused with PermissionDenied. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_PlainUser_Refused1039()
+    begin
+        // [SCENARIO] A user outside the CSP gate is refused with PermissionDenied.
+        Initialize();
+        VerifyGate(1039);
+    end;
+
+    /// <summary>The help contract publishes the parameters and response fields. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_Contract_Published1033()
+    begin
+        // [SCENARIO] The help contract publishes the parameters and response fields.
+        Initialize();
+        VerifyContract(1033);
+    end;
+
+    /// <summary>The help contract publishes the parameters and response fields. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_Contract_Published1039()
+    begin
+        // [SCENARIO] The help contract publishes the parameters and response fields.
+        Initialize();
+        VerifyContract(1039);
+    end;
+
+    local procedure VerifyDirect(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Entry: JsonObject;
+    begin
+        // [GIVEN] A demo user holds SUPER for all companies and never signed in.
+        AssignRole(TargetUser."User Security ID", 'SUPER', false);
+        // [WHEN] The audit is read.
+        Response := Call(NewRequest(), LanguageId);
+        // [THEN] The user is listed as Direct, SUPER, all companies, dormant.
+        AssertSuccess(Response);
+        Assert.IsTrue(FindUser(Response, Entry), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"roles":["SUPER"]'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"grantedVia":["Direct"]'), LastResponse);
+        Assert.IsTrue(BoolValue(Entry, 'allCompanies'), LastResponse);
+        Assert.IsTrue(BoolValue(Entry, 'dormant'), LastResponse);
+    end;
+
+    local procedure VerifyCompanyFilter(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        Request: JsonObject;
+        Response: JsonObject;
+        Entry: JsonObject;
+    begin
+        // [GIVEN] The demo user holds SECURITY only for the current company.
+        AccessControl.Init();
+        AccessControl."User Security ID" := TargetUser."User Security ID";
+        AccessControl."Role ID" := 'SECURITY';
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl."Company Name" := CopyStr(CompanyName(), 1, MaxStrLen(AccessControl."Company Name"));
+        AccessControl.Insert();
+        // [WHEN] The audit is read for that company.
+        Request.Add('companyName', CompanyName());
+        Response := Call(Request, LanguageId);
+        // [THEN] The user is listed with the company, not as all companies.
+        AssertSuccess(Response);
+        Assert.IsTrue(FindUser(Response, Entry), LastResponse);
+        Assert.IsFalse(BoolValue(Entry, 'allCompanies'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"roles":["SECURITY"]'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"companies":["' + CompanyName() + '"]'), LastResponse);
+    end;
+
+    local procedure VerifyInvalid(LanguageId: Integer)
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('dormantDays', 0);
+        AssertFailure(Call(Request, LanguageId), 'InvalidParameterFormat');
+        Clear(Request);
+        Request.Add('companyName', 'NO SUCH COMPANY');
+        AssertFailure(Call(Request, LanguageId), 'RecordNotFound');
+    end;
+
+    local procedure VerifyContract(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.Add('messageType', 'CSP.SuperUsers.Get');
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, 'CSP.SuperUsers.Get', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(LastResponse.Contains('dormantDays'), 'Help must publish dormantDays.');
+        Assert.IsTrue(LastResponse.Contains('grantedVia'), 'Help must publish grantedVia.');
+        Assert.IsTrue(LastResponse.Contains('BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)'), 'Help must name every accepted gate assignment.');
+    end;
+
+    local procedure VerifyGate(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        SecurityAccessControl: Record "Access Control";
+        TempSuperAccessControl: Record "Access Control" temporary;
+        SecurityCreated: Boolean;
+        Request: JsonObject;
+        MessageType: Interface "Msg Interface ori";
+        Response: JsonObject;
+        ErrorText: Text;
+    begin
+        // SECURITY allows restoring the caller's assignments without passing the CSP gate.
+        SecurityAccessControl.SetRange("User Security ID", UserSecurityId());
+        SecurityAccessControl.SetRange("Role ID", 'SECURITY');
+        SecurityAccessControl.SetRange("Company Name", '');
+        SecurityAccessControl.SetRange(Scope, SecurityAccessControl.Scope::System);
+        SecurityCreated := SecurityAccessControl.IsEmpty();
+        if SecurityCreated then begin
+            SecurityAccessControl.Init();
+            SecurityAccessControl."User Security ID" := UserSecurityId();
+            SecurityAccessControl."Role ID" := 'SECURITY';
+            SecurityAccessControl.Scope := SecurityAccessControl.Scope::System;
+            SecurityAccessControl.Insert();
+        end;
+        // A non-CSP caller must have neither CSP membership nor all-companies SUPER.
+        // The test runner rolls back these assignment changes with the test codeunit.
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        AccessControl.SetRange(Scope, AccessControl.Scope::System);
+        if AccessControl.FindSet() then
+            repeat
+                TempSuperAccessControl := AccessControl;
+                TempSuperAccessControl.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll();
+        MessageType := "Message Type ori"::"CSP.SuperUsers.Get";
+        Assert.IsFalse(MessageType.IsEnabled(), 'Non-CSP user must not see the type.');
+        Response := Dispatch("Message Type ori"::"CSP.SuperUsers.Get", Request, '', LanguageId, true);
+        AssertFailure(Response, 'PermissionDenied');
+        ErrorText := TextValue(Response, 'error');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ErrorText.Contains('CSP-notendur'), LastResponse)
+        else
+            Assert.IsTrue(ErrorText.Contains('Support/CSP users'), LastResponse);
+        Assert.IsTrue(TextValue(Response, 'nextStep').Contains('BIFROST CSP ori'), LastResponse);
+        // Restore before the test runner ends this test and validates tenant administrators.
+        if TempSuperAccessControl.FindSet() then
+            repeat
+                AccessControl := TempSuperAccessControl;
+                AccessControl.Insert();
+            until TempSuperAccessControl.Next() = 0;
+        if SecurityCreated then
+            SecurityAccessControl.Delete();
+    end;
+
+    local procedure Initialize()
+    begin
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        AssignRole(UserSecurityId(), 'BIFROST CSP ori', false);
+        Clear(TargetUser);
+        TargetUser."User Security ID" := CreateGuid();
+        TargetUser."User Name" := CopyStr('CSP-SUP-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(TargetUser."User Name"));
+        TargetUser.State := TargetUser.State::Disabled;
+        TargetUser.Insert(true);
+    end;
+
+    local procedure NewRequest() Request: JsonObject
+    begin
+        Request.Add('dormantDays', 90);
+    end;
+
+    local procedure Call(Request: JsonObject; LanguageId: Integer): JsonObject
+    begin
+        exit(Dispatch("Message Type ori"::"CSP.SuperUsers.Get", Request, '', LanguageId));
+    end;
+
+    local procedure FindUser(Response: JsonObject; var Entry: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        Users: JsonArray;
+        Index: Integer;
+    begin
+        Response.Get('users', Token);
+        Users := Token.AsArray();
+        for Index := 0 to Users.Count() - 1 do begin
+            Users.Get(Index, Token);
+            Entry := Token.AsObject();
+            if TextValue(Entry, 'userSecurityId') = Format(TargetUser."User Security ID", 0, 4) then
+                exit(true);
+        end;
+        exit(false);
+    end;
+
+    local procedure AssignRole(SecurityId: Guid; NewRoleId: Code[20]; IsTenant: Boolean)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", SecurityId);
+        AccessControl.SetRange("Role ID", NewRoleId);
+        if not AccessControl.IsEmpty() then
+            exit;
+        AccessControl.Init();
+        AccessControl."User Security ID" := SecurityId;
+        AccessControl."Role ID" := NewRoleId;
+        if IsTenant then
+            AccessControl.Scope := AccessControl.Scope::Tenant
+        else begin
+            AccessControl.Scope := AccessControl.Scope::System;
+            Evaluate(AccessControl."App ID", '8f42bceb-ae75-4611-b786-3775d870a86c');
+        end;
+        AccessControl.Insert();
+    end;
+
+    local procedure BoolValue(Value: JsonObject; Property: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
+        exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer): JsonObject
+    begin
+        exit(Dispatch(MessageType, Request, Subject, LanguageId, false));
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer; GateRefusal: Boolean) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseInStream: InStream;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        if GateRefusal then begin
+            // Test the real assignment gate through Dispatcher without committing the
+            // temporary removal of the tenant's only administrator or recalculating it.
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+            ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+            ResponseContent.Read(ResponseInStream);
+        end else begin
+            // Native effective rights must use committed fixture users and real permissions.
+            PermissionsMock.Stop();
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        end;
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        Clear(LastResponse);
+        ResponseContent.GetSubText(LastResponse, 1);
+        Assert.IsTrue(Response.ReadFrom(LastResponse), 'Dispatcher must return JSON. ' + CopyStr(LastResponse, 1, 500));
+    end;
+
+    local procedure AssertSuccess(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+    end;
+
+    local procedure AssertFailure(Response: JsonObject; ExpectedCode: Text)
+    begin
+        Assert.AreEqual('Error', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual(ExpectedCode, TextValue(Response, 'code'), LastResponse);
+    end;
+
+    local procedure TextValue(Value: JsonObject; Property: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
+        exit(Token.AsValue().AsText());
+    end;
+}
