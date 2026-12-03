@@ -26,6 +26,7 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
         EnabledLbl: Label 'Enabled', Comment = 'is-IS=Virk';
         PeriodLbl: Label 'Retention period', Comment = 'is-IS=Varðveislutímabil';
         ExpiredLbl: Label 'Records dated before %1 that the next policy run would delete (estimate)', Comment = '%1 = the cutoff date, is-IS=Færslur dagsettar fyrir %1 sem næsta keyrsla stefnunnar myndi eyða (áætlun)';
+        ExpiredNoDateLbl: Label 'Records that the next policy run would delete (estimate)', Comment = 'is-IS=Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)';
         NotCountedLbl: Label 'could not be counted', Comment = 'is-IS=ekki tókst að telja';
         HighRiskLbl: Label 'HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes about %1 records. Type %2 to confirm.', Comment = '%1 = the record count, %2 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.';
         ReversibleLbl: Label 'Reversible: a new request can enable the policy again.', Comment = 'is-IS=Afturkræft: ný beiðni getur gert stefnuna virka aftur.';
@@ -84,9 +85,9 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
         if NewEnabled then begin
             ExpectedCount := CountExpired(Setup, NewPeriod, Cutoff);
             if ExpectedCount < 0 then
-                Lines.AddLine(StrSubstNo(ExpiredLbl, Cutoff), '', NotCountedLbl, false)
+                Lines.AddLine(ExpiredLineText(Cutoff), '', NotCountedLbl, false)
             else
-                Lines.AddLine(StrSubstNo(ExpiredLbl, Cutoff), '', Format(ExpectedCount), false);
+                Lines.AddLine(ExpiredLineText(Cutoff), '', Format(ExpectedCount), false);
         end;
         Maintenance.DescribeWindow(Request, Lines);
         if IsHighRisk(Request) then
@@ -219,6 +220,25 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
         RecRef.Close();
         Setup."Retention Period" := NewPeriod;
         Setup.Enabled := true;
-        exit(ApplyRetentionPolicy.GetExpiredRecordCount(Setup, Cutoff));
+        Cutoff := GetCutoff(NewPeriod);
+        exit(ApplyRetentionPolicy.GetExpiredRecordCount(Setup));
+    end;
+
+    local procedure ExpiredLineText(Cutoff: Date): Text
+    begin
+        if Cutoff = 0D then
+            exit(ExpiredNoDateLbl);
+        exit(StrSubstNo(ExpiredLbl, Cutoff));
+    end;
+
+    local procedure GetCutoff(NewPeriod: Code[20]): Date
+    var
+        RetentionPeriod: Record "Retention Period";
+    begin
+        if not RetentionPeriod.Get(NewPeriod) then
+            exit(0D);
+        if Format(RetentionPeriod."Ret. Period Calculation") = '' then
+            exit(0D);
+        exit(CalcDate(RetentionPeriod."Ret. Period Calculation", Today()));
     end;
 }

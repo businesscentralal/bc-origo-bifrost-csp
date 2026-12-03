@@ -1521,6 +1521,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = the cutoff date, is-IS=Færslur dagsettar fyrir %1 sem næsta keyrsla stefnunnar myndi eyða (áætlun)</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType ExpiredLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3473077076" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Records that the next policy run would delete (estimate)</source>
+          <target>Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType ExpiredNoDateLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2157385805 - NamedType 977432801" size-unit="char" translate="yes" xml:space="preserve">
           <source>HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes about %1 records. Type %2 to confirm.</source>
           <target>MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</target>

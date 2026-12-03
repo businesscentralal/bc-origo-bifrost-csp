@@ -46,6 +46,10 @@ codeunit 98440 "CSP Maintenance Tst ori"
         TempLines.SetRange(Warning, true);
         Assert.IsTrue(TempLines.FindFirst(), 'A high-risk warning line is expected.');
         Assert.IsTrue(TempLines.Description.Contains(Format(PolicyTableId)), 'The warning names the text to type.');
+        TempLines.SetRange(Warning, false);
+        TempLines.SetFilter(Description, '@*' + Format(CalcDate('<-1Y>', Today())) + '*');
+        Assert.IsTrue(TempLines.FindFirst(), 'The preview names the cutoff date.');
+        Assert.AreEqual(Format(Applier.GetExpectedCount(Request)), TempLines.After, 'The preview line carries the count.');
         Assert.IsFalse(IsPolicyEnabled(), 'Nothing may be applied before the confirmation.');
     end;
 
