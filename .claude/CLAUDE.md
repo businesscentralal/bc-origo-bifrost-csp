@@ -92,6 +92,8 @@ Tests: 98400-98499
 | Page | 73741101 | CSP Typed Confirm ori |
 | Test codeunit | 98440 | CSP Maintenance Tst ori |
 | Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
+| Codeunit / message value | 73741129 | CSP Offboarding Check ori / CSP.Offboarding.Check (#18) |
+| Test codeunit | 98418 | CSP Offboarding Check Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

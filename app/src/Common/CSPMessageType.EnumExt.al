@@ -144,4 +144,13 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
         Caption = 'CSP.Maintenance.Prepare', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Maintenance Prepare ori", "Msg Contract ori" = "CSP Maintenance Prepare ori";
     }
+
+    /// <summary>Reads the offboarding checklist for one user (CSP#18).</summary>
+    value(73741129; "CSP.Offboarding.Check")
+    {
+        Caption = 'CSP.Offboarding.Check', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Offboarding Check ori",
+                         "Msg Discovery ori" = "CSP Offboarding Check ori",
+                         "Msg Contract ori" = "CSP Offboarding Check ori";
+    }
 }

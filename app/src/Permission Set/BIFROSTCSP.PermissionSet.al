@@ -47,6 +47,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP User Copy Applier ori" = X,
         codeunit "CSP User Bulk Applier ori" = X,
         codeunit "CSP Msg Users Prepare ori" = X,
+        codeunit "CSP Offboarding Check ori" = X,
         codeunit "CSP Maintenance Prepare ori" = X,
         codeunit "CSP Maintenance Helper ori" = X,
         codeunit "CSP Retention Applier ori" = X,
