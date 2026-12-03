@@ -1,14 +1,23 @@
 # Changelog
 
+## [28.0.0.0] — Unreleased user reads (#16, draft)
+
+- Add approved `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` contracts, shared CSP gate, literal filters and stable security-ID cursor paging. Codeunits/message values 73741101–73741103; reader 73741104; contract 73741105; test codeunit 98416.
+- Read public user fields, settings, direct permission assignments, recognized local plan IDs, current sessions, owned job count and approval references with explicit source availability. No identity-provider calls or source permission elevation.
+- Historical dormancy is **not complete**: Cloud AL does not expose another user's latest login through a public API. Unknown history is never classified as dormant. Security-group membership and full plan enumeration/names also remain unavailable. Issue #16 stays open pending source/acceptance clarification.
+
+
 All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
 ### Added
-- CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741101-73741104, helper 73741105). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98442. is-IS in sync.
+- CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741106 and 73741108-73741110, helper 73741111). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98442. is-IS in sync.
 
 ### Fixed
 - Merge of main (CSP#23 with CSP#24): test codeunit `CSP JobQueue Tst ori` moved from 98440 to 98442, because main uses 98440 for `CSP Maintenance Tst ori`.
+- Merge of main (CSP#23 with CSP#16): job queue appliers moved from 73741101-73741104 to 73741106, 73741108, 73741109 and 73741110, and `CSP JobQ Helper ori` from 73741105 to 73741111, because main uses 73741101-73741105 for the user read codeunits.
+- CSP.AccessControl.Prepare (#41, decision D3): adding or removing SUPER or SECURITY always needs a second person. Prepare forces `requireDifferentConfirmer` to true for those two sets whatever the caller sends, and `privileged` is now true for Remove as well as Add. The CSP Change Confirmation page shows a warning line for a privileged Remove too (new label: "WARNING: this removes full control (%1).", is-IS in sync). Other permission sets are unchanged: four eyes stays optional. Contract and notes text updated. Tests: six new scenarios in codeunit 98421 CSP AccessCtrl Prepare Tst ori. No new object IDs.
 - Main merge: environment-read tests moved from codeunit 98422 to free ID 98423; main keeps 98422 for CSP AccessCtrl NoSuper Tst ori.
 - CSP Sessions Get tests use codeunit 98411. Codeunit 98408 stays CSP Test Gate User ori. Codeunit 98409 is CSP Request Get Tst ori from main. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The refusal call omits the dispatcher commit, and EndSessionTest puts the row back before the test runner checks that a NavUserPassword SUPER user still exists.
 - Preserve all readers after merging main (#22, #7, #8): move the unpublished `CSP License Impl ori` codeunit and `CSP.License.Get` enum value to free slot 73741120; main keeps 73741138 for `CSP.MissingIndexes.Get` and 73741119 for `CSP.Sessions.Get`. Message names and behavior are unchanged.

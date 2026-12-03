@@ -6,7 +6,7 @@ using System.Threading;
 /// Puts job queue entries on hold. Payload: <c>entryId</c> or <c>entryIds</c> (1 to 50 entries that are Ready or in Error).
 /// Applying a second time is refused, because the entry no longer has the required status.
 /// </summary>
-codeunit 73741101 "CSP JobQ Hold Applier ori" implements "CSP Change Applier ori"
+codeunit 73741106 "CSP JobQ Hold Applier ori" implements "CSP Change Applier ori"
 {
     Access = Public;
 

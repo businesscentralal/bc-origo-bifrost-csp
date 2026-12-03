@@ -15,6 +15,14 @@ Tests: 98400-98499
 
 | Type | ID | Name |
 | --- | --- | --- |
+| Codeunit / message value | 73741101 | CSP Users List Impl ori / CSP.Users.List |
+| Codeunit / message value | 73741102 | CSP Users Get Impl ori / CSP.Users.Get |
+| Codeunit / message value | 73741103 | CSP Dormant Users Impl ori / CSP.DormantUsers.Get |
+| Codeunit | 73741104 | CSP User Reader ori |
+| Codeunit | 73741105 | CSP User Contract ori |
+| Test codeunit | 98416 | CSP User Reads Tst ori |
+| Test permission set | 98416 | CSP User Exec ori (execute only; no table data) |
+| Test permission set | 98417 | CSP User Read ori (User read only) |
 | Codeunit | 73741100 | CSP Registration ori |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
@@ -85,11 +93,11 @@ Tests: 98400-98499
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
-| Codeunit | 73741101 | CSP JobQ Hold Applier ori |
-| Codeunit | 73741102 | CSP JobQ Ready Applier ori |
-| Codeunit | 73741103 | CSP JobQ Restart Applier ori |
-| Codeunit | 73741104 | CSP JobQ Reassign Applier ori |
-| Codeunit | 73741105 | CSP JobQ Helper ori |
+| Codeunit | 73741106 | CSP JobQ Hold Applier ori |
+| Codeunit | 73741108 | CSP JobQ Ready Applier ori |
+| Codeunit | 73741109 | CSP JobQ Restart Applier ori |
+| Codeunit | 73741110 | CSP JobQ Reassign Applier ori |
+| Codeunit | 73741111 | CSP JobQ Helper ori |
 | Codeunit / message value | 73741128 | CSP Msg JobQueue Prepare ori / CSP.JobQueue.Prepare |
 | Test codeunit | 98442 | CSP JobQueue Tst ori (moved from 98440 at merge with main: id clash with CSP Maintenance Tst ori) |
 | Codeunit / message value | 73741124 | CSP Maintenance Prepare ori / CSP.Maintenance.Prepare |

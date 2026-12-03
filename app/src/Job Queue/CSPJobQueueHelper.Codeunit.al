@@ -7,7 +7,7 @@ using System.Threading;
 /// Shared logic of the job queue change types: reads the entry ids of a payload, fingerprints the entries, flags
 /// system-critical jobs and checks the effective permissions of a new job owner.
 /// </summary>
-codeunit 73741105 "CSP JobQ Helper ori"
+codeunit 73741111 "CSP JobQ Helper ori"
 {
     Access = Public;
 

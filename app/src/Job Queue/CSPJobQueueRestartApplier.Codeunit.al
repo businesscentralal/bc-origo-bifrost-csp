@@ -6,7 +6,7 @@ using System.Threading;
 /// Restarts errored or stalled job queue entries: the error is reset and the entry is scheduled to run again. Payload: <c>entryId</c> or <c>entryIds</c> (1 to 50 entries in Error, or In Process for more than 24 hours).
 /// Applying a second time is refused, because the entry no longer has the required status.
 /// </summary>
-codeunit 73741103 "CSP JobQ Restart Applier ori" implements "CSP Change Applier ori"
+codeunit 73741109 "CSP JobQ Restart Applier ori" implements "CSP Change Applier ori"
 {
     Access = Public;
 

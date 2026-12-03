@@ -6,7 +6,7 @@ using System.Threading;
 /// Changes the user a job queue entry runs as. Payload: <c>entryId</c> or <c>entryIds</c> and <c>userId</c> (the user name of the new owner). Entries that are In Process are refused.
 /// Applying a second time is refused, because the entry no longer has the required status.
 /// </summary>
-codeunit 73741104 "CSP JobQ Reassign Applier ori" implements "CSP Change Applier ori"
+codeunit 73741110 "CSP JobQ Reassign Applier ori" implements "CSP Change Applier ori"
 {
     Access = Public;
 
