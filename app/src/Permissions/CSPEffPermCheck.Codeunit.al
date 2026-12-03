@@ -219,7 +219,6 @@ codeunit 73741124 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     var
         AccessControl: Record "Access Control";
         TenantPermission: Record "Tenant Permission";
-        TenantPermissionRef: RecordRef;
         ExcludedRight: Integer;
     begin
         // Exclude entries live in tenant (user-defined) permission sets assigned directly to the user.
@@ -236,14 +235,28 @@ codeunit 73741124 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
             TenantPermission.SetFilter("Object ID", '%1|%2', 0, ObjectId);
             if TenantPermission.FindSet() then
                 repeat
-                    TenantPermissionRef.GetTable(TenantPermission);
-                    ExcludedRight := TenantPermissionRef.Field(5 + RightIndex).Value();
+                    ExcludedRight := TenantRight(TenantPermission, RightIndex);
                     if ExcludedRight <> 0 then begin
                         HasExclude := true;
                         AddReason(Reasons, 'ExcludeEntry', AccessControl."Role ID", 'The permission set has an Exclude entry for this object that removes the right (' + RightName(ExcludedRight) + ').');
                     end;
                 until TenantPermission.Next() = 0;
         until AccessControl.Next() = 0;
+    end;
+
+    local procedure TenantRight(var TenantPermission: Record "Tenant Permission"; RightIndex: Integer): Integer
+    begin
+        case RightIndex of
+            1:
+                exit(TenantPermission."Read Permission");
+            2:
+                exit(TenantPermission."Insert Permission");
+            3:
+                exit(TenantPermission."Modify Permission");
+            4:
+                exit(TenantPermission."Delete Permission");
+        end;
+        exit(TenantPermission."Execute Permission");
     end;
 
     local procedure AddReason(var Reasons: JsonArray; Reason: Text; PermissionSet: Text; Detail: Text)
