@@ -1144,9 +1144,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType BadValidFromErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1291508073 - NamedType 2950423097" size-unit="char" translate="yes" xml:space="preserve">
-          <source>This change cannot be reversed. After Apply the next retention policy run deletes about %1 records. Type %2 to confirm.</source>
-          <target>Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = the record count, %2 = the text to type, is-IS=Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</note>
+          <source>This change cannot be reversed. After Apply the next retention policy run deletes the expired records counted in the preview. Type %1 to confirm.</source>
+          <target>Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum sem taldar eru í forskoðuninni. Sláðu inn %1 til að staðfesta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the text to type, is-IS=Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum sem taldar eru í forskoðuninni. Sláðu inn %1 til að staðfesta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType HighRiskInstructionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1291508073 - NamedType 3746834869" size-unit="char" translate="yes" xml:space="preserve">

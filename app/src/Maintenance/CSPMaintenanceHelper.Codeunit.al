@@ -15,7 +15,7 @@ codeunit 73741127 "CSP Maintenance Helper ori"
         ValidFromTooLateErr: Label 'validFrom must be before the request expires, within %1 hours from now.', Comment = '%1 = the hours, is-IS=validFrom verður að vera áður en beiðnin rennur út, innan %1 klukkustunda frá núna.';
         NotYetErr: Label 'This maintenance request can be applied from %1. Apply it again in that window.', Comment = '%1 = the time, is-IS=Þessa viðhaldsbeiðni má framkvæma frá %1. Framkvæmdu hana aftur á þeim tíma.';
         NotConfirmedErr: Label 'The change was not applied: the confirmation text did not match.', Comment = 'is-IS=Breytingin var ekki framkvæmd: staðfestingartextinn passaði ekki.';
-        HighRiskInstructionLbl: Label 'This change cannot be reversed. After Apply the next retention policy run deletes about %1 records. Type %2 to confirm.', Comment = '%1 = the record count, %2 = the text to type, is-IS=Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.';
+        HighRiskInstructionLbl: Label 'This change cannot be reversed. After Apply the next retention policy run deletes the expired records counted in the preview. Type %1 to confirm.', Comment = '%1 = the text to type, is-IS=Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum sem taldar eru í forskoðuninni. Sláðu inn %1 til að staðfesta.';
         WindowLbl: Label 'Apply window starts', Comment = 'is-IS=Framkvæmdagluggi hefst';
 
     /// <summary>Reads an optional Boolean property.</summary>
@@ -118,7 +118,8 @@ codeunit 73741127 "CSP Maintenance Helper ori"
         if not RetentionApplier.IsHighRisk(Request) then
             exit;
         Expected := RetentionApplier.GetConfirmationText(Request);
-        TypedConfirm.SetInstruction(StrSubstNo(HighRiskInstructionLbl, RetentionApplier.GetExpectedCount(Request), Expected));
+        // No count here: counting writes, and the dialog must open before any write in the transaction.
+        TypedConfirm.SetInstruction(StrSubstNo(HighRiskInstructionLbl, Expected));
         if TypedConfirm.RunModal() <> Action::OK then
             Error(NotConfirmedErr);
         if DelChr(TypedConfirm.GetTypedText(), '<>', ' ') <> Expected then
