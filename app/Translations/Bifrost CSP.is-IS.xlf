@@ -855,6 +855,156 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Les stöðu einnar undirbúinnar breytingarbeiðni. Hún framkvæmir ekki, hafnar ekki og breytir ekki beiðninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - NamedType 3309742093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>sessionId, userId, clientType or includeBackground</source>
+          <target>sessionId, userId, clientType eða includeBackground</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sessionId, userId, clientType eða includeBackground</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - NamedType KnownKeysExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter '%1' is not declared by this message type. Nothing was read.</source>
+          <target>Færibreytan '%1' er ekki skilgreind af þessari skilaboðagerð. Ekkert var lesið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' er ekki skilgreind af þessari skilaboðagerð. Ekkert var lesið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - NamedType 2892628702" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown key. The declared parameters are sessionId, userId, clientType and includeBackground.</source>
+          <target>Fjarlægðu óþekkta lykilinn. Skilgreindar færibreytur eru sessionId, userId, clientType og includeBackground.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn. Skilgreindar færibreytur eru sessionId, userId, clientType og includeBackground.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - NamedType UnknownKeyFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - NamedType 3136841475" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key other than sessionId, userId, clientType or includeBackground.</source>
+          <target>Beiðnin inniheldur annan lykil en sessionId, userId, clientType eða includeBackground.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur annan lykil en sessionId, userId, clientType eða includeBackground.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - NamedType UnknownKeyWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lists active sessions with the user, client, login time and server instance, and a database lock when the platform shows one. It does not stop a session.</source>
+          <target>Listar virkar lotur með notanda, biðlara, innskráningartíma og þjónustutilviki, og gagnagrunnslás þegar vettvangurinn sýnir hann. Það stöðvar ekki lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listar virkar lotur með notanda, biðlara, innskráningartíma og þjónustutilviki, og gagnagrunnslás þegar vettvangurinn sýnir hann. Það stöðvar ekki lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>active sessions, signed-in users, client type, server instance, database lock, support diagnostics</source>
+          <target>virkar lotur, innskráðir notendur, tegund biðlara, þjónustutilvik, gagnagrunnslás, stoðgreining</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=virkar lotur, innskráðir notendur, tegund biðlara, þjónustutilvik, gagnagrunnslás, stoðgreining</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads active sessions and does not change them. It cannot stop a session.</source>
+          <target>Les virkar lotur og breytir þeim ekki. Það getur ekki stöðvað lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les virkar lotur og breytir þeim ekki. Það getur ekki stöðvað lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3868474437 - NamedType 3085426569" size-unit="char" translate="yes" xml:space="preserve">
+          <source>clientType must be text.</source>
+          <target>clientType verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=clientType verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadClientType - NamedType ClientTypeFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3868474437 - NamedType 2756284728" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Client type %1 is not a client type on Active Session.</source>
+          <target>Tegund biðlara %1 er ekki tegund biðlara í Active Session.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tegund biðlara %1 er ekki tegund biðlara í Active Session.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadClientType - NamedType UnknownClientTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3868474437 - NamedType 1640501921" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A client type name from Active Session, such as Web Client, Background or Desktop.</source>
+          <target>Heiti tegundar biðlara úr Active Session, til dæmis Web Client, Background eða Desktop.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiti tegundar biðlara úr Active Session, til dæmis Web Client, Background eða Desktop.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadClientType - NamedType ExpectedClientTypeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3868474437 - NamedType 211334288" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send clientType as one of those names, or leave it out to list every session.</source>
+          <target>Sendu clientType sem eitt af þessum heitum, eða slepptu því til að lista allar lotur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu clientType sem eitt af þessum heitum, eða slepptu því til að lista allar lotur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadClientType - NamedType NextStepClientTypeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3535869788 - NamedType 4125166614" size-unit="char" translate="yes" xml:space="preserve">
+          <source>includeBackground must be true or false.</source>
+          <target>includeBackground verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=includeBackground verður að vera true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadIncludeBackground - NamedType BooleanFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3535869788 - NamedType 3862679198" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false.</source>
+          <target>true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadIncludeBackground - NamedType ExpectedBooleanTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 3535869788 - NamedType 3827638787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send includeBackground as a JSON boolean, or leave it out. The default is true.</source>
+          <target>Sendu includeBackground sem JSON-boolean, eða slepptu því. Sjálfgefið er true.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu includeBackground sem JSON-boolean, eða slepptu því. Sjálfgefið er true.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadIncludeBackground - NamedType NextStepBooleanTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 1529123439" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Session ID must be a whole number.</source>
+          <target>Lotukenni verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lotukenni verður að vera heiltala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType SessionIdFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 333124275" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Session ID must be greater than zero.</source>
+          <target>Lotukenni verður að vera stærra en núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lotukenni verður að vera stærra en núll.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType SessionIdRangeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 1323673895" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A positive whole number, for example 100.</source>
+          <target>Jákvæð heiltala, til dæmis 100.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Jákvæð heiltala, til dæmis 100.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType ExpectedSessionIdTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 3645547682" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send sessionId as a positive whole number, or leave it out.</source>
+          <target>Sendu sessionId sem jákvæða heiltölu, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu sessionId sem jákvæða heiltölu, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType NextStepSessionIdTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 264244730 - NamedType 1736618878" size-unit="char" translate="yes" xml:space="preserve">
+          <source>userId must be text.</source>
+          <target>userId verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=userId verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadUserId - NamedType UserIdFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 264244730 - NamedType 2275347127" size-unit="char" translate="yes" xml:space="preserve">
+          <source>userId is longer than 132 characters.</source>
+          <target>userId er lengra en 132 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=userId er lengra en 132 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadUserId - NamedType UserIdLengthErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 264244730 - NamedType 525964710" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user ID from Active Session, at most 132 characters.</source>
+          <target>Notandaauðkennið úr Active Session, í mesta lagi 132 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandaauðkennið úr Active Session, í mesta lagi 132 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadUserId - NamedType ExpectedUserIdTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 264244730 - NamedType 3098158483" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a shorter userId, or leave it out to list every session.</source>
+          <target>Sendu styttra userId, eða slepptu því til að lista allar lotur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu styttra userId, eða slepptu því til að lista allar lotur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadUserId - NamedType NextStepUserIdTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 2016252797 - NamedType 3213333542" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active sessions could not be read on this service.</source>
+          <target>Ekki tókst að lesa virkar lotur á þessari þjónustu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að lesa virkar lotur á þessari þjónustu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method RespondUnavailable - NamedType SessionsUnavailableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 2016252797 - NamedType 1592794872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A readable Active Session table.</source>
+          <target>Lesanleg tafla Active Session.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesanleg tafla Active Session.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method RespondUnavailable - NamedType ExpectedUnavailableTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1905771289 - Method 2016252797 - NamedType 3035008657" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run the call again. If it still fails, this platform does not expose active sessions to the app.</source>
+          <target>Keyrðu kallið aftur. Ef það mistekst áfram sýnir þessi vettvangur ekki virkar lotur í forritinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu kallið aftur. Ef það mistekst áfram sýnir þessi vettvangur ekki virkar lotur í forritinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method RespondUnavailable - NamedType NextStepUnavailableTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 3428542116" size-unit="char" translate="yes" xml:space="preserve">
           <source>Step %1 is not valid: %2</source>
           <target>Skref %1 er ekki gilt: %2</target>
