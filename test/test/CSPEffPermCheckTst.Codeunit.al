@@ -191,19 +191,38 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
 
     local procedure VerifyExclude(LanguageId: Integer)
     var
+        AccessControl: Record "Access Control";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         ExcludeRoleId: Code[20];
         Response: JsonObject;
     begin
-        // [GIVEN] A second assigned set excludes Customer read.
+        // [GIVEN] The user's only set includes the Customer-read set and excludes Customer read.
         ExcludeRoleId := CreateSet(true, '');
+        TenantPermissionSetRel.Init();
+        TenantPermissionSetRel."Role ID" := ExcludeRoleId;
+        TenantPermissionSetRel."Related Role ID" := RoleId;
+        TenantPermissionSetRel."Related Scope" := TenantPermissionSetRel."Related Scope"::Tenant;
+        TenantPermissionSetRel.Type := TenantPermissionSetRel.Type::Include;
+        TenantPermissionSetRel.Insert(true);
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+        AccessControl.DeleteAll();
         AssignRole(TargetUser."User Security ID", ExcludeRoleId, true);
         // [WHEN] Read on Customer is checked.
         Response := Call(CheckRequest(18, 'read'), LanguageId);
-        // [THEN] The Exclude entry and its set are named.
+        // [THEN] The Exclude entry and its set are named as the blocking entry.
         AssertSuccess(Response);
-        Assert.IsFalse(BoolValue(Response, 'allowed'), LastResponse);
+        Assert.IsFalse(BoolValue(Response, 'allowed'), 'The Exclude entry must remove the effective right. ' + CopyStr(LastResponse, StrPos(LastResponse, 'grantingSources'), 400));
         Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
         Assert.IsFalse(HasReason(Response, 'MissingPermission', ''), LastResponse);
+        Assert.AreEqual('EditPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
+    end;
+
+    local procedure SuggestedFix(Response: JsonObject): JsonObject
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get('suggestedFix', Token), 'Missing suggestedFix. ' + LastResponse);
+        exit(Token.AsObject());
     end;
 
     local procedure VerifySecurityFilter(LanguageId: Integer)

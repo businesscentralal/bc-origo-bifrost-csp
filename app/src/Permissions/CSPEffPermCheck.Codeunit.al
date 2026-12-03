@@ -131,7 +131,10 @@ codeunit 73741124 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         end;
         EffectiveRight := ReadEffectiveRight(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex);
         ReadGrantingSources(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Granting, BestSourceRight, HasFilter);
-        AddExcludeReasons(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Reasons, HasExclude);
+        // Assignments add up; an Exclude entry only subtracts inside its own composed set,
+        // so it explains a refusal only when the right is not effective.
+        if EffectiveRight <> 1 then
+            AddExcludeReasons(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Reasons, HasExclude);
         if HasFilter then
             AddReason(Reasons, 'SecurityFilter', '', 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.');
         if (EffectiveRight < BestSourceRight) and not HasExclude then
@@ -479,7 +482,7 @@ codeunit 73741124 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Explains limits of the explanation.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Rights and reason names are invariant English tokens in both locales. Exclude entries are reported for user-defined permission sets assigned directly to the user (all companies or the selected company); Exclude entries in included sets or security groups are not named, but they still lower the effective right. Security filter values are never returned. Entitlement sources are returned only where Microsoft exposes them (SaaS). No user, permission, staging or audit record is modified.';
+        Notes := 'Rights and reason names are invariant English tokens in both locales. An Exclude entry only removes rights inside its own permission set (with its included sets); rights from other assigned sets still add up. Exclude entries are reported when the right is not effective, for user-defined permission sets assigned directly to the user (all companies or the selected company); Exclude entries in included sets or security groups are not named, but they still lower the effective right. Security filter values are never returned. Entitlement sources are returned only where Microsoft exposes them (SaaS). No user, permission, staging or audit record is modified.';
         exit(true);
     end;
 }
