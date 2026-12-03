@@ -88,8 +88,10 @@ page 73741114 "CSP Change Confirm ori"
                 trigger OnAction()
                 var
                     Mgt: Codeunit "CSP Change Request Mgt ori";
+                    Maintenance: Codeunit "CSP Maintenance Helper ori";
                     ResultText: Text;
                 begin
+                    Maintenance.ConfirmHighRisk(Rec);
                     Mgt.ConfirmAndRecord(Rec.Id, ResultText);
                     Message(ResultText);
                     Refresh();
