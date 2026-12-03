@@ -11,6 +11,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
 
     var
         ExpiryMinutesTok: Label '60', Locked = true;
+        MaintenanceExpiryMinutesTok: Label '1440', Locked = true;
         NotPendingTxt: Label 'The request is %1 and cannot be confirmed again.', Comment = '%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að staðfesta hana aftur.';
         ExpiredTxt: Label 'The request expired at %1.', Comment = '%1 = the expiry time, is-IS=Beiðnin rann út %1.';
         ChangedTxt: Label 'The state changed after the request was prepared. Prepare a new request.', Comment = 'is-IS=Ástandið breyttist eftir að beiðnin var undirbúin. Undirbúðu nýja beiðni.';
@@ -59,7 +60,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Request.SetPayload(Payload);
         Request."Requested By" := CopyStr(UserId(), 1, MaxStrLen(Request."Requested By"));
         Request."Requested At" := CurrentDateTime();
-        Request."Expires At" := Request."Requested At" + GetExpiryMinutes() * 60000;
+        Request."Expires At" := Request."Requested At" + GetExpiryMinutes(ChangeType) * 60000;
         Request."Require Different Confirmer" := RequireDifferentConfirmer;
         Request.Status := Request.Status::Pending;
         Request.Insert();
@@ -312,6 +313,49 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     begin
         Evaluate(Minutes, ExpiryMinutesTok);
         exit(Minutes);
+    end;
+
+    /// <summary>Returns the minutes a request of a change type stays confirmable: 24 hours (1440) for environment maintenance changes (Gunnar, 02.12.2026), otherwise <c>GetExpiryMinutes()</c>.</summary>
+    /// <param name="ChangeType">The change type.</param>
+    /// <returns>The minutes.</returns>
+    procedure GetExpiryMinutes(ChangeType: Enum "CSP Change Type ori"): Integer
+    var
+        Minutes: Integer;
+    begin
+        if ChangeType in [ChangeType::RetentionPolicy, ChangeType::FeatureToggle] then begin
+            Evaluate(Minutes, MaintenanceExpiryMinutesTok);
+            exit(Minutes);
+        end;
+        exit(GetExpiryMinutes());
+    end;
+
+    /// <summary>
+    /// Writes the audit row of a maintenance change just before it is applied, in the same transaction: the value before
+    /// and after, whether the change can be reversed and the expected number of records affected.
+    /// </summary>
+    /// <param name="RequestId">The request.</param>
+    /// <param name="Detail">What changes.</param>
+    /// <param name="BeforeValue">The value before.</param>
+    /// <param name="AfterValue">The value after.</param>
+    /// <param name="IsReversible">True when a new change can reverse it.</param>
+    /// <param name="ExpectedCount">The expected number of records affected; -1 when unknown.</param>
+    internal procedure LogChange(RequestId: Guid; Detail: Text; BeforeValue: Text; AfterValue: Text; IsReversible: Boolean; ExpectedCount: Integer)
+    var
+        Audit: Record "CSP Change Audit ori";
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        Audit.Init();
+        Audit."Request Id" := RequestId;
+        Audit."Audit Event" := "CSP Audit Event ori"::Changed;
+        Audit."User Id" := CopyStr(UserId(), 1, MaxStrLen(Audit."User Id"));
+        Audit."Logged At" := CurrentDateTime();
+        Audit.Detail := CopyStr(Detail, 1, MaxStrLen(Audit.Detail));
+        Audit."Gate Route" := CspGate.GetRoute();
+        Audit."Before Value" := CopyStr(BeforeValue, 1, MaxStrLen(Audit."Before Value"));
+        Audit."After Value" := CopyStr(AfterValue, 1, MaxStrLen(Audit."After Value"));
+        Audit.Reversible := IsReversible;
+        Audit."Expected Count" := ExpectedCount;
+        Audit.Insert();
     end;
 
     local procedure GetErrorWithStep(ErrorText: Text): Text

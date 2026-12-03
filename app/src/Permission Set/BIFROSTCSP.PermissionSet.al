@@ -1,7 +1,9 @@
 namespace Origo.Bifrost.CSP;
 
 using System.Diagnostics;
+using System.DataAdministration;
 using System.Environment;
+using System.Environment.Configuration;
 
 /// <summary>
 /// Grants prepare, validate, confirm and cancel for CSP change requests, including the confirmation page, its runner,
@@ -46,6 +48,11 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP User Copy Applier ori" = X,
         codeunit "CSP User Bulk Applier ori" = X,
         codeunit "CSP Msg Users Prepare ori" = X,
+        codeunit "CSP Maintenance Prepare ori" = X,
+        codeunit "CSP Maintenance Helper ori" = X,
+        codeunit "CSP Retention Applier ori" = X,
+        codeunit "CSP Feature Applier ori" = X,
+        page "CSP Typed Confirm ori" = X,
         table "CSP Change Step ori" = X,
         tabledata "CSP Change Step ori" = RI,
         page "CSP Change Confirm ori" = X,
@@ -57,5 +64,9 @@ permissionset 73741101 "BIFROST CSP ori"
         tabledata "CSP Change Audit ori" = RI,
         codeunit "CSP Sessions Get Impl ori" = X,
         tabledata "Active Session" = R,
-        tabledata "Database Locks" = R;
+        tabledata "Database Locks" = R,
+        tabledata "Retention Policy Setup" = R,
+        tabledata "Retention Period" = R,
+        tabledata "Feature Key" = R,
+        tabledata "Feature Data Update Status" = R;
 }

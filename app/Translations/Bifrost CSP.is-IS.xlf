@@ -9,11 +9,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarskrá</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 193190097 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the value after the change.</source>
+          <target>Tilgreinir gildið eftir breytinguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gildið eftir breytinguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field After Value - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 193190097 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>After</source>
+          <target>Eftir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eftir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field After Value - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 1948882305 - Field 2652908163 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Event</source>
           <target>Atburður</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Atburður</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Audit Event - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 185685238 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the value before the change.</source>
+          <target>Tilgreinir gildið fyrir breytinguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gildið fyrir breytinguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Before Value - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 185685238 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Before</source>
+          <target>Fyrir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Before Value - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 1948882305 - Field 2642869315 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Detail</source>
@@ -26,6 +50,18 @@
           <target>Færslunúmer</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1218655423 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the expected number of records the change affects, for example the records a retention policy would delete. -1 means it could not be counted.</source>
+          <target>Tilgreinir áætlaðan fjölda færslna sem breytingin hefur áhrif á, til dæmis færslur sem varðveislustefna myndi eyða. -1 þýðir að ekki tókst að telja.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir áætlaðan fjölda færslna sem breytingin hefur áhrif á, til dæmis færslur sem varðveislustefna myndi eyða. -1 þýðir að ekki tókst að telja.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Expected Count - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 1218655423 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expected Count</source>
+          <target>Áætlaður fjöldi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Áætlaður fjöldi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Expected Count - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 1948882305 - Field 1232089722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies why the user passed the CSP gate: CSP set or SUPER. Blank when the user holds neither.</source>
@@ -50,6 +86,18 @@
           <target>Auðkenni beiðni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni beiðni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Request Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 125974321 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether the change can be reversed by a new change.</source>
+          <target>Tilgreinir hvort hægt sé að snúa breytingunni til baka með nýrri breytingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort hægt sé að snúa breytingunni til baka með nýrri breytingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Reversible - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1948882305 - Field 125974321 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reversible</source>
+          <target>Afturkræf</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkræf</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Audit ori - Field Reversible - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 1948882305 - Field 3776794752 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>User Id</source>
@@ -993,6 +1041,78 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Færibreytur lestrarkalls eru ógildar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Environment Reader ori - NamedType InvalidInputErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 3096374184" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The feature %1 needs a data update (status: %2) and cannot be switched by a request. Use the Feature Management page.</source>
+          <target>Eiginleikinn %1 þarfnast gagnauppfærslu (staða: %2) og ekki er hægt að breyta honum með beiðni. Notaðu síðuna Eiginleikastjórnun.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, %2 = the data update status, is-IS=Eiginleikinn %1 þarfnast gagnauppfærslu (staða: %2) og ekki er hægt að breyta honum með beiðni. Notaðu síðuna Eiginleikastjórnun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType DataUpdateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 985177637" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data update</source>
+          <target>Gagnauppfærsla</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gagnauppfærsla</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType DataUpdateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 3950707896" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enabled for</source>
+          <target>Virkt fyrir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkt fyrir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType EnabledForLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 1570006970" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Feature</source>
+          <target>Eiginleiki</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleiki</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType FeatureLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 4240322099" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property enabled (true or false) is required.</source>
+          <target>Eigindin enabled (true eða false) er nauðsynleg.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin enabled (true eða false) er nauðsynleg.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType NeedsEnabledErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 3357562924" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The feature %1 does not exist in Feature Management.</source>
+          <target>Eiginleikinn %1 er ekki til í eiginleikastjórnun.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, is-IS=Eiginleikinn %1 er ekki til í eiginleikastjórnun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType NoFeatureErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to change Feature Management.</source>
+          <target>Þú þarft heimild til að breyta eiginleikastjórnun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta eiginleikastjórnun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 1310450010" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Not required</source>
+          <target>Ekki nauðsynleg</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki nauðsynleg</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType NotRequiredLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 2144425874" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The feature %1 cannot be switched off once it is on.</source>
+          <target>Ekki er hægt að slökkva á eiginleikanum %1 eftir að kveikt hefur verið á honum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, is-IS=Ekki er hægt að slökkva á eiginleikanum %1 eftir að kveikt hefur verið á honum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType OneWayErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 3419253547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: this feature is one way. Once it is on it cannot be switched off.</source>
+          <target>VIÐVÖRUN: þessi eiginleiki er einstefna. Þegar kveikt er á honum er ekki hægt að slökkva á honum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=VIÐVÖRUN: þessi eiginleiki er einstefna. Þegar kveikt er á honum er ekki hægt að slökkva á honum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType OneWayLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 3278471103" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reversible: a new request can switch the feature back.</source>
+          <target>Afturkræft: ný beiðni getur breytt eiginleikanum til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkræft: ný beiðni getur breytt eiginleikanum til baka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType ReversibleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1679018989 - NamedType 1138143492" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The feature %1 is already %2.</source>
+          <target>Eiginleikinn %1 er þegar %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, %2 = the state, is-IS=Eiginleikinn %1 er þegar %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Feature Applier ori - NamedType SameStateErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1752309757 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List feature settings and data update status.</source>
           <target>Birta eiginleikastillingar og stöðu gagnauppfærslu.</target>
@@ -1058,6 +1178,90 @@
           <target>stoðþjónusta, umhverfi, birta áskriftarleiðir og notendafjölda án breytinga á leyfum</target>
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, birta áskriftarleiðir og notendafjölda án breytinga á leyfum</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP License Impl ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 4025490960" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property %1 must be true or false.</source>
+          <target>Eigindin %1 verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the property name, is-IS=Eigindin %1 verður að vera true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType BadBoolErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 2685386206" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property validFrom must be a date and time, for example 2026-12-24T08:00:00Z.</source>
+          <target>Eigindin validFrom verður að vera dagsetning og tími, til dæmis 2026-12-24T08:00:00Z.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin validFrom verður að vera dagsetning og tími, til dæmis 2026-12-24T08:00:00Z.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType BadValidFromErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 2950423097" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This change cannot be reversed. After Apply the next retention policy run deletes the expired records counted in the preview. Type %1 to confirm.</source>
+          <target>Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum sem taldar eru í forskoðuninni. Sláðu inn %1 til að staðfesta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the text to type, is-IS=Ekki er hægt að snúa þessari breytingu til baka. Eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum sem taldar eru í forskoðuninni. Sláðu inn %1 til að staðfesta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType HighRiskInstructionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 3746834869" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The change was not applied: the confirmation text did not match.</source>
+          <target>Breytingin var ekki framkvæmd: staðfestingartextinn passaði ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytingin var ekki framkvæmd: staðfestingartextinn passaði ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType NotConfirmedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 3083725060" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This maintenance request can be applied from %1. Apply it again in that window.</source>
+          <target>Þessa viðhaldsbeiðni má framkvæma frá %1. Framkvæmdu hana aftur á þeim tíma.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the time, is-IS=Þessa viðhaldsbeiðni má framkvæma frá %1. Framkvæmdu hana aftur á þeim tíma.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType NotYetErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 3734714775" size-unit="char" translate="yes" xml:space="preserve">
+          <source>validFrom must be before the request expires, within %1 hours from now.</source>
+          <target>validFrom verður að vera áður en beiðnin rennur út, innan %1 klukkustunda frá núna.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the hours, is-IS=validFrom verður að vera áður en beiðnin rennur út, innan %1 klukkustunda frá núna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType ValidFromTooLateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1291508073 - NamedType 1767065522" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Apply window starts</source>
+          <target>Framkvæmdagluggi hefst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmdagluggi hefst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Helper ori - NamedType WindowLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 3479245355" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open confirmUrl in Business Central and choose Apply before expiresAt. Nothing changes until then.</source>
+          <target>Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Ekkert breytist fyrr en þá.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Ekkert breytist fyrr en þá.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType ApplyNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The change type must be RetentionPolicy or FeatureToggle.</source>
+          <target>Breytingartegundin verður að vera RetentionPolicy eða FeatureToggle.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytingartegundin verður að vera RetentionPolicy eða FeatureToggle.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType BadTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>changeType (RetentionPolicy or FeatureToggle) and payload.</source>
+          <target>changeType (RetentionPolicy eða FeatureToggle) og payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=changeType (RetentionPolicy eða FeatureToggle) og payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 1240727086" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Feature %1</source>
+          <target>Eiginleiki %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, is-IS=Eiginleiki %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType FeatureSummaryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request must contain changeType and payload.</source>
+          <target>Beiðnin verður að innihalda changeType og payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin verður að innihalda changeType og payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the request and repeat the call. Call this type with help for the payload of each change type.</source>
+          <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá payload hverrar breytingartegundar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá payload hverrar breytingartegundar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 884561516 - NamedType 2044225006" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Retention policy for table %1</source>
+          <target>Varðveislustefna fyrir töflu %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the table number, is-IS=Varðveislustefna fyrir töflu %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType RetentionSummaryLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3522475938 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the SQL missing-index suggestions from the Database Missing Indexes page, sorted by estimated benefit. Support/CSP users only.</source>
@@ -1346,6 +1550,90 @@
           <target>Les stöðu einnar undirbúinnar breytingarbeiðni. Hún framkvæmir ekki, hafnar ekki og breytir ekki beiðninni.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Les stöðu einnar undirbúinnar breytingarbeiðni. Hún framkvæmir ekki, hafnar ekki og breytir ekki beiðninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 487369920" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property tableId must be a table number.</source>
+          <target>Eigindin tableId verður að vera töflunúmer.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin tableId verður að vera töflunúmer.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType BadTableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 2632500025" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enabled</source>
+          <target>Virk</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virk</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType EnabledLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 711635327" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Records dated before %1 that the next policy run would delete (estimate)</source>
+          <target>Færslur dagsettar fyrir %1 sem næsta keyrsla stefnunnar myndi eyða (áætlun)</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the cutoff date, is-IS=Færslur dagsettar fyrir %1 sem næsta keyrsla stefnunnar myndi eyða (áætlun)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType ExpiredLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3473077076" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Records that the next policy run would delete (estimate)</source>
+          <target>Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType ExpiredNoDateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 977432801" size-unit="char" translate="yes" xml:space="preserve">
+          <source>HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes about %1 records. Type %2 to confirm.</source>
+          <target>MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the record count, %2 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType HighRiskLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 4282445667" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An enabled retention policy needs a retention period.</source>
+          <target>Virk varðveislustefna þarf varðveislutímabil.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virk varðveislustefna þarf varðveislutímabil.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NeedsPeriodErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3749787547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The retention period %1 does not exist.</source>
+          <target>Varðveislutímabilið %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the period code, is-IS=Varðveislutímabilið %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NoPeriodErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to change retention policies.</source>
+          <target>Þú þarft heimild til að breyta varðveislustefnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta varðveislustefnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3929723064" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Table %1 has no retention policy. Create the policy on the Retention Policies page first.</source>
+          <target>Tafla %1 er ekki með varðveislustefnu. Stofnaðu stefnuna fyrst á síðunni Varðveislustefnur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the table number, is-IS=Tafla %1 er ekki með varðveislustefnu. Stofnaðu stefnuna fyrst á síðunni Varðveislustefnur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NoPolicyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 2310343943" size-unit="char" translate="yes" xml:space="preserve">
+          <source>could not be counted</source>
+          <target>ekki tókst að telja</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ekki tókst að telja</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NotCountedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3917977900" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Nothing would change: give enabled or retentionPeriod with a value different from the current policy.</source>
+          <target>Ekkert myndi breytast: gefðu enabled eða retentionPeriod með öðru gildi en í núverandi stefnu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekkert myndi breytast: gefðu enabled eða retentionPeriod með öðru gildi en í núverandi stefnu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType NothingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 894566561" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Retention period</source>
+          <target>Varðveislutímabil</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Varðveislutímabil</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType PeriodLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 634184694" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Retention policy</source>
+          <target>Varðveislustefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Varðveislustefna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType PolicyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3278471103" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reversible: a new request can enable the policy again.</source>
+          <target>Afturkræft: ný beiðni getur gert stefnuna virka aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkræft: ný beiðni getur gert stefnuna virka aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType ReversibleLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3154902900 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List retention policies and periods, with explicit log availability.</source>
@@ -1995,6 +2283,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sía</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Action Category_Filter - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 2474127158 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirm a high-risk change</source>
+          <target>Staðfesta breytingu með mikilli áhættu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesta breytingu með mikilli áhættu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2474127158 - Control 2389398422 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the change does and what to type to confirm it.</source>
+          <target>Tilgreinir hvað breytingin gerir og hvað á að slá inn til að staðfesta hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvað breytingin gerir og hvað á að slá inn til að staðfesta hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Control InstructionField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2474127158 - Control 2389398422 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning</source>
+          <target>Viðvörun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðvörun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Control InstructionField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2474127158 - Control 2912584418 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the confirmation text. Apply runs only when it matches.</source>
+          <target>Tilgreinir staðfestingartextann. Framkvæma keyrir aðeins ef hann passar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir staðfestingartextann. Framkvæma keyrir aðeins ef hann passar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Control TypedField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2474127158 - Control 2912584418 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Type to confirm</source>
+          <target>Sláðu inn til að staðfesta</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sláðu inn til að staðfesta</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Control TypedField - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 3677228663 - EnumValue 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Applied</source>
           <target>Framkvæmd</target>
@@ -2006,6 +2324,12 @@
           <target>Afturkölluð</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Afturkölluð</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Cancelled - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 3720531126 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Changed</source>
+          <target>Breytt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Changed - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 3677228663 - EnumValue 1249475212 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Created</source>
@@ -2054,6 +2378,18 @@
           <target>Samsett beiðni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Samsett beiðni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue Bundle - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1476841690 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Feature toggle</source>
+          <target>Kveikja eða slökkva á eiginleika</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveikja eða slökkva á eiginleika</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue FeatureToggle - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1409077016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Retention policy</source>
+          <target>Varðveislustefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Varðveislustefna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue RetentionPolicy - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 538020379 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>User bulk change</source>

@@ -138,8 +138,15 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP Database Locks Impl ori";
     }
 
+    /// <summary>Prepares a maintenance setup change (retention policy, feature toggle) as a change request.</summary>
+    value(73741124; "CSP.Maintenance.Prepare")
+    {
+        Caption = 'CSP.Maintenance.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Maintenance Prepare ori", "Msg Contract ori" = "CSP Maintenance Prepare ori";
+    }
+
     /// <summary>Explains why a user can or cannot use one object (CSP#19).</summary>
-    value(73741124; "CSP.EffectivePermissions.Check")
+    value(73741126; "CSP.EffectivePermissions.Check")
     {
         Caption = 'CSP.EffectivePermissions.Check', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Eff Perm Check ori",
