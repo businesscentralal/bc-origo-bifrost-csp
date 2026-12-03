@@ -6,7 +6,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Change-request staging v2 (CSP#15): validate (dry-run), cancel, bundles and the CSP Change Requests list.</summary>
-codeunit 98409 "CSP Staging Tst ori"
+codeunit 98412 "CSP Staging Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

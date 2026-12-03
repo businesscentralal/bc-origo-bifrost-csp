@@ -6,7 +6,7 @@ namespace Origo.Bifrost.CSP;
 /// the steps before it (all-or-nothing). Bundles cannot contain bundles.
 /// Payload: <c>{"steps":[{"type":&lt;CSP Change Type ordinal&gt;,"payload":{...}}]}</c>.
 /// </summary>
-codeunit 73741119 "CSP Bundle Applier ori" implements "CSP Change Applier ori"
+codeunit 73741123 "CSP Bundle Applier ori" implements "CSP Change Applier ori"
 {
     Access = Internal;
 

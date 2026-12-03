@@ -32,12 +32,37 @@ Tests: 98400-98499
 | Page | 73741115 | CSP Change Lines ori |
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
-| Codeunit | 73741118 | CSP Bundle Step Tracker ori |
-| Codeunit | 73741119 | CSP Bundle Applier ori |
+| Codeunit | 73741122 | CSP Bundle Step Tracker ori |
+| Codeunit | 73741123 | CSP Bundle Applier ori |
 | Page | 73741120 | CSP Change Requests ori |
+| Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
+| Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
+| Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
+| Codeunit | 73741118 | CSP Request Get Impl ori |
+| Codeunit | 73741119 | CSP Sessions Get Impl ori |
 | Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
 | Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
+| Codeunit | 73741144 | CSP Environment Impl ori |
+| Codeunit | 73741131 | CSP Apps Impl ori |
+| Codeunit | 73741132 | CSP Companies Impl ori |
+| Codeunit | 73741133 | CSP Job Queue Impl ori |
+| Codeunit | 73741134 | CSP Job Queue Log Impl ori |
+| Codeunit | 73741145 | CSP Features Impl ori |
+| Codeunit | 73741146 | CSP Retention Impl ori |
+| Codeunit | 73741147 | CSP Table Sizes Impl ori |
+| Codeunit | 73741120 | CSP License Impl ori (CSP.License.Get, enum value 73741120) |
+| Codeunit | 73741148 | CSP Environment Reader ori |
+| Codeunit | 73741140 | CSP Environment Contract ori |
+| Test codeunit | 98423 | CSP Environment Tst ori |
+| Codeunit | 73741135 | CSP User Helper ori |
+| Codeunit | 73741136 | CSP User State Applier ori |
+| Codeunit | 73741137 | CSP User Settings Applier ori |
+| Codeunit | 73741143 | CSP User Copy Applier ori |
+| Table | 73741140 | CSP Change Step ori |
+| Codeunit | 73741141 | CSP User Bulk Applier ori |
+| Codeunit | 73741142 | CSP Msg Users Prepare ori |
+| Test codeunit | 98431 | CSP User Mgmt Tst ori |
 | Test codeunit | 98400 | CSP Scaffold Tst ori |
 | Test permission set | 98401 | CSP Setup Test ori |
 | Test codeunit | 98402 | CSP Gate Tst ori |
@@ -48,10 +73,17 @@ Tests: 98400-98499
 | Test codeunit | 98405 | CSP Change Request Tst ori |
 | Test codeunit | 98406 | CSP AccessControl Tst ori |
 | Test codeunit | 98407 | CSP Test Applier Tst ori |
+| Test codeunit | 98421 | CSP AccessCtrl Prepare Tst ori |
+| Test codeunit | 98422 | CSP AccessCtrl NoSuper Tst ori (non-CSP scenarios, SUPER removed and restored) |
+| Test codeunit | 98438 | CSP Missing Indexes Tst ori |
+| Test codeunit | 98408 | CSP Test Gate User ori |
+| Test codeunit | 98409 | CSP Request Get Tst ori |
+| Test codeunit / test message value | 98410 | CSP Test Request Get Probe ori / Test.CSP.ChangeRequest.Get |
+| Test codeunit | 98411 | CSP Sessions Get Tst ori |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 | Test table | 98408 | CSP Test Target Tst ori |
-| Test codeunit | 98409 | CSP Staging Tst ori |
+| Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook

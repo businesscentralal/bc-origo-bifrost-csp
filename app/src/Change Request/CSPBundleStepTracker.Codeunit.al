@@ -4,7 +4,7 @@ namespace Origo.Bifrost.CSP;
 /// Remembers which bundle step is being checked or applied, so that a failure can name the step after the error has
 /// rolled the transaction back. Single instance; request management clears it before and after each use.
 /// </summary>
-codeunit 73741118 "CSP Bundle Step Tracker ori"
+codeunit 73741122 "CSP Bundle Step Tracker ori"
 {
     Access = Internal;
     SingleInstance = true;

@@ -1,0 +1,722 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Environment.Configuration;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+
+/// <summary>Tests of the user management change types and the CSP.Users.Prepare message type.</summary>
+codeunit 98431 "CSP User Mgmt Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+
+    var
+        Assert: Codeunit "Library Assert";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        PermissionsMock: Codeunit "Permissions Mock";
+        CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
+        LastResponse: Text;
+
+    /// <summary>Disabling an enabled user applies after the confirmation, not before.</summary>
+    [Test]
+    procedure Scenario_AC01_State_Disable_Applies()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(true);
+        RequestId := PrepareState(UserSid, 'Disabled');
+        Assert.IsTrue(IsEnabled(UserSid), 'Nothing applies before the confirmation.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(IsEnabled(UserSid), 'The user must be disabled.');
+    end;
+
+    /// <summary>Enabling a disabled user applies.</summary>
+    [Test]
+    procedure Scenario_AC01_State_Enable_Applies()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        RequestId := PrepareState(UserSid, 'Enabled');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(IsEnabled(UserSid), 'The user must be enabled.');
+    end;
+
+    /// <summary>The preview shows the state before and after.</summary>
+    [Test]
+    procedure Scenario_AC01_State_Describe_ShowsBeforeAfter()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        RequestId: Guid;
+    begin
+        Initialize();
+        RequestId := PrepareState(NewUser(true), 'Disabled');
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Before, 'Enabled');
+        TempLines.SetRange(After, 'Disabled');
+        Assert.AreEqual(1, TempLines.Count(), 'The preview must show Enabled to Disabled once.');
+    end;
+
+    /// <summary>A change of state after the request was prepared makes the confirmation fail.</summary>
+    [Test]
+    procedure Scenario_AC01_State_StaleFingerprint_Refused()
+    var
+        Request: Record "CSP Change Request ori";
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(true);
+        RequestId := PrepareState(UserSid, 'Disabled');
+        SetState(UserSid, false);
+        SetState(UserSid, true);
+        AssignRole(UserSid, 'SUPER');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'Status after a stale request.');
+    end;
+
+    /// <summary>A confirmer without permission to change users is refused and nothing is applied.</summary>
+    [Test]
+    procedure Scenario_AC01_State_ConfirmerWithoutPermission_Refused()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(true);
+        RequestId := PrepareState(UserSid, 'Disabled');
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        Assert.IsTrue(IsEnabled(UserSid), 'Nothing may be applied.');
+    end;
+
+    /// <summary>The last enabled SUPER user cannot be disabled.</summary>
+    [Test]
+    procedure Scenario_AC02_State_LastSuper_Refused()
+    var
+        UserSid: Guid;
+        ConfirmUrl: Text;
+    begin
+        Initialize();
+        DeleteSupers();
+        UserSid := NewUser(true);
+        AssignRole(UserSid, 'SUPER');
+        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSid, 'Disabled'), 'x', ConfirmUrl);
+        Assert.ExpectedError('The last enabled SUPER user cannot be disabled.');
+    end;
+
+    /// <summary>Disabling the calling user's own account needs an explicit acknowledgement and shows a warning.</summary>
+    [Test]
+    procedure Scenario_AC02_State_SelfDisable_NeedsAcknowledgement()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Payload: JsonObject;
+        ConfirmUrl: Text;
+        RequestId: Guid;
+    begin
+        Initialize();
+        DeleteSupers();
+        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSecurityId(), 'Disabled'), 'x', ConfirmUrl);
+        Assert.ExpectedError('You are disabling your own account.');
+        Payload := StatePayload(UserSecurityId(), 'Disabled');
+        Payload.Add('acknowledgeSelf', true);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserState, Payload, 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Warning, true);
+        TempLines.SetFilter(Description, '*own account*');
+        Assert.AreEqual(1, TempLines.Count(), 'The own-account warning must be shown.');
+    end;
+
+    /// <summary>An invalid state is refused.</summary>
+    [Test]
+    procedure Scenario_AC01_State_InvalidState_Refused()
+    var
+        ConfirmUrl: Text;
+    begin
+        Initialize();
+        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(NewUser(true), 'Sleeping'), 'x', ConfirmUrl);
+        Assert.ExpectedError('The state must be Enabled or Disabled.');
+    end;
+
+    /// <summary>A settings change applies after the confirmation and the preview shows before and after.</summary>
+    [Test]
+    procedure Scenario_AC01_Settings_Applies()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        User: Record User;
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        RequestId := PrepareSettings(UserSid, 'Test Person ori');
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Description, 'fullName');
+        TempLines.FindFirst();
+        Assert.AreEqual('Test Person ori', TempLines.After, 'The preview must show the new full name.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        User.Get(UserSid);
+        Assert.AreEqual('Test Person ori', User."Full Name", 'The full name must be changed.');
+    end;
+
+    /// <summary>A settings request that changes nothing, or names nothing, is refused.</summary>
+    [Test]
+    procedure Scenario_AC01_Settings_NothingToChange_Refused()
+    var
+        Payload: JsonObject;
+        ConfirmUrl: Text;
+        UserSid: Guid;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        Payload.Add('userSecurityId', Format(UserSid, 0, 4));
+        asserterror Mgt.Create("CSP Change Type ori"::UserSettings, Payload, 'x', ConfirmUrl);
+        Assert.ExpectedError('The payload must contain at least one setting to change.');
+    end;
+
+    /// <summary>A settings request is stale when the setting changed after the preparation.</summary>
+    [Test]
+    procedure Scenario_AC01_Settings_StaleFingerprint_Refused()
+    var
+        User: Record User;
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        RequestId := PrepareSettings(UserSid, 'Test Person ori');
+        User.Get(UserSid);
+        User."Full Name" := 'Someone Else';
+        User.Modify();
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
+    end;
+
+    /// <summary>A settings confirmer without permission is refused.</summary>
+    [Test]
+    procedure Scenario_AC01_Settings_ConfirmerWithoutPermission_Refused()
+    var
+        User: Record User;
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        RequestId := PrepareSettings(UserSid, 'Test Person ori');
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        User.Get(UserSid);
+        Assert.AreEqual('', User."Full Name", 'Nothing may be applied.');
+    end;
+
+    /// <summary>The copy preview lists exactly what will be copied and applying twice is refused.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_PreviewApplyAndTwice()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        AssignRole(Template, 'D365 READ');
+        AssignRole(Target, 'D365 BASIC');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetFilter(Description, 'Permission set*');
+        Assert.AreEqual(1, TempLines.Count(), 'Only the missing permission set may be listed.');
+        TempLines.FindFirst();
+        Assert.IsTrue(TempLines.Description.Contains('D365 READ'), 'The missing set must be D365 READ.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRole(Target, 'D365 READ'), 'The permission set must be copied.');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'Applying twice must be refused.');
+        asserterror Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Assert.ExpectedError('Nothing would be copied.');
+    end;
+
+    /// <summary>The same user as template and target is refused.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_SameUser_Refused()
+    var
+        UserSid: Guid;
+        ConfirmUrl: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        asserterror Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(UserSid, UserSid), 'x', ConfirmUrl);
+        Assert.ExpectedError('must be different');
+    end;
+
+    /// <summary>A copy request is stale when the target changed after the preparation.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_StaleFingerprint_Refused()
+    var
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        AssignRole(Template, 'D365 READ');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        AssignRole(Target, 'D365 BASIC');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
+    end;
+
+    /// <summary>Swapping a template permission set for SUPER changes the fingerprint, so the requester cannot confirm a privileged grant that four eyes did not cover.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_SwappedSuper_StaleFingerprint()
+    var
+        Request: Record "CSP Change Request ori";
+        AccessControl: Record "Access Control";
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        AssignRole(Template, 'D365 READ');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Assert.IsFalse(Request."Require Different Confirmer", 'A copy without SUPER does not require four eyes.');
+        Assert.IsTrue(Request.Fingerprint.Contains('D365 READ'), 'The fingerprint must list the missing permission set.');
+        Assert.IsTrue(Request.Fingerprint.Contains('D365 BASIC'), 'The fingerprint must list every missing permission set.');
+        AccessControl.SetRange("User Security ID", Template);
+        AccessControl.SetRange("Role ID", 'D365 READ');
+        AccessControl.DeleteAll(false);
+        AssignRole(Template, 'SUPER');
+        Assert.AreNotEqual(Request.Fingerprint, CopyApplier.Fingerprint(Request), 'A swap that keeps the same count must change the fingerprint.');
+        Assert.IsTrue(CopyApplier.Fingerprint(Request).Contains('SUPER'), 'The new fingerprint must list SUPER.');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'The requester must not confirm the swapped SUPER grant.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'A stale copy is failed. ' + ResultText);
+        Assert.IsFalse(HasRole(Target, 'SUPER'), 'SUPER must not be copied.');
+        Assert.IsFalse(HasRole(Target, 'D365 BASIC'), 'Nothing may be copied from a stale request.');
+    end;
+
+    /// <summary>Changing a template setting value after prepare makes the copy request stale.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_ChangedSetting_StaleFingerprint()
+    var
+        Request: Record "CSP Change Request ori";
+        UserPersonalization: Record "User Personalization";
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        SetLanguage(Template, 1033);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Assert.IsTrue(Request.Fingerprint.Contains('languageId'), 'The fingerprint must name the setting that would be copied.');
+        Assert.IsTrue(Request.Fingerprint.Contains('1033'), 'The fingerprint must contain the setting value.');
+        SetLanguage(Template, 1039);
+        Assert.AreNotEqual(Request.Fingerprint, CopyApplier.Fingerprint(Request), 'A changed setting value must change the fingerprint.');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A copy with a changed setting must be refused.');
+        Assert.IsFalse(UserPersonalization.Get(Target), 'The target settings must stay unchanged.');
+    end;
+
+    /// <summary>A copy confirmer without permission is refused.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_ConfirmerWithoutPermission_Refused()
+    var
+        Target: Guid;
+        Template: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        Assert.IsFalse(HasRole(Target, 'D365 BASIC'), 'Nothing may be applied.');
+    end;
+
+    /// <summary>A bulk request of three users records the failed step and applies the others.</summary>
+    [Test]
+    procedure Scenario_AC04_Bulk_PartialFailure_RecordedPerStep()
+    var
+        Request: Record "CSP Change Request ori";
+        Step: Record "CSP Change Step ori";
+        Payload: JsonObject;
+        Steps: JsonArray;
+        User1: Guid;
+        User2: Guid;
+        User3: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        User1 := NewUser(false);
+        User2 := NewUser(false);
+        User3 := NewUser(false);
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(User1, 'Bulk One')));
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(User2, 'Bulk Two')));
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(User3, 'Bulk Three')));
+        Payload.Add('steps', Steps);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
+        // Step 3 becomes a no-op after the preparation, so it must fail alone.
+        SetFullName(User3, 'Bulk Three');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The request applies the valid steps: ' + ResultText);
+        Step.SetRange("Request Id", RequestId);
+        Assert.AreEqual(3, Step.Count(), 'One record per step.');
+        Step.SetRange(Status, Step.Status::Applied);
+        Assert.AreEqual(2, Step.Count(), 'Two steps applied.');
+        Step.SetRange(Status, Step.Status::Failed);
+        Assert.AreEqual(1, Step.Count(), 'One step failed.');
+        Step.FindFirst();
+        Assert.AreEqual(3, Step."Step No.", 'Step 3 is the failed one.');
+        Request.Get(RequestId);
+        Assert.IsTrue(Request."Result Text".StartsWith('2 of 3'), 'The request summarises the steps: ' + Request."Result Text");
+    end;
+
+    /// <summary>A bulk request where no step can be applied is refused when preparing.</summary>
+    [Test]
+    procedure Scenario_AC04_Bulk_NoValidStep_Refused()
+    var
+        Payload: JsonObject;
+        Steps: JsonArray;
+        ConfirmUrl: Text;
+    begin
+        Initialize();
+        Steps.Add(BulkStep('UserState', StatePayload(NewUser(false), 'Disabled')));
+        Payload.Add('steps', Steps);
+        asserterror Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
+        Assert.ExpectedError('None of the steps can be applied.');
+    end;
+
+    /// <summary>A bulk request cannot contain a bulk request.</summary>
+    [Test]
+    procedure Scenario_AC04_Bulk_NestedBulk_Refused()
+    var
+        Payload: JsonObject;
+        Steps: JsonArray;
+        ConfirmUrl: Text;
+    begin
+        Initialize();
+        Steps.Add(BulkStep('UserBulk', SettingsPayload(NewUser(false), 'x')));
+        Payload.Add('steps', Steps);
+        asserterror Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
+        Assert.ExpectedError('cannot be used in a bulk request');
+    end;
+
+    /// <summary>A bulk of user settings is refused when the confirmer cannot change users, even if permission sets can be changed.</summary>
+    [Test]
+    procedure Scenario_AC04_Bulk_ConfirmerWithoutUserPermission_Refused()
+    var
+        Payload: JsonObject;
+        Steps: JsonArray;
+        UserSid: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(UserSid, 'Blocked Name')));
+        Payload.Add('steps', Steps);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A bulk confirmer without user permission must be refused.');
+        Assert.IsTrue(ResultText.Contains('permission to change users'), 'The refusal must be the step permission check. ' + ResultText);
+        PermissionsMock.Set('SUPER');
+        Assert.AreEqual('', GetFullName(UserSid), 'Nothing may be applied.');
+    end;
+
+    /// <summary>Through the Dispatcher in English: a CSP user prepares a user change and gets a link.</summary>
+    [Test]
+    procedure Scenario_AC05_Prepare_Dispatcher_1033()
+    begin
+        Initialize();
+        VerifyPrepare(1033, 'must be one of');
+    end;
+
+    /// <summary>Through the Dispatcher in Icelandic: the refusal text is in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC05_Prepare_Dispatcher_1039()
+    begin
+        Initialize();
+        VerifyPrepare(1039, 'verður að vera');
+    end;
+
+    /// <summary>Granting SUPER by copy turns four eyes on in the response.</summary>
+    [Test]
+    procedure Scenario_AC05_Prepare_CopyWithSuper_RequiresFourEyes()
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Target: Guid;
+        Template: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'SECURITY');
+        Payload.Add('changeType', 'UserCopy');
+        Payload.Add('payload', CopyPayload(Target, Template));
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'SECURITY granted by copy requires four eyes.');
+        Response.Get('requestId', Token);
+        Request.Get(Token.AsValue().AsText());
+        Assert.IsTrue(Request."Require Different Confirmer", 'The request must require a different confirmer.');
+    end;
+
+    local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        UserSid: Guid;
+    begin
+        AssignCspRole();
+        UserSid := NewUser(false);
+        Payload.Add('changeType', 'UserSettings');
+        Payload.Add('payload', SettingsPayload(UserSid, 'Dispatcher Person'));
+        Response := Call(LanguageId, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'A CSP user must be able to prepare. ' + LastResponse);
+        Response.Get('confirmUrl', Token);
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'The response must carry the confirmation link.');
+        Response.Get('requestId', Token);
+        Request.Get(Token.AsValue().AsText());
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The request must be pending.');
+        Assert.AreEqual('', GetFullName(UserSid), 'Nothing may be applied by the call.');
+        Payload.Replace('changeType', 'Nonsense');
+        Response := Call(LanguageId, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'An unknown change type must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The error must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure Call(LanguageId: Integer; Payload: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Payload.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.Users.Prepare", "Message Version ori"::"1.0", 'csp-users-test', '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        LastResponse := CopyStr(ResponseText, 1, 500);
+    end;
+
+    local procedure Initialize()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        PermissionsMock.Set('SUPER');
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("Role ID", CspRoleTok);
+        AccessControl.DeleteAll();
+    end;
+
+    local procedure AssignCspRole()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSecurityId();
+        AccessControl."Role ID" := CspRoleTok;
+        Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
+    local procedure PrepareState(UserSid: Guid; State: Text): Guid
+    var
+        ConfirmUrl: Text;
+    begin
+        exit(Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSid, State), 'x', ConfirmUrl));
+    end;
+
+    local procedure PrepareSettings(UserSid: Guid; FullName: Text): Guid
+    var
+        ConfirmUrl: Text;
+    begin
+        exit(Mgt.Create("CSP Change Type ori"::UserSettings, SettingsPayload(UserSid, FullName), 'x', ConfirmUrl));
+    end;
+
+    local procedure StatePayload(UserSid: Guid; State: Text) Result: JsonObject
+    begin
+        Result.Add('userSecurityId', Format(UserSid, 0, 4));
+        Result.Add('state', State);
+    end;
+
+    local procedure SettingsPayload(UserSid: Guid; FullName: Text) Result: JsonObject
+    begin
+        Result.Add('userSecurityId', Format(UserSid, 0, 4));
+        Result.Add('fullName', FullName);
+    end;
+
+    local procedure CopyPayload(Target: Guid; Template: Guid) Result: JsonObject
+    begin
+        Result.Add('userSecurityId', Format(Target, 0, 4));
+        Result.Add('templateUserSecurityId', Format(Template, 0, 4));
+    end;
+
+    local procedure BulkStep(TypeName: Text; Payload: JsonObject) Result: JsonObject
+    begin
+        Result.Add('changeType', TypeName);
+        Result.Add('payload', Payload);
+    end;
+
+    local procedure NewUser(Enabled: Boolean): Guid
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPTST' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        if Enabled then
+            SetState(User."User Security ID", true);
+        exit(User."User Security ID");
+    end;
+
+    local procedure SetState(UserSid: Guid; Enabled: Boolean)
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        if Enabled then
+            User.Validate(State, User.State::Enabled)
+        else
+            User.Validate(State, User.State::Disabled);
+        User.Modify(true);
+    end;
+
+    local procedure IsEnabled(UserSid: Guid): Boolean
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        exit(User.State = User.State::Enabled);
+    end;
+
+    local procedure SetLanguage(UserSid: Guid; LanguageId: Integer)
+    var
+        TempUserSettings: Record "User Settings" temporary;
+        UserSettings: Codeunit "User Settings";
+    begin
+        UserSettings.GetUserSettings(UserSid, TempUserSettings);
+        TempUserSettings."Language ID" := LanguageId;
+        UserSettings.UpdateUserSettings(TempUserSettings);
+    end;
+
+    local procedure SetFullName(UserSid: Guid; FullName: Text)
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        User."Full Name" := CopyStr(FullName, 1, MaxStrLen(User."Full Name"));
+        User.Modify();
+    end;
+
+    local procedure GetFullName(UserSid: Guid): Text
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        exit(User."Full Name");
+    end;
+
+    local procedure AssignRole(UserSid: Guid; RoleId: Text)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := CopyStr(RoleId, 1, MaxStrLen(AccessControl."Role ID"));
+        AccessControl.Insert();
+    end;
+
+    local procedure HasRole(UserSid: Guid; RoleId: Text): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", RoleId);
+        exit(not AccessControl.IsEmpty());
+    end;
+
+    local procedure DeleteSupers()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.DeleteAll(false);
+    end;
+}

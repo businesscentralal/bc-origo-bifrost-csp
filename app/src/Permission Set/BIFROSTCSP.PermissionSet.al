@@ -1,8 +1,12 @@
 namespace Origo.Bifrost.CSP;
 
+using System.Diagnostics;
+using System.Environment;
+
 /// <summary>
 /// Grants prepare, validate, confirm and cancel for CSP change requests, including the confirmation page, its runner,
-/// the CSP Change Requests list and bundles. Audit rows can be read and inserted, never modified or deleted.
+/// the CSP Change Requests list and bundles, plus reads for CSP read message types.
+/// Audit rows can be read and inserted, never modified or deleted.
 /// Holding this set (or BIFROST CSPFull ori) makes a user a Support/CSP user for the CSP Gate ori.
 /// BIFROST CSPRead ori does not include this set. It is not included in the Foundation Read or Full roles.
 /// </summary>
@@ -12,6 +16,17 @@ permissionset 73741101 "BIFROST CSP ori"
     Access = Public;
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
     Permissions =
+        codeunit "CSP Environment Impl ori" = X,
+        codeunit "CSP Apps Impl ori" = X,
+        codeunit "CSP Companies Impl ori" = X,
+        codeunit "CSP Job Queue Impl ori" = X,
+        codeunit "CSP Job Queue Log Impl ori" = X,
+        codeunit "CSP Features Impl ori" = X,
+        codeunit "CSP Retention Impl ori" = X,
+        codeunit "CSP Table Sizes Impl ori" = X,
+        codeunit "CSP License Impl ori" = X,
+        codeunit "CSP Environment Reader ori" = X,
+        codeunit "CSP Environment Contract ori" = X,
         codeunit "CSP Registration ori" = X,
         codeunit "CSP User Permissions Get ori" = X,
         codeunit "CSP Database Locks Impl ori" = X,
@@ -20,11 +35,26 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Change Confirm Runner ori" = X,
         codeunit "CSP Bundle Applier ori" = X,
         codeunit "CSP Bundle Step Tracker ori" = X,
+        codeunit "CSP AccessCtrl Prepare ori" = X,
+        codeunit "CSP Missing Indexes Get ori" = X,
+        tabledata "Database Missing Indexes" = R,
+        codeunit "CSP Request Get Impl ori" = X,
+        codeunit "CSP User Helper ori" = X,
+        codeunit "CSP User State Applier ori" = X,
+        codeunit "CSP User Settings Applier ori" = X,
+        codeunit "CSP User Copy Applier ori" = X,
+        codeunit "CSP User Bulk Applier ori" = X,
+        codeunit "CSP Msg Users Prepare ori" = X,
+        table "CSP Change Step ori" = X,
+        tabledata "CSP Change Step ori" = RI,
         page "CSP Change Confirm ori" = X,
         page "CSP Change Requests ori" = X,
         page "CSP Change Lines ori" = X,
         table "CSP Change Request ori" = X,
         table "CSP Change Audit ori" = X,
         tabledata "CSP Change Request ori" = RIM,
-        tabledata "CSP Change Audit ori" = RI;
+        tabledata "CSP Change Audit ori" = RI,
+        codeunit "CSP Sessions Get Impl ori" = X,
+        tabledata "Active Session" = R,
+        tabledata "Database Locks" = R;
 }

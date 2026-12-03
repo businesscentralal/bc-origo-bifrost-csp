@@ -1,9 +1,12 @@
 namespace Origo.Bifrost.CSP;
 
+using System.Diagnostics;
+using System.Environment;
+
 /// <summary>
 /// Read-only Bifrost CSP role. It can open the CSP Change Requests list, but does not include prepare, validate,
 /// confirm or cancel.
-/// Message types add their read permissions here as they are built.
+/// CSP.ChangeRequest.Get and CSP.Sessions.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
 /// </summary>
 permissionset 73741103 "BIFROST CSPRead ori"
 {
@@ -13,8 +16,25 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Permissions =
         page "CSP Change Requests ori" = X,
         page "CSP Change Lines ori" = X,
+        codeunit "CSP Environment Impl ori" = X,
+        codeunit "CSP Apps Impl ori" = X,
+        codeunit "CSP Companies Impl ori" = X,
+        codeunit "CSP Job Queue Impl ori" = X,
+        codeunit "CSP Job Queue Log Impl ori" = X,
+        codeunit "CSP Features Impl ori" = X,
+        codeunit "CSP Retention Impl ori" = X,
+        codeunit "CSP Table Sizes Impl ori" = X,
+        codeunit "CSP License Impl ori" = X,
+        codeunit "CSP Environment Reader ori" = X,
+        codeunit "CSP Environment Contract ori" = X,
+        codeunit "CSP Missing Indexes Get ori" = X,
+        tabledata "Database Missing Indexes" = R,
         table "CSP Change Request ori" = X,
         table "CSP Change Audit ori" = X,
         tabledata "CSP Change Request ori" = R,
-        tabledata "CSP Change Audit ori" = R;
+        tabledata "CSP Change Audit ori" = R,
+        codeunit "CSP Sessions Get Impl ori" = X,
+        tabledata "Active Session" = R,
+        tabledata "Database Locks" = R,
+        codeunit "CSP Request Get Impl ori" = X;
 }
