@@ -16,6 +16,12 @@ Tests: 98400-98499
 | Type | ID | Name |
 | --- | --- | --- |
 | Codeunit | 73741100 | CSP Registration ori |
+| Codeunit / message value | 73741101 | CSP Permission Find Impl ori / CSP.PermissionSets.Find (issue #37; AC3 dependency pending) |
+| Codeunit | 73741102 | CSP Permission Find Input ori |
+| Codeunit | 73741103 | CSP Permission Find Reader ori |
+| Codeunit | 73741104 | CSP Permission Find Help ori |
+| Table | 73741101 | CSP Permission Candidate ori (temporary) |
+| Test codeunit | 98440 | CSP Permission Find Tst ori |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
 | Permission set | 73741103 | BIFROST CSPRead ori |

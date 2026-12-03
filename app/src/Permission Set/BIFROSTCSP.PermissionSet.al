@@ -16,6 +16,11 @@ permissionset 73741101 "BIFROST CSP ori"
     Access = Public;
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
     Permissions =
+        codeunit "CSP Permission Find Impl ori" = X,
+        codeunit "CSP Permission Find Input ori" = X,
+        codeunit "CSP Permission Find Reader ori" = X,
+        codeunit "CSP Permission Find Help ori" = X,
+        table "CSP Permission Candidate ori" = X,
         codeunit "CSP Environment Impl ori" = X,
         codeunit "CSP Apps Impl ori" = X,
         codeunit "CSP Companies Impl ori" = X,
