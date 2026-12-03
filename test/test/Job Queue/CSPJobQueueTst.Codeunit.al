@@ -99,7 +99,6 @@ codeunit 98442 "CSP JobQueue Tst ori"
     procedure Scenario_AC01_Restart_ReadyEntry_Refused()
     var
         Entry: Record "Job Queue Entry";
-        Request: Record "CSP Change Request ori";
         Response: JsonObject;
         Token: JsonToken;
     begin
@@ -255,15 +254,15 @@ codeunit 98442 "CSP JobQueue Tst ori"
     local procedure Call(LanguageId: Integer; ChangeType: Text; ChangePayload: JsonObject) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
-        Payload: JsonObject;
         RequestContent: BigText;
         ResponseContent: BigText;
         ResponseContentType: Text[100];
-        ResponseTime: Duration;
-        TaskId: Guid;
-        MessageId: Guid;
         RequestText: Text;
         ResponseText: Text;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        Payload: JsonObject;
     begin
         Payload.Add('changeType', ChangeType);
         Payload.Add('payload', ChangePayload);

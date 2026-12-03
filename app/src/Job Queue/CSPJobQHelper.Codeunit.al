@@ -33,7 +33,6 @@ codeunit 73741111 "CSP JobQ Helper ori"
         Token: JsonToken;
         Item: JsonToken;
         IdArray: JsonArray;
-        Id: Guid;
         Index: Integer;
     begin
         Clear(Ids);
