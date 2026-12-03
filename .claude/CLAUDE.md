@@ -85,6 +85,13 @@ Tests: 98400-98499
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
+| Codeunit | 73741101 | CSP JobQ Hold Applier ori |
+| Codeunit | 73741102 | CSP JobQ Ready Applier ori |
+| Codeunit | 73741103 | CSP JobQ Restart Applier ori |
+| Codeunit | 73741104 | CSP JobQ Reassign Applier ori |
+| Codeunit | 73741105 | CSP JobQ Helper ori |
+| Codeunit / message value | 73741128 | CSP Msg JobQueue Prepare ori / CSP.JobQueue.Prepare |
+| Test codeunit | 98440 | CSP JobQueue Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

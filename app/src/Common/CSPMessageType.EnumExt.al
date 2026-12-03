@@ -137,4 +137,11 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Database Locks Impl ori",
                          "Msg Contract ori" = "CSP Database Locks Impl ori";
     }
+
+    /// <summary>Prepares a job queue change (hold, ready, restart, reassign) as a change request.</summary>
+    value(73741128; "CSP.JobQueue.Prepare")
+    {
+        Caption = 'CSP.JobQueue.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Msg JobQueue Prepare ori", "Msg Contract ori" = "CSP Msg JobQueue Prepare ori";
+    }
 }

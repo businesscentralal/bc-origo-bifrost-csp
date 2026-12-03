@@ -4,6 +4,9 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Added
+- CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741101-73741104, helper 73741105). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98440. is-IS in sync.
+
 ### Fixed
 - Main merge: environment-read tests moved from codeunit 98422 to free ID 98423; main keeps 98422 for CSP AccessCtrl NoSuper Tst ori.
 - CSP Sessions Get tests use codeunit 98411. Codeunit 98408 stays CSP Test Gate User ori. Codeunit 98409 is CSP Request Get Tst ori from main. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The refusal call omits the dispatcher commit, and EndSessionTest puts the row back before the test runner checks that a NavUserPassword SUPER user still exists.
