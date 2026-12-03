@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
+- CSP.AccessControl.Prepare (#41, decision D3): adding or removing SUPER or SECURITY always needs a second person. Prepare forces `requireDifferentConfirmer` to true for those two sets whatever the caller sends, and `privileged` is now true for Remove as well as Add. The CSP Change Confirmation page shows a warning line for a privileged Remove too (new label: "WARNING: this removes full control (%1).", is-IS in sync). Other permission sets are unchanged: four eyes stays optional. Contract and notes text updated. Tests: six new scenarios in codeunit 98421 CSP AccessCtrl Prepare Tst ori. No new object IDs.
 - `CSP.PermissionSets.Find` uses the BC 28-compatible `AllObjWithCaption."Object Name"` field and canonical request-parameter declarations. Reserved `user`/`company` inputs remain refused pending #19 and are documented explicitly.
 - Main merge: environment-read tests moved from codeunit 98422 to free ID 98423; main keeps 98422 for CSP AccessCtrl NoSuper Tst ori.
 - CSP Sessions Get tests use codeunit 98411. Codeunit 98408 stays CSP Test Gate User ori. Codeunit 98409 is CSP Request Get Tst ori from main. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The refusal call omits the dispatcher commit, and EndSessionTest puts the row back before the test runner checks that a NavUserPassword SUPER user still exists.

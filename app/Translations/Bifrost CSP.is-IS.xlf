@@ -519,6 +519,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NoUserErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 1785717002" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: this removes full control (%1).</source>
+          <target>VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType RemoveWarningLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3628299709" size-unit="char" translate="yes" xml:space="preserve">
           <source>User</source>
           <target>Notandi</target>
