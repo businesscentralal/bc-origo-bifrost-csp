@@ -208,7 +208,9 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
         Response := Call(CheckRequest(18, 'modify'), LanguageId);
         // [THEN] The Exclude entry and its set are named as the blocking entry.
         AssertSuccess(Response);
-        Assert.AreEqual('None', TextValue(Response, 'effectiveRight'), 'The Exclude entry must remove the effective right. ' + CopyStr(LastResponse, StrPos(LastResponse, 'grantingSources'), 400));
+        // Customer modify stays Indirect through an Inherent platform source; the set's grant is removed.
+        Assert.IsFalse(BoolValue(Response, 'allowed'), 'The Exclude entry must remove the direct right. ' + CopyStr(LastResponse, StrPos(LastResponse, 'grantingSources'), 400));
+        Assert.IsFalse(LastResponse.Contains('"permissionSet":"' + RoleId + '"'), 'The excluded set must not be a granting source. ' + LastResponse);
         Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
         Assert.IsFalse(HasReason(Response, 'MissingPermission', ''), LastResponse);
         Assert.AreEqual('EditPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
