@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Threading;
 
 /// <summary>Tests of the job queue change types and the CSP.JobQueue.Prepare message type.</summary>
-codeunit 98440 "CSP JobQueue Tst ori"
+codeunit 98442 "CSP JobQueue Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

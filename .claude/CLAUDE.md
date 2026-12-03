@@ -91,7 +91,14 @@ Tests: 98400-98499
 | Codeunit | 73741104 | CSP JobQ Reassign Applier ori |
 | Codeunit | 73741105 | CSP JobQ Helper ori |
 | Codeunit / message value | 73741128 | CSP Msg JobQueue Prepare ori / CSP.JobQueue.Prepare |
-| Test codeunit | 98440 | CSP JobQueue Tst ori |
+| Test codeunit | 98442 | CSP JobQueue Tst ori (moved from 98440 at merge with main: id clash with CSP Maintenance Tst ori) |
+| Codeunit / message value | 73741124 | CSP Maintenance Prepare ori / CSP.Maintenance.Prepare |
+| Codeunit | 73741125 | CSP Retention Applier ori (change type RetentionPolicy, value 20) |
+| Codeunit | 73741126 | CSP Feature Applier ori (change type FeatureToggle, value 21) |
+| Codeunit | 73741127 | CSP Maintenance Helper ori (internal) |
+| Page | 73741101 | CSP Typed Confirm ori |
+| Test codeunit | 98440 | CSP Maintenance Tst ori |
+| Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

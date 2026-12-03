@@ -45,4 +45,10 @@ enum 73741116 "CSP Audit Event ori"
     {
         Caption = 'Cancelled', Comment = 'is-IS=Afturkölluð';
     }
+
+    /// <summary>A maintenance change is about to be applied: the row carries the value before and after, whether the change can be reversed and the expected number of records affected.</summary>
+    value(8; Changed)
+    {
+        Caption = 'Changed', Comment = 'is-IS=Breytt';
+    }
 }
