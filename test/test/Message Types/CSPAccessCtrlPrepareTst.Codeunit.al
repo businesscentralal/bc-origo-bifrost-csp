@@ -197,6 +197,146 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Assert.IsTrue(GetBool(Data, 'privileged'), 'Adding SUPER must be flagged privileged.');
     end;
 
+    /// <summary>D3 (#41): adding SUPER without requireDifferentConfirmer forces four eyes; the preparer is refused and another user can confirm.</summary>
+    [Test]
+    procedure Scenario_41_AC01_AddSuper_ForcedFourEyes()
+    begin
+        VerifyPrivilegedFourEyes('Add', 'SUPER', false, false);
+    end;
+
+    /// <summary>D3 (#41): adding SECURITY with requireDifferentConfirmer false still forces four eyes.</summary>
+    [Test]
+    procedure Scenario_41_AC02_AddSecurity_FalseIsOverridden()
+    begin
+        VerifyPrivilegedFourEyes('Add', 'SECURITY', true, false);
+    end;
+
+    /// <summary>D3 (#41): removing SUPER forces four eyes, is privileged and warns on the confirmation page.</summary>
+    [Test]
+    procedure Scenario_41_AC03_RemoveSuper_ForcedFourEyes()
+    begin
+        VerifyPrivilegedFourEyes('Remove', 'SUPER', false, false);
+    end;
+
+    /// <summary>D3 (#41): removing SECURITY with requireDifferentConfirmer false still forces four eyes, in Icelandic too.</summary>
+    [Test]
+    procedure Scenario_41_AC04_RemoveSecurity_ForcedFourEyes1039()
+    begin
+        VerifyPrivilegedFourEyes('Remove', 'SECURITY', true, true);
+    end;
+
+    /// <summary>D3 (#41): a plain permission set keeps four eyes optional for Add and Remove and is not privileged.</summary>
+    [Test]
+    procedure Scenario_41_AC05_PlainSet_NotForced()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestJson: JsonObject;
+        Data: JsonObject;
+        UserSid: Guid;
+        RequestId: Guid;
+    begin
+        Initialize(true);
+        UserSid := NewUser();
+        Data := VerifySuccess(Call(AddRequest(UserSid, TargetRoleTok), 1033));
+        Assert.IsFalse(GetBool(Data, 'requireDifferentConfirmer'), 'A plain Add keeps four eyes off.');
+        Assert.IsFalse(GetBool(Data, 'privileged'), 'A plain Add is not privileged.');
+
+        AssignRole(UserSid, TargetRoleTok);
+        RequestJson.Add('action', 'Remove');
+        RequestJson.Add('userSecurityId', Format(UserSid, 0, 4));
+        RequestJson.Add('roleId', TargetRoleTok);
+        Data := VerifySuccess(Call(RequestJson, 1033));
+        Assert.IsFalse(GetBool(Data, 'requireDifferentConfirmer'), 'A plain Remove keeps four eyes off.');
+        Assert.IsFalse(GetBool(Data, 'privileged'), 'A plain Remove is not privileged.');
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Request.Get(RequestId);
+        Assert.IsFalse(Request."Require Different Confirmer", 'Four eyes stays off on the stored plain request.');
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Warning, true);
+        Assert.IsTrue(TempLines.IsEmpty(), 'A plain Remove has no warning line.');
+    end;
+
+    /// <summary>D3 (#41): the contract says SUPER and SECURITY always need a second person and the option is optional only for other sets.</summary>
+    [Test]
+    procedure Scenario_41_AC06_Contract_DescribesForcedFourEyes()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        ContractText: Text;
+    begin
+        Initialize(true);
+        Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"CSP.AccessControl.Prepare", Contract), 'The type must publish a contract.');
+        Contract.WriteTo(ContractText);
+        Assert.IsTrue(ContractText.Contains('for SUPER and SECURITY, Add and Remove, it is always true whatever is sent'), 'The parameter must say four eyes is forced for SUPER and SECURITY.');
+        Assert.IsTrue(ContractText.Contains('Optional for other permission sets'), 'The parameter must say the option is optional for other sets only.');
+        Assert.IsTrue(ContractText.Contains('Adding or removing SUPER or SECURITY always needs a second person'), 'The notes must say grant and removal need a second person.');
+    end;
+
+    local procedure VerifyPrivilegedFourEyes(Action: Text; RoleId: Text; SendFalse: Boolean; Icelandic: Boolean)
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestJson: JsonObject;
+        Data: JsonObject;
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+        LanguageId: Integer;
+    begin
+        Initialize(true);
+        UserSid := NewUser();
+        if Action = 'Remove' then
+            AssignPermissionSet(UserSid, RoleId);
+        RequestJson.Add('action', Action);
+        RequestJson.Add('userSecurityId', Format(UserSid, 0, 4));
+        RequestJson.Add('roleId', RoleId);
+        RequestJson.Add('scope', 'System');
+        if SendFalse then
+            RequestJson.Add('requireDifferentConfirmer', false);
+        LanguageId := 1033;
+        if Icelandic then
+            LanguageId := 1039;
+        Data := VerifySuccess(Call(RequestJson, LanguageId));
+        Assert.IsTrue(GetBool(Data, 'requireDifferentConfirmer'), StrSubstNo('%1 %2 must force four eyes. %3', Action, RoleId, LastResponse));
+        Assert.IsTrue(GetBool(Data, 'privileged'), StrSubstNo('%1 %2 must be privileged.', Action, RoleId));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Request.Get(RequestId);
+        Assert.IsTrue(Request."Require Different Confirmer", 'Four eyes must be stored on the request.');
+
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Warning, true);
+        Assert.AreEqual(1, TempLines.Count(), StrSubstNo('%1 %2 must carry one warning line.', Action, RoleId));
+
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'The preparer must not confirm a privileged change.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'A refused preparer leaves the request Pending.');
+        Assert.AreEqual(Action = 'Remove', HasRole(UserSid, RoleId), 'Nothing may be applied by the preparer.');
+
+        Request."Requested By" := 'CSP OTHER USER';
+        Request.Modify();
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Another user must be able to confirm: ' + ResultText);
+        Assert.AreEqual(Action = 'Add', HasRole(UserSid, RoleId), 'The other user applies the change.');
+    end;
+
+    local procedure AssignPermissionSet(UserSid: Guid; RoleId: Text)
+    var
+        AccessControl: Record "Access Control";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::System);
+        AggregatePermissionSet.FindFirst();
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := AggregatePermissionSet."Role ID";
+        AccessControl."App ID" := AggregatePermissionSet."App ID";
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
     /// <summary>The type is visible to a CSP user (the hidden case is in codeunit 98422) and its effect chapter is a valid write.</summary>
     [Test]
     procedure Scenario_AC05_Contract_VisibilityAndEffect()
