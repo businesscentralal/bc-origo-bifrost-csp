@@ -2,7 +2,7 @@ namespace Origo.Bifrost.CSP;
 
 /// <summary>
 /// The confirmation page, opened from a deep link filtered to one request. It shows the change before and after,
-/// the requester and the expiry. Apply and Reject are the only ways a request is decided.
+/// the requester and the expiry. Validate is a dry-run. Apply and Reject decide a request; Cancel withdraws your own request.
 /// </summary>
 page 73741114 "CSP Change Confirm ori"
 {
@@ -83,7 +83,7 @@ page 73741114 "CSP Change Confirm ori"
                 Caption = 'Apply', Comment = 'is-IS=Framkvæma';
                 ToolTip = 'Applies the change as you. Refused when the request is no longer pending, has expired or the state has changed.', Comment = 'is-IS=Framkvæmir breytinguna sem þú. Synjað ef beiðnin er ekki lengur í bið, er útrunnin eða ástandið hefur breyst.';
                 Image = Approve;
-                Enabled = Rec.Status = Rec.Status::Pending;
+                Enabled = IsOpenRequest;
 
                 trigger OnAction()
                 var
@@ -100,7 +100,7 @@ page 73741114 "CSP Change Confirm ori"
                 Caption = 'Reject', Comment = 'is-IS=Hafna';
                 ToolTip = 'Rejects the change. Nothing is applied.', Comment = 'is-IS=Hafnar breytingunni. Engu er beitt.';
                 Image = Reject;
-                Enabled = Rec.Status = Rec.Status::Pending;
+                Enabled = IsOpenRequest;
 
                 trigger OnAction()
                 var
@@ -112,13 +112,52 @@ page 73741114 "CSP Change Confirm ori"
                     Refresh();
                 end;
             }
+            action(Validate)
+            {
+                Caption = 'Validate', Comment = 'is-IS=Sannreyna';
+                ToolTip = 'Runs a dry-run: checks the change and shows what Apply will do, without changing anything.', Comment = 'is-IS=Keyrir prufukeyrslu: athugar breytinguna og sýnir hvað Framkvæma mun gera, án þess að breyta neinu.';
+                Image = TestReport;
+                Enabled = IsOpenRequest;
+                trigger OnAction()
+                var
+                    TempLines: Record "CSP Change Line ori" temporary;
+                    Mgt: Codeunit "CSP Change Request Mgt ori";
+                    ResultText: Text;
+                begin
+                    Mgt.Validate(Rec.Id, TempLines, ResultText);
+                    Message(ResultText);
+                    Refresh();
+                end;
+            }
+            action(Cancel)
+            {
+                Caption = 'Cancel Request', Comment = 'is-IS=Afturkalla beiðni';
+                ToolTip = 'Withdraws a request you prepared. Nothing is applied.', Comment = 'is-IS=Afturkallar beiðni sem þú undirbjóst. Engu er beitt.';
+                Image = Cancel;
+                Enabled = IsOpenRequest;
+                trigger OnAction()
+                var
+                    Mgt: Codeunit "CSP Change Request Mgt ori";
+                    ResultText: Text;
+                begin
+                    Mgt.Cancel(Rec.Id, ResultText);
+                    Message(ResultText);
+                    Refresh();
+                end;
+            }
         }
         area(Promoted)
         {
+            actionref(Validate_Promoted; Validate)
+            {
+            }
             actionref(Apply_Promoted; Apply)
             {
             }
             actionref(Reject_Promoted; Reject)
+            {
+            }
+            actionref(Cancel_Promoted; Cancel)
             {
             }
         }
@@ -127,6 +166,7 @@ page 73741114 "CSP Change Confirm ori"
     var
         WarningText: Text;
         HasWarning: Boolean;
+        IsOpenRequest: Boolean;
 
     trigger OnAfterGetCurrRecord()
     begin
@@ -143,7 +183,8 @@ page 73741114 "CSP Change Confirm ori"
         Rec.Get(Rec.Id);
         Clear(WarningText);
         HasWarning := false;
-        if Rec.Status = Rec.Status::Pending then begin
+        IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];
+        if IsOpenRequest then begin
             Mgt.Describe(Rec, TempLines);
             TempLines.SetRange(Warning, true);
             if TempLines.FindFirst() then begin

@@ -1,8 +1,9 @@
 namespace Origo.Bifrost.CSP;
 
 /// <summary>
-/// Creates, confirms and rejects CSP change requests. Nothing is applied except through <c>Confirm</c>,
-/// which runs the change in the signed-in user's own session and permissions.
+/// Creates, validates, confirms, rejects and cancels CSP change requests. Nothing is applied except through
+/// <c>Confirm</c>, which runs the change in the signed-in user's own session and permissions. <c>Validate</c> is a
+/// dry-run: it checks and describes the change and writes only the request and its audit row, never the target.
 /// </summary>
 codeunit 73741112 "CSP Change Request Mgt ori"
 {
@@ -18,6 +19,11 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         RejectedTxt: Label 'The request was rejected.', Comment = 'is-IS=Beiðninni var hafnað.';
         NotFoundTxt: Label 'The change request does not exist.', Comment = 'is-IS=Breytingarbeiðnin er ekki til.';
         DeniedTxt: Label 'You may not confirm this change: %1', Comment = '%1 = the reason, is-IS=Þú mátt ekki staðfesta þessa breytingu: %1';
+        NotOpenTxt: Label 'The request is %1 and cannot be changed.', Comment = '%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að breyta henni.';
+        NotRequesterTxt: Label 'Only %1, who prepared the request, can cancel it.', Comment = '%1 = the user who prepared the request, is-IS=Aðeins %1, sem undirbjó beiðnina, getur afturkallað hana.';
+        CancelledTxt: Label 'The request was cancelled. Nothing was applied.', Comment = 'is-IS=Beiðnin var afturkölluð. Engu var beitt.';
+        ValidatedTxt: Label 'The dry-run passed with %1 lines and %2 warnings. Nothing was applied.', Comment = '%1 = the number of lines, %2 = the number of warnings, is-IS=Prufukeyrslan tókst með %1 línum og %2 viðvörunum. Engu var beitt.';
+        StepFailedTxt: Label '%1: %2', Comment = '%1 = the step, for example Step 2 of 3 (Access control), %2 = the error, is-IS=%1: %2';
 
     /// <summary>
     /// Prepares a change. Nothing is applied until a person confirms it from the link.
@@ -67,6 +73,110 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     end;
 
     /// <summary>
+    /// Prepares several changes as one request (a bundle). Every step is validated now, all steps are applied together
+    /// in one transaction when a person chooses Apply, and nothing is applied when one step fails.
+    /// </summary>
+    /// <param name="Steps">The steps, each a JSON object with <c>type</c> (the CSP Change Type ordinal) and <c>payload</c>.</param>
+    /// <param name="TargetSummary">What the bundle is applied to, shown to the confirming person.</param>
+    /// <param name="RequireDifferentConfirmer">Four-eyes option. Off by default.</param>
+    /// <param name="ConfirmUrl">Returns the deep link that opens the confirmation page for this request.</param>
+    /// <returns>The id of the new request.</returns>
+    procedure CreateBundle(Steps: JsonArray; TargetSummary: Text; RequireDifferentConfirmer: Boolean; var ConfirmUrl: Text): Guid
+    var
+        Payload: JsonObject;
+    begin
+        Payload.Add('steps', Steps);
+        exit(Create("CSP Change Type ori"::Bundle, Payload, TargetSummary, RequireDifferentConfirmer, ConfirmUrl));
+    end;
+
+    /// <summary>
+    /// Dry-run of a request: runs the applier's checks and description without writing to any target table. When the
+    /// change is still valid and the state is unchanged, the request becomes Validated and an audit row is written.
+    /// A request whose state changed is marked Failed, an expired one Expired. Refusals return false with the reason.
+    /// </summary>
+    /// <param name="RequestId">The request to validate.</param>
+    /// <param name="Lines">Returns the before and after lines.</param>
+    /// <param name="ResultText">Returns the outcome or the reason for refusal.</param>
+    /// <returns>True when the request is Validated.</returns>
+    procedure Validate(RequestId: Guid; var Lines: Record "CSP Change Line ori" temporary; var ResultText: Text): Boolean
+    var
+        Request: Record "CSP Change Request ori";
+        StepTracker: Codeunit "CSP Bundle Step Tracker ori";
+        Applier: Interface "CSP Change Applier ori";
+        LineCount: Integer;
+        WarningCount: Integer;
+    begin
+        StepTracker.Clear();
+        Lines.Reset();
+        Lines.DeleteAll();
+        if not Request.Get(RequestId) then begin
+            ResultText := NotFoundTxt;
+            exit(false);
+        end;
+        if not IsOpen(Request) then
+            exit(Refuse(Request, StrSubstNo(NotOpenTxt, Request.Status), ResultText));
+        if CurrentDateTime() > Request."Expires At" then begin
+            Finish(Request, Request.Status::Expired, StrSubstNo(ExpiredTxt, Request."Expires At"), "CSP Audit Event ori"::Expired);
+            ResultText := Request."Result Text";
+            exit(false);
+        end;
+        Applier := Request.Type;
+        if not TryValidate(Applier, Request) then begin
+            Finish(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
+            ResultText := Request."Result Text";
+            exit(false);
+        end;
+        if Applier.Fingerprint(Request) <> Request.Fingerprint then begin
+            Finish(Request, Request.Status::Failed, ChangedTxt, "CSP Audit Event ori"::Failed);
+            ResultText := Request."Result Text";
+            exit(false);
+        end;
+        Describe(Request, Lines);
+        LineCount := Lines.Count();
+        Lines.SetRange(Warning, true);
+        WarningCount := Lines.Count();
+        Lines.SetRange(Warning);
+        ResultText := StrSubstNo(ValidatedTxt, LineCount, WarningCount);
+        Request.Status := Request.Status::Validated;
+        Request."Result Text" := CopyStr(ResultText, 1, MaxStrLen(Request."Result Text"));
+        Request.Modify();
+        LogEvent(Request.Id, "CSP Audit Event ori"::Validated, ResultText);
+        exit(true);
+    end;
+
+    /// <summary>
+    /// Cancels a request that is not decided yet. Only the person who prepared it may cancel it. Writes only the request
+    /// and its audit row, never the target.
+    /// </summary>
+    /// <param name="RequestId">The request to cancel.</param>
+    /// <param name="ResultText">Returns the outcome or the reason for refusal.</param>
+    /// <returns>True when the request was cancelled.</returns>
+    procedure Cancel(RequestId: Guid; var ResultText: Text): Boolean
+    var
+        Request: Record "CSP Change Request ori";
+    begin
+        if not Request.Get(RequestId) then begin
+            ResultText := NotFoundTxt;
+            exit(false);
+        end;
+        if not IsOpen(Request) then
+            exit(Refuse(Request, StrSubstNo(NotOpenTxt, Request.Status), ResultText));
+        if UpperCase(UserId()) <> UpperCase(Request."Requested By") then
+            exit(Refuse(Request, StrSubstNo(NotRequesterTxt, Request."Requested By"), ResultText));
+        Finish(Request, Request.Status::Cancelled, CancelledTxt, "CSP Audit Event ori"::Cancelled);
+        ResultText := CancelledTxt;
+        exit(true);
+    end;
+
+    /// <summary>Whether a request can still be validated, confirmed, rejected or cancelled (Pending or Validated).</summary>
+    /// <param name="Request">The request.</param>
+    /// <returns>True when the request is open.</returns>
+    procedure IsOpen(Request: Record "CSP Change Request ori"): Boolean
+    begin
+        exit(Request.Status in [Request.Status::Pending, Request.Status::Validated]);
+    end;
+
+    /// <summary>
     /// Confirms a request and applies it as the signed-in user. Refusals do not raise an error; they return false
     /// with the reason, and the request keeps or gets the status the reason calls for.
     /// </summary>
@@ -76,13 +186,15 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     procedure Confirm(RequestId: Guid; var ResultText: Text): Boolean
     var
         Request: Record "CSP Change Request ori";
+        StepTracker: Codeunit "CSP Bundle Step Tracker ori";
         Applier: Interface "CSP Change Applier ori";
     begin
+        StepTracker.Clear();
         if not Request.Get(RequestId) then begin
             ResultText := NotFoundTxt;
             exit(false);
         end;
-        if Request.Status <> Request.Status::Pending then
+        if not IsOpen(Request) then
             exit(Refuse(Request, StrSubstNo(NotPendingTxt, Request.Status), ResultText));
         if CurrentDateTime() > Request."Expires At" then begin
             Finish(Request, Request.Status::Expired, StrSubstNo(ExpiredTxt, Request."Expires At"), "CSP Audit Event ori"::Expired);
@@ -96,7 +208,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         if not TryCheckConfirmer(Applier, Request) then
             exit(Refuse(Request, StrSubstNo(DeniedTxt, GetLastErrorText()), ResultText));
         if not TryValidate(Applier, Request) then begin
-            Finish(Request, Request.Status::Failed, CopyStr(GetLastErrorText(), 1, 250), "CSP Audit Event ori"::Failed);
+            Finish(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
             ResultText := Request."Result Text";
             exit(false);
         end;
@@ -123,7 +235,6 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     /// <returns>True when the change was applied.</returns>
     procedure ConfirmAndRecord(RequestId: Guid; var ResultText: Text): Boolean
     var
-        Request: Record "CSP Change Request ori";
         ConfirmRunner: Codeunit "CSP Change Confirm Runner ori";
     begin
         ConfirmRunner.SetRequestId(RequestId);
@@ -131,11 +242,25 @@ codeunit 73741112 "CSP Change Request Mgt ori"
             ResultText := ConfirmRunner.GetResultText();
             exit(ConfirmRunner.GetApplied());
         end;
-        ResultText := CopyStr(GetLastErrorText(), 1, 250);
-        if Request.Get(RequestId) then
-            if Request.Status = Request.Status::Pending then
-                Finish(Request, Request.Status::Failed, ResultText, "CSP Audit Event ori"::Failed);
+        RecordApplyFailure(RequestId, GetLastErrorText(), ResultText);
         exit(false);
+    end;
+
+    /// <summary>
+    /// Records a request as Failed after its apply raised an error and was rolled back. For a bundle the text names the
+    /// step that failed. Nothing is recorded when the request is no longer open.
+    /// </summary>
+    /// <param name="RequestId">The request.</param>
+    /// <param name="ErrorText">The error the apply raised.</param>
+    /// <param name="ResultText">Returns the recorded result.</param>
+    internal procedure RecordApplyFailure(RequestId: Guid; ErrorText: Text; var ResultText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+    begin
+        ResultText := GetErrorWithStep(ErrorText);
+        if Request.Get(RequestId) then
+            if IsOpen(Request) then
+                Finish(Request, Request.Status::Failed, ResultText, "CSP Audit Event ori"::Failed);
     end;
 
     /// <summary>Rejects a pending request.</summary>
@@ -150,7 +275,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
             ResultText := NotFoundTxt;
             exit(false);
         end;
-        if Request.Status <> Request.Status::Pending then
+        if not IsOpen(Request) then
             exit(Refuse(Request, StrSubstNo(NotPendingTxt, Request.Status), ResultText));
         Finish(Request, Request.Status::Rejected, RejectedTxt, "CSP Audit Event ori"::Rejected);
         ResultText := RejectedTxt;
@@ -179,7 +304,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         exit(GetUrl(ClientType::Web, CompanyName(), ObjectType::Page, Page::"CSP Change Confirm ori", Request, true));
     end;
 
-    /// <summary>Returns the minutes a request stays confirmable. A constant for now.</summary>
+    /// <summary>Returns the minutes a request stays confirmable: 60 for user and permission changes (Gunnar D5, 02.12.2026). A constant for now.</summary>
     /// <returns>The minutes.</returns>
     procedure GetExpiryMinutes(): Integer
     var
@@ -187,6 +312,18 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     begin
         Evaluate(Minutes, ExpiryMinutesTok);
         exit(Minutes);
+    end;
+
+    local procedure GetErrorWithStep(ErrorText: Text): Text
+    var
+        StepTracker: Codeunit "CSP Bundle Step Tracker ori";
+        StepText: Text;
+    begin
+        StepText := StepTracker.GetStepText();
+        StepTracker.Clear();
+        if StepText = '' then
+            exit(CopyStr(ErrorText, 1, 250));
+        exit(CopyStr(StrSubstNo(StepFailedTxt, StepText, ErrorText), 1, 250));
     end;
 
     local procedure Refuse(var Request: Record "CSP Change Request ori"; Reason: Text; var ResultText: Text): Boolean

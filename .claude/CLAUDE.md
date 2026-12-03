@@ -32,6 +32,9 @@ Tests: 98400-98499
 | Page | 73741115 | CSP Change Lines ori |
 | Enum | 73741116 | CSP Audit Event ori |
 | Codeunit | 73741117 | CSP Change Confirm Runner ori |
+| Codeunit | 73741122 | CSP Bundle Step Tracker ori |
+| Codeunit | 73741123 | CSP Bundle Applier ori |
+| Page | 73741120 | CSP Change Requests ori |
 | Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
 | Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
@@ -79,6 +82,9 @@ Tests: 98400-98499
 | Test codeunit | 98411 | CSP Sessions Get Tst ori |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
+| Test table | 98408 | CSP Test Target Tst ori |
+| Test codeunit | 98412 | CSP Staging Tst ori |
+| Test permission set | 98410 | CSP Read Test ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

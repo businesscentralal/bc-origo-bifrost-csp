@@ -4,7 +4,8 @@ using System.Diagnostics;
 using System.Environment;
 
 /// <summary>
-/// Read-only Bifrost CSP role. It does not include prepare or confirm.
+/// Read-only Bifrost CSP role. It can open the CSP Change Requests list, but does not include prepare, validate,
+/// confirm or cancel.
 /// CSP.ChangeRequest.Get and CSP.Sessions.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
 /// </summary>
 permissionset 73741103 "BIFROST CSPRead ori"
@@ -13,6 +14,8 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Access = Public;
     Caption = 'Bifrost CSP Read', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP (lestur)';
     Permissions =
+        page "CSP Change Requests ori" = X,
+        page "CSP Change Lines ori" = X,
         codeunit "CSP Environment Impl ori" = X,
         codeunit "CSP Apps Impl ori" = X,
         codeunit "CSP Companies Impl ori" = X,

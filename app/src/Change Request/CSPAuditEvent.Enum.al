@@ -35,4 +35,14 @@ enum 73741116 "CSP Audit Event ori"
     {
         Caption = 'Refused', Comment = 'is-IS=Synjað';
     }
+    /// <summary>A dry-run passed and the request was marked Validated. Nothing was applied.</summary>
+    value(6; Validated)
+    {
+        Caption = 'Validated', Comment = 'is-IS=Sannreynd';
+    }
+    /// <summary>The person who prepared the request cancelled it.</summary>
+    value(7; Cancelled)
+    {
+        Caption = 'Cancelled', Comment = 'is-IS=Afturkölluð';
+    }
 }
