@@ -137,4 +137,11 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Database Locks Impl ori",
                          "Msg Contract ori" = "CSP Database Locks Impl ori";
     }
+
+    /// <summary>Prepares a maintenance setup change (retention policy, feature toggle) as a change request.</summary>
+    value(73741124; "CSP.Maintenance.Prepare")
+    {
+        Caption = 'CSP.Maintenance.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Maintenance Prepare ori", "Msg Contract ori" = "CSP Maintenance Prepare ori";
+    }
 }

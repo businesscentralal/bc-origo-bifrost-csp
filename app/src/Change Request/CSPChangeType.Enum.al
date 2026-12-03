@@ -50,4 +50,18 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Caption = 'Bundle', Comment = 'is-IS=Samsett beiðni';
         Implementation = "CSP Change Applier ori" = "CSP Bundle Applier ori";
     }
+
+    /// <summary>Enables or disables a retention policy or changes its period. Enabling or shortening is high risk: the next policy run deletes the expired records.</summary>
+    value(20; RetentionPolicy)
+    {
+        Caption = 'Retention policy', Comment = 'is-IS=Varðveislustefna';
+        Implementation = "CSP Change Applier ori" = "CSP Retention Applier ori";
+    }
+
+    /// <summary>Enables or disables a feature in Feature Management for all users, where Business Central allows it.</summary>
+    value(21; FeatureToggle)
+    {
+        Caption = 'Feature toggle', Comment = 'is-IS=Kveikja eða slökkva á eiginleika';
+        Implementation = "CSP Change Applier ori" = "CSP Feature Applier ori";
+    }
 }
