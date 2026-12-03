@@ -807,6 +807,54 @@
           <note from="Developer" annotates="general" priority="2">is-IS=gagnagrunnslæsingar, SQL-læsingar, læst tafla, setur í bið, læsingarárekstrar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Database Locks Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A valid user, company, object type, object ID and permission, as described in the message contract.</source>
+          <target>Gildur notandi, fyrirtæki, hlutategund, auðkenni hlutar og heimild eins og lýst er í skilaboðasamningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gildur notandi, fyrirtæki, hlutategund, auðkenni hlutar og heimild eins og lýst er í skilaboðasamningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 2924870870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is invalid.</source>
+          <target>Gildi %1 er ógilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter; is-IS=Gildi %1 er ógilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType InvalidInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 3526173768" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specify the object type and a positive object ID.</source>
+          <target>Tilgreindu hlutategund og jákvætt auðkenni hlutar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu hlutategund og jákvætt auðkenni hlutar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType MissingObjectErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 3235125436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specify a user name or user security ID.</source>
+          <target>Tilgreindu notandanafn eða öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType MissingUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named parameter and repeat the check. Use Help.Implementation.Get for CSP.EffectivePermissions.Check.</source>
+          <target>Leiðréttu tilgreinda færibreytu og endurtaktu athugunina. Notaðu Help.Implementation.Get fyrir CSP.EffectivePermissions.Check.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu athugunina. Notaðu Help.Implementation.Get fyrir CSP.EffectivePermissions.Check.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested user, company or object does not exist.</source>
+          <target>Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Explain why a user can or cannot use one object: the effective right, the granting permission sets and the entry that blocks it.</source>
+          <target>Útskýra hvers vegna notandi getur eða getur ekki notað einn hlut: virka heimildin, aðgangsmengin sem veita hana og færslan sem hindrar hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útskýra hvers vegna notandi getur eða getur ekki notað einn hlut: virka heimildin, aðgangsmengin sem veita hana og færslan sem hindrar hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - Method GetDescription - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>access denied, effective permissions, why no access, missing permission, exclude entry, security filter, entitlement, permission check</source>
+          <target>aðgangi hafnað, virkar heimildir, af hverju enginn aðgangur, heimild vantar, útilokunarfærsla, öryggissía, réttindi, heimildaathugun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=aðgangi hafnað, virkar heimildir, af hverju enginn aðgangur, heimild vantar, útilokunarfærsla, öryggissía, réttindi, heimildaathugun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3578505333 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing company name; defaults to the current company. Permissions are never elevated.</source>
           <target>Heiti fyrirtækis sem er til; sjálfgefið er núverandi fyrirtæki. Aðgangsheimildir eru aldrei auknar.</target>

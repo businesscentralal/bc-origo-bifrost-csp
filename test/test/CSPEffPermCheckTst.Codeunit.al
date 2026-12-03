@@ -1,0 +1,503 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
+/// <summary>Exercises CSP.EffectivePermissions.Check (CSP#19) through Dispatcher with isolated demo users and tenant permission sets.</summary>
+codeunit 98442 "CSP Eff Perm Check Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+    RequiredTestIsolation = Codeunit;
+
+    var
+        TargetUser: Record User;
+        Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
+        RoleId: Code[20];
+        LastResponse: Text;
+
+    /// <summary>A user without a granting set gets MissingPermission and a CSP.AccessControl.Prepare template. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_MissingSet_ExplainedWithStagedFix1033()
+    begin
+        // [SCENARIO] A user without a granting set gets MissingPermission and a CSP.AccessControl.Prepare template.
+        Initialize();
+        VerifyMissingSet(1033);
+    end;
+
+    /// <summary>A user without a granting set gets MissingPermission and a CSP.AccessControl.Prepare template. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_MissingSet_ExplainedWithStagedFix1039()
+    begin
+        // [SCENARIO] A user without a granting set gets MissingPermission and a CSP.AccessControl.Prepare template.
+        Initialize();
+        VerifyMissingSet(1039);
+    end;
+
+    /// <summary>An Exclude entry in an assigned set is named as the blocking entry. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_ExcludeEntry_Named1033()
+    begin
+        // [SCENARIO] An Exclude entry in an assigned set is named as the blocking entry.
+        Initialize();
+        VerifyExclude(1033);
+    end;
+
+    /// <summary>An Exclude entry in an assigned set is named as the blocking entry. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_ExcludeEntry_Named1039()
+    begin
+        // [SCENARIO] An Exclude entry in an assigned set is named as the blocking entry.
+        Initialize();
+        VerifyExclude(1039);
+    end;
+
+    /// <summary>A granting set with a security filter is reported without the filter value. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_SecurityFilter_ReportedWithoutValue1033()
+    begin
+        // [SCENARIO] A granting set with a security filter is reported without the filter value.
+        Initialize();
+        VerifySecurityFilter(1033);
+    end;
+
+    /// <summary>A granting set with a security filter is reported without the filter value. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_SecurityFilter_ReportedWithoutValue1039()
+    begin
+        // [SCENARIO] A granting set with a security filter is reported without the filter value.
+        Initialize();
+        VerifySecurityFilter(1039);
+    end;
+
+    /// <summary>A granted right is allowed and names its source set. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_Granted_ReturnsSources1033()
+    begin
+        // [SCENARIO] A granted right is allowed and names its source set.
+        Initialize();
+        VerifyGranted(1033);
+    end;
+
+    /// <summary>A granted right is allowed and names its source set. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_Granted_ReturnsSources1039()
+    begin
+        // [SCENARIO] A granted right is allowed and names its source set.
+        Initialize();
+        VerifyGranted(1039);
+    end;
+
+    /// <summary>A SUPER caller without a CSP set passes the gate. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_SuperCaller_Allowed1033()
+    begin
+        // [SCENARIO] A SUPER caller without a CSP set passes the gate.
+        Initialize();
+        VerifySuperCaller(1033);
+    end;
+
+    /// <summary>A SUPER caller without a CSP set passes the gate. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_SuperCaller_Allowed1039()
+    begin
+        // [SCENARIO] A SUPER caller without a CSP set passes the gate.
+        Initialize();
+        VerifySuperCaller(1039);
+    end;
+
+    /// <summary>Invalid or missing input is refused with a contract error. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_InvalidInput_Refused1033()
+    begin
+        // [SCENARIO] Invalid or missing input is refused with a contract error.
+        Initialize();
+        VerifyInvalid(1033);
+    end;
+
+    /// <summary>Invalid or missing input is refused with a contract error. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_InvalidInput_Refused1039()
+    begin
+        // [SCENARIO] Invalid or missing input is refused with a contract error.
+        Initialize();
+        VerifyInvalid(1039);
+    end;
+
+    /// <summary>A plain user is not shown the type and is refused. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_NonCsp_HiddenAndRefused1033()
+    begin
+        // [SCENARIO] A plain user is not shown the type and is refused.
+        Initialize();
+        VerifyGate(1033);
+    end;
+
+    /// <summary>A plain user is not shown the type and is refused. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_NonCsp_HiddenAndRefused1039()
+    begin
+        // [SCENARIO] A plain user is not shown the type and is refused.
+        Initialize();
+        VerifyGate(1039);
+    end;
+
+    /// <summary>The contract chapter is published through Help.Implementation.Get. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_Contract_Published1033()
+    begin
+        // [SCENARIO] The contract chapter is published through Help.Implementation.Get.
+        Initialize();
+        VerifyContract(1033);
+    end;
+
+    /// <summary>The contract chapter is published through Help.Implementation.Get. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_Contract_Published1039()
+    begin
+        // [SCENARIO] The contract chapter is published through Help.Implementation.Get.
+        Initialize();
+        VerifyContract(1039);
+    end;
+
+    local procedure VerifyMissingSet(LanguageId: Integer)
+    var
+        Changes: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Fix: JsonObject;
+        Token: JsonToken;
+        BeforeChanges: Integer;
+    begin
+        // [GIVEN] The demo user's only set grants Customer read, not insert.
+        BeforeChanges := Changes.Count();
+        // [WHEN] Insert on Customer table data is checked.
+        Response := Call(CheckRequest(18, 'insert'), LanguageId);
+        // [THEN] Not allowed, MissingPermission, and a Prepare template; nothing staged.
+        AssertSuccess(Response);
+        Assert.IsFalse(BoolValue(Response, 'allowed'), LastResponse);
+        Assert.AreEqual('None', TextValue(Response, 'effectiveRight'), LastResponse);
+        Assert.IsTrue(HasReason(Response, 'MissingPermission', ''), LastResponse);
+        Response.Get('suggestedFix', Token);
+        Fix := Token.AsObject();
+        Assert.AreEqual('AssignPermissionSet', TextValue(Fix, 'action'), LastResponse);
+        Assert.AreEqual('CSP.AccessControl.Prepare', TextValue(Fix, 'messageType'), LastResponse);
+        Assert.AreEqual(BeforeChanges, Changes.Count(), 'The check must not stage a change.');
+    end;
+
+    local procedure VerifyExclude(LanguageId: Integer)
+    var
+        ExcludeRoleId: Code[20];
+        Response: JsonObject;
+    begin
+        // [GIVEN] A second assigned set excludes Customer read.
+        ExcludeRoleId := CreateSet(true, '');
+        AssignRole(TargetUser."User Security ID", ExcludeRoleId, true);
+        // [WHEN] Read on Customer is checked.
+        Response := Call(CheckRequest(18, 'read'), LanguageId);
+        // [THEN] The Exclude entry and its set are named.
+        AssertSuccess(Response);
+        Assert.IsFalse(BoolValue(Response, 'allowed'), LastResponse);
+        Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
+        Assert.IsFalse(HasReason(Response, 'MissingPermission', ''), LastResponse);
+    end;
+
+    local procedure VerifySecurityFilter(LanguageId: Integer)
+    var
+        FilterRoleId: Code[20];
+        Response: JsonObject;
+    begin
+        // [GIVEN] A second assigned set grants Customer insert with a security filter.
+        FilterRoleId := CreateSet(false, 'Customer: No.=CSPT-FILTER');
+        AssignRole(TargetUser."User Security ID", FilterRoleId, true);
+        // [WHEN] Insert on Customer is checked.
+        Response := Call(CheckRequest(18, 'insert'), LanguageId);
+        // [THEN] The filter is reported but its value is not returned.
+        AssertSuccess(Response);
+        Assert.IsTrue(HasReason(Response, 'SecurityFilter', ''), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"hasSecurityFilter":true'), LastResponse);
+        Assert.IsFalse(LastResponse.Contains('CSPT-FILTER'), 'The filter value must not be returned. ' + LastResponse);
+    end;
+
+    local procedure VerifyGranted(LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        // [WHEN] Read on Customer, granted by the demo set, is checked.
+        Response := Call(CheckRequest(18, 'read'), LanguageId);
+        // [THEN] Allowed, no fix, the demo set is the granting source.
+        AssertSuccess(Response);
+        Assert.IsTrue(BoolValue(Response, 'allowed'), LastResponse);
+        Assert.AreEqual('Yes', TextValue(Response, 'effectiveRight'), LastResponse);
+        Assert.IsFalse(Response.Contains('suggestedFix'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"permissionSet":"' + RoleId + '"'), LastResponse);
+    end;
+
+    local procedure VerifySuperCaller(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        Response: JsonObject;
+    begin
+        // [GIVEN] The caller has no CSP set, only SUPER for all companies.
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        // [WHEN] Modify on Customer is checked.
+        Response := Call(CheckRequest(18, 'modify'), LanguageId);
+        // [THEN] The gate passes and the indirect right is reported.
+        AssertSuccess(Response);
+        Assert.AreEqual('Indirect', TextValue(Response, 'effectiveRight'), LastResponse);
+        Assert.IsTrue(BoolValue(Response, 'indirectOnly'), LastResponse);
+    end;
+
+    local procedure VerifyInvalid(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        BadType: JsonObject;
+    begin
+        AssertFailure(Call(CheckRequest(18, 'approve'), LanguageId), 'InvalidParameterFormat');
+        BadType := CheckRequest(18, 'read');
+        BadType.Replace('objectType', 2);
+        AssertFailure(Call(BadType, LanguageId), 'InvalidParameterFormat');
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        AssertFailure(Call(Request, LanguageId), 'MissingParameter');
+        AssertFailure(Call(CheckRequest(2000000999, 'read'), LanguageId), 'RecordNotFound');
+    end;
+
+    local procedure VerifyGate(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        SecurityAccessControl: Record "Access Control";
+        TempSuperAccessControl: Record "Access Control" temporary;
+        SecurityCreated: Boolean;
+        MessageType: Interface "Msg Interface ori";
+        Response: JsonObject;
+        ErrorText: Text;
+    begin
+        // SECURITY allows restoring the caller's assignments without passing the CSP gate.
+        SecurityAccessControl.SetRange("User Security ID", UserSecurityId());
+        SecurityAccessControl.SetRange("Role ID", 'SECURITY');
+        SecurityAccessControl.SetRange("Company Name", '');
+        SecurityAccessControl.SetRange(Scope, SecurityAccessControl.Scope::System);
+        SecurityCreated := SecurityAccessControl.IsEmpty();
+        if SecurityCreated then begin
+            SecurityAccessControl.Init();
+            SecurityAccessControl."User Security ID" := UserSecurityId();
+            SecurityAccessControl."Role ID" := 'SECURITY';
+            SecurityAccessControl.Scope := SecurityAccessControl.Scope::System;
+            SecurityAccessControl.Insert();
+        end;
+        // A non-CSP caller must have neither CSP membership nor all-companies SUPER.
+        // The test runner rolls back these assignment changes with the test codeunit.
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
+        AccessControl.DeleteAll();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        AccessControl.SetRange(Scope, AccessControl.Scope::System);
+        if AccessControl.FindSet() then
+            repeat
+                TempSuperAccessControl := AccessControl;
+                TempSuperAccessControl.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll();
+        MessageType := "Message Type ori"::"CSP.EffectivePermissions.Check";
+        Assert.IsFalse(MessageType.IsEnabled(), 'Non-CSP user must not see the type.');
+        Response := Dispatch("Message Type ori"::"CSP.EffectivePermissions.Check", CheckRequest(18, 'read'), '', LanguageId, true);
+        AssertFailure(Response, 'PermissionDenied');
+        ErrorText := TextValue(Response, 'error');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ErrorText.Contains('CSP-notendur'), LastResponse)
+        else
+            Assert.IsTrue(ErrorText.Contains('Support/CSP users'), LastResponse);
+        Assert.IsTrue(TextValue(Response, 'nextStep').Contains('BIFROST CSP ori'), LastResponse);
+        // Restore before the test runner ends this test and validates tenant administrators.
+        if TempSuperAccessControl.FindSet() then
+            repeat
+                AccessControl := TempSuperAccessControl;
+                AccessControl.Insert();
+            until TempSuperAccessControl.Next() = 0;
+        if SecurityCreated then
+            SecurityAccessControl.Delete();
+    end;
+
+    local procedure VerifyContract(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.Add('messageType', 'CSP.EffectivePermissions.Check');
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, 'CSP.EffectivePermissions.Check', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(LastResponse.Contains('permission'), 'Help must publish the permission parameter.');
+        Assert.IsTrue(LastResponse.Contains('ExcludeEntry'), 'Help must publish the reasons.');
+        Assert.IsTrue(LastResponse.Contains('BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)'), 'Help must name every accepted gate assignment.');
+    end;
+
+    local procedure Initialize()
+    begin
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        AssignRole(UserSecurityId(), 'BIFROST CSP ori', false);
+        Clear(TargetUser);
+        TargetUser."User Security ID" := CreateGuid();
+        TargetUser."User Name" := CopyStr('CSP-DEMO-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(TargetUser."User Name"));
+        TargetUser.State := TargetUser.State::Disabled;
+        TargetUser.Insert(true);
+        RoleId := CreateSet(false, '');
+        AssignRole(TargetUser."User Security ID", RoleId, true);
+    end;
+
+    local procedure CreateSet(IsExclude: Boolean; SecurityFilter: Text) NewRoleId: Code[20]
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        TenantPermission: Record "Tenant Permission";
+    begin
+        NewRoleId := CopyStr('CSPT-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(NewRoleId));
+        TenantPermissionSet.Init();
+        TenantPermissionSet."Role ID" := NewRoleId;
+        TenantPermissionSet.Insert();
+        TenantPermission.Init();
+        TenantPermission."Role ID" := NewRoleId;
+        TenantPermission."Object Type" := TenantPermission."Object Type"::"Table Data";
+        TenantPermission."Object ID" := 18;
+        TenantPermission."Read Permission" := TenantPermission."Read Permission"::Yes;
+        TenantPermission."Insert Permission" := TenantPermission."Insert Permission"::" ";
+        TenantPermission."Delete Permission" := TenantPermission."Delete Permission"::" ";
+        TenantPermission."Execute Permission" := TenantPermission."Execute Permission"::" ";
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Indirect;
+        if IsExclude then begin
+            TenantPermission.Type := TenantPermission.Type::Exclude;
+            TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::" ";
+        end;
+        if SecurityFilter <> '' then begin
+            TenantPermission."Read Permission" := TenantPermission."Read Permission"::" ";
+            TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::" ";
+            TenantPermission."Insert Permission" := TenantPermission."Insert Permission"::Yes;
+            Evaluate(TenantPermission."Security Filter", SecurityFilter);
+        end;
+        TenantPermission.Insert();
+    end;
+
+    local procedure AssignRole(SecurityId: Guid; NewRoleId: Code[20]; IsTenant: Boolean)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", SecurityId);
+        AccessControl.SetRange("Role ID", NewRoleId);
+        if not AccessControl.IsEmpty() then
+            exit;
+        AccessControl.Init();
+        AccessControl."User Security ID" := SecurityId;
+        AccessControl."Role ID" := NewRoleId;
+        if IsTenant then
+            AccessControl.Scope := AccessControl.Scope::Tenant
+        else begin
+            AccessControl.Scope := AccessControl.Scope::System;
+            Evaluate(AccessControl."App ID", '8f42bceb-ae75-4611-b786-3775d870a86c');
+        end;
+        AccessControl.Insert();
+    end;
+
+    local procedure CheckRequest(ObjectId: Integer; Permission: Text) Request: JsonObject
+    begin
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Request.Add('objectType', 0);
+        Request.Add('objectId', ObjectId);
+        Request.Add('permission', Permission);
+    end;
+
+    local procedure Call(Request: JsonObject; LanguageId: Integer): JsonObject
+    begin
+        exit(Dispatch("Message Type ori"::"CSP.EffectivePermissions.Check", Request, '', LanguageId));
+    end;
+
+    local procedure HasReason(Response: JsonObject; Reason: Text; PermissionSet: Text): Boolean
+    var
+        Token: JsonToken;
+        Reasons: JsonArray;
+        Entry: JsonObject;
+        Index: Integer;
+    begin
+        Response.Get('reasons', Token);
+        Reasons := Token.AsArray();
+        for Index := 0 to Reasons.Count() - 1 do begin
+            Reasons.Get(Index, Token);
+            Entry := Token.AsObject();
+            if TextValue(Entry, 'reason') = Reason then
+                if (PermissionSet = '') or (TextValue(Entry, 'permissionSet') = PermissionSet) then
+                    exit(true);
+        end;
+        exit(false);
+    end;
+
+    local procedure BoolValue(Value: JsonObject; Property: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
+        exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer): JsonObject
+    begin
+        exit(Dispatch(MessageType, Request, Subject, LanguageId, false));
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer; GateRefusal: Boolean) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseInStream: InStream;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        if GateRefusal then begin
+            // Test the real assignment gate through Dispatcher without committing the
+            // temporary removal of the tenant's only administrator or recalculating it.
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+            ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+            ResponseContent.Read(ResponseInStream);
+        end else begin
+            // Native effective rights must use committed fixture users and real permissions.
+            PermissionsMock.Stop();
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        end;
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        Clear(LastResponse);
+        ResponseContent.GetSubText(LastResponse, 1);
+        Assert.IsTrue(Response.ReadFrom(LastResponse), 'Dispatcher must return JSON. ' + CopyStr(LastResponse, 1, 500));
+    end;
+
+    local procedure AssertSuccess(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+    end;
+
+    local procedure AssertFailure(Response: JsonObject; ExpectedCode: Text)
+    begin
+        Assert.AreEqual('Error', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual(ExpectedCode, TextValue(Response, 'code'), LastResponse);
+    end;
+
+    local procedure TextValue(Value: JsonObject; Property: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
+        exit(Token.AsValue().AsText());
+    end;
+}
