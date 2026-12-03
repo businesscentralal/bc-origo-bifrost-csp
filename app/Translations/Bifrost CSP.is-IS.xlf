@@ -2091,7 +2091,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - CSP (lestur)</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRead ori - Property Caption</note>
         </trans-unit>
-      </group>
         <trans-unit id="Codeunit 4258834952 - NamedType 3796975585" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 is not a valid job queue entry id.</source>
           <target>%1 er ekki gilt auðkenni verkraðarfærslu.</target>
@@ -2242,6 +2241,7 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: endurræsa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueRestart - Property Caption</note>
         </trans-unit>
+      </group>
     </body>
   </file>
 </xliff>
