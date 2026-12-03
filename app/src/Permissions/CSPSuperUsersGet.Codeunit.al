@@ -222,7 +222,10 @@ codeunit 73741125 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
             RouteArray.Add(Item);
         Entry.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
         Entry.Add('userName', TargetUser."User Name");
-        Entry.Add('state', Format(TargetUser.State, 0, 9));
+        if TargetUser.State = TargetUser.State::Enabled then
+            Entry.Add('state', 'Enabled')
+        else
+            Entry.Add('state', 'Disabled');
         Entry.Add('roles', RoleArray);
         Entry.Add('allCompanies', AllCompanies);
         Entry.Add('companies', CompanyArray);

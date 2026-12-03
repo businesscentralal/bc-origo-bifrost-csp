@@ -27,6 +27,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A user holding SUPER directly is listed with grantedVia Direct and a dormant flag.
         Initialize();
         VerifyDirect(1033);
+        Cleanup();
     end;
 
     /// <summary>A user holding SUPER directly is listed with grantedVia Direct and a dormant flag. Language 1039.</summary>
@@ -36,6 +37,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A user holding SUPER directly is listed with grantedVia Direct and a dormant flag.
         Initialize();
         VerifyDirect(1039);
+        Cleanup();
     end;
 
     /// <summary>A company filter keeps the named company grants and reports companies. Language 1033.</summary>
@@ -45,6 +47,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A company filter keeps the named company grants and reports companies.
         Initialize();
         VerifyCompanyFilter(1033);
+        Cleanup();
     end;
 
     /// <summary>A company filter keeps the named company grants and reports companies. Language 1039.</summary>
@@ -54,6 +57,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A company filter keeps the named company grants and reports companies.
         Initialize();
         VerifyCompanyFilter(1039);
+        Cleanup();
     end;
 
     /// <summary>Invalid dormantDays and an unknown company are refused. Language 1033.</summary>
@@ -246,6 +250,17 @@ codeunit 98443 "CSP Super Users Tst ori"
         TargetUser."User Name" := CopyStr('CSP-SUP-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(TargetUser."User Name"));
         TargetUser.State := TargetUser.State::Disabled;
         TargetUser.Insert(true);
+    end;
+
+    local procedure Cleanup()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        // Dispatcher commits, so remove the demo user and its assignments explicitly.
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+        AccessControl.DeleteAll();
+        if TargetUser.Get(TargetUser."User Security ID") then
+            TargetUser.Delete();
     end;
 
     local procedure NewRequest() Request: JsonObject
