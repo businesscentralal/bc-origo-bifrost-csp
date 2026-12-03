@@ -85,6 +85,13 @@ Tests: 98400-98499
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
+| Codeunit / message value | 73741124 | CSP Maintenance Prepare ori / CSP.Maintenance.Prepare |
+| Codeunit | 73741125 | CSP Retention Applier ori (change type RetentionPolicy, value 20) |
+| Codeunit | 73741126 | CSP Feature Applier ori (change type FeatureToggle, value 21) |
+| Codeunit | 73741127 | CSP Maintenance Helper ori (internal) |
+| Page | 73741101 | CSP Typed Confirm ori |
+| Test codeunit | 98440 | CSP Maintenance Tst ori |
+| Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
