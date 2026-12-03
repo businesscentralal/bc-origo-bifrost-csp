@@ -99,8 +99,10 @@ page 73741120 "CSP Change Requests ori"
                 Enabled = CanDecide and IsOpenRequest;
                 trigger OnAction()
                 var
+                    Maintenance: Codeunit "CSP Maintenance Helper ori";
                     ResultText: Text;
                 begin
+                    Maintenance.ConfirmHighRisk(Rec);
                     Mgt.ConfirmAndRecord(Rec.Id, ResultText);
                     Message(ResultText);
                     CurrPage.Update(false);
