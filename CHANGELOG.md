@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Fixed
+- `CSP.PermissionSets.Find` uses the BC 28-compatible `AllObjWithCaption."Object Name"` field and canonical request-parameter declarations. Reserved `user`/`company` inputs remain refused pending #19 and are documented explicitly.
 - Main merge: environment-read tests moved from codeunit 98422 to free ID 98423; main keeps 98422 for CSP AccessCtrl NoSuper Tst ori.
 - CSP Sessions Get tests use codeunit 98411. Codeunit 98408 stays CSP Test Gate User ori. Codeunit 98409 is CSP Request Get Tst ori from main. The non-CSP refusal scenario runs last and clears the caller's all-companies SUPER row, because that row now passes CSP Gate ori. The refusal call omits the dispatcher commit, and EndSessionTest puts the row back before the test runner checks that a NavUserPassword SUPER user still exists.
 - Preserve all readers after merging main (#22, #7, #8): move the unpublished `CSP License Impl ori` codeunit and `CSP.License.Get` enum value to free slot 73741120; main keeps 73741138 for `CSP.MissingIndexes.Get` and 73741119 for `CSP.Sessions.Get`. Message names and behavior are unchanged.

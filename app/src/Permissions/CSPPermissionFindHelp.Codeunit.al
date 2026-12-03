@@ -18,6 +18,8 @@ codeunit 73741104 "CSP Permission Find Help ori"
         AppTxt: Label 'Optional exact app GUID, including the empty GUID for non-app sets.', Comment = 'is-IS=Valfrjálst nákvæmt GUID-auðkenni forrits, þar á meðal tómt GUID fyrir mengi án forrits.';
         TakeTxt: Label 'Page size 1..100; default 20. Paging applies to the combined ranked direct and indirect collections.', Comment = 'is-IS=Síðustærð 1..100; sjálfgefið 20. Síðuskipting gildir um sameinaðan raðaðan lista beinna og óbeinna heimilda.';
         SkipTxt: Label 'Number of ranked candidates to skip, 0..1000000; default 0.', Comment = 'is-IS=Fjöldi raðaðra tillagna sem sleppt er, 0..1000000; sjálfgefið 0.';
+        UserTxt: Label 'Reserved for shared effective-permission diagnostics; currently refused until CSP.EffectivePermissions.Check is available.', Comment = 'is-IS=Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.';
+        CompanyTxt: Label 'Reserved for shared company-specific diagnostics; currently refused until CSP.EffectivePermissions.Check is available.', Comment = 'is-IS=Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.';
         SetsTxt: Label 'Direct candidates with roleId, name, scope, app id/name/publisher, grantingEntries with include/exclude paths and Direct/Indirect/None permissions, excluded, objectCount, broad and effectivePermissions.', Comment = 'is-IS=Beinar tillögur með roleId, name, scope, auðkenni/heiti/útgefanda forrits, grantingEntries með slóðum innifalinna/undanskilinna mengja og Direct/Indirect/None heimildum, excluded, objectCount, broad og effectivePermissions.';
         IndirectTxt: Label 'Candidates requiring indirect access for at least one requested operation. These permit access through authorized code, not direct user access.', Comment = 'is-IS=Tillögur sem krefjast óbeins aðgangs fyrir að minnsta kosti eina umbeðna aðgerð. Þær heimila aðgang gegnum heimilaðan kóða, ekki beinan aðgang notanda.';
         ParsedTxt: Label 'Resolved objectType, objectId, objectName and canonical permissions.', Comment = 'is-IS=Greind objectType, objectId, objectName og stöðluð permissions.';
@@ -45,16 +47,20 @@ codeunit 73741104 "CSP Permission Find Help ori"
 
     /// <summary>Describes the accepted request parameters in the session language.</summary>
     procedure GetParameters(MessageType: Enum "Message Type ori"; var Parameters: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        AddField(Parameters, 'objectType', 'string', ObjectTypeTxt);
-        AddField(Parameters, 'objectId', 'integer', ObjectIdTxt);
-        AddField(Parameters, 'objectName', 'string', ObjectNameTxt);
-        AddField(Parameters, 'permission', 'string or array', PermissionTxt);
-        AddField(Parameters, 'errorText', 'string', ErrorTextTxt);
-        AddField(Parameters, 'scope', 'string', ScopeTxt);
-        AddField(Parameters, 'appId', 'string', AppTxt);
-        AddField(Parameters, 'take', 'integer', TakeTxt);
-        AddField(Parameters, 'skip', 'integer', SkipTxt);
+        Parameters.Add(ContractMgt.Parameter('objectType', 'string', false, ObjectTypeTxt));
+        Parameters.Add(ContractMgt.Parameter('objectId', 'integer', false, ObjectIdTxt));
+        Parameters.Add(ContractMgt.Parameter('objectName', 'string', false, ObjectNameTxt));
+        Parameters.Add(ContractMgt.Parameter('permission', 'string or array', false, PermissionTxt));
+        Parameters.Add(ContractMgt.Parameter('errorText', 'string', false, ErrorTextTxt));
+        Parameters.Add(ContractMgt.Parameter('scope', 'string', false, ScopeTxt));
+        Parameters.Add(ContractMgt.Parameter('appId', 'string', false, AppTxt));
+        Parameters.Add(ContractMgt.Parameter('take', 'integer', false, TakeTxt));
+        Parameters.Add(ContractMgt.Parameter('skip', 'integer', false, SkipTxt));
+        Parameters.Add(ContractMgt.Parameter('user', 'string', false, UserTxt));
+        Parameters.Add(ContractMgt.Parameter('company', 'string', false, CompanyTxt));
         exit(MessageType.AsInteger() <> 0);
     end;
 

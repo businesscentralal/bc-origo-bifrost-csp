@@ -578,6 +578,10 @@ codeunit 98440 "CSP Permission Find Tst ori"
 
     local procedure VerifyContract(LanguageId: Integer)
     var
+        Help: Codeunit "CSP Permission Find Help ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+        Names: List of [Text];
         Request: JsonObject;
         Response: JsonObject;
     begin
@@ -585,6 +589,16 @@ codeunit 98440 "CSP Permission Find Tst ori"
         Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, LanguageId);
         Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
         Assert.IsTrue(LastResponse.Contains('indirectPermissionSets'), 'Response contract covers indirect grants.');
+        Assert.IsTrue(Help.GetParameters("Message Type ori"::"CSP.PermissionSets.Find", Parameters), 'Parameters are available.');
+        foreach Parameter in Parameters do begin
+            Names.Add(TextValue(Parameter.AsObject(), 'name'));
+            Assert.IsTrue(Parameter.AsObject().Contains('required'), 'Each parameter uses the canonical required flag.');
+        end;
+        Assert.AreEqual(11, Names.Count(), 'Every read key has an explicit contract entry, including refused reserved keys.');
+        Assert.IsTrue(Names.Contains('objectName'), 'Exact object names are documented.');
+        Assert.IsTrue(Names.Contains('user'), 'Reserved user input is documented.');
+        Assert.IsTrue(Names.Contains('company'), 'Reserved company input is documented.');
+
         if LanguageId = 1039 then
             Assert.IsTrue(LastResponse.Contains('aðgangsmengi'), 'Contract is translated into Icelandic.')
         else

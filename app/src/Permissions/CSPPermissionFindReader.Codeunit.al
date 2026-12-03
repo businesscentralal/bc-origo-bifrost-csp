@@ -77,7 +77,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         FindCandidates(ScopeFilter, AppFilter, Request.Contains('appId'), Take, Skip, DirectSets, IndirectSets, Total);
         Parsed.Add('objectType', Input.TypeName(SearchObject."Object Type"));
         Parsed.Add('objectId', SearchObject."Object ID");
-        Parsed.Add('objectName', SearchObject.Name);
+        Parsed.Add('objectName', SearchObject."Object Name");
         Parsed.Add('permissions', Input.PermissionNames(RequestedRights));
         Result.Add('parsed', Parsed);
         Result.Add('permissionSets', DirectSets);

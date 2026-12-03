@@ -1275,6 +1275,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst nákvæmt GUID-auðkenni forrits, þar á meðal tómt GUID fyrir mengi án forrits.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType AppTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1231763565 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved for shared company-specific diagnostics; currently refused until CSP.EffectivePermissions.Check is available.</source>
+          <target>Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType CompanyTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1196522881" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads permission metadata only. Does not change users, assignments, staging, licences or business data.</source>
           <target>Les aðeins lýsigögn heimilda. Breytir ekki notendum, úthlutunum, undirbúnum breytingum, leyfum eða viðskiptagögnum.</target>
@@ -1382,6 +1388,12 @@
           <target>Síðustærð 1..100; sjálfgefið 20. Síðuskipting gildir um sameinaðan raðaðan lista beinna og óbeinna heimilda.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Síðustærð 1..100; sjálfgefið 20. Síðuskipting gildir um sameinaðan raðaðan lista beinna og óbeinna heimilda.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType TakeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1231763565 - NamedType 3709851971" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved for shared effective-permission diagnostics; currently refused until CSP.EffectivePermissions.Check is available.</source>
+          <target>Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType UserTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1494093589" size-unit="char" translate="yes" xml:space="preserve">
           <source>Inspect narrow direct candidates and their exclusions before requesting a separately reviewed staged grant.</source>

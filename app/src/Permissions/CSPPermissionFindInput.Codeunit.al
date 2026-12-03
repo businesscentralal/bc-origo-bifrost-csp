@@ -42,10 +42,10 @@ codeunit 73741102 "CSP Permission Find Input ori"
             if Request.Contains('objectName') then begin
                 if not ReadText(Request, 'objectName', NameText, Argument) then
                     exit(false);
-                if (NameText = '') or (StrLen(NameText) > MaxStrLen(Object.Name)) then
+                if (NameText = '') or (StrLen(NameText) > MaxStrLen(Object."Object Name")) then
                     exit(Invalid('objectName', Argument));
                 Object.SetRange("Object Type", ObjectType);
-                Object.SetRange(Name, NameText);
+                Object.SetRange("Object Name", NameText);
                 if Object.Count() <> 1 then
                     exit(Invalid('objectName', Argument));
                 Object.FindFirst();
