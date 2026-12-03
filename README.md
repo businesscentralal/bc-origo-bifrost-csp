@@ -19,6 +19,31 @@ are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
 Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
 recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 
+## Read environment diagnostics
+
+```json
+{"type":"CSP.JobQueue.List","data":{"top":20,"stalledAfterMinutes":30,"missedAfterMinutes":5}}
+```
+
+The environment reads use `CSP Gate ori` and the caller's permissions. No target records, settings, permissions or licenses are changed. Catalogue descriptions, help labels, errors and nextStep support English (1033) and Icelandic (1039). Contract chapters follow Foundation's canonical English policy (core #777/#1239), including requests with LCID 1039, as accepted for issue #22 AC1.
+
+| Message | Read result |
+| --- | --- |
+| `CSP.Environment.Get` | Hosting, tenant identifier, versions and session locale/time zone |
+| `CSP.Apps.List` | Installed apps, dependencies/dependents and deployment status |
+| `CSP.Companies.List` | Company name, display name and evaluation flag |
+| `CSP.JobQueue.List` | Jobs, owner, latest run, schedule, errors and warning heuristics |
+| `CSP.JobQueueLog.Get` | Recent job log entries and errors |
+| `CSP.Features.List` | Feature enablement and per-company data update status |
+| `CSP.RetentionPolicies.List` | Enabled policy setup and retention period codes |
+| `CSP.TableSizes.Get` | Explicit `NotExposedToCloudAL` availability result |
+| `CSP.License.Get` | Plans and assigned user counts |
+
+Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). Job reads also accept `jobId`. These are observations, not a transactionally consistent snapshot.
+
+Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL cannot reference the raw Table Information table, published-but-uninstalled apps, or retention log internals. Those values are explicitly unavailable. Admin Center-only region, tenant display name, database size and license limits are outside scope. A warning about a potentially stalled job is a heuristic, not proof that its session has stopped.
+
+Example error: `{"status":"Error","code":"InvalidParameter"}` for `{"top":0}`. A user who does not pass the shared gate receives `PermissionDenied`. Related reads for sessions, locks and missing indexes are tracked separately and are not duplicated here.
 
 ## CSP.UserPermissions.Get
 

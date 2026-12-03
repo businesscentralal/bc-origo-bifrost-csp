@@ -16,6 +16,78 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP AccessCtrl Prepare ori";
     }
 
+    value(73741144; "CSP.Environment.Get")
+    {
+        Caption = 'CSP.Environment.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Environment Impl ori",
+                         "Msg Discovery ori" = "CSP Environment Impl ori",
+                         "Msg Contract ori" = "CSP Environment Impl ori";
+    }
+
+    value(73741131; "CSP.Apps.List")
+    {
+        Caption = 'CSP.Apps.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Apps Impl ori",
+                         "Msg Discovery ori" = "CSP Apps Impl ori",
+                         "Msg Contract ori" = "CSP Apps Impl ori";
+    }
+
+    value(73741132; "CSP.Companies.List")
+    {
+        Caption = 'CSP.Companies.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Companies Impl ori",
+                         "Msg Discovery ori" = "CSP Companies Impl ori",
+                         "Msg Contract ori" = "CSP Companies Impl ori";
+    }
+
+    value(73741133; "CSP.JobQueue.List")
+    {
+        Caption = 'CSP.JobQueue.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Job Queue Impl ori",
+                         "Msg Discovery ori" = "CSP Job Queue Impl ori",
+                         "Msg Contract ori" = "CSP Job Queue Impl ori";
+    }
+
+    value(73741134; "CSP.JobQueueLog.Get")
+    {
+        Caption = 'CSP.JobQueueLog.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Job Queue Log Impl ori",
+                         "Msg Discovery ori" = "CSP Job Queue Log Impl ori",
+                         "Msg Contract ori" = "CSP Job Queue Log Impl ori";
+    }
+
+    value(73741135; "CSP.Features.List")
+    {
+        Caption = 'CSP.Features.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Features Impl ori",
+                         "Msg Discovery ori" = "CSP Features Impl ori",
+                         "Msg Contract ori" = "CSP Features Impl ori";
+    }
+
+    value(73741136; "CSP.RetentionPolicies.List")
+    {
+        Caption = 'CSP.RetentionPolicies.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Retention Impl ori",
+                         "Msg Discovery ori" = "CSP Retention Impl ori",
+                         "Msg Contract ori" = "CSP Retention Impl ori";
+    }
+
+    value(73741137; "CSP.TableSizes.Get")
+    {
+        Caption = 'CSP.TableSizes.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Table Sizes Impl ori",
+                         "Msg Discovery ori" = "CSP Table Sizes Impl ori",
+                         "Msg Contract ori" = "CSP Table Sizes Impl ori";
+    }
+
+    value(73741120; "CSP.License.Get")
+    {
+        Caption = 'CSP.License.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP License Impl ori",
+                         "Msg Discovery ori" = "CSP License Impl ori",
+                         "Msg Contract ori" = "CSP License Impl ori";
+    }
+
     /// <summary>Reads the status of one prepared CSP change request.</summary>
     value(73741118; "CSP.ChangeRequest.Get")
     {

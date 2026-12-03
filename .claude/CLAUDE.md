@@ -40,6 +40,18 @@ Tests: 98400-98499
 | Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
 | Test codeunit | 98439 | CSP Database Locks Tst ori |
 | Interface | - | CSP Change Applier ori |
+| Codeunit | 73741144 | CSP Environment Impl ori |
+| Codeunit | 73741131 | CSP Apps Impl ori |
+| Codeunit | 73741132 | CSP Companies Impl ori |
+| Codeunit | 73741133 | CSP Job Queue Impl ori |
+| Codeunit | 73741134 | CSP Job Queue Log Impl ori |
+| Codeunit | 73741145 | CSP Features Impl ori |
+| Codeunit | 73741146 | CSP Retention Impl ori |
+| Codeunit | 73741147 | CSP Table Sizes Impl ori |
+| Codeunit | 73741120 | CSP License Impl ori (CSP.License.Get, enum value 73741120) |
+| Codeunit | 73741148 | CSP Environment Reader ori |
+| Codeunit | 73741140 | CSP Environment Contract ori |
+| Test codeunit | 98423 | CSP Environment Tst ori |
 | Codeunit | 73741135 | CSP User Helper ori |
 | Codeunit | 73741136 | CSP User State Applier ori |
 | Codeunit | 73741137 | CSP User Settings Applier ori |
