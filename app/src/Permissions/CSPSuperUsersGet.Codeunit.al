@@ -152,7 +152,7 @@ codeunit 73741104 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
             repeat
                 if TargetUser.Get(AccessControl."User Security ID") then
                     AddCandidate(Candidates, TargetUser)
-                else begin
+                else
                     foreach GroupCode in GroupSids.Keys() do
                         if GroupSids.Get(GroupCode) = AccessControl."User Security ID" then begin
                             TempMember.SetRange("Security Group Code", CopyStr(GroupCode, 1, MaxStrLen(TempMember."Security Group Code")));
@@ -163,7 +163,6 @@ codeunit 73741104 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
                                 until TempMember.Next() = 0;
                             TempMember.Reset();
                         end;
-                end;
             until AccessControl.Next() = 0;
     end;
 
@@ -183,7 +182,7 @@ codeunit 73741104 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     /// <returns>True when the user is dormant.</returns>
     local procedure BuildEntry(TargetUser: Record User; RequestedCompany: Text; DormantDays: Integer; var TempMember: Record "Security Group Member Buffer" temporary; GroupSids: Dictionary of [Text, Guid]; var Entry: JsonObject) Dormant: Boolean
     var
-        UserSettingsRec: Record "User Settings";
+        TempUserSettings: Record "User Settings";
         LoginTracker: Codeunit "User Login Time Tracker";
         UserSettingsMgt: Codeunit "User Settings";
         Roles: List of [Text];
@@ -233,10 +232,10 @@ codeunit 73741104 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         Entry.Add('securityGroups', GroupArray);
         Dormant := true;
         if not LoginTracker.IsFirstLogin(TargetUser."User Security ID") then begin
-            UserSettingsMgt.GetUserSettings(TargetUser."User Security ID", UserSettingsRec);
-            if UserSettingsRec."Last Login" <> 0DT then begin
-                Entry.Add('lastLoginDateTime', UserSettingsRec."Last Login");
-                Dormant := UserSettingsRec."Last Login" < CurrentDateTime() - DormantDays * 86400000L;
+            UserSettingsMgt.GetUserSettings(TargetUser."User Security ID", TempUserSettings);
+            if TempUserSettings."Last Login" <> 0DT then begin
+                Entry.Add('lastLoginDateTime', TempUserSettings."Last Login");
+                Dormant := TempUserSettings."Last Login" < CurrentDateTime() - DormantDays * 86400000L;
             end;
         end;
         Entry.Add('dormant', Dormant);
