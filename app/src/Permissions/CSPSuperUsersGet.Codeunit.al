@@ -7,7 +7,7 @@ using System.Security.AccessControl;
 using System.Security.User;
 
 /// <summary>Lists every user holding SUPER or SECURITY, directly or through a security group, so support can audit administrators.</summary>
-codeunit 73741125 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741104 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
     InherentPermissions = X;
