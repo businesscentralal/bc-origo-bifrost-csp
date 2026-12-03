@@ -17,6 +17,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         Partial: Boolean;
         Unavailable: JsonArray;
         UnavailableKeys: List of [Text];
+        CandidateKeys: Dictionary of [Text, Boolean];
+        WildcardCounts: Dictionary of [Integer, Integer];
 
     /// <summary>Validates the request and returns paged, ranked candidates using the caller's source permissions.</summary>
     procedure Execute(var Argument: Record "Message Argument ori")
@@ -42,6 +44,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         Clear(Partial);
         Clear(Unavailable);
         Clear(UnavailableKeys);
+        Clear(CandidateKeys);
+        Clear(WildcardCounts);
         Request := Argument.GetRequestJson();
         if not Input.Parse(Request, SearchObject, RequestedRights, Argument) then
             exit;
@@ -102,6 +106,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
             MarkUnavailable('permissionSets', 'PermissionDenied');
             exit;
         end;
+        if not BuildCandidateKeys() then
+            MarkUnavailable('permissionSources', 'SourceReadFailed');
         if ScopeFilter = 'tenant' then
             PermissionSet.SetRange(Scope, PermissionSet.Scope::Tenant);
         if ScopeFilter in ['system', 'extension'] then
@@ -111,7 +117,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         if PermissionSet.FindSet() then
             repeat
                 if (ScopeFilter <> 'extension') or not IsNullGuid(PermissionSet."App ID") then
-                    AddCandidate(PermissionSet, TempCandidate);
+                    if CandidateKeys.ContainsKey(SetKey(PermissionSet.Scope, PermissionSet."App ID", PermissionSet."Role ID")) or IsNullGuid(PermissionSet."App ID") then
+                        AddCandidate(PermissionSet, TempCandidate);
             until PermissionSet.Next() = 0;
         Total := TempCandidate.Count();
         Position := 0;
@@ -187,30 +194,115 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         TempCandidate.Insert();
     end;
 
+    [TryFunction]
+    local procedure BuildCandidateKeys()
+    var
+        Metadata: Record "Metadata Permission";
+        TenantPermission: Record "Tenant Permission";
+        Rights: array[5] of Integer;
+    begin
+        // Start at entries for the requested object, then walk reverse include edges once per set.
+        // This avoids expanding unrelated permission sets just to discard them after sorting.
+        if Metadata.ReadPermission() then begin
+            Metadata.SetRange("Object Type", SearchObject."Object Type");
+            Metadata.SetFilter("Object ID", '%1|%2', 0, SearchObject."Object ID");
+            if Metadata.FindSet() then
+                repeat
+                    SetRights(Rights, Metadata."Read Permission", Metadata."Insert Permission", Metadata."Modify Permission", Metadata."Delete Permission", Metadata."Execute Permission");
+                    if RelevantRights(Rights) then
+                        AddParents(0, Metadata."App ID", Metadata."Role ID");
+                until Metadata.Next() = 0;
+        end else
+            MarkUnavailable('metadataPermissions', 'PermissionDenied');
+        if TenantPermission.ReadPermission() then begin
+            TenantPermission.SetRange("Object Type", SearchObject."Object Type");
+            TenantPermission.SetFilter("Object ID", '%1|%2', 0, SearchObject."Object ID");
+            if TenantPermission.FindSet() then
+                repeat
+                    SetRights(Rights, TenantPermission."Read Permission", TenantPermission."Insert Permission", TenantPermission."Modify Permission", TenantPermission."Delete Permission", TenantPermission."Execute Permission");
+                    if RelevantRights(Rights) then
+                        AddParents(1, TenantPermission."App ID", TenantPermission."Role ID");
+                until TenantPermission.Next() = 0;
+        end else
+            MarkUnavailable('tenantPermissions', 'PermissionDenied');
+    end;
+
+    local procedure AddParents(Scope: Integer; AppId: Guid; RoleId: Code[30])
+    var
+        MetadataRelation: Record "Metadata Permission Set Rel.";
+        TenantRelation: Record "Tenant Permission Set Rel.";
+        VisitKey: Text;
+    begin
+        VisitKey := SetKey(Scope, AppId, RoleId);
+        if CandidateKeys.ContainsKey(VisitKey) then
+            exit;
+        CandidateKeys.Add(VisitKey, true);
+        if Scope = 0 then
+            if MetadataRelation.ReadPermission() then begin
+                MetadataRelation.SetRange("Related App ID", AppId);
+                MetadataRelation.SetRange("Related Role ID", RoleId);
+                MetadataRelation.SetRange(Type, MetadataRelation.Type::Include);
+                if MetadataRelation.FindSet() then
+                    repeat
+                        AddParents(0, MetadataRelation."App ID", MetadataRelation."Role ID");
+                    until MetadataRelation.Next() = 0;
+            end else
+                MarkUnavailable('metadataRelations', 'PermissionDenied');
+        if TenantRelation.ReadPermission() then begin
+            TenantRelation.SetRange("Related Scope", Scope);
+            TenantRelation.SetRange("Related App ID", AppId);
+            TenantRelation.SetRange("Related Role ID", RoleId);
+            TenantRelation.SetRange(Type, TenantRelation.Type::Include);
+            if TenantRelation.FindSet() then
+                repeat
+                    AddParents(1, TenantRelation."App ID", TenantRelation."Role ID");
+                until TenantRelation.Next() = 0;
+        end else
+            MarkUnavailable('tenantRelations', 'PermissionDenied');
+    end;
+
+    local procedure SetKey(Scope: Integer; AppId: Guid; RoleId: Code[30]): Text
+    begin
+        exit(Format(Scope, 0, 9) + '/' + Format(AppId, 0, 4) + '/' + RoleId);
+    end;
+
+    local procedure RelevantRights(Rights: array[5] of Integer): Boolean
+    var
+        Index: Integer;
+    begin
+        for Index := 1 to 5 do
+            if RequestedRights[Index] and (Rights[Index] <> 0) then
+                exit(true);
+        exit(false);
+    end;
+
     local procedure ReadExpanded(PermissionSet: Record "Aggregate Permission Set"; var Rights: array[5] of Integer; var ObjectCount: Integer)
     var
         Expanded: Record "Expanded Permission";
         Objects: Record AllObj;
         Values: array[5] of Integer;
+        WildcardCount: Integer;
     begin
         Expanded.SetRange(Scope, PermissionSet.Scope);
         Expanded.SetRange("App ID", PermissionSet."App ID");
         Expanded.SetRange("Role ID", PermissionSet."Role ID");
+        ObjectCount := Expanded.Count();
+        Expanded.SetRange("Object ID", 0);
         if Expanded.FindSet() then
             repeat
-                if Expanded."Object ID" = 0 then begin
+                if not WildcardCounts.Get(Expanded."Object Type", WildcardCount) then begin
                     Objects.SetRange("Object Type", Expanded."Object Type");
-                    ObjectCount += Objects.Count();
-                end else
-                    ObjectCount += 1;
-                if (Expanded."Object Type" = SearchObject."Object Type") and (Expanded."Object ID" in [0, SearchObject."Object ID"]) then begin
-                    Values[1] := Expanded."Read Permission";
-                    Values[2] := Expanded."Insert Permission";
-                    Values[3] := Expanded."Modify Permission";
-                    Values[4] := Expanded."Delete Permission";
-                    Values[5] := Expanded."Execute Permission";
-                    MergeRights(Rights, Values);
+                    WildcardCount := Objects.Count();
+                    WildcardCounts.Add(Expanded."Object Type", WildcardCount);
                 end;
+                ObjectCount += WildcardCount - 1;
+            until Expanded.Next() = 0;
+        Expanded.SetRange("Object Type", SearchObject."Object Type");
+        Expanded.SetFilter("Object ID", '%1|%2', 0, SearchObject."Object ID");
+        if Expanded.FindSet() then
+            repeat
+                SetRights(Values, Expanded."Read Permission", Expanded."Insert Permission", Expanded."Modify Permission", Expanded."Delete Permission", Expanded."Execute Permission");
+                MergeRights(Rights, Values);
             until Expanded.Next() = 0;
     end;
 
@@ -224,7 +316,7 @@ codeunit 73741103 "CSP Permission Find Reader ori"
         VisitKey: Text;
         Rights: array[5] of Integer;
     begin
-        VisitKey := Format(Scope, 0, 9) + '/' + Format(AppId, 0, 4) + '/' + RoleId;
+        VisitKey := SetKey(Scope, AppId, RoleId);
         if (Depth >= 32) or Visited.Contains(VisitKey) then begin
             MarkUnavailable('grantingEntries', 'CycleOrDepthLimit');
             exit;
@@ -254,7 +346,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
             MetadataRelation.SetRange("Role ID", RoleId);
             if MetadataRelation.FindSet() then
                 repeat
-                    Trace(0, MetadataRelation."Related App ID", MetadataRelation."Related Role ID", Path.Clone().AsArray(), Visited, Entries, RawRights, HasExclusion, Depth + 1, ExcludedPath or (MetadataRelation.Type = MetadataRelation.Type::Exclude));
+                    if CandidateKeys.ContainsKey(SetKey(0, MetadataRelation."Related App ID", MetadataRelation."Related Role ID")) then
+                        Trace(0, MetadataRelation."Related App ID", MetadataRelation."Related Role ID", Path.Clone().AsArray(), Visited, Entries, RawRights, HasExclusion, Depth + 1, ExcludedPath or (MetadataRelation.Type = MetadataRelation.Type::Exclude));
                 until MetadataRelation.Next() = 0;
         end else begin
             if not TenantPermission.ReadPermission() or not TenantRelation.ReadPermission() then begin
@@ -275,7 +368,8 @@ codeunit 73741103 "CSP Permission Find Reader ori"
             TenantRelation.SetRange("Role ID", RoleId);
             if TenantRelation.FindSet() then
                 repeat
-                    Trace(TenantRelation."Related Scope", TenantRelation."Related App ID", TenantRelation."Related Role ID", Path.Clone().AsArray(), Visited, Entries, RawRights, HasExclusion, Depth + 1, ExcludedPath or (TenantRelation.Type = TenantRelation.Type::Exclude));
+                    if CandidateKeys.ContainsKey(SetKey(TenantRelation."Related Scope", TenantRelation."Related App ID", TenantRelation."Related Role ID")) then
+                        Trace(TenantRelation."Related Scope", TenantRelation."Related App ID", TenantRelation."Related Role ID", Path.Clone().AsArray(), Visited, Entries, RawRights, HasExclusion, Depth + 1, ExcludedPath or (TenantRelation.Type = TenantRelation.Type::Exclude));
                 until TenantRelation.Next() = 0;
         end;
         Visited.Remove(VisitKey);

@@ -261,6 +261,53 @@ codeunit 98440 "CSP Permission Find Tst ori"
         Cleanup();
     end;
 
+    /// <summary>Unfiltered lookup retains narrow grants and places SUPER last in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_Unfiltered1033()
+    begin
+        // [SCENARIO] The default lookup scans only relevant permission trees and returns the broad-set warning.
+        Initialize();
+        VerifyUnfiltered(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Unfiltered lookup retains narrow grants and places SUPER last in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_Unfiltered1039()
+    begin
+        // [SCENARIO] The default lookup scans only relevant permission trees and returns the broad-set warning.
+        Initialize();
+        VerifyUnfiltered(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifyUnfiltered(LanguageId: Integer)
+    var
+        RoleId: Code[20];
+        Request: JsonObject;
+        Response: JsonObject;
+        Entries: JsonArray;
+        SuperCandidate: JsonObject;
+        Total: Integer;
+    begin
+        RoleId := NewRole('N');
+        Grant(RoleId, 98408, 1, 0, 0, false);
+        Request := RequestFor('read');
+        Request.Remove('scope');
+        Response := Call(Request, LanguageId);
+        Entries := ArrayValue(Response, 'permissionSets');
+        Assert.IsTrue(IndexOfRole(Entries, RoleId) >= 0, 'Narrow fixture occurs on the first default page.');
+        Total := IntegerValue(Response, 'totalCount');
+        if Total > 100 then begin
+            Request.Add('skip', Total - 100);
+            Response := Call(Request, LanguageId);
+            Entries := ArrayValue(Response, 'permissionSets');
+        end;
+        SuperCandidate := FindRole(Entries, 'SUPER');
+        Assert.IsTrue(BooleanValue(SuperCandidate, 'broad'), 'SUPER is explicitly flagged.');
+        Assert.AreEqual(Entries.Count() - 1, IndexOfRole(Entries, 'SUPER'), 'SUPER is the final broad candidate.');
+    end;
+
     local procedure VerifyRanking(LanguageId: Integer)
     var
         Narrow: Code[20];
