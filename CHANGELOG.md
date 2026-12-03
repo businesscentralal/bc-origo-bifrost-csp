@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — user reads (#16, draft)
+
+- Add approved `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` contracts, shared CSP gate, literal filters and stable security-ID cursor paging. Codeunits/message values 73741101–73741103; reader 73741104; contract 73741105; test codeunit 98416.
+- Read public user fields, settings, direct permission assignments, recognized local plan IDs, current sessions, owned job count and approval references with explicit source availability. No identity-provider calls or source permission elevation.
+- Historical dormancy is **not complete**: Cloud AL does not expose another user's latest login through a public API. Unknown history is never classified as dormant. Security-group membership and full plan enumeration/names also remain unavailable. Issue #16 stays open pending source/acceptance clarification.
+
+
 All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]

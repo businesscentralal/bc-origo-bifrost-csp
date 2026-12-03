@@ -18,6 +18,7 @@ permissionset 98401 "CSP Setup Test ori"
     Caption = 'Setup test platform', Locked = true;
     IncludedPermissionSets = "Guided Experience - View";
     Permissions =
+        codeunit "CSP User Reads Tst ori" = X,
         tabledata "NAV App Setting" = r,
         tabledata "Setup ori" = R,
         tabledata "CSP Change Request ori" = RIMD,
