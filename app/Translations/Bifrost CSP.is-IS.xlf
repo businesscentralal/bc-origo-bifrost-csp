@@ -1197,6 +1197,108 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, lesa nýlegar færslur og villur í verkraðarskrá</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Job Queue Log Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 3796975585" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is not a valid job queue entry id.</source>
+          <target>%1 er ekki gilt auðkenni verkraðarfærslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the value, is-IS=%1 er ekki gilt auðkenni verkraðarfærslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType BadIdErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 3238454627" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: "%1" is a system-critical job (posting, Bifrost or integration).</source>
+          <target>VIÐVÖRUN: "%1" er mikilvægt kerfisverk (bókun, Bifröst eða samþætting).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, is-IS=VIÐVÖRUN: "%1" er mikilvægt kerfisverk (bókun, Bifröst eða samþætting).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType CriticalLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 624188174" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry %1 is listed more than once.</source>
+          <target>Verkraðarfærsla %1 er oftar en einu sinni á listanum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the id, is-IS=Verkraðarfærsla %1 er oftar en einu sinni á listanum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType DuplicateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 1652665522" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job %1</source>
+          <target>Verk %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, is-IS=Verk %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType EntryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 859368345" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain entryId or entryIds (1 to 50 job queue entry ids).</source>
+          <target>Gögnin verða að innihalda entryId eða entryIds (1 til 50 auðkenni verkraðarfærslna).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gögnin verða að innihalda entryId eða entryIds (1 til 50 auðkenni verkraðarfærslna).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType MissingIdsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 54128468" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry %1 does not exist.</source>
+          <target>Verkraðarfærsla %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the id, is-IS=Verkraðarfærsla %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType NoEntryErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to modify job queue entries.</source>
+          <target>Þú þarft heimild til að breyta verkraðarfærslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta verkraðarfærslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 3193096050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status of %1</source>
+          <target>Staða %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, is-IS=Staða %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType StatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 3968869190" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A request can change at most 50 job queue entries.</source>
+          <target>Beiðni getur breytt í mesta lagi 50 verkraðarfærslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðni getur breytt í mesta lagi 50 verkraðarfærslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType TooManyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - NamedType 3628299709" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User of %1</source>
+          <target>Notandi %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, is-IS=Notandi %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - NamedType UserLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - Method 2779503189 - NamedType 2882865765" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: %1 has no permission to run %2 %3.</source>
+          <target>VIÐVÖRUN: %1 hefur ekki heimild til að keyra %2 %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user, %2 = object type, %3 = object id, is-IS=VIÐVÖRUN: %1 hefur ekki heimild til að keyra %2 %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - Method DescribeReassign - NamedType NoRightLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4258834952 - Method 3835250885 - NamedType 207498239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user %1 does not exist.</source>
+          <target>Notandinn %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the user name, is-IS=Notandinn %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Helper ori - Method GetNewUser - NamedType NoUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1962510450 - NamedType 2221508774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry "%1" has status %2 and cannot be changed this way.</source>
+          <target>Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = status, is-IS=Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Hold Applier ori - NamedType WrongStatusErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4198128230 - NamedType 2221508774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry "%1" has status %2 and cannot be changed this way.</source>
+          <target>Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = status, is-IS=Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Ready Applier ori - NamedType WrongStatusErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1931233513 - NamedType 4044675978" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry "%1" already runs as %2.</source>
+          <target>Verkraðarfærsla "%1" keyrir þegar sem %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = user, is-IS=Verkraðarfærsla "%1" keyrir þegar sem %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Reassign Applier ori - NamedType SameUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1931233513 - NamedType 2221508774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry "%1" has status %2 and cannot be changed this way.</source>
+          <target>Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = status, is-IS=Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Reassign Applier ori - NamedType WrongStatusErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3825242346 - NamedType 2221508774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry "%1" has status %2 and cannot be changed this way.</source>
+          <target>Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = status, is-IS=Verkraðarfærsla "%1" er með stöðuna %2 og því ekki hægt að breyta henni svona.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP JobQ Restart Applier ori - NamedType WrongStatusErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 798650473 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List plans and user counts without changing licenses.</source>
           <target>Birta áskriftarleiðir og notendafjölda án breytinga á leyfum.</target>
@@ -1466,6 +1568,30 @@
           <target>Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType UnknownKeyWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3143260438 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The change type must be one of JobQueueHold, JobQueueReady, JobQueueRestart or JobQueueReassign.</source>
+          <target>Breytingartegundin verður að vera JobQueueHold, JobQueueReady, JobQueueRestart eða JobQueueReassign.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breytingartegundin verður að vera JobQueueHold, JobQueueReady, JobQueueRestart eða JobQueueReassign.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType BadTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3143260438 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>changeType (JobQueueHold, JobQueueReady, JobQueueRestart or JobQueueReassign) and payload.</source>
+          <target>changeType (JobQueueHold, JobQueueReady, JobQueueRestart eða JobQueueReassign) og payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=changeType (JobQueueHold, JobQueueReady, JobQueueRestart eða JobQueueReassign) og payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3143260438 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request must contain changeType and payload.</source>
+          <target>Beiðnin verður að innihalda changeType og payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin verður að innihalda changeType og payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3143260438 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the request and repeat the call. Call this type with help for the payload of each change type.</source>
+          <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType NextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change type must be one of UserState, UserSettings, UserCopy or UserBulk.</source>
@@ -2768,6 +2894,30 @@
           <target>Kveikja eða slökkva á eiginleika</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Kveikja eða slökkva á eiginleika</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue FeatureToggle - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 3668108819 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue: set on hold</source>
+          <target>Verkröð: setja í bið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: setja í bið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueHold - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 3411757119 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue: set ready</source>
+          <target>Verkröð: setja tilbúið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: setja tilbúið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueReady - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 2501757884 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue: reassign user</source>
+          <target>Verkröð: breyta notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: breyta notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueReassign - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1197911851 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue: restart</source>
+          <target>Verkröð: endurræsa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: endurræsa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueRestart - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 1409077016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Retention policy</source>

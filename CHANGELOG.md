@@ -4,7 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Added
+- CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741106 and 73741108-73741110, helper 73741111). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98442. is-IS in sync.
+
 ### Fixed
+- Merge of main (CSP#23 with CSP#24): test codeunit `CSP JobQueue Tst ori` moved from 98440 to 98442, because main uses 98440 for `CSP Maintenance Tst ori`.
+- Merge of main (CSP#23 with CSP#16): job queue appliers moved from 73741101-73741104 to 73741106, 73741108, 73741109 and 73741110, and `CSP JobQ Helper ori` from 73741105 to 73741111, because main uses 73741101-73741105 for the user read codeunits.
 - Merge main (#42): move the unpublished permission lookup codeunits to free IDs 73741106, 73741108, 73741109 and 73741110, and its `CSP.PermissionSets.Find` enum value to 73741106. Main keeps the user-read IDs 73741101–73741105. Message names, contracts and behavior are unchanged; both features retain their execute grants.
 - CSP.AccessControl.Prepare (#41, decision D3): adding or removing SUPER or SECURITY always needs a second person. Prepare forces `requireDifferentConfirmer` to true for those two sets whatever the caller sends, and `privileged` is now true for Remove as well as Add. The CSP Change Confirmation page shows a warning line for a privileged Remove too (new label: "WARNING: this removes full control (%1).", is-IS in sync). Other permission sets are unchanged: four eyes stays optional. Contract and notes text updated. Tests: six new scenarios in codeunit 98421 CSP AccessCtrl Prepare Tst ori. No new object IDs.
 - `CSP.PermissionSets.Find` uses the BC 28-compatible `AllObjWithCaption."Object Name"` field and canonical request-parameter declarations. Reserved `user`/`company` inputs remain refused pending #19 and are documented explicitly.
