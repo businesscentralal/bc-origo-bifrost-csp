@@ -109,6 +109,13 @@ Tests: 98400-98499
 | Page | 73741101 | CSP Typed Confirm ori |
 | Test codeunit | 98440 | CSP Maintenance Tst ori |
 | Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
+| Table | 73741100 | CSP Elevated Access ori (time-bound elevated access ledger, CSP#21) |
+| Page | 73741100 | CSP Elevated Access ori |
+| Enum | 73741109 | CSP Elevation Status ori (Active, Expired, Revoked, Extended) |
+| Codeunit | 73741114 | CSP Elevation Mgt ori (injected clock, validation, grant/extend/revoke records, auto-revoke) |
+| Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
+| Codeunit | 73741116 | CSP Elevation Expiry ori (job queue entry point of the auto-revoke) |
+| Test codeunit | 98424 | CSP Elevation Tst ori |
 | Codeunit / message value | 73741114 (codeunit), 73741129 (message value) | CSP Offboarding Check ori / CSP.Offboarding.Check (#18) |
 | Test codeunit | 98418 | CSP Offboarding Check Tst ori |
 
