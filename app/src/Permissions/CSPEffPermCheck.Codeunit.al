@@ -6,9 +6,16 @@ using System.Reflection;
 using System.Security.AccessControl;
 
 /// <summary>Answers why a user can or cannot use one object: effective right, granting sources, Exclude entries, security filters and entitlement limits.</summary>
-codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
+    // A Support/CSP caller holds only BIFROST CSP ori (execute); the sources explained here are read for that caller.
+    InherentPermissions = X;
+    InherentEntitlements = X;
+    Permissions = tabledata User = r,
+                  tabledata Company = r,
+                  tabledata "Access Control" = r,
+                  tabledata "Tenant Permission" = r;
 
     var
         InvalidInputErr: Label 'The value of %1 is invalid.', Comment = '%1 = request parameter; is-IS=Gildi %1 er ógilt.';
@@ -81,6 +88,7 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         BestSourceRight: Integer;
         HasExclude: Boolean;
         HasFilter: Boolean;
+        Partial: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -134,10 +142,10 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         // Assignments add up; an Exclude entry only subtracts inside its own composed set,
         // so it explains a refusal only when the right is not effective.
         if EffectiveRight <> 1 then
-            AddExcludeReasons(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Reasons, HasExclude);
+            Partial := not AddExcludeReasons(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Reasons, HasExclude);
         if HasFilter then
             AddReason(Reasons, 'SecurityFilter', '', 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.');
-        if (EffectiveRight < BestSourceRight) and not HasExclude then
+        if IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude) then
             AddReason(Reasons, 'Entitlement', '', 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.');
         if (BestSourceRight = 0) and not HasExclude then
             AddReason(Reasons, 'MissingPermission', '', 'No permission set, security group or entitlement assigned to the user in this company grants this right.');
@@ -154,8 +162,8 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Result.Add('grantingSources', Granting);
         Result.Add('reasons', Reasons);
         if EffectiveRight <> 1 then
-            Result.Add('suggestedFix', SuggestedFix(TargetUser, RequestedCompany, HasExclude, BestSourceRight));
-        Result.Add('partial', false);
+            Result.Add('suggestedFix', SuggestedFix(TargetUser, RequestedCompany, HasExclude, IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude)));
+        Result.Add('partial', Partial);
         Argument.SetResponseJson(Result);
     end;
 
@@ -218,18 +226,39 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         exit(TempBuffer."Execute Permission");
     end;
 
-    local procedure AddExcludeReasons(SecurityId: Guid; RequestedCompany: Text[50]; ObjectType: Integer; ObjectId: Integer; RightIndex: Integer; var Reasons: JsonArray; var HasExclude: Boolean)
+    /// <summary>True when a granting source assigns a stronger right (Yes over Indirect over None) than the effective right and no Exclude entry explains the gap.</summary>
+    local procedure IsEntitlementLimited(EffectiveRight: Integer; BestSourceRight: Integer; HasExclude: Boolean): Boolean
+    begin
+        exit((RightRank(EffectiveRight) < RightRank(BestSourceRight)) and not HasExclude);
+    end;
+
+    local procedure RightRank(Right: Integer): Integer
+    begin
+        // Stored values: 0 None, 1 Yes, 2 Indirect.
+        case Right of
+            1:
+                exit(2);
+            2:
+                exit(1);
+        end;
+        exit(0);
+    end;
+
+    /// <summary>Adds the Exclude entries that remove the right. Returns false when Access Control or Tenant Permission cannot be read.</summary>
+    local procedure AddExcludeReasons(SecurityId: Guid; RequestedCompany: Text[50]; ObjectType: Integer; ObjectId: Integer; RightIndex: Integer; var Reasons: JsonArray; var HasExclude: Boolean): Boolean
     var
         AccessControl: Record "Access Control";
         TenantPermission: Record "Tenant Permission";
         ExcludedRight: Integer;
     begin
+        if not (AccessControl.ReadPermission() and TenantPermission.ReadPermission()) then
+            exit(false);
         // Exclude entries live in tenant (user-defined) permission sets assigned directly to the user.
         AccessControl.SetRange("User Security ID", SecurityId);
         AccessControl.SetFilter("Company Name", '%1|%2', '', RequestedCompany);
         AccessControl.SetRange(Scope, AccessControl.Scope::Tenant);
         if not AccessControl.FindSet() then
-            exit;
+            exit(true);
         repeat
             TenantPermission.SetRange("App ID", AccessControl."App ID");
             TenantPermission.SetRange("Role ID", AccessControl."Role ID");
@@ -245,6 +274,7 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
                     end;
                 until TenantPermission.Next() = 0;
         until AccessControl.Next() = 0;
+        exit(true);
     end;
 
     local procedure TenantRight(var TenantPermission: Record "Tenant Permission"; RightIndex: Integer): Integer
@@ -272,7 +302,7 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Reasons.Add(Entry);
     end;
 
-    local procedure SuggestedFix(TargetUser: Record User; RequestedCompany: Text; HasExclude: Boolean; BestSourceRight: Integer) Fix: JsonObject
+    local procedure SuggestedFix(TargetUser: Record User; RequestedCompany: Text; HasExclude: Boolean; EntitlementLimited: Boolean) Fix: JsonObject
     var
         PrepareRequest: JsonObject;
     begin
@@ -281,7 +311,8 @@ codeunit 73741114 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
             Fix.Add('detail', 'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.');
             exit;
         end;
-        if BestSourceRight <> 0 then begin
+        // An Indirect-only source is not an entitlement limit: a set that grants the right directly is missing.
+        if EntitlementLimited then begin
             Fix.Add('action', 'ReviewEntitlement');
             Fix.Add('detail', 'Check the licence of the user; a permission set cannot grant more than the entitlement allows.');
             exit;

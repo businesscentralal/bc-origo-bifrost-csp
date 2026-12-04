@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Exercises CSP.SuperUsers.Get (CSP#19, AC4) through Dispatcher with isolated demo users.</summary>
-codeunit 98443 "CSP Super Users Tst ori"
+codeunit 98445 "CSP Super Users Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
