@@ -1,0 +1,438 @@
+namespace Origo.Bifrost.CSP;
+
+using Origo.Bifrost;
+using System.Environment;
+using System.Environment.Configuration;
+using System.Security.AccessControl;
+using System.Security.User;
+using System.Azure.Identity;
+using System.Threading;
+
+/// <summary>Permission-preserving local user reads. No identity provider is contacted.</summary>
+codeunit 73741104 "CSP User Reader ori"
+{
+    Access = Internal;
+
+    var
+        InvalidTxt: Label 'A user query parameter is invalid.', Comment = 'is-IS=Færibreyta í notandafyrirspurn er ógild.';
+        ExpectedTxt: Label 'Use the documented parameter names, JSON types and bounds.', Comment = 'is-IS=Notaðu skráð færibreytuheiti, JSON-gerðir og mörk.';
+        NextTxt: Label 'Correct the parameter and repeat the read.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu lesturinn.';
+        NotFoundTxt: Label 'The requested user does not exist.', Comment = 'is-IS=Umbeðinn notandi er ekki til.';
+
+    /// <summary>Dispatches one of the three approved reads after validating all input.</summary>
+    procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
+    var
+        TargetUser: Record User;
+        Company: Record Company;
+        Gate: Codeunit "CSP Gate ori";
+        Request: JsonObject;
+        Result: JsonObject;
+        Items: JsonArray;
+        Missing: JsonArray;
+        Entry: JsonObject;
+        Names: List of [Text];
+        KeyName: Text;
+        Search: Text;
+        UserName: Text;
+        FullName: Text;
+        AuthEmail: Text;
+        State: Text;
+        LicenseType: Text;
+        Plan: Text;
+        CompanyFilter: Text;
+        Cursor: Text;
+        NextCursor: Text;
+        CursorSid: Guid;
+        PlanSid: Guid;
+        UserSid: Guid;
+        PageSize: Integer;
+        Days: Integer;
+        SuperFilter: Boolean;
+        HasMore: Boolean;
+        Match: Boolean;
+        IsDormant: Boolean;
+    begin
+        Argument.AssertIsLicensed();
+        Argument.AssertVersion1();
+        if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        Request := Argument.GetRequestJson();
+        Names := Request.Keys();
+        foreach KeyName in Names do
+            if not (KeyName in ['search', 'userName', 'fullName', 'authenticationEmail', 'state', 'licenseType', 'plan', 'company', 'cursor', 'top', 'days', 'isSuper', 'userSecurityId']) then begin
+                Invalid(KeyName, Argument);
+                exit;
+            end;
+        PageSize := 50;
+        Days := 90;
+        if not (ReadText(Request, 'search', Search, 250) and ReadText(Request, 'userName', UserName, 50) and
+            ReadText(Request, 'fullName', FullName, 80) and ReadText(Request, 'authenticationEmail', AuthEmail, 250) and
+            ReadText(Request, 'state', State, 10) and ReadText(Request, 'licenseType', LicenseType, 30) and
+            ReadText(Request, 'plan', Plan, 50) and ReadText(Request, 'company', CompanyFilter, 30) and
+            ReadText(Request, 'cursor', Cursor, 36) and ReadInteger(Request, 'top', PageSize, 1, 200) and
+            ReadInteger(Request, 'days', Days, 1, 36500) and ReadBoolean(Request, 'isSuper', SuperFilter)) then begin
+            Invalid('data', Argument);
+            exit;
+        end;
+        if not (State in ['', 'Enabled', 'Disabled']) then begin
+            Invalid('state', Argument);
+            exit;
+        end;
+        if (LicenseType <> '') and not ValidLicenseType(LicenseType) then begin
+            Invalid('licenseType', Argument);
+            exit;
+        end;
+        if CompanyFilter <> '' then
+            if not Company.ReadPermission() then
+                AddMissing(Missing, 'company', 'PermissionDenied')
+            else
+                if not Company.Get(CompanyFilter) then begin
+                    Invalid('company', Argument);
+                    exit;
+                end;
+        if Plan <> '' then
+            if not Argument.TryReadSystemId(Request, 'plan', true, PlanSid) then
+                exit;
+        if Cursor <> '' then
+            if not Argument.TryReadSystemId(Request, 'cursor', true, CursorSid) then
+                exit;
+        if Request.Contains('userSecurityId') then
+            if not Argument.TryReadSystemId(Request, 'userSecurityId', true, UserSid) then
+                exit;
+        if MessageType = "Message Type ori"::"CSP.Users.Get" then
+            if (UserName = '') and IsNullGuid(UserSid) then begin
+                Invalid('userName', Argument);
+                exit;
+            end;
+        if not TargetUser.ReadPermission() then
+            AddMissing(Missing, 'users', 'PermissionDenied')
+        else begin
+            TargetUser.ReadIsolation := IsolationLevel::ReadCommitted;
+            TargetUser.SetCurrentKey("User Security ID");
+            if UserName <> '' then
+                TargetUser.SetRange("User Name", UserName);
+            if not IsNullGuid(UserSid) then
+                TargetUser.SetRange("User Security ID", UserSid);
+            if Cursor <> '' then begin
+                TargetUser.FilterGroup(2);
+                TargetUser.SetFilter("User Security ID", '>%1', CursorSid);
+                TargetUser.FilterGroup(0);
+            end;
+            if State = 'Enabled' then
+                TargetUser.SetRange(State, TargetUser.State::Enabled);
+            if State = 'Disabled' then
+                TargetUser.SetRange(State, TargetUser.State::Disabled);
+            if TargetUser.FindSet() then
+                repeat
+                    Match := MatchesText(TargetUser, Search, FullName, AuthEmail, LicenseType);
+                    if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
+                        Match := Match and IsHuman(TargetUser);
+                    if Match then begin
+                        Clear(Entry);
+                        ReadUser(TargetUser, Entry, Missing, MessageType <> "Message Type ori"::"CSP.Users.List", IsDormant);
+                        Match := MatchesOptional(TargetUser, Entry, Missing, CompanyFilter, Plan, Request.Contains('isSuper'), SuperFilter);
+                        if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
+                            Match := Match and IsDormant;
+                        if Match then
+                            if Items.Count() = PageSize then
+                                HasMore := true
+                            else begin
+                                Items.Add(Entry);
+                                NextCursor := Format(TargetUser."User Security ID", 0, 4);
+                            end;
+                    end;
+                until (TargetUser.Next() = 0) or HasMore or ((MessageType = "Message Type ori"::"CSP.Users.Get") and (Items.Count() > 0));
+        end;
+        if (MessageType = "Message Type ori"::"CSP.Users.Get") and (Items.Count() = 0) and (Missing.Count() = 0) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundTxt, 'userName', '', ExpectedTxt, NextTxt);
+            exit;
+        end;
+        Result.Add('items', Items);
+        Result.Add('count', Items.Count());
+        Result.Add('partial', Missing.Count() > 0);
+        Result.Add('notAvailable', Missing);
+        Result.Add('hasMore', HasMore);
+        if HasMore then
+            Result.Add('nextCursor', NextCursor);
+        Result.Add('observedAt', CurrentDateTime());
+        Result.Add('company', CompanyName());
+        if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
+            Result.Add('days', Days);
+        Argument.SetResponseJson(Result);
+    end;
+
+    local procedure ReadUser(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray; Detail: Boolean; var Dormant: Boolean)
+    var
+        Plans: JsonArray;
+    begin
+        Entry.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Entry.Add('userName', TargetUser."User Name");
+        Entry.Add('fullName', TargetUser."Full Name");
+        Entry.Add('contactEmail', TargetUser."Contact Email");
+        Entry.Add('authenticationEmail', TargetUser."Authentication Email");
+        if TargetUser.State = TargetUser.State::Enabled then
+            Entry.Add('state', 'Enabled')
+        else
+            Entry.Add('state', 'Disabled');
+        Entry.Add('licenseType', LicenseName(TargetUser));
+        Entry.Add('serviceOrSystem', not IsHuman(TargetUser));
+        ReadAssignments(TargetUser, Entry, Missing);
+        if not TryReadPlans(TargetUser."User Security ID", Plans) then
+            AddMissing(Missing, 'plans', 'SourceReadFailed');
+        Entry.Add('plans', Plans);
+        AddMissing(Missing, 'planNamesAndOtherPlans', 'NotExposedToCloudAL');
+        Dormant := false;
+        if not Detail then
+            exit;
+        ReadSettings(TargetUser, Entry, Missing);
+        ReadActivity(TargetUser, Entry, Missing);
+        // User Login is internal to Microsoft. Its public API exposes only penultimate login for another user.
+        // Do not substitute that value or an active-session timestamp for complete last-login history.
+        AddMissing(Missing, 'lastLogin', 'NotExposedToCloudAL');
+        AddMissing(Missing, 'securityGroups', 'ExternalLookupExcluded');
+        Entry.Add('loginHistoryKnown', false);
+        Entry.Add('licenseCostHint', 'ReviewAssignedPlansNoPriceEstimate');
+    end;
+
+    local procedure ReadAssignments(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)
+    var
+        AccessControl: Record "Access Control";
+        Assignments: JsonArray;
+        Assignment: JsonObject;
+        Super: Boolean;
+    begin
+        if not AccessControl.ReadPermission() then begin
+            AddMissing(Missing, 'permissionSets', 'PermissionDenied');
+            exit;
+        end;
+        AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+        if AccessControl.FindSet() then
+            repeat
+                Clear(Assignment);
+                Assignment.Add('roleId', AccessControl."Role ID");
+                Assignment.Add('company', AccessControl."Company Name");
+                Assignment.Add('appId', Format(AccessControl."App ID", 0, 4));
+                Assignment.Add('scope', Format(AccessControl.Scope, 0, 9));
+                Assignments.Add(Assignment);
+                if (AccessControl."Role ID" = 'SUPER') and (AccessControl."Company Name" = '') and (AccessControl.Scope = AccessControl.Scope::System) then
+                    Super := true;
+            until AccessControl.Next() = 0;
+        Entry.Add('permissionSets', Assignments);
+        Entry.Add('isSuper', Super);
+    end;
+
+    [TryFunction]
+    local procedure TryReadPlans(UserSid: Guid; var Plans: JsonArray)
+    var
+        AzureADPlan: Codeunit "Azure AD Plan";
+        PlanIds: Codeunit "Plan Ids";
+        Candidates: List of [Guid];
+        PlanId: Guid;
+    begin
+        // Public Cloud APIs check local User Plan assignments; no refresh or identity-provider calls.
+        Candidates.Add(PlanIds.GetEssentialPlanId());
+        Candidates.Add(PlanIds.GetPremiumPlanId());
+        Candidates.Add(PlanIds.GetTeamMemberPlanId());
+        Candidates.Add(PlanIds.GetDevicePlanId());
+        Candidates.Add(PlanIds.GetExternalAccountantPlanId());
+        Candidates.Add(PlanIds.GetDelegatedAdminPlanId());
+        Candidates.Add(PlanIds.GetBCAdminPlanId());
+        Candidates.Add(PlanIds.GetGlobalAdminPlanId());
+        Candidates.Add(PlanIds.GetMicrosoft365PlanId());
+        foreach PlanId in Candidates do
+            if AzureADPlan.IsPlanAssignedToUser(PlanId, UserSid) then
+                Plans.Add(Format(PlanId, 0, 4));
+    end;
+
+    [TryFunction]
+    local procedure TryMatchPlan(UserSid: Guid; PlanId: Guid; var Matches: Boolean)
+    var
+        AzureADPlan: Codeunit "Azure AD Plan";
+    begin
+        Matches := AzureADPlan.IsPlanAssignedToUser(PlanId, UserSid);
+    end;
+
+    local procedure ReadSettings(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)
+    var
+        Personalization: Record "User Personalization";
+        Settings: JsonObject;
+    begin
+        if not Personalization.ReadPermission() then begin
+            AddMissing(Missing, 'settings', 'PermissionDenied');
+            exit;
+        end;
+        if Personalization.Get(TargetUser."User Security ID") then begin
+            Settings.Add('languageId', Personalization."Language ID");
+            Settings.Add('localeId', Personalization."Locale ID");
+            Settings.Add('timeZone', Personalization."Time Zone");
+            Settings.Add('profileId', Personalization."Profile ID");
+            Settings.Add('profileAppId', Format(Personalization."App ID", 0, 4));
+            Settings.Add('company', Personalization.Company);
+        end;
+        Entry.Add('settings', Settings);
+    end;
+
+    local procedure ReadActivity(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)
+    var
+        ActiveSession: Record "Active Session";
+        JobQueueEntry: Record "Job Queue Entry";
+        UserSetup: Record "User Setup";
+        Approval: JsonObject;
+    begin
+        if ActiveSession.ReadPermission() then begin
+            ActiveSession.SetRange("User SID", TargetUser."User Security ID");
+            Entry.Add('currentSessionsCount', ActiveSession.Count());
+        end else
+            AddMissing(Missing, 'currentSessionsCount', 'PermissionDenied');
+        if JobQueueEntry.ReadPermission() then begin
+            JobQueueEntry.SetRange("User ID", TargetUser."User Name");
+            Entry.Add('jobQueueEntriesOwned', JobQueueEntry.Count());
+        end else
+            AddMissing(Missing, 'jobQueueEntriesOwned', 'PermissionDenied');
+        if UserSetup.ReadPermission() then begin
+            if UserSetup.Get(TargetUser."User Name") then begin
+                Approval.Add('approverId', UserSetup."Approver ID");
+                Approval.Add('substitute', UserSetup.Substitute);
+                Approval.Add('approvalAdministrator', UserSetup."Approval Administrator");
+            end;
+            Entry.Add('approvalSetup', Approval);
+        end else
+            AddMissing(Missing, 'approvalSetup', 'PermissionDenied');
+    end;
+
+    local procedure MatchesOptional(TargetUser: Record User; Entry: JsonObject; var Missing: JsonArray; CompanyFilter: Text; PlanFilter: Text; HasSuper: Boolean; SuperFilter: Boolean): Boolean
+    var
+        AccessControl: Record "Access Control";
+        Token: JsonToken;
+        PlanId: Guid;
+        PlanFound: Boolean;
+    begin
+        if HasSuper then begin
+            if not Entry.Get('isSuper', Token) then
+                exit(false);
+            if Token.AsValue().AsBoolean() <> SuperFilter then
+                exit(false);
+        end;
+        if CompanyFilter <> '' then begin
+            if not AccessControl.ReadPermission() then begin
+                AddMissing(Missing, 'company', 'PermissionDenied');
+                exit(false);
+            end;
+            AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+            AccessControl.SetFilter("Company Name", '%1|%2', '', CompanyFilter);
+            if AccessControl.IsEmpty() then
+                exit(false);
+        end;
+        if PlanFilter <> '' then begin
+            Evaluate(PlanId, PlanFilter);
+            if not TryMatchPlan(TargetUser."User Security ID", PlanId, PlanFound) then begin
+                AddMissing(Missing, 'planFilter', 'SourceReadFailed');
+                exit(false);
+            end;
+            if not PlanFound then
+                exit(false);
+        end;
+        exit(true);
+    end;
+
+    local procedure MatchesText(TargetUser: Record User; Search: Text; FullName: Text; AuthEmail: Text; LicenseType: Text): Boolean
+    begin
+        if (Search <> '') and not (LowerCase(TargetUser."User Name").Contains(LowerCase(Search)) or
+            LowerCase(TargetUser."Full Name").Contains(LowerCase(Search)) or LowerCase(TargetUser."Authentication Email").Contains(LowerCase(Search))) then
+            exit(false);
+        if (FullName <> '') and not LowerCase(TargetUser."Full Name").Contains(LowerCase(FullName)) then
+            exit(false);
+        if (AuthEmail <> '') and (LowerCase(TargetUser."Authentication Email") <> LowerCase(AuthEmail)) then
+            exit(false);
+        exit((LicenseType = '') or (LicenseType = LicenseName(TargetUser)));
+    end;
+
+    local procedure IsHuman(TargetUser: Record User): Boolean
+    begin
+        exit((TargetUser."User Name" <> '') and (TargetUser."User Name" <> 'SYSTEM') and
+            (StrPos(TargetUser."User Name", 'NT AUTHORITY\') <> 1) and
+            (TargetUser."License Type" in [TargetUser."License Type"::"Full User", TargetUser."License Type"::"Limited User",
+                TargetUser."License Type"::"External User", TargetUser."License Type"::"External Administrator", TargetUser."License Type"::"External Accountant"]));
+    end;
+
+    local procedure LicenseName(TargetUser: Record User): Text
+    var
+        Names: List of [Text];
+    begin
+        Names := 'Full User,Limited User,Device Only User,Windows Group,External User,External Administrator,External Accountant,Application,AAD Group,Agent'.Split(',');
+        if (TargetUser."License Type" < 0) or (TargetUser."License Type" >= Names.Count()) then
+            exit('Unknown');
+        exit(Names.Get(TargetUser."License Type" + 1));
+    end;
+
+    local procedure ValidLicenseType(Value: Text): Boolean
+    begin
+        exit('Full User,Limited User,Device Only User,Windows Group,External User,External Administrator,External Accountant,Application,AAD Group,Agent'.Split(',').Contains(Value));
+    end;
+
+    local procedure ReadText(Request: JsonObject; KeyName: Text; var Value: Text; MaxLength: Integer): Boolean
+    var
+        Token: JsonToken;
+        Encoded: Text;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(true);
+        if not Token.IsValue() then
+            exit(false);
+        Token.WriteTo(Encoded);
+        if not Encoded.StartsWith('"') then
+            exit(false);
+        Value := Token.AsValue().AsText();
+        exit(StrLen(Value) <= MaxLength);
+    end;
+
+    local procedure ReadInteger(Request: JsonObject; KeyName: Text; var Value: Integer; Minimum: Integer; Maximum: Integer): Boolean
+    var
+        Token: JsonToken;
+        Encoded: Text;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(true);
+        Token.WriteTo(Encoded);
+        if not Evaluate(Value, Encoded, 9) then
+            exit(false);
+        exit((Value >= Minimum) and (Value <= Maximum));
+    end;
+
+    local procedure ReadBoolean(Request: JsonObject; KeyName: Text; var Value: Boolean): Boolean
+    var
+        Token: JsonToken;
+        Encoded: Text;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(true);
+        Token.WriteTo(Encoded);
+        if not (Encoded in ['true', 'false']) then
+            exit(false);
+        Value := Encoded = 'true';
+        exit(true);
+    end;
+
+    local procedure AddMissing(var Missing: JsonArray; SourceArea: Text; Reason: Text)
+    var
+        Entry: JsonObject;
+        Existing: JsonToken;
+        AreaToken: JsonToken;
+    begin
+        foreach Existing in Missing do begin
+            Existing.AsObject().Get('area', AreaToken);
+            if AreaToken.AsValue().AsText() = SourceArea then
+                exit;
+        end;
+        Entry.Add('area', SourceArea);
+        Entry.Add('reason', Reason);
+        Missing.Add(Entry);
+    end;
+
+    local procedure Invalid(KeyName: Text; var Argument: Record "Message Argument ori")
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidTxt, KeyName, '', ExpectedTxt, NextTxt);
+    end;
+}

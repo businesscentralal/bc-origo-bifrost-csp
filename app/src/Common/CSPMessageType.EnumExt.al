@@ -7,6 +7,33 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Approved read-only user management contract (#16).</summary>
+    value(73741103; "CSP.DormantUsers.Get")
+    {
+        Caption = 'CSP.DormantUsers.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Dormant Users Impl ori",
+                         "Msg Discovery ori" = "CSP Dormant Users Impl ori",
+                         "Msg Contract ori" = "CSP Dormant Users Impl ori";
+    }
+
+    /// <summary>Approved read-only user management contract (#16).</summary>
+    value(73741102; "CSP.Users.Get")
+    {
+        Caption = 'CSP.Users.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Users Get Impl ori",
+                         "Msg Discovery ori" = "CSP Users Get Impl ori",
+                         "Msg Contract ori" = "CSP Users Get Impl ori";
+    }
+
+    /// <summary>Approved read-only user management contract (#16).</summary>
+    value(73741101; "CSP.Users.List")
+    {
+        Caption = 'CSP.Users.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Users List Impl ori",
+                         "Msg Discovery ori" = "CSP Users List Impl ori",
+                         "Msg Contract ori" = "CSP Users List Impl ori";
+    }
+
     /// <summary>Prepares a permission set add or remove as a change request (CSP#3).</summary>
     value(73741121; "CSP.AccessControl.Prepare")
     {
