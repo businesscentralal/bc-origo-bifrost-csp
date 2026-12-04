@@ -18,6 +18,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         TargetUser: Record User;
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
+        GroupMock: Codeunit "CSP Super Group Mock ori";
         LastResponse: Text;
 
     /// <summary>A user holding SUPER directly is listed with grantedVia Direct and a dormant flag. Language 1033.</summary>
@@ -67,6 +68,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] Invalid dormantDays and an unknown company are refused.
         Initialize();
         VerifyInvalid(1033);
+        Cleanup();
     end;
 
     /// <summary>Invalid dormantDays and an unknown company are refused. Language 1039.</summary>
@@ -76,6 +78,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] Invalid dormantDays and an unknown company are refused.
         Initialize();
         VerifyInvalid(1039);
+        Cleanup();
     end;
 
     /// <summary>A user outside the CSP gate is refused with PermissionDenied. Language 1033.</summary>
@@ -85,6 +88,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A user outside the CSP gate is refused with PermissionDenied.
         Initialize();
         VerifyGate(1033);
+        Cleanup();
     end;
 
     /// <summary>A user outside the CSP gate is refused with PermissionDenied. Language 1039.</summary>
@@ -94,6 +98,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] A user outside the CSP gate is refused with PermissionDenied.
         Initialize();
         VerifyGate(1039);
+        Cleanup();
     end;
 
     /// <summary>The help contract publishes the parameters and response fields. Language 1033.</summary>
@@ -103,6 +108,7 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] The help contract publishes the parameters and response fields.
         Initialize();
         VerifyContract(1033);
+        Cleanup();
     end;
 
     /// <summary>The help contract publishes the parameters and response fields. Language 1039.</summary>
@@ -112,6 +118,100 @@ codeunit 98443 "CSP Super Users Tst ori"
         // [SCENARIO] The help contract publishes the parameters and response fields.
         Initialize();
         VerifyContract(1039);
+        Cleanup();
+    end;
+
+    /// <summary>A group with its own User row grants SUPER to its member. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_GroupSuper_Listed1033()
+    begin
+        // [SCENARIO] Group membership expands even when the group has a User record.
+        Initialize();
+        VerifyGroup(1033);
+        Cleanup();
+    end;
+
+    /// <summary>A group with its own User row grants SUPER to its member. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_GroupSuper_Listed1039()
+    begin
+        // [SCENARIO] Group membership expands even when the group has a User record.
+        Initialize();
+        VerifyGroup(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifyGroup(LanguageId: Integer)
+    var
+        GroupUser: Record User;
+        AccessControl: Record "Access Control";
+        Response: JsonObject;
+        Entry: JsonObject;
+        EntryText: Text;
+    begin
+        // [GIVEN] BC represents a security group by a User row with a SUPER grant.
+        GroupUser."User Security ID" := CreateGuid();
+        GroupUser."User Name" := CopyStr('CSP-GRP-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(GroupUser."User Name"));
+        GroupUser.State := GroupUser.State::Disabled;
+        GroupUser.Insert();
+        AssignRole(GroupUser."User Security ID", 'SUPER', false);
+        GroupMock.Set(TargetUser."User Security ID", GroupUser."User Security ID");
+        BindSubscription(GroupMock);
+        // [WHEN] Dispatcher reads group membership from the isolated directory mock.
+        Response := Call(NewRequest(), LanguageId);
+        UnbindSubscription(GroupMock);
+        // [THEN] The member is listed with the granting group and route, without a direct grant.
+        AssertSuccess(Response);
+        Assert.IsTrue(FindUser(Response, Entry), LastResponse);
+        Entry.WriteTo(EntryText);
+        Assert.IsTrue(EntryText.Contains('"roles":["SUPER"]'), EntryText);
+        Assert.IsTrue(EntryText.Contains('"grantedVia":["SecurityGroup"]'), EntryText);
+        Assert.IsTrue(EntryText.Contains('"securityGroups":["CSP-TEST-SUPER"]'), EntryText);
+        Assert.IsTrue(BoolValue(Entry, 'allCompanies'), EntryText);
+        AccessControl.SetRange("User Security ID", GroupUser."User Security ID");
+        AccessControl.DeleteAll();
+        GroupUser.Delete();
+    end;
+
+    /// <summary>An all-companies SUPER caller without CSP membership can read the audit. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_SuperCaller_Allowed1033()
+    begin
+        Initialize();
+        VerifySuperCaller(1033);
+        Cleanup();
+    end;
+
+    /// <summary>An all-companies SUPER caller without CSP membership can read the audit. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_SuperCaller_Allowed1039()
+    begin
+        Initialize();
+        VerifySuperCaller(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifySuperCaller(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        TempSavedCsp: Record "Access Control" temporary;
+    begin
+        // [GIVEN] Only the caller's all-companies SUPER qualifies for the gate.
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetFilter("Role ID", '%1|%2', 'BIFROST CSP ori', 'BIFROST CSPFull ori');
+        if AccessControl.FindSet() then
+            repeat
+                TempSavedCsp := AccessControl;
+                TempSavedCsp.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll();
+        // [WHEN] The caller reads through Dispatcher. [THEN] SUPER is accepted.
+        AssertSuccess(Call(NewRequest(), LanguageId));
+        if TempSavedCsp.FindSet() then
+            repeat
+                AccessControl := TempSavedCsp;
+                AccessControl.Insert();
+            until TempSavedCsp.Next() = 0;
     end;
 
     local procedure VerifyDirect(LanguageId: Integer)

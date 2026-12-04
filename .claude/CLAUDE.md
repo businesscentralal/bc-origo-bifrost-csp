@@ -94,6 +94,7 @@ Tests: 98400-98499
 | Test codeunit | 98442 | CSP Eff Perm Check Tst ori |
 | Codeunit | 73741128 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98443 | CSP Super Users Tst ori |
+| Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |

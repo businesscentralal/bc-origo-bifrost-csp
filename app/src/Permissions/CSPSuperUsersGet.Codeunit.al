@@ -120,13 +120,17 @@ codeunit 73741128 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         Candidates: Dictionary of [Guid, Boolean];
         GroupSids: Dictionary of [Text, Guid];
         Entry: JsonObject;
+        Handled: Boolean;
     begin
-        SecurityGroupMgt.GetGroups(TempGroup, false);
+        OnReadSecurityGroups(TempGroup, TempMember, Handled);
+        if not Handled then begin
+            SecurityGroupMgt.GetGroups(TempGroup, false);
+            SecurityGroupMgt.GetMembers(TempMember);
+        end;
         if TempGroup.FindSet() then
             repeat
                 GroupSids.Add(TempGroup.Code, TempGroup."Group User SID");
             until TempGroup.Next() = 0;
-        SecurityGroupMgt.GetMembers(TempMember);
         CollectCandidates(RequestedCompany, TempMember, GroupSids, Candidates);
         TargetUser.SetCurrentKey("User Name");
         if TargetUser.FindSet() then
@@ -151,19 +155,23 @@ codeunit 73741128 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         if AccessControl.FindSet() then
             repeat
                 if TargetUser.Get(AccessControl."User Security ID") then
-                    AddCandidate(Candidates, TargetUser)
-                else
-                    foreach GroupCode in GroupSids.Keys() do
-                        if GroupSids.Get(GroupCode) = AccessControl."User Security ID" then begin
-                            TempMember.SetRange("Security Group Code", CopyStr(GroupCode, 1, MaxStrLen(TempMember."Security Group Code")));
-                            if TempMember.FindSet() then
-                                repeat
-                                    if TargetUser.Get(TempMember."User Security ID") then
-                                        AddCandidate(Candidates, TargetUser);
-                                until TempMember.Next() = 0;
-                            TempMember.Reset();
-                        end;
+                    AddCandidate(Candidates, TargetUser);
+                foreach GroupCode in GroupSids.Keys() do
+                    if GroupSids.Get(GroupCode) = AccessControl."User Security ID" then begin
+                        TempMember.SetRange("Security Group Code", CopyStr(GroupCode, 1, MaxStrLen(TempMember."Security Group Code")));
+                        if TempMember.FindSet() then
+                            repeat
+                                if TargetUser.Get(TempMember."User Security ID") then
+                                    AddCandidate(Candidates, TargetUser);
+                            until TempMember.Next() = 0;
+                        TempMember.Reset();
+                    end;
             until AccessControl.Next() = 0;
+    end;
+
+    [InternalEvent(false)]
+    local procedure OnReadSecurityGroups(var TempGroup: Record "Security Group Buffer" temporary; var TempMember: Record "Security Group Member Buffer" temporary; var Handled: Boolean)
+    begin
     end;
 
     local procedure AddCandidate(var Candidates: Dictionary of [Guid, Boolean]; TargetUser: Record User)
@@ -182,7 +190,7 @@ codeunit 73741128 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     /// <returns>True when the user is dormant.</returns>
     local procedure BuildEntry(TargetUser: Record User; RequestedCompany: Text; DormantDays: Integer; var TempMember: Record "Security Group Member Buffer" temporary; GroupSids: Dictionary of [Text, Guid]; var Entry: JsonObject) Dormant: Boolean
     var
-        TempUserSettings: Record "User Settings";
+        TempUserSettings: Record "User Settings" temporary;
         LoginTracker: Codeunit "User Login Time Tracker";
         UserSettingsMgt: Codeunit "User Settings";
         Roles: List of [Text];
