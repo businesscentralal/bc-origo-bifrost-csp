@@ -11,6 +11,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- Object ID range extended to 73741100–73741199 (was 73741100–73741149, full). CSP grows upward from the bottom of Public 6; ODBC holds the top (73741260–73741299). Gunnar 04.12.2026.
+
 ### Added
 - CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741106 and 73741108-73741110, helper 73741111). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98442. is-IS in sync.
 
