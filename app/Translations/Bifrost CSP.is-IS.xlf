@@ -1672,9 +1672,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType AppTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reserved for shared company-specific diagnostics; currently refused until CSP.EffectivePermissions.Check is available.</source>
-          <target>Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</note>
+          <source>Optional company name for the user diagnosis; defaults to the current company. Requires user.</source>
+          <target>Valfrjálst heiti fyrirtækis fyrir greiningu notandans; sjálfgefið er núverandi fyrirtæki. Krefst user.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst heiti fyrirtækis fyrir greiningu notandans; sjálfgefið er núverandi fyrirtæki. Krefst user.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType CompanyTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1196522881" size-unit="char" translate="yes" xml:space="preserve">
@@ -1786,9 +1786,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType TakeTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3709851971" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reserved for shared effective-permission diagnostics; currently refused until CSP.EffectivePermissions.Check is available.</source>
-          <target>Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.</note>
+          <source>Optional user name or user security id. Marks candidates the user already has (alreadyAssigned), adds the shared CSP.EffectivePermissions.Check diagnosis per requested permission and, when access is missing, a CSP.AccessControl.Prepare proposal for the best candidate. Nothing is staged or written.</source>
+          <target>Valfrjálst notandanafn eða öryggiskenni notanda. Merkir tillögur sem notandinn hefur nú þegar (alreadyAssigned), bætir við sameiginlegri greiningu CSP.EffectivePermissions.Check fyrir hverja umbeðna heimild og, ef aðgang vantar, tillögu að CSP.AccessControl.Prepare fyrir bestu tillöguna. Engu er breytt eða það undirbúið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst notandanafn eða öryggiskenni notanda. Merkir tillögur sem notandinn hefur nú þegar (alreadyAssigned), bætir við sameiginlegri greiningu CSP.EffectivePermissions.Check fyrir hverja umbeðna heimild og, ef aðgang vantar, tillögu að CSP.AccessControl.Prepare fyrir bestu tillöguna. Engu er breytt eða það undirbúið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType UserTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1494093589" size-unit="char" translate="yes" xml:space="preserve">
@@ -1826,6 +1826,30 @@
           <target>Tilgreindu objectType, jákvætt objectId eða nákvæmt objectName, og permission; eða villu sem endar á "TableData 18 Viðskiptamaður: Lesa". Leyfðar heimildir: read, insert, modify, delete, execute.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu objectType, jákvætt objectId eða nákvæmt objectName, og permission; eða villu sem endar á "TableData 18 Viðskiptamaður: Lesa". Leyfðar heimildir: read, insert, modify, delete, execute.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType ShapeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1543676809 - NamedType 430494311" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send this request to stage the assignment; it is applied only after confirmation on the CSP Change Confirmation page.</source>
+          <target>Sendu þessa beiðni til að undirbúa úthlutunina; hún tekur aðeins gildi eftir staðfestingu á síðunni CSP-breytingarstaðfesting.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu þessa beiðni til að undirbúa úthlutunina; hún tekur aðeins gildi eftir staðfestingu á síðunni CSP-breytingarstaðfesting.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Reader ori - NamedType ProposalDetailTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1543676809 - NamedType 2716180753" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An existing user name or user security id.</source>
+          <target>Notandanafn eða öryggiskenni notanda sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandanafn eða öryggiskenni notanda sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Reader ori - NamedType UserExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1543676809 - NamedType 3080753536" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the user name as shown on the Users page, or the user security id.</source>
+          <target>Sendu notandanafnið eins og það birtist á síðunni Notendur, eða öryggiskenni notandans.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu notandanafnið eins og það birtist á síðunni Notendur, eða öryggiskenni notandans.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Reader ori - NamedType UserNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1543676809 - NamedType 3974808153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user was not found.</source>
+          <target>Notandinn fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Reader ori - NamedType UserNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 637537213 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the status of one prepared CSP change request.</source>

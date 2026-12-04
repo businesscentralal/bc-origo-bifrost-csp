@@ -69,10 +69,11 @@ and `skip` is 0–1000000 (default 0). Pagination applies to both candidate coll
 All reads pass through the CSP gate and retain the caller's source permissions. Help, errors and catalogue text
 support 1033 and 1039. Use `Help.Implementation.Get` with subject `CSP.PermissionSets.Find` for the calling contract.
 
-**Incomplete acceptance criterion:** AC3 requires the shared `CSP.EffectivePermissions.Check` implementation from
-[#19](https://github.com/businesscentralal/bc-origo-bifrost-csp/issues/19). Until that dependency is integrated,
-`user` and `company` are refused; assignment marking, user-specific missing reasons and staged proposals are
-not implemented. This draft does not close #37 and is not ready for release.
+With `user` (user name or security id) and optional `company` (default: current company) the answer adds
+`user`, `allowed`, `diagnosis` (one `CSP.EffectivePermissions.Check` result per requested permission: effective right,
+granting sources, reasons such as Exclude, SecurityFilter or Entitlement), `missingReasons`, and `alreadyAssigned`
+on every candidate. When access is missing, `proposal` holds a ready `CSP.AccessControl.Prepare` request for the best
+ranked direct candidate that is not excluded, not SUPER/SECURITY and not already assigned. Nothing is staged or written.
 
 ## CSP.UserPermissions.Get
 

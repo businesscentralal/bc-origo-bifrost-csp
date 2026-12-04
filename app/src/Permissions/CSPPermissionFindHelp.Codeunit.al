@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>Bilingual calling contract for the permission-set reverse lookup.</summary>
-codeunit 73741129 "CSP Permission Find Help ori"
+codeunit 73741152 "CSP Permission Find Help ori"
 {
     Access = Internal;
 
@@ -18,8 +18,8 @@ codeunit 73741129 "CSP Permission Find Help ori"
         AppTxt: Label 'Optional exact app GUID, including the empty GUID for non-app sets.', Comment = 'is-IS=Valfrjálst nákvæmt GUID-auðkenni forrits, þar á meðal tómt GUID fyrir mengi án forrits.';
         TakeTxt: Label 'Page size 1..100; default 20. Paging applies to the combined ranked direct and indirect collections.', Comment = 'is-IS=Síðustærð 1..100; sjálfgefið 20. Síðuskipting gildir um sameinaðan raðaðan lista beinna og óbeinna heimilda.';
         SkipTxt: Label 'Number of ranked candidates to skip, 0..1000000; default 0.', Comment = 'is-IS=Fjöldi raðaðra tillagna sem sleppt er, 0..1000000; sjálfgefið 0.';
-        UserTxt: Label 'Reserved for shared effective-permission diagnostics; currently refused until CSP.EffectivePermissions.Check is available.', Comment = 'is-IS=Frátekið fyrir sameiginlega greiningu virkra heimilda; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.';
-        CompanyTxt: Label 'Reserved for shared company-specific diagnostics; currently refused until CSP.EffectivePermissions.Check is available.', Comment = 'is-IS=Frátekið fyrir sameiginlega greiningu eftir fyrirtæki; er hafnað þar til CSP.EffectivePermissions.Check er tiltækt.';
+        UserTxt: Label 'Optional user name or user security id. Marks candidates the user already has (alreadyAssigned), adds the shared CSP.EffectivePermissions.Check diagnosis per requested permission and, when access is missing, a CSP.AccessControl.Prepare proposal for the best candidate. Nothing is staged or written.', Comment = 'is-IS=Valfrjálst notandanafn eða öryggiskenni notanda. Merkir tillögur sem notandinn hefur nú þegar (alreadyAssigned), bætir við sameiginlegri greiningu CSP.EffectivePermissions.Check fyrir hverja umbeðna heimild og, ef aðgang vantar, tillögu að CSP.AccessControl.Prepare fyrir bestu tillöguna. Engu er breytt eða það undirbúið.';
+        CompanyTxt: Label 'Optional company name for the user diagnosis; defaults to the current company. Requires user.', Comment = 'is-IS=Valfrjálst heiti fyrirtækis fyrir greiningu notandans; sjálfgefið er núverandi fyrirtæki. Krefst user.';
         SetsTxt: Label 'Direct candidates with roleId, name, scope, app id/name/publisher, grantingEntries with include/exclude paths and Direct/Indirect/None permissions, excluded, objectCount, broad and effectivePermissions.', Comment = 'is-IS=Beinar tillögur með roleId, name, scope, auðkenni/heiti/útgefanda forrits, grantingEntries með slóðum innifalinna/undanskilinna mengja og Direct/Indirect/None heimildum, excluded, objectCount, broad og effectivePermissions.';
         IndirectTxt: Label 'Candidates requiring indirect access for at least one requested operation. These permit access through authorized code, not direct user access.', Comment = 'is-IS=Tillögur sem krefjast óbeins aðgangs fyrir að minnsta kosti eina umbeðna aðgerð. Þær heimila aðgang gegnum heimilaðan kóða, ekki beinan aðgang notanda.';
         ParsedTxt: Label 'Resolved objectType, objectId, objectName and canonical permissions.', Comment = 'is-IS=Greind objectType, objectId, objectName og stöðluð permissions.';
@@ -78,6 +78,11 @@ codeunit 73741129 "CSP Permission Find Help ori"
         AddField(Fields, 'totalCount', 'integer', SetsTxt);
         AddField(Fields, 'hasMore', 'boolean', TakeTxt);
         AddField(Fields, 'nextSkip', 'integer', SkipTxt);
+        AddField(Fields, 'user', 'object', UserTxt);
+        AddField(Fields, 'allowed', 'boolean', UserTxt);
+        AddField(Fields, 'diagnosis', 'array', UserTxt);
+        AddField(Fields, 'missingReasons', 'array', UserTxt);
+        AddField(Fields, 'proposal', 'object', UserTxt);
         Response.Add('contentType', 'application/json');
         Response.Add('fields', Fields);
         exit(MessageType.AsInteger() <> 0);

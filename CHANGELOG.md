@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### Added
+- CSP#37 AC3: `CSP.PermissionSets.Find` accepts `user` and `company`. It reuses the shared `CSP.EffectivePermissions.Check` diagnosis (new internal `Diagnose` and shared `ValidateCompany` on codeunit `CSP Eff Perm Check ori`, Check output unchanged), marks `alreadyAssigned` candidates and returns `diagnosis`, `missingReasons` and a `CSP.AccessControl.Prepare` `proposal`; nothing is staged. New IDs (Architect allocation 04.12.2026, range 73741100-73741199 as in #48): codeunits 73741150 `CSP Permission Find Input ori`, 73741151 `CSP Permission Find Reader ori`, 73741152 `CSP Permission Find Help ori`, 73741153 `CSP Permission Find Impl ori` (73741116 is taken by open PR #49); test codeunit 98413 `CSP Permission Find Tst ori` (98445 is taken by #46). Table 73741101 and enum value 73741106 unchanged.
 - CSP#23: message type `CSP.JobQueue.Prepare` (codeunit 73741128, enum value 73741128) with change types JobQueueHold, JobQueueReady, JobQueueRestart and JobQueueReassign (enum values 30-33; appliers 73741106 and 73741108-73741110, helper 73741111). Prepare stages a request for one or many job queue entries; nothing changes until a person confirms it. Fingerprint covers status, last run, user, start time and attempts; the preview warns about system-critical jobs and about a new owner without Execute permission on the object. Entries are never created or deleted. Tests: codeunit 98442. is-IS in sync.
 
 ### Fixed

@@ -8,13 +8,14 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Exercises permission-set reverse lookup through Dispatcher with isolated tenant metadata.</summary>
-codeunit 98445 "CSP Permission Find Tst ori"
+codeunit 98413 "CSP Permission Find Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
     RequiredTestIsolation = Codeunit;
 
     var
+        TargetUser: Record User;
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
         GateSession: Codeunit "CSP Gate Session ori";
@@ -278,6 +279,46 @@ codeunit 98445 "CSP Permission Find Tst ori"
         // [SCENARIO] The default lookup scans only relevant permission trees and returns the broad-set warning.
         Initialize();
         VerifyUnfiltered(1039);
+        Cleanup();
+    end;
+
+    /// <summary>Per-user diagnosis, assigned marking and proposal in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_UserDiagnosis1033()
+    begin
+        // [SCENARIO] AC3 runs through Dispatcher and reuses the shared CSP.EffectivePermissions.Check diagnosis.
+        Initialize();
+        VerifyUserDiagnosis(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Per-user diagnosis, assigned marking and proposal in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03_UserDiagnosis1039()
+    begin
+        // [SCENARIO] AC3 runs through Dispatcher and reuses the shared CSP.EffectivePermissions.Check diagnosis.
+        Initialize();
+        VerifyUserDiagnosis(1039);
+        Cleanup();
+    end;
+
+    /// <summary>Unknown user or company and company without user are refused in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_UserInvalid1033()
+    begin
+        // [SCENARIO] AC3 runs through Dispatcher and reuses the shared CSP.EffectivePermissions.Check diagnosis.
+        Initialize();
+        VerifyUserInvalid(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Unknown user or company and company without user are refused in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03_UserInvalid1039()
+    begin
+        // [SCENARIO] AC3 runs through Dispatcher and reuses the shared CSP.EffectivePermissions.Check diagnosis.
+        Initialize();
+        VerifyUserInvalid(1039);
         Cleanup();
     end;
 
@@ -594,15 +635,126 @@ codeunit 98445 "CSP Permission Find Tst ori"
             Names.Add(TextValue(Parameter.AsObject(), 'name'));
             Assert.IsTrue(Parameter.AsObject().Contains('required'), 'Each parameter uses the canonical required flag.');
         end;
-        Assert.AreEqual(11, Names.Count(), 'Every read key has an explicit contract entry, including refused reserved keys.');
+        Assert.AreEqual(11, Names.Count(), 'Every read key has an explicit contract entry.');
         Assert.IsTrue(Names.Contains('objectName'), 'Exact object names are documented.');
-        Assert.IsTrue(Names.Contains('user'), 'Reserved user input is documented.');
-        Assert.IsTrue(Names.Contains('company'), 'Reserved company input is documented.');
+        Assert.IsTrue(Names.Contains('user'), 'The user input is documented.');
+        Assert.IsTrue(Names.Contains('company'), 'The company input is documented.');
 
         if LanguageId = 1039 then
             Assert.IsTrue(LastResponse.Contains('aðgangsmengi'), 'Contract is translated into Icelandic.')
         else
             Assert.IsTrue(LastResponse.Contains('permission sets'), 'Contract is in English.');
+    end;
+
+    local procedure VerifyUserDiagnosis(LanguageId: Integer)
+    var
+        Changes: Record "CSP Change Request ori";
+        Assigned: Code[20];
+        Narrow: Code[20];
+        Request: JsonObject;
+        Response: JsonObject;
+        Proposal: JsonObject;
+        PrepareRequest: JsonObject;
+        Diagnosis: JsonObject;
+        Entries: JsonArray;
+        Token: JsonToken;
+        BeforeChanges: Integer;
+    begin
+        // [GIVEN] As in the shared Check tests: the user's only set grants Customer (18) read; an unassigned set grants Reminder Level (293) insert.
+        Assigned := NewRole('A');
+        Grant(Assigned, 18, 1, 0, 0, false);
+        Narrow := NewRole('N');
+        Grant(Narrow, 293, 0, 1, 0, false);
+        NewTargetUser();
+        AssignTenantRole(Assigned);
+        BeforeChanges := Changes.Count();
+        // [WHEN] Insert is looked up for that user.
+        Request := UserRequest(293, 'insert');
+        Response := Call(Request, LanguageId);
+        // [THEN] Check's diagnosis says missing, the unassigned narrow set is a candidate and a Prepare proposal is returned.
+        Assert.IsFalse(BooleanValue(Response, 'allowed'), CopyStr(LastResponse, StrPos(LastResponse, '"diagnosis"'), 900));
+        Response.Get('user', Token);
+        Assert.AreEqual(TargetUser."User Name", TextValue(Token.AsObject(), 'userName'), LastResponse);
+        ArrayValue(Response, 'diagnosis').Get(0, Token);
+        Diagnosis := Token.AsObject();
+        Assert.AreEqual('insert', TextValue(Diagnosis, 'permission'), LastResponse);
+        Assert.AreEqual('None', TextValue(Diagnosis, 'effectiveRight'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"reason":"MissingPermission"'), 'Missing reason comes from Check: ' + LastResponse);
+        Assert.IsTrue(ArrayValue(Response, 'missingReasons').Count() > 0, LastResponse);
+        Entries := ArrayValue(Response, 'permissionSets');
+        Assert.IsFalse(BooleanValue(FindRole(Entries, Narrow), 'alreadyAssigned'), LastResponse);
+        Assert.AreEqual(-1, IndexOfRole(Entries, Assigned), 'A Customer-only set does not grant Reminder Level insert.');
+        Assert.IsTrue(Response.Get('proposal', Token), 'Missing candidate proposal: ' + LastResponse);
+        Proposal := Token.AsObject();
+        Assert.AreEqual('CSP.AccessControl.Prepare', TextValue(Proposal, 'messageType'), LastResponse);
+        Proposal.Get('request', Token);
+        PrepareRequest := Token.AsObject();
+        Assert.AreEqual('Add', TextValue(PrepareRequest, 'action'), LastResponse);
+        Assert.AreEqual(Format(TargetUser."User Security ID", 0, 4), TextValue(PrepareRequest, 'userSecurityId'), LastResponse);
+        Assert.AreEqual(CompanyName(), TextValue(PrepareRequest, 'companyName'), LastResponse);
+        Assert.IsFalse(BooleanValue(FindRole(Entries, CopyStr(TextValue(PrepareRequest, 'roleId'), 1, 20)), 'alreadyAssigned'), 'Proposal never repeats an assigned set.');
+        Assert.IsFalse(BooleanValue(FindRole(Entries, CopyStr(TextValue(PrepareRequest, 'roleId'), 1, 20)), 'broad'), 'Proposal never offers SUPER or SECURITY.');
+        Assert.AreEqual(BeforeChanges, Changes.Count(), 'Find must not stage a change.');
+        // [WHEN] Customer read is looked up for the same user.
+        Response := Call(UserRequest(18, 'read'), LanguageId);
+        // [THEN] Allowed, the assigned set is marked and no proposal is made.
+        Assert.IsTrue(BooleanValue(Response, 'allowed'), LastResponse);
+        Assert.IsTrue(BooleanValue(FindRole(ArrayValue(Response, 'permissionSets'), Assigned), 'alreadyAssigned'), LastResponse);
+        Assert.IsFalse(Response.Contains('proposal'), LastResponse);
+    end;
+
+    local procedure VerifyUserInvalid(LanguageId: Integer)
+    var
+        Request: JsonObject;
+    begin
+        NewTargetUser();
+        // [WHEN] company is sent without user [THEN] InvalidParameter.
+        Request := RequestFor('read');
+        Request.Add('company', CompanyName());
+        Assert.AreEqual('InvalidParameter', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), LastResponse);
+        // [WHEN] an unknown user is sent [THEN] RecordNotFound.
+        Request := RequestFor('read');
+        Request.Add('user', 'CSP-NO-SUCH-USER-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'));
+        Assert.AreEqual('RecordNotFound', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), LastResponse);
+        // [WHEN] an empty user is sent [THEN] InvalidParameter.
+        Request := RequestFor('read');
+        Request.Add('user', '');
+        Assert.AreEqual('InvalidParameter', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), LastResponse);
+        // [WHEN] an unknown company is sent for a real user [THEN] RecordNotFound.
+        Request := RequestFor('read');
+        Request.Add('user', Format(TargetUser."User Security ID", 0, 4));
+        Request.Add('company', 'CSP No Such Company');
+        Assert.AreEqual('RecordNotFound', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), LastResponse);
+    end;
+
+    local procedure NewTargetUser()
+    begin
+        Clear(TargetUser);
+        TargetUser."User Security ID" := CreateGuid();
+        TargetUser."User Name" := CopyStr('CSP-XPF-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(TargetUser."User Name"));
+        TargetUser.State := TargetUser.State::Disabled;
+        TargetUser.Insert(true);
+    end;
+
+    local procedure AssignTenantRole(RoleId: Code[20])
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := TargetUser."User Security ID";
+        AccessControl."Role ID" := RoleId;
+        AccessControl.Scope := AccessControl.Scope::Tenant;
+        AccessControl.Insert();
+    end;
+
+    local procedure UserRequest(ObjectId: Integer; Permission: Text) Request: JsonObject
+    begin
+        Request.Add('objectType', 'TableData');
+        Request.Add('objectId', ObjectId);
+        Request.Add('permission', Permission);
+        Request.Add('scope', 'tenant');
+        Request.Add('take', 100);
+        Request.Add('user', TargetUser."User Name");
     end;
 
     local procedure Initialize()
@@ -619,9 +771,17 @@ codeunit 98445 "CSP Permission Find Tst ori"
         TenantSet: Record "Tenant Permission Set";
         Permission: Record "Tenant Permission";
         Relation: Record "Tenant Permission Set Rel.";
+        AccessControl: Record "Access Control";
         RoleId: Code[20];
     begin
         GateSession.UseSignedInUser();
+        if not IsNullGuid(TargetUser."User Security ID") then begin
+            AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+            AccessControl.DeleteAll();
+            if TargetUser.Find() then
+                TargetUser.Delete();
+            Clear(TargetUser);
+        end;
         foreach RoleId in FixtureRoles do begin
             Permission.SetRange("Role ID", RoleId);
             Permission.DeleteAll();
