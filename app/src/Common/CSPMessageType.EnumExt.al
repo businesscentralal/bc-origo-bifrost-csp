@@ -7,6 +7,15 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Finds permission sets for an object access requirement.</summary>
+    value(73741106; "CSP.PermissionSets.Find")
+    {
+        Caption = 'CSP.PermissionSets.Find', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Permission Find Impl ori",
+                         "Msg Discovery ori" = "CSP Permission Find Impl ori",
+                         "Msg Contract ori" = "CSP Permission Find Impl ori";
+    }
+
     /// <summary>Approved read-only user management contract (#16).</summary>
     value(73741103; "CSP.DormantUsers.Get")
     {

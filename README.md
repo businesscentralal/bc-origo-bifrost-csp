@@ -45,6 +45,36 @@ Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL
 
 Example error: `{"status":"Error","code":"InvalidParameter"}` for `{"top":0}`. A user who does not pass the shared gate receives `PermissionDenied`. Related reads for sessions, locks and missing indexes are tracked separately and are not duplicated here.
 
+## CSP.PermissionSets.Find (work in progress, #37)
+
+```json
+{"type":"CSP.PermissionSets.Find","version":"1.0","data":{"objectType":"TableData","objectId":18,"permission":["read"],"take":20}}
+```
+
+Finds permission sets for an object and required operations. Supply a positive `objectId` or an exact, unambiguous
+`objectName` with `objectType`; alternatively supply an English or Icelandic `errorText`, such as
+`You do not have the following permissions on TableData 18 Customer: Read` or
+`Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`.
+Unrecognized text or invalid parameter types return `InvalidParameter`.
+
+`permissionSets` contains direct candidates; `indirectPermissionSets` separates grants that require authorized code.
+Each candidate includes role, scope, app, raw granting entries with include/exclude paths, effective rights,
+object-count indicator and a broad-set warning. SUPER/SECURITY rank last. Matching requested operations precedes
+extra rights, then object count and preference for the object's own app. Wildcards count as grants; excluded
+candidates are identified, not presented as usable direct access. Check `partial` and `notAvailable` before
+interpreting an empty response. Security-filter values and business records are not returned.
+
+Optional filters are `scope` (`system`, `extension`, `tenant`) and exact `appId`; `take` is 1–100 (default 20)
+and `skip` is 0–1000000 (default 0). Pagination applies to both candidate collections together.
+All reads pass through the CSP gate and retain the caller's source permissions. Help, errors and catalogue text
+support 1033 and 1039. Use `Help.Implementation.Get` with subject `CSP.PermissionSets.Find` for the calling contract.
+
+With `user` (user name or security id) and optional `company` (default: current company) the answer adds
+`user`, `allowed`, `diagnosis` (one `CSP.EffectivePermissions.Check` result per requested permission: effective right,
+granting sources, reasons such as Exclude, SecurityFilter or Entitlement), `missingReasons`, and `alreadyAssigned`
+on every candidate. When access is missing, `proposal` holds a ready `CSP.AccessControl.Prepare` request for the best
+ranked direct candidate that is not excluded, not SUPER/SECURITY and not already assigned. Nothing is staged or written.
+
 ## CSP.UserPermissions.Get
 
 ```json

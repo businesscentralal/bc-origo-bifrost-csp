@@ -10,7 +10,7 @@ Origo / AppSource
 Origo.Bifrost.CSP (tests: Origo.Bifrost.CSP.Test)
 
 ## Object ID Range
-App:   73741100-73741149 (50 IDs from Origo's public range 73741100-73741299, assigned to Bifrost CSP 01.12.2026)
+App:   73741100-73741199 (100 IDs from Origo's public range 73741100-73741299; 73741100-73741149 assigned 01.12.2026, extended upward 04.12.2026. CSP grows up from the bottom of the block; ODBC holds the top, 73741260-73741299)
 Tests: 98400-98499
 
 | Type | ID | Name |
@@ -24,6 +24,13 @@ Tests: 98400-98499
 | Test permission set | 98416 | CSP User Exec ori (execute only; no table data) |
 | Test permission set | 98417 | CSP User Read ori (User read only) |
 | Codeunit | 73741100 | CSP Registration ori |
+| Codeunit | 73741153 | CSP Permission Find Impl ori (CSP.PermissionSets.Find, message value 73741106; issue #37; AC3 reuses CSP Eff Perm Check ori.Diagnose) |
+| Codeunit | 73741150 | CSP Permission Find Input ori |
+| Codeunit | 73741151 | CSP Permission Find Reader ori |
+| Codeunit | 73741152 | CSP Permission Find Help ori |
+| Table | 73741101 | CSP Permission Candidate ori (temporary) |
+| Test codeunit | 98413 | CSP Permission Find Tst ori |
+| Test permission sets | 98441–98444 | XPF Narrow/Include/Indirect/Wildcard ori (installed MCP fixtures) |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
 | Permission set | 73741103 | BIFROST CSPRead ori |
