@@ -166,7 +166,7 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         RequestJson.Remove('action');
         VerifyError(Call(RequestJson, 1039), 'MissingParameter', 'vantar');
         RequestJson.Add('action', 'Grant');
-        VerifyError(Call(RequestJson, 1033), 'InvalidParameterFormat', 'Add or Remove');
+        VerifyError(Call(RequestJson, 1033), 'InvalidParameterFormat', 'Add, Remove or Extend');
     end;
 
     /// <summary>Neither userSecurityId nor userName is MissingParameter; a bad GUID is InvalidParameterFormat.</summary>
