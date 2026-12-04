@@ -660,16 +660,18 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Token: JsonToken;
         BeforeChanges: Integer;
     begin
-        // [GIVEN] As in the shared Check tests: the user's only set grants Customer (18) read; an unassigned set grants Reminder Level (293) insert.
+        // [GIVEN] The target has Customer read only. An installed, unassigned fixture grants Reminder Level insert.
+        // Inserting a new tenant grant for the tested right changes the platform's inherent result in the test session.
         Assigned := NewRole('A');
         Grant(Assigned, 18, 1, 0, 0, false);
-        Narrow := NewRole('N');
-        Grant(Narrow, 293, 0, 1, 0, false);
+        Narrow := 'XPF Narrow ori';
         NewTargetUser();
         AssignTenantRole(Assigned);
         BeforeChanges := Changes.Count();
         // [WHEN] Insert is looked up for that user.
         Request := UserRequest(293, 'insert');
+        Request.Replace('scope', 'extension');
+        Request.Add('appId', '70caae4d-a6b2-4d94-9145-1440168ae2c0');
         Response := Call(Request, LanguageId);
         // [THEN] Check's diagnosis says missing, the unassigned narrow set is a candidate and a Prepare proposal is returned.
         Assert.IsFalse(BooleanValue(Response, 'allowed'), CopyStr(LastResponse, StrPos(LastResponse, '"diagnosis"'), 900));
