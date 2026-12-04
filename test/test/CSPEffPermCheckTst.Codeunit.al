@@ -93,6 +93,24 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
         VerifyGranted(1039);
     end;
 
+    /// <summary>A Support/CSP caller with only BIFROST CSP ori gets the Exclude explanation, not a permission error. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_CspOnlyCaller_ExcludeExplained1033()
+    begin
+        // [SCENARIO] A caller holding BIFROST CSP ori and not SUPER reads the user and the Exclude sources.
+        Initialize();
+        VerifyCspOnlyCaller(1033);
+    end;
+
+    /// <summary>A Support/CSP caller with only BIFROST CSP ori gets the Exclude explanation, not a permission error. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_CspOnlyCaller_ExcludeExplained1039()
+    begin
+        // [SCENARIO] A caller holding BIFROST CSP ori and not SUPER reads the user and the Exclude sources.
+        Initialize();
+        VerifyCspOnlyCaller(1039);
+    end;
+
     /// <summary>A SUPER caller without a CSP set passes the gate. Language 1033.</summary>
     [Test]
     procedure Scenario_AC05_SuperCaller_Allowed1033()
@@ -270,6 +288,41 @@ codeunit 98442 "CSP Eff Perm Check Tst ori"
         AssertSuccess(Response);
         Assert.AreEqual('Indirect', TextValue(Response, 'effectiveRight'), LastResponse);
         Assert.IsTrue(BoolValue(Response, 'indirectOnly'), LastResponse);
+        // An Indirect grant that stays Indirect is not an entitlement limit.
+        Assert.IsFalse(HasReason(Response, 'Entitlement', ''), LastResponse);
+        Assert.AreEqual('AssignPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
+    end;
+
+    local procedure VerifyCspOnlyCaller(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        PermissionSetRelation: Codeunit "Permission Set Relation";
+        NullGuid: Guid;
+        ExcludeRoleId: Code[20];
+        Response: JsonObject;
+    begin
+        // [GIVEN] The demo user's only set excludes Customer modify.
+        ExcludeRoleId := CreateSet(true, '');
+        PermissionSetRelation.AddNewPermissionSetRelation(NullGuid, ExcludeRoleId, 1, NullGuid, RoleId, 1, 0);
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+        AccessControl.DeleteAll();
+        AssignRole(TargetUser."User Security ID", ExcludeRoleId, true);
+        // Native effective rights read committed fixture users, as in the committed Dispatcher path.
+        Commit();
+        // [GIVEN] The caller holds BIFROST CSP ori and SECURITY (a Support/CSP administrator), not SUPER.
+        PermissionsMock.Set('BIFROST CSP ori');
+        PermissionsMock.Assign('BIFROST Full ori');
+        PermissionsMock.Assign('CSP Setup Test ori');
+        PermissionsMock.Assign('CSP User Exec ori');
+        // Microsoft's other-user admin check (kept by this type) and its effective-permission reads need SECURITY.
+        PermissionsMock.Assign('SECURITY');
+        // [WHEN] Modify on Customer is checked in the caller's session (no commit).
+        Response := Dispatch("Message Type ori"::"CSP.EffectivePermissions.Check", CheckRequest(18, 'modify'), '', LanguageId, true);
+        // [THEN] The check completes with the Exclude entry named and every source read.
+        AssertSuccess(Response);
+        Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
+        Assert.IsFalse(BoolValue(Response, 'partial'), LastResponse);
+        Assert.AreEqual('EditPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
     end;
 
     local procedure VerifyInvalid(LanguageId: Integer)
