@@ -1,0 +1,371 @@
+namespace Origo.Bifrost.CSP;
+
+using System.Security.AccessControl;
+using System.Threading;
+
+/// <summary>
+/// Time-bound elevated access: validation, the elevated access records, extend, early revoke and the pre-approved
+/// auto-revoke at expiry. All elevated-access code reads time from <see cref="Now"/>, so tests can pin one clock.
+/// Prepare-time validation (<see cref="ValidatePrepare"/>) and the check at expiry (<see cref="CheckApproval"/>) are
+/// separate: expiry never asks for a future end time, it only needs the approval given when the grant was applied.
+/// </summary>
+codeunit 73741114 "CSP Elevation Mgt ori"
+{
+    Access = Internal;
+    SingleInstance = true;
+    Permissions = tabledata "Access Control" = rd,
+                  tabledata "CSP Elevated Access ori" = rimd,
+                  tabledata "CSP Change Audit ori" = ri,
+                  tabledata "Job Queue Entry" = rim;
+
+    var
+        TestClock: DateTime;
+        SuperTok: Label 'SUPER', Locked = true;
+        AutoRevokeTok: Label 'auto-revoke by pre-approval', Locked = true;
+        FutureErr: Label 'validUntil must be in the future.', Comment = 'is-IS=validUntil verður að vera í framtíðinni.';
+        ReasonErr: Label 'reason is required for time-bound access.', Comment = 'is-IS=reason er áskilið fyrir tímabundinn aðgang.';
+        ConsentErr: Label 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', Comment = 'is-IS=approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.';
+        ReminderErr: Label 'reminderMinutes must be between 0 and 10080.', Comment = 'is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.';
+        NoConsentErr: Label 'The request carries no approval of the auto-revoke.', Comment = 'is-IS=Beiðnin inniheldur ekki samþykki fyrir sjálfvirkri afturköllun.';
+        NoActiveErr: Label 'The user has no active elevated access record for this permission set.', Comment = 'is-IS=Notandinn er ekki með virka færslu hækkaðs aðgangs fyrir þetta heimildasett.';
+        NotLaterErr: Label 'The new end time must be later than the current end time %1.', Comment = '%1 = the current end time, is-IS=Nýr lokatími verður að vera síðar en núverandi lokatími %1.';
+        NoPreApprovalFindingLbl: Label 'Auto-revoke skipped: no pre-approval is stored for this access.', Comment = 'is-IS=Sjálfvirkri afturköllun sleppt: ekkert fyrirfram samþykki er skráð fyrir þennan aðgang.';
+        LastSuperFindingLbl: Label 'Auto-revoke skipped: the last enabled SUPER user cannot lose SUPER.', Comment = 'is-IS=Sjálfvirkri afturköllun sleppt: síðasti virki SUPER notandinn getur ekki misst SUPER.';
+        AssignedLbl: Label 'Assigned', Locked = true;
+        NotAssignedLbl: Label 'Not assigned', Locked = true;
+        BackgroundTxt: Label 'Auto-revoke of elevated access', Comment = 'is-IS=Sjálfvirk afturköllun hækkaðs aðgangs';
+
+    /// <summary>The current time of all elevated-access code: the test clock when one is set, otherwise the system time.</summary>
+    /// <returns>The current date and time.</returns>
+    procedure Now(): DateTime
+    begin
+        if TestClock <> 0DT then
+            exit(TestClock);
+        exit(CurrentDateTime());
+    end;
+
+    /// <summary>Pins the clock. Tests only.</summary>
+    /// <param name="NewTime">The time to return from Now; 0DT restores the system time.</param>
+    internal procedure SetClock(NewTime: DateTime)
+    begin
+        TestClock := NewTime;
+    end;
+
+    /// <summary>True when the payload carries a validUntil, so the grant or extension is time-bound.</summary>
+    /// <param name="Payload">The change request payload.</param>
+    /// <returns>True when time-bound.</returns>
+    procedure IsTimeBound(Payload: JsonObject): Boolean
+    var
+        Token: JsonToken;
+    begin
+        exit(Payload.Get('validUntil', Token));
+    end;
+
+    /// <summary>Rounds an end time down to whole seconds, the value stored in the payload and the record.</summary>
+    /// <param name="ValidUntil">The requested end time.</param>
+    /// <returns>The end time without milliseconds.</returns>
+    procedure NormalizeValidUntil(ValidUntil: DateTime): DateTime
+    begin
+        exit(RoundDateTime(ValidUntil, 1000, '<'));
+    end;
+
+    /// <summary>Validation at prepare, dry-run and apply of a grant or extension: one error per condition.</summary>
+    /// <param name="Payload">The change request payload.</param>
+    procedure ValidatePrepare(Payload: JsonObject)
+    var
+        ValidUntil: DateTime;
+        Reminder: Integer;
+    begin
+        ValidUntil := GetValidUntil(Payload);
+        if ValidUntil <= Now() then
+            Error(FutureErr);
+        if GetText(Payload, 'reason') = '' then
+            Error(ReasonErr);
+        if not GetBoolean(Payload, 'approveAutoRevoke') then
+            Error(ConsentErr);
+        Reminder := GetReminder(Payload);
+        if (Reminder < 0) or (Reminder > 10080) then
+            Error(ReminderErr);
+    end;
+
+    /// <summary>The check at expiry: only that the stored approval of the auto-revoke is there. No future check.</summary>
+    /// <param name="Elevated">The elevated access record.</param>
+    procedure CheckApproval(Elevated: Record "CSP Elevated Access ori")
+    begin
+        if not Elevated."Auto Revoke Approved" then
+            Error(NoConsentErr);
+    end;
+
+    /// <summary>Reads validUntil from the payload (ISO 8601, round-trip format).</summary>
+    /// <param name="Payload">The change request payload.</param>
+    /// <returns>The end time; 0DT when missing or unreadable.</returns>
+    procedure GetValidUntil(Payload: JsonObject): DateTime
+    var
+        Value: DateTime;
+    begin
+        if not Evaluate(Value, GetText(Payload, 'validUntil'), 9) then
+            exit(0DT);
+        exit(Value);
+    end;
+
+    /// <summary>Records the grant after Access Control was assigned.</summary>
+    /// <param name="Request">The applied change request.</param>
+    /// <param name="Payload">Its payload.</param>
+    procedure RecordGrant(Request: Record "CSP Change Request ori"; Payload: JsonObject)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        InsertRecord(Elevated, Request, Payload);
+        EnsureJobQueueEntry();
+    end;
+
+    /// <summary>Validates an extension: an active record exists and the new end time is later.</summary>
+    /// <param name="Payload">The change request payload.</param>
+    procedure ValidateExtend(Payload: JsonObject)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        ValidatePrepare(Payload);
+        if not FindActive(Elevated, Payload) then
+            Error(NoActiveErr);
+        if GetValidUntil(Payload) <= Elevated."Expires At" then
+            Error(NotLaterErr, Elevated."Expires At");
+    end;
+
+    /// <summary>Closes the active record as Extended and records the new one.</summary>
+    /// <param name="Request">The applied change request.</param>
+    /// <param name="Payload">Its payload.</param>
+    procedure RecordExtend(Request: Record "CSP Change Request ori"; Payload: JsonObject)
+    var
+        Old: Record "CSP Elevated Access ori";
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        if not FindActive(Old, Payload) then
+            Error(NoActiveErr);
+        Old.Status := Old.Status::Extended;
+        Old."Closed At" := Now();
+        Old."Closed By" := CopyStr(UserId(), 1, MaxStrLen(Old."Closed By"));
+        Old.Modify();
+        InsertRecord(Elevated, Request, Payload);
+        EnsureJobQueueEntry();
+    end;
+
+    /// <summary>Marks the active records of an assignment Revoked after a normal removal.</summary>
+    /// <param name="Payload">The payload of the applied Remove request.</param>
+    procedure RecordRevoked(Payload: JsonObject)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        FilterAssignment(Elevated, Payload);
+        Elevated.SetRange(Status, Elevated.Status::Active);
+        if Elevated.FindSet(true) then
+            repeat
+                Elevated.Status := Elevated.Status::Revoked;
+                Elevated."Closed At" := Now();
+                Elevated."Closed By" := CopyStr(UserId(), 1, MaxStrLen(Elevated."Closed By"));
+                Elevated.Modify();
+            until Elevated.Next() = 0;
+    end;
+
+    /// <summary>Auto-revokes every active record whose end time has been reached.</summary>
+    /// <returns>The number of records revoked.</returns>
+    procedure ExpireDue(): Integer
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Revoked: Integer;
+    begin
+        Elevated.SetRange(Status, Elevated.Status::Active);
+        Elevated.SetFilter("Expires At", '<>%1&<=%2', 0DT, Now());
+        if Elevated.FindSet(true) then
+            repeat
+                if ExpireOne(Elevated) then
+                    Revoked += 1;
+            until Elevated.Next() = 0;
+        exit(Revoked);
+    end;
+
+    local procedure ExpireOne(var Elevated: Record "CSP Elevated Access ori"): Boolean
+    var
+        AccessControl: Record "Access Control";
+        Applier: Codeunit "CSP AccessControl Applier ori";
+    begin
+        // The decision rests on the stored grant, not on the request payload. The end time itself is expired.
+        if Now() < Elevated."Expires At" then
+            exit(false);
+        if not Elevated."Auto Revoke Approved" then begin
+            RaiseFinding(Elevated, NoPreApprovalFindingLbl);
+            exit(false);
+        end;
+        FilterAssignment(AccessControl, Elevated);
+        if AccessControl.IsEmpty() then begin
+            Close(Elevated, Elevated.Status::Revoked, CopyStr(UserId(), 1, MaxStrLen(Elevated."Closed By")));
+            exit(false);
+        end;
+        // The last-SUPER guard comes first: raise a finding instead of removing the final SUPER user.
+        if (UpperCase(Elevated."Role ID") = SuperTok) and (Elevated."Company Name" = '') and (Applier.CountOtherEnabledSupers(Elevated."User Security ID") = 0) then begin
+            RaiseFinding(Elevated, LastSuperFindingLbl);
+            exit(false);
+        end;
+        AccessControl.DeleteAll(true);
+        Close(Elevated, Elevated.Status::Expired, AutoRevokeTok);
+        LogAudit(Elevated."Grant Request Id", "CSP Audit Event ori"::Changed, AutoRevokeTok, AssignedLbl, NotAssignedLbl);
+        exit(true);
+    end;
+
+    local procedure Close(var Elevated: Record "CSP Elevated Access ori"; NewStatus: Enum "CSP Elevation Status ori"; ClosedBy: Text)
+    begin
+        Elevated.Status := NewStatus;
+        Elevated."Closed At" := Now();
+        Elevated."Closed By" := CopyStr(ClosedBy, 1, MaxStrLen(Elevated."Closed By"));
+        Elevated.Finding := '';
+        Elevated.Modify();
+    end;
+
+    local procedure RaiseFinding(var Elevated: Record "CSP Elevated Access ori"; FindingText: Text)
+    begin
+        // One audit row per finding, not one per job run.
+        if Elevated.Finding = CopyStr(FindingText, 1, MaxStrLen(Elevated.Finding)) then
+            exit;
+        Elevated.Finding := CopyStr(FindingText, 1, MaxStrLen(Elevated.Finding));
+        Elevated.Modify();
+        LogAudit(Elevated."Grant Request Id", "CSP Audit Event ori"::Refused, FindingText, '', '');
+    end;
+
+    local procedure LogAudit(RequestId: Guid; AuditEvent: Enum "CSP Audit Event ori"; Detail: Text; BeforeValue: Text; AfterValue: Text)
+    var
+        Audit: Record "CSP Change Audit ori";
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        Audit.Init();
+        Audit."Request Id" := RequestId;
+        Audit."Audit Event" := AuditEvent;
+        Audit."User Id" := CopyStr(UserId(), 1, MaxStrLen(Audit."User Id"));
+        Audit."Logged At" := Now();
+        Audit.Detail := CopyStr(Detail, 1, MaxStrLen(Audit.Detail));
+        Audit."Gate Route" := CspGate.GetRoute();
+        Audit."Before Value" := CopyStr(BeforeValue, 1, MaxStrLen(Audit."Before Value"));
+        Audit."After Value" := CopyStr(AfterValue, 1, MaxStrLen(Audit."After Value"));
+        Audit."Expected Count" := -1;
+        Audit.Insert();
+    end;
+
+    local procedure InsertRecord(var Elevated: Record "CSP Elevated Access ori"; Request: Record "CSP Change Request ori"; Payload: JsonObject)
+    begin
+        Elevated.Init();
+        Elevated."Grant Request Id" := Request.Id;
+        Elevated."User Security ID" := GetGuid(Payload, 'userSecurityId');
+        Elevated."Role ID" := CopyStr(GetText(Payload, 'roleId'), 1, MaxStrLen(Elevated."Role ID"));
+        Elevated."App ID" := GetGuid(Payload, 'appId');
+        if LowerCase(GetText(Payload, 'scope')) = 'tenant' then
+            Elevated.Scope := Elevated.Scope::Tenant;
+        Elevated."Company Name" := CopyStr(GetText(Payload, 'companyName'), 1, MaxStrLen(Elevated."Company Name"));
+        Elevated."Granted By" := CopyStr(UserId(), 1, MaxStrLen(Elevated."Granted By"));
+        Elevated."Granted At" := Now();
+        Elevated."Expires At" := GetValidUntil(Payload);
+        Elevated.Reason := CopyStr(GetText(Payload, 'reason'), 1, MaxStrLen(Elevated.Reason));
+        Elevated."Ticket Reference" := CopyStr(GetText(Payload, 'ticketReference'), 1, MaxStrLen(Elevated."Ticket Reference"));
+        Elevated."Reminder Minutes" := GetReminder(Payload);
+        Elevated."Auto Revoke Approved" := GetBoolean(Payload, 'approveAutoRevoke');
+        Elevated.Status := Elevated.Status::Active;
+        Elevated.Insert();
+    end;
+
+    local procedure FindActive(var Elevated: Record "CSP Elevated Access ori"; Payload: JsonObject): Boolean
+    begin
+        FilterAssignment(Elevated, Payload);
+        Elevated.SetRange(Status, Elevated.Status::Active);
+        exit(Elevated.FindFirst());
+    end;
+
+    local procedure FilterAssignment(var Elevated: Record "CSP Elevated Access ori"; Payload: JsonObject)
+    begin
+        Elevated.SetRange("User Security ID", GetGuid(Payload, 'userSecurityId'));
+        Elevated.SetRange("Role ID", CopyStr(GetText(Payload, 'roleId'), 1, MaxStrLen(Elevated."Role ID")));
+        Elevated.SetRange("Company Name", CopyStr(GetText(Payload, 'companyName'), 1, MaxStrLen(Elevated."Company Name")));
+        Elevated.SetRange("App ID", GetGuid(Payload, 'appId'));
+        if LowerCase(GetText(Payload, 'scope')) = 'tenant' then
+            Elevated.SetRange(Scope, Elevated.Scope::Tenant)
+        else
+            Elevated.SetRange(Scope, Elevated.Scope::System);
+    end;
+
+    local procedure FilterAssignment(var AccessControl: Record "Access Control"; Elevated: Record "CSP Elevated Access ori")
+    begin
+        AccessControl.SetRange("User Security ID", Elevated."User Security ID");
+        AccessControl.SetRange("Role ID", Elevated."Role ID");
+        AccessControl.SetRange("Company Name", Elevated."Company Name");
+        AccessControl.SetRange("App ID", Elevated."App ID");
+        AccessControl.SetRange(Scope, Elevated.Scope);
+    end;
+
+    local procedure EnsureJobQueueEntry()
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        // A test clock means a test run: no real background job is scheduled then.
+        if TestClock <> 0DT then
+            exit;
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"CSP Elevation Expiry ori");
+        if not JobQueueEntry.IsEmpty() then
+            exit;
+        JobQueueEntry.Init();
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry."Object ID to Run" := Codeunit::"CSP Elevation Expiry ori";
+        JobQueueEntry.Description := CopyStr(BackgroundTxt, 1, MaxStrLen(JobQueueEntry.Description));
+        JobQueueEntry."Recurring Job" := true;
+        JobQueueEntry."Run on Mondays" := true;
+        JobQueueEntry."Run on Tuesdays" := true;
+        JobQueueEntry."Run on Wednesdays" := true;
+        JobQueueEntry."Run on Thursdays" := true;
+        JobQueueEntry."Run on Fridays" := true;
+        JobQueueEntry."Run on Saturdays" := true;
+        JobQueueEntry."Run on Sundays" := true;
+        JobQueueEntry."No. of Minutes between Runs" := 5;
+        JobQueueEntry."Maximum No. of Attempts to Run" := 3;
+        JobQueueEntry.Insert(true);
+        Codeunit.Run(Codeunit::"Job Queue - Enqueue", JobQueueEntry);
+    end;
+
+    local procedure GetText(Payload: JsonObject; PropertyName: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get(PropertyName, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsText());
+        exit('');
+    end;
+
+    local procedure GetGuid(Payload: JsonObject; PropertyName: Text): Guid
+    var
+        Result: Guid;
+    begin
+        if GetText(Payload, PropertyName) <> '' then
+            Evaluate(Result, GetText(Payload, PropertyName));
+        exit(Result);
+    end;
+
+    local procedure GetBoolean(Payload: JsonObject; PropertyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get(PropertyName, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsBoolean());
+        exit(false);
+    end;
+
+    local procedure GetReminder(Payload: JsonObject): Integer
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get('reminderMinutes', Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsInteger());
+        exit(0);
+    end;
+}

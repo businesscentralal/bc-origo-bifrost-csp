@@ -196,4 +196,13 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Eff Perm Check ori",
                          "Msg Contract ori" = "CSP Eff Perm Check ori";
     }
+
+    /// <summary>Lists active and expiring time-bound elevated access records (CSP#21).</summary>
+    value(73741149; "CSP.ElevatedAccess.List")
+    {
+        Caption = 'CSP.ElevatedAccess.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Msg ElevAccess List ori",
+                         "Msg Discovery ori" = "CSP Msg ElevAccess List ori",
+                         "Msg Contract ori" = "CSP Msg ElevAccess List ori";
+    }
 }
