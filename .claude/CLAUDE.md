@@ -90,9 +90,9 @@ Tests: 98400-98499
 | Test codeunit | 98411 | CSP Sessions Get Tst ori |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
-| Codeunit / message value | 73741106 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
-| Test codeunit | 98442 | CSP Eff Perm Check Tst ori |
-| Codeunit | 73741128 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
+| Codeunit / message value | 73741114 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
+| Test codeunit | 98445 | CSP Eff Perm Check Tst ori |
+| Codeunit | 73741129 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98443 | CSP Super Users Tst ori |
 | Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
 | Test table | 98408 | CSP Test Target Tst ori |

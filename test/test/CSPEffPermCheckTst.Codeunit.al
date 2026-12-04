@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Exercises CSP.EffectivePermissions.Check (CSP#19) through Dispatcher with isolated demo users and tenant permission sets.</summary>
-codeunit 98442 "CSP Eff Perm Check Tst ori"
+codeunit 98445 "CSP Eff Perm Check Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
