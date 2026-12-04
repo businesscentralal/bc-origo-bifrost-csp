@@ -24,10 +24,10 @@ Tests: 98400-98499
 | Test permission set | 98416 | CSP User Exec ori (execute only; no table data) |
 | Test permission set | 98417 | CSP User Read ori (User read only) |
 | Codeunit | 73741100 | CSP Registration ori |
-| Codeunit / message value | 73741106 | CSP Permission Find Impl ori / CSP.PermissionSets.Find (issue #37; AC3 dependency pending) |
-| Codeunit | 73741108 | CSP Permission Find Input ori |
-| Codeunit | 73741109 | CSP Permission Find Reader ori |
-| Codeunit | 73741110 | CSP Permission Find Help ori |
+| Codeunit | 73741114 | CSP Permission Find Impl ori (CSP.PermissionSets.Find, message value 73741106; issue #37; AC3 dependency pending) |
+| Codeunit | 73741115 | CSP Permission Find Input ori |
+| Codeunit | 73741116 | CSP Permission Find Reader ori |
+| Codeunit | 73741129 | CSP Permission Find Help ori |
 | Table | 73741101 | CSP Permission Candidate ori (temporary) |
 | Test codeunit | 98445 | CSP Permission Find Tst ori |
 | Test permission sets | 98441–98444 | XPF Narrow/Include/Indirect/Wildcard ori (installed MCP fixtures) |

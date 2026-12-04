@@ -3,7 +3,7 @@ namespace Origo.Bifrost.CSP;
 using Origo.Bifrost;
 
 /// <summary>Bilingual calling contract for the permission-set reverse lookup.</summary>
-codeunit 73741110 "CSP Permission Find Help ori"
+codeunit 73741129 "CSP Permission Find Help ori"
 {
     Access = Internal;
 
