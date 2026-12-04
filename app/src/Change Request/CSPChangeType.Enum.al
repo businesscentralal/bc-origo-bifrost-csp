@@ -51,6 +51,34 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Implementation = "CSP Change Applier ori" = "CSP Bundle Applier ori";
     }
 
+    /// <summary>Puts job queue entries on hold.</summary>
+    value(30; JobQueueHold)
+    {
+        Caption = 'Job queue: set on hold', Comment = 'is-IS=Verkröð: setja í bið';
+        Implementation = "CSP Change Applier ori" = "CSP JobQ Hold Applier ori";
+    }
+
+    /// <summary>Sets job queue entries that are on hold to ready.</summary>
+    value(31; JobQueueReady)
+    {
+        Caption = 'Job queue: set ready', Comment = 'is-IS=Verkröð: setja tilbúið';
+        Implementation = "CSP Change Applier ori" = "CSP JobQ Ready Applier ori";
+    }
+
+    /// <summary>Restarts errored or stalled job queue entries.</summary>
+    value(32; JobQueueRestart)
+    {
+        Caption = 'Job queue: restart', Comment = 'is-IS=Verkröð: endurræsa';
+        Implementation = "CSP Change Applier ori" = "CSP JobQ Restart Applier ori";
+    }
+
+    /// <summary>Changes the user of job queue entries.</summary>
+    value(33; JobQueueReassign)
+    {
+        Caption = 'Job queue: reassign user', Comment = 'is-IS=Verkröð: breyta notanda';
+        Implementation = "CSP Change Applier ori" = "CSP JobQ Reassign Applier ori";
+    }
+
     /// <summary>Enables or disables a retention policy or changes its period. Enabling or shortening is high risk: the next policy run deletes the expired records.</summary>
     value(20; RetentionPolicy)
     {
