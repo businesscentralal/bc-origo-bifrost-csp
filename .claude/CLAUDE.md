@@ -98,6 +98,13 @@ Tests: 98400-98499
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
+| Codeunit | 73741106 | CSP JobQ Hold Applier ori |
+| Codeunit | 73741108 | CSP JobQ Ready Applier ori |
+| Codeunit | 73741109 | CSP JobQ Restart Applier ori |
+| Codeunit | 73741110 | CSP JobQ Reassign Applier ori |
+| Codeunit | 73741111 | CSP JobQ Helper ori |
+| Codeunit / message value | 73741128 | CSP Msg JobQueue Prepare ori / CSP.JobQueue.Prepare |
+| Test codeunit | 98442 | CSP JobQueue Tst ori (moved from 98440 at merge with main: id clash with CSP Maintenance Tst ori) |
 | Codeunit / message value | 73741124 | CSP Maintenance Prepare ori / CSP.Maintenance.Prepare |
 | Codeunit | 73741125 | CSP Retention Applier ori (change type RetentionPolicy, value 20) |
 | Codeunit | 73741126 | CSP Feature Applier ori (change type FeatureToggle, value 21) |
