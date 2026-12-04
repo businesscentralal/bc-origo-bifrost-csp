@@ -90,6 +90,8 @@ Tests: 98400-98499
 | Test codeunit | 98411 | CSP Sessions Get Tst ori |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
+| Codeunit / message value | 73741129 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
+| Test codeunit | 98443 | CSP Eff Perm Check Tst ori |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
