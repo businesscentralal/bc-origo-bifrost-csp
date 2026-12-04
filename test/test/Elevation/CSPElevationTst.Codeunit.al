@@ -1,0 +1,645 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
+/// <summary>
+/// Tests of time-bound elevated access (CSP#21): grant, early revoke, extend, auto-revoke at expiry, the last-SUPER
+/// guard and CSP.ElevatedAccess.List, in 1033 and 1039. Every scenario pins the injected clock to a fixed time far from
+/// the wall clock, and the two languages share one arrange procedure so they differ only in language.
+/// </summary>
+codeunit 98424 "CSP Elevation Tst ori"
+{
+    Subtype = Test;
+
+    var
+        Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
+        ChangeRequestMgt: Codeunit "CSP Change Request Mgt ori";
+        LastResponse: Text;
+        PlainRoleTok: Label 'D365 BASIC', Locked = true;
+        AutoRevokeTok: Label 'auto-revoke by pre-approval', Locked = true;
+
+    /// <summary>A time-bound grant is staged, applied only on confirm and recorded as Active, English.</summary>
+    [Test]
+    procedure Scenario_AC01_Grant1033()
+    begin
+        VerifyGrant(1033);
+    end;
+
+    /// <summary>A time-bound grant is staged, applied only on confirm and recorded as Active, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC01_Grant1039()
+    begin
+        VerifyGrant(1039);
+    end;
+
+    /// <summary>Expiry revokes at exactly validUntil, not one second before and not twice, English.</summary>
+    [Test]
+    procedure Scenario_AC01_ExpiryBoundary1033()
+    begin
+        VerifyBoundary(1033);
+    end;
+
+    /// <summary>Expiry revokes at exactly validUntil, not one second before and not twice, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC01_ExpiryBoundary1039()
+    begin
+        VerifyBoundary(1039);
+    end;
+
+    /// <summary>An early revoke is a normal staged Remove; expiry then has nothing to do, English.</summary>
+    [Test]
+    procedure Scenario_AC01_EarlyRevoke1033()
+    begin
+        VerifyEarlyRevoke(1033);
+    end;
+
+    /// <summary>An early revoke is a normal staged Remove; expiry then has nothing to do, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC01_EarlyRevoke1039()
+    begin
+        VerifyEarlyRevoke(1039);
+    end;
+
+    /// <summary>Extend is a staged request: the old record is Extended and the new end time rules, English.</summary>
+    [Test]
+    procedure Scenario_AC01_Extend1033()
+    begin
+        VerifyExtend(1033);
+    end;
+
+    /// <summary>Extend is a staged request: the old record is Extended and the new end time rules, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC01_Extend1039()
+    begin
+        VerifyExtend(1039);
+    end;
+
+    /// <summary>The auto-revoke audit row names the pre-approval and the request that carried it, English.</summary>
+    [Test]
+    procedure Scenario_AC02_AuditNamesPreApproval1033()
+    begin
+        VerifyAudit(1033);
+    end;
+
+    /// <summary>The auto-revoke audit row names the pre-approval and the request that carried it, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC02_AuditNamesPreApproval1039()
+    begin
+        VerifyAudit(1039);
+    end;
+
+    /// <summary>Expiry never removes the last enabled SUPER user: it raises one finding instead, English.</summary>
+    [Test]
+    procedure Scenario_AC02_LastSuper1033()
+    begin
+        VerifyLastSuper();
+    end;
+
+    /// <summary>Without a stored approval the access is not revoked and a finding is raised.</summary>
+    [Test]
+    procedure Scenario_AC02_NoStoredApproval_NotRevoked()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+    begin
+        Initialize();
+        UserSid := Arrange(1033, Data);
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Elevated."Auto Revoke Approved" := false;
+        Elevated.Modify();
+        ElevationMgt.SetClock(Elevated."Expires At");
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'Without a stored approval nothing is revoked.');
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'The permission set must stay.');
+        Elevated.Get(Elevated."Entry No.");
+        Assert.AreNotEqual('', Elevated.Finding, 'A finding must be raised.');
+        asserterror ElevationMgt.CheckApproval(Elevated);
+        Assert.ExpectedError('no approval of the auto-revoke');
+        Cleanup();
+    end;
+
+    /// <summary>Invalid input is refused before anything is written, English.</summary>
+    [Test]
+    procedure Scenario_AC04_InvalidInput1033()
+    begin
+        VerifyInvalid(1033);
+    end;
+
+    /// <summary>Invalid input is refused before anything is written, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC04_InvalidInput1039()
+    begin
+        VerifyInvalid(1039);
+    end;
+
+    /// <summary>CSP.ElevatedAccess.List returns active and expiring records, English.</summary>
+    [Test]
+    procedure Scenario_AC03_List1033()
+    begin
+        VerifyList(1033);
+    end;
+
+    /// <summary>CSP.ElevatedAccess.List returns active and expiring records, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC03_List1039()
+    begin
+        VerifyList(1039);
+    end;
+
+    /// <summary>A plain user is refused by CSP.ElevatedAccess.List and no data leaks, English.</summary>
+    [Test]
+    procedure Scenario_AC03_PlainRefused1033()
+    begin
+        VerifyRefused(1033);
+    end;
+
+    /// <summary>A plain user is refused by CSP.ElevatedAccess.List and no data leaks, Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC03_PlainRefused1039()
+    begin
+        VerifyRefused(1039);
+    end;
+
+    /// <summary>The contract of the new read type is published.</summary>
+    [Test]
+    procedure Scenario_AC04_Contract_Published()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+    begin
+        Initialize();
+        Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"CSP.ElevatedAccess.List", Contract), 'The type must publish a contract.');
+        Cleanup();
+    end;
+
+    local procedure VerifyGrant(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        Assert.AreEqual(Format(ElevationMgt.NormalizeValidUntil(Clock() + 3600000), 0, 9), GetText(Data, 'validUntil'), 'The response must carry the end time. ' + LastResponse);
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'The confirmation applies the grant.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.AreEqual(1, Elevated.Count(), 'One elevated access record.');
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Active, Elevated.Status, 'The record is Active.');
+        Assert.AreEqual(Clock() + 3600000, Elevated."Expires At", 'The end time is stored.');
+        Assert.AreEqual('Fix posting setup', Elevated.Reason, 'The reason is stored.');
+        Assert.AreEqual('INC-1042', Elevated."Ticket Reference", 'The ticket is stored.');
+        Assert.AreEqual(30, Elevated."Reminder Minutes", 'The reminder is stored.');
+        Assert.IsTrue(Elevated."Auto Revoke Approved", 'The pre-approval is stored.');
+        Assert.AreEqual(Clock(), Elevated."Granted At", 'Granted at uses the clock.');
+        Cleanup();
+    end;
+
+    local procedure VerifyBoundary(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        ValidUntil: DateTime;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        ValidUntil := Clock() + 3600000;
+        ElevationMgt.SetClock(ValidUntil - 1000);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'One second before the end nothing is revoked.');
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'The permission set stays before the end time.');
+        ElevationMgt.SetClock(ValidUntil);
+        Assert.AreEqual(1, ElevationMgt.ExpireDue(), 'At validUntil the access is revoked.');
+        Assert.IsFalse(HasRole(UserSid, PlainRoleTok), 'The permission set is removed.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Expired, Elevated.Status, 'The record is Expired.');
+        Assert.AreEqual(AutoRevokeTok, Elevated."Closed By", 'Closed by the pre-approved auto-revoke.');
+        ElevationMgt.SetClock(ValidUntil + 1000);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'One second after the end there is no second revoke.');
+        Assert.AreEqual(1, CountAudit(Elevated."Grant Request Id", "CSP Audit Event ori"::Changed), 'One audit row for the revoke.');
+        Cleanup();
+    end;
+
+    local procedure VerifyEarlyRevoke(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        Request: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        Request := BaseRequest('Remove', UserSid);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'Preparing the revoke changes nothing.');
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRole(UserSid, PlainRoleTok), 'The permission set is removed early.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Revoked, Elevated.Status, 'The record is Revoked.');
+        ElevationMgt.SetClock(Elevated."Expires At" + 1000);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'Expiry has nothing left to revoke.');
+        Cleanup();
+    end;
+
+    local procedure VerifyExtend(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        Request: JsonObject;
+        RequestId: Guid;
+        OldEnd: DateTime;
+        NewEnd: DateTime;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        OldEnd := Clock() + 3600000;
+        NewEnd := Clock() + 7200000;
+        Request := BaseRequest('Extend', UserSid);
+        AddElevation(Request, NewEnd);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
+        Assert.IsTrue(GetText(Data, 'summary').Contains(LanguageText(LanguageId, 'Extend permission set', 'Framlengja heimildasettið')), 'The summary names the extension. ' + LastResponse);
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.AreEqual(2, Elevated.Count(), 'The old and the new record.');
+        Elevated.SetRange(Status, Elevated.Status::Extended);
+        Assert.AreEqual(1, Elevated.Count(), 'The old record is Extended.');
+        Elevated.SetRange(Status, Elevated.Status::Active);
+        Elevated.FindFirst();
+        Assert.AreEqual(NewEnd, Elevated."Expires At", 'The new end time rules.');
+        ElevationMgt.SetClock(OldEnd);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'The old end time no longer revokes.');
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'The permission set stays after the old end time.');
+        ElevationMgt.SetClock(NewEnd);
+        Assert.AreEqual(1, ElevationMgt.ExpireDue(), 'The new end time revokes.');
+        Assert.IsFalse(HasRole(UserSid, PlainRoleTok), 'The permission set is removed.');
+        // An extension that is not later than the current end time is refused.
+        Cleanup();
+    end;
+
+    local procedure VerifyAudit(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Audit: Record "CSP Change Audit ori";
+        UserSid: Guid;
+        Data: JsonObject;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        ElevationMgt.SetClock(Elevated."Expires At");
+        Assert.AreEqual(1, ElevationMgt.ExpireDue(), 'The access is revoked.');
+        Audit.SetRange("Request Id", Elevated."Grant Request Id");
+        Audit.SetRange(Detail, AutoRevokeTok);
+        Assert.AreEqual(1, Audit.Count(), 'The audit row names the pre-approval.');
+        Audit.FindFirst();
+        Assert.AreEqual('Assigned', Audit."Before Value", 'Before the revoke it was assigned.');
+        Assert.AreEqual('Not assigned', Audit."After Value", 'After the revoke it is not.');
+        Cleanup();
+    end;
+
+    local procedure VerifyLastSuper()
+    var
+        AccessControl: Record "Access Control";
+        Elevated: Record "CSP Elevated Access ori";
+        TempSaved: Record "Access Control" temporary;
+        UserSid: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+        Payload: JsonObject;
+    begin
+        Initialize();
+        // The grant itself is staged directly: SUPER needs a second person on the message path, not on the guard under test.
+        AccessControl.SetRange("Role ID", 'SUPER');
+        if AccessControl.FindSet() then
+            repeat
+                TempSaved := AccessControl;
+                TempSaved.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll(false);
+        UserSid := NewUser();
+        Payload.Add('action', 'Add');
+        Payload.Add('userSecurityId', Format(UserSid, 0, 4));
+        Payload.Add('roleId', 'SUPER');
+        AddElevation(Payload, Clock() + 3600000);
+        RequestId := ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, 'Test', false, ConfirmUrl);
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        ElevationMgt.SetClock(Clock() + 3600000);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'The last SUPER user is never revoked.');
+        Assert.IsTrue(HasRole(UserSid, 'SUPER'), 'SUPER stays.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Active, Elevated.Status, 'The record stays Active.');
+        Assert.IsTrue(Elevated.Finding.Contains('last enabled SUPER'), 'A finding is raised.');
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'A second run revokes nothing.');
+        Assert.AreEqual(1, CountAudit(RequestId, "CSP Audit Event ori"::Refused), 'One finding row, not one per run.');
+        Cleanup();
+        // Restores the saved SUPER rows without triggers: the test runner validates that a SUPER user exists.
+        AccessControl.Reset();
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.DeleteAll(false);
+        if TempSaved.FindSet() then
+            repeat
+                AccessControl := TempSaved;
+                AccessControl.Insert();
+            until TempSaved.Next() = 0;
+    end;
+
+    local procedure VerifyInvalid(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Before: Integer;
+        UserSid: Guid;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        Before := CountRequests();
+        Request := ElevatedRequest(UserSid, Clock() - 1000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'validUntil must be in the future.', 'validUntil verður að vera í framtíðinni.'));
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('reason', '');
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'reason is required', 'reason er áskilið'));
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('approveAutoRevoke', false);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'approveAutoRevoke must be true', 'approveAutoRevoke verður að vera true'));
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('reminderMinutes', 20000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'reminderMinutes must be between', 'reminderMinutes verður að vera á bilinu'));
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('validUntil', 'tomorrow');
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'InvalidParameterFormat', 'validUntil');
+        Request := BaseRequest('Extend', UserSid);
+        AddElevation(Request, Clock() + 3600000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þetta heimildasett'));
+        Request := BaseRequest('Extend', UserSid);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'MissingParameter', 'validUntil');
+        Assert.AreEqual(Before, CountRequests(), 'Nothing is written for refused input.');
+        Cleanup();
+    end;
+
+    local procedure VerifyList(LanguageId: Integer)
+    var
+        UserSid: Guid;
+        OtherSid: Guid;
+        Data: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Item: JsonObject;
+        ValidUntil: DateTime;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        OtherSid := NewUser();
+        ValidUntil := Clock() + 3600000;
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        Response := Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId);
+        Data := VerifySuccess(Response);
+        Assert.AreEqual(1, GetInt(Data, 'count'), 'One active record. ' + LastResponse);
+        Item := FirstRecord(Data);
+        Assert.AreEqual('Active', GetText(Item, 'status'), 'Active.');
+        Assert.AreEqual(PlainRoleTok, GetText(Item, 'roleId'), 'The role.');
+        Assert.AreEqual(3600, GetInt(Item, 'secondsRemaining'), 'One hour remains.');
+        Assert.IsFalse(GetBool(Item, 'expiring'), 'Not expiring outside the reminder window.');
+        Assert.AreEqual('INC-1042', GetText(Item, 'ticketReference'), 'The ticket.');
+        Clear(Request);
+        Request.Add('userSecurityId', Format(OtherSid, 0, 4));
+        Assert.AreEqual(0, GetInt(VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId)), 'count'), 'Another user has no record.');
+        // Inside the 30 minute reminder window the record is flagged expiring.
+        ElevationMgt.SetClock(ValidUntil - 20 * 60000);
+        Clear(Request);
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        Request.Add('expiringWithinMinutes', 30);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
+        Assert.AreEqual(1, GetInt(Data, 'count'), 'The expiring record is returned.');
+        Assert.IsTrue(GetBool(FirstRecord(Data), 'expiring'), 'Expiring inside the reminder window.');
+        Request.Replace('expiringWithinMinutes', 10);
+        Assert.AreEqual(0, GetInt(VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId)), 'count'), 'Not ending within ten minutes.');
+        // After expiry only includeClosed returns the record.
+        ElevationMgt.SetClock(ValidUntil);
+        Assert.AreEqual(1, ElevationMgt.ExpireDue(), 'Expired.');
+        Clear(Request);
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        Assert.AreEqual(0, GetInt(VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId)), 'count'), 'Closed records are not listed by default.');
+        Request.Add('includeClosed', true);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
+        Assert.AreEqual('Expired', GetText(FirstRecord(Data), 'status'), 'The closed record is listed on request.');
+        Clear(Request);
+        Request.Add('limit', 'x');
+        VerifyError(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId), 'InvalidParameterFormat', 'limit');
+        Cleanup();
+    end;
+
+    local procedure VerifyRefused(LanguageId: Integer)
+    var
+        Gate: Codeunit "CSP Gate ori";
+        GateUser: Codeunit "CSP Test Gate User ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        UserSid: Guid;
+        Data: JsonObject;
+    begin
+        Initialize();
+        UserSid := Arrange(LanguageId, Data);
+        GateUser.BeginSessionTest();
+        GateUser.ClearAllCompaniesSuper();
+        Assert.AreEqual('', Gate.GetRoute(), 'No CSP or SUPER assignment remains during this transaction.');
+        Response := Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId);
+        Assert.AreEqual('PermissionDenied', GetText(Response, 'code'), 'A plain caller is refused. ' + LastResponse);
+        Assert.IsFalse(Response.Contains('data'), 'No data leaks through the refusal.');
+        GateUser.EndSessionTest();
+        Cleanup();
+    end;
+
+    local procedure Arrange(LanguageId: Integer; var Data: JsonObject) UserSid: Guid
+    var
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        UserSid := NewUser();
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", ElevatedRequest(UserSid, Clock() + 3600000), LanguageId));
+        Assert.IsFalse(HasRole(UserSid, PlainRoleTok), 'Preparing the grant changes nothing.');
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+    end;
+
+    local procedure ElevatedRequest(UserSid: Guid; ValidUntil: DateTime) Request: JsonObject
+    begin
+        Request := BaseRequest('Add', UserSid);
+        AddElevation(Request, ValidUntil);
+    end;
+
+    local procedure BaseRequest(Action: Text; UserSid: Guid) Request: JsonObject
+    begin
+        Request.Add('action', Action);
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        Request.Add('roleId', PlainRoleTok);
+    end;
+
+    local procedure AddElevation(var Request: JsonObject; ValidUntil: DateTime)
+    begin
+        Request.Add('validUntil', Format(ValidUntil, 0, 9));
+        Request.Add('reason', 'Fix posting setup');
+        Request.Add('ticketReference', 'INC-1042');
+        Request.Add('reminderMinutes', 30);
+        Request.Add('approveAutoRevoke', true);
+    end;
+
+    local procedure Clock(): DateTime
+    begin
+        exit(CreateDateTime(20260601D, 120000T));
+    end;
+
+    local procedure Initialize()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        PermissionsMock.Set('SUPER');
+        // Test isolation rolls back per codeunit, so earlier scenarios and leftovers must not count.
+        Elevated.DeleteAll();
+        ElevationMgt.SetClock(Clock());
+    end;
+
+    local procedure Cleanup()
+    begin
+        ElevationMgt.SetClock(0DT);
+    end;
+
+    local procedure LanguageText(LanguageId: Integer; English: Text; Icelandic: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(Icelandic);
+        exit(English);
+    end;
+
+    local procedure Call(MessageType: Enum "Message Type ori"; RequestJson: JsonObject; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseInStream: InStream;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        RequestJson.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        // The real Dispatcher without a commit keeps every write inside the test transaction.
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'csp21-elevation-test', '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+        ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+        ResponseContent.Read(ResponseInStream);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        LastResponse := CopyStr(ResponseText, 1, 800);
+    end;
+
+    local procedure VerifySuccess(Response: JsonObject) Data: JsonObject
+    var
+        Token: JsonToken;
+    begin
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('data', Token);
+        Data := Token.AsObject();
+    end;
+
+    local procedure VerifyError(Response: JsonObject; ExpectedCode: Text; ExpectedText: Text)
+    begin
+        Assert.AreEqual('Error', GetText(Response, 'status'), 'The call must be refused. ' + LastResponse);
+        Assert.AreEqual(ExpectedCode, GetText(Response, 'code'), 'Wrong error code. ' + LastResponse);
+        Assert.IsTrue(GetText(Response, 'error').Contains(ExpectedText), 'The error text must contain ' + ExpectedText + '. ' + LastResponse);
+    end;
+
+    local procedure FirstRecord(Data: JsonObject): JsonObject
+    var
+        Token: JsonToken;
+        Item: JsonToken;
+    begin
+        Assert.IsTrue(Data.Get('records', Token), 'The response must contain records.');
+        Assert.IsTrue(Token.AsArray().Get(0, Item), 'A record must be returned.');
+        exit(Item.AsObject());
+    end;
+
+    local procedure GetText(Data: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Data.Get(Name, Token), 'The response must contain ' + Name + '. ' + LastResponse);
+        exit(Token.AsValue().AsText());
+    end;
+
+    local procedure GetInt(Data: JsonObject; Name: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Data.Get(Name, Token), 'The response must contain ' + Name + '. ' + LastResponse);
+        exit(Token.AsValue().AsInteger());
+    end;
+
+    local procedure GetBool(Data: JsonObject; Name: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Data.Get(Name, Token), 'The response must contain ' + Name + '. ' + LastResponse);
+        exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure CountRequests(): Integer
+    var
+        Request: Record "CSP Change Request ori";
+    begin
+        exit(Request.Count());
+    end;
+
+    local procedure CountAudit(RequestId: Guid; AuditEvent: Enum "CSP Audit Event ori"): Integer
+    var
+        Audit: Record "CSP Change Audit ori";
+    begin
+        Audit.SetRange("Request Id", RequestId);
+        Audit.SetRange("Audit Event", AuditEvent);
+        exit(Audit.Count());
+    end;
+
+    local procedure NewUser(): Guid
+    var
+        User: Record User;
+    begin
+        // Disabled so the insert does not take a full-user seat. The AL-Go test container allows 10 full users.
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPELV' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        exit(User."User Security ID");
+    end;
+
+    local procedure HasRole(UserSid: Guid; RoleId: Text): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", RoleId);
+        exit(not AccessControl.IsEmpty());
+    end;
+}

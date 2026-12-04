@@ -399,6 +399,234 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Viðfang</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Step ori - Field Target - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1578280754 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Elevated Access</source>
+          <target>CSP hækkaður aðgangur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hækkaður aðgangur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 2766253784 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the app that ships the permission set.</source>
+          <target>Tilgreinir forritið sem inniheldur heimildasettið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir forritið sem inniheldur heimildasettið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field App ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 2766253784 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>App ID</source>
+          <target>Auðkenni forrits</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni forrits</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field App ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1282447048 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies that the approver of the grant also approved the scheduled removal.</source>
+          <target>Tilgreinir að samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða fjarlægingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir að samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða fjarlægingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Auto Revoke Approved - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1282447048 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Auto Revoke Approved</source>
+          <target>Sjálfvirk afturköllun samþykkt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjálfvirk afturköllun samþykkt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Auto Revoke Approved - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 230801761 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the access ended.</source>
+          <target>Tilgreinir hvenær aðgangurinn endaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær aðgangurinn endaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Closed At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 230801761 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Closed At</source>
+          <target>Lokað kl.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lokað kl.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Closed At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1060753699 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies who or what ended the access; auto-revoke by pre-approval for an expiry.</source>
+          <target>Tilgreinir hver eða hvað lauk aðganginum; sjálfvirk afturköllun með fyrirfram samþykki fyrir útrunnið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hver eða hvað lauk aðganginum; sjálfvirk afturköllun með fyrirfram samþykki fyrir útrunnið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Closed By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1060753699 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Closed By</source>
+          <target>Lokað af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lokað af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Closed By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3997336476 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the company the access is limited to; blank means all companies.</source>
+          <target>Tilgreinir fyrirtækið sem aðgangurinn takmarkast við; autt þýðir öll fyrirtæki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fyrirtækið sem aðgangurinn takmarkast við; autt þýðir öll fyrirtæki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Company Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3997336476 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Company Name</source>
+          <target>Heiti fyrirtækis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiti fyrirtækis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Company Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the entry number.</source>
+          <target>Tilgreinir færslunúmerið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir færslunúmerið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunr.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunr.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 904549807 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the access ends. The pre-approved auto-revoke removes it at or after this time.</source>
+          <target>Tilgreinir hvenær aðgangurinn endar. Fyrirfram samþykkt sjálfvirk afturköllun fjarlægir hann á þessum tíma eða síðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær aðgangurinn endar. Fyrirfram samþykkt sjálfvirk afturköllun fjarlægir hann á þessum tíma eða síðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Expires At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 904549807 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expires At</source>
+          <target>Rennur út</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rennur út</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Expires At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1862782807 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies why the auto-revoke did not remove the access, for example the last enabled SUPER user.</source>
+          <target>Tilgreinir hvers vegna sjálfvirk afturköllun fjarlægði ekki aðganginn, til dæmis síðasti virki SUPER notandinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna sjálfvirk afturköllun fjarlægði ekki aðganginn, til dæmis síðasti virki SUPER notandinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Finding - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1862782807 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Finding</source>
+          <target>Athugasemd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Finding - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3497988686 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the change request that granted or extended the access and carried the approval of the auto-revoke.</source>
+          <target>Tilgreinir breytingarbeiðnina sem veitti eða framlengdi aðganginn og samþykkti sjálfvirka afturköllun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir breytingarbeiðnina sem veitti eða framlengdi aðganginn og samþykkti sjálfvirka afturköllun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Grant Request Id - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3497988686 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Grant Request Id</source>
+          <target>Auðkenni beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Grant Request Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1530121750 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the grant was applied.</source>
+          <target>Tilgreinir hvenær veitingin var framkvæmd.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær veitingin var framkvæmd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Granted At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1530121750 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Granted At</source>
+          <target>Veitt kl.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veitt kl.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Granted At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1731130192 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies who applied the grant.</source>
+          <target>Tilgreinir hver framkvæmdi veitinguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hver framkvæmdi veitinguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Granted By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1731130192 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Granted By</source>
+          <target>Veitt af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veitt af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Granted By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3369789712 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies why the elevated access was needed.</source>
+          <target>Tilgreinir hvers vegna hækkaðs aðgangs var þörf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna hækkaðs aðgangs var þörf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Reason - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3369789712 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reason</source>
+          <target>Ástæða</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ástæða</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Reason - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 819024885 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies how many minutes before the end the access is flagged as expiring.</source>
+          <target>Tilgreinir hversu mörgum mínútum fyrir lok aðgangurinn er merktur sem að renna út.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hversu mörgum mínútum fyrir lok aðgangurinn er merktur sem að renna út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Reminder Minutes - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 819024885 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reminder Minutes</source>
+          <target>Áminning (mínútur)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Áminning (mínútur)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Reminder Minutes - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1918310387 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the permission set that was granted.</source>
+          <target>Tilgreinir heimildasettið sem var veitt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir heimildasettið sem var veitt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Role ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 1918310387 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Role ID</source>
+          <target>Auðkenni hlutverks</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni hlutverks</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Role ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 593885934 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether the permission set is a System or a Tenant permission set.</source>
+          <target>Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Scope - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 593885934 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Scope</source>
+          <target>Umfang</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umfang</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Scope - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 593885934 - Property 62802879" size-unit="char" translate="yes" xml:space="preserve">
+          <source>System,Tenant</source>
+          <target>Kerfi,Leigjandi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kerfi,Leigjandi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Scope - Property OptionCaption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether the access is active, expired, revoked or extended.</source>
+          <target>Tilgreinir hvort aðgangurinn er virkur, útrunninn, afturkallaður eða framlengdur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort aðgangurinn er virkur, útrunninn, afturkallaður eða framlengdur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 513339096 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status</source>
+          <target>Staða</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Status - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3457069457 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the support ticket the access belongs to.</source>
+          <target>Tilgreinir þjónustumálið sem aðgangurinn tilheyrir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir þjónustumálið sem aðgangurinn tilheyrir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Ticket Reference - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3457069457 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ticket Reference</source>
+          <target>Tilvísun í mál</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilvísun í mál</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Ticket Reference - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3021697414 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who holds the elevated access.</source>
+          <target>Tilgreinir notandann sem er með hækkaða aðganginn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir notandann sem er með hækkaða aðganginn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field User Security ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 3021697414 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User Security ID</source>
+          <target>Öryggisauðkenni notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field User Security ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3525439093" size-unit="char" translate="yes" xml:space="preserve">
           <source>The user already has this permission set.</source>
           <target>Notandinn er þegar með þetta heimildasett.</target>
@@ -412,7 +640,7 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType AssignedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The action must be Add or Remove.</source>
+          <source>The action must be Add, Remove or Extend.</source>
           <target>Aðgerðin verður að vera Add eða Remove.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add eða Remove.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType BadActionErr</note>
@@ -422,6 +650,12 @@
           <target>Heimildasett %1 fyrir notandann %2</target>
           <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Heimildasett %1 fyrir notandann %2</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2026564854" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Access ends (auto-revoke approved with this request)</source>
+          <target>Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType ExpiresLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 29097818" size-unit="char" translate="yes" xml:space="preserve">
           <source>The last enabled SUPER user cannot lose SUPER.</source>
@@ -478,9 +712,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType WarningLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 775589840" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add or Remove</source>
-          <target>Add eða Remove</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Add eða Remove</note>
+          <source>Add, Remove or Extend</source>
+          <target>Add, Remove eða Extend</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Add, Remove eða Extend</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType ActionValuesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 3968603761" size-unit="char" translate="yes" xml:space="preserve">
@@ -490,7 +724,7 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType AppIdAndScopeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The action must be Add or Remove.</source>
+          <source>The action must be Add, Remove or Extend.</source>
           <target>Aðgerðin verður að vera Add eða Remove.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add eða Remove.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadActionErr</note>
@@ -501,11 +735,23 @@
           <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera true eða false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadBooleanErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 1480851117" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 must be a date and time in ISO 8601 format, for example 2026-12-05T16:00:00Z.</source>
+          <target>Færibreytan %1 verður að vera dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadDateTimeErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2949954871" size-unit="char" translate="yes" xml:space="preserve">
           <source>The parameter %1 must be a GUID.</source>
           <target>Færibreytan %1 verður að vera GUID.</target>
           <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera GUID.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadGuidErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 2911749216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 must be a whole number.</source>
+          <target>Færibreytan %1 verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadIntegerErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 3369880084" size-unit="char" translate="yes" xml:space="preserve">
           <source>The scope must be System or Tenant.</source>
@@ -524,6 +770,12 @@
           <target>Fyrirtækið %1 er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">%1 = the company name, is-IS=Fyrirtækið %1 er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType CompanyNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 4131838325" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An ISO 8601 date and time, for example 2026-12-05T16:00:00Z</source>
+          <target>Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType DateTimeValuesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 1176411206" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send an existing company name, or leave companyName out for all companies.</source>
@@ -609,6 +861,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 4011001295" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add permission set %1 to user %2 until %3</source>
+          <target>Bæta heimildasettinu %1 við notandann %2 til %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddUntilLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 4223635172" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Extend permission set %1 for user %2 until %3</source>
+          <target>Framlengja heimildasettið %1 fyrir notandann %2 til %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryExtendLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 3842359092" size-unit="char" translate="yes" xml:space="preserve">
           <source>Remove permission set %1 from user %2</source>
           <target>Fjarlægja heimildasettið %1 af notandanum %2</target>
@@ -626,6 +890,12 @@
           <target>Notandinn %1 er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">%1 = the user name or id as sent, is-IS=Notandinn %1 er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType UserNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 3721082252" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A whole number from 0 to 10080</source>
+          <target>Heiltala frá 0 til 10080</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiltala frá 0 til 10080</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType WholeNumberLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Prepares adding or removing a permission set for a user as a change request and returns the link where a person confirms it. Changes no permissions itself.</source>
@@ -920,6 +1190,66 @@
           <target>aðgangi hafnað, virkar heimildir, af hverju enginn aðgangur, heimild vantar, útilokunarfærsla, öryggissía, réttindi, heimildaathugun</target>
           <note from="Developer" annotates="general" priority="2">is-IS=aðgangi hafnað, virkar heimildir, af hverju enginn aðgangur, heimild vantar, útilokunarfærsla, öryggissía, réttindi, heimildaathugun</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 341366434" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Auto-revoke of elevated access</source>
+          <target>Sjálfvirk afturköllun hækkaðs aðgangs</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjálfvirk afturköllun hækkaðs aðgangs</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType BackgroundTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 566183093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>approveAutoRevoke must be true: the approver also approves the scheduled revoke.</source>
+          <target>approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ConsentErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 3077912804" size-unit="char" translate="yes" xml:space="preserve">
+          <source>validUntil must be in the future.</source>
+          <target>validUntil verður að vera í framtíðinni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=validUntil verður að vera í framtíðinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType FutureErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 2304820504" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Auto-revoke skipped: the last enabled SUPER user cannot lose SUPER.</source>
+          <target>Sjálfvirkri afturköllun sleppt: síðasti virki SUPER notandinn getur ekki misst SUPER.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjálfvirkri afturköllun sleppt: síðasti virki SUPER notandinn getur ekki misst SUPER.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType LastSuperFindingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 2796894244" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user has no active elevated access record for this permission set.</source>
+          <target>Notandinn er ekki með virka færslu hækkaðs aðgangs fyrir þetta heimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki með virka færslu hækkaðs aðgangs fyrir þetta heimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType NoActiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 2834716302" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request carries no approval of the auto-revoke.</source>
+          <target>Beiðnin inniheldur ekki samþykki fyrir sjálfvirkri afturköllun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur ekki samþykki fyrir sjálfvirkri afturköllun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType NoConsentErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 953042458" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Auto-revoke skipped: no pre-approval is stored for this access.</source>
+          <target>Sjálfvirkri afturköllun sleppt: ekkert fyrirfram samþykki er skráð fyrir þennan aðgang.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjálfvirkri afturköllun sleppt: ekkert fyrirfram samþykki er skráð fyrir þennan aðgang.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType NoPreApprovalFindingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 1420689322" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The new end time must be later than the current end time %1.</source>
+          <target>Nýr lokatími verður að vera síðar en núverandi lokatími %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the current end time, is-IS=Nýr lokatími verður að vera síðar en núverandi lokatími %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType NotLaterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 1557357219" size-unit="char" translate="yes" xml:space="preserve">
+          <source>reason is required for time-bound access.</source>
+          <target>reason er áskilið fyrir tímabundinn aðgang.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=reason er áskilið fyrir tímabundinn aðgang.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ReasonErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 2664222445" size-unit="char" translate="yes" xml:space="preserve">
+          <source>reminderMinutes must be between 0 and 10080.</source>
+          <target>reminderMinutes verður að vera á bilinu 0 til 10080.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ReminderErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3578505333 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing company name; defaults to the current company. Permissions are never elevated.</source>
@@ -1556,6 +1886,66 @@
           <target>Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur annan lykil en tableName, extensionId eða top.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Missing Indexes Get ori - NamedType UnknownKeyWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 908563330" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 must be true or false.</source>
+          <target>Færibreytan %1 verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType BadBooleanErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 2949954871" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 must be a GUID.</source>
+          <target>Færibreytan %1 verður að vera GUID.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera GUID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType BadGuidErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 2911749216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 must be a whole number.</source>
+          <target>Færibreytan %1 verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType BadIntegerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 1403600146" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false</source>
+          <target>true eða false</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType BooleanValuesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lists active and expiring time-bound elevated access records (who, which permission set, until when, why). Read only.</source>
+          <target>Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasett, til hvenær, hvers vegna). Les eingöngu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasett, til hvenær, hvers vegna). Les eingöngu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 2582546037" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the parameter and repeat the call.</source>
+          <target>Leiðréttu færibreytuna og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu færibreytuna og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType FixInputLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 3673665722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A GUID, for example 00000000-0000-0000-0000-000000000000</source>
+          <target>GUID, til dæmis 00000000-0000-0000-0000-000000000000</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=GUID, til dæmis 00000000-0000-0000-0000-000000000000</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType GuidFormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>elevated access, temporary SUPER, expiring access, time-bound permission, access review, CSP</source>
+          <target>hækkaður aðgangur, tímabundið SUPER, aðgangur að renna út, tímabundin heimild, yfirferð aðgangs, CSP</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=hækkaður aðgangur, tímabundið SUPER, aðgangur að renna út, tímabundin heimild, yfirferð aðgangs, CSP</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use to see which users hold time-bound elevated access and when it ends.</source>
+          <target>Notaðu til að sjá hvaða notendur eru með tímabundinn hækkaðan aðgang og hvenær hann endar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu til að sjá hvaða notendur eru með tímabundinn hækkaðan aðgang og hvenær hann endar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2054034307 - NamedType 3721082252" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A whole number</source>
+          <target>Heiltala</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiltala</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType WholeNumberLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3143260438 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change type must be one of JobQueueHold, JobQueueReady, JobQueueRestart or JobQueueReassign.</source>
@@ -2619,6 +3009,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sía</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Action Category_Filter - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1578280754 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time-bound elevated access</source>
+          <target>Tímabundinn hækkaður aðgangur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímabundinn hækkaður aðgangur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property AboutTitle</note>
+        </trans-unit>
+        <trans-unit id="Page 1578280754 - Property 247559172" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Shows who holds a permission set for a limited time, why, and when it ends. The access is removed automatically at the end time because the approver of the grant also approved the scheduled revoke.</source>
+          <target>Sýnir hver er með heimildasett í takmarkaðan tíma, hvers vegna og hvenær það endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hver er með heimildasett í takmarkaðan tíma, hvers vegna og hvenær það endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property AboutText</note>
+        </trans-unit>
+        <trans-unit id="Page 1578280754 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Elevated Access</source>
+          <target>CSP hækkaður aðgangur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hækkaður aðgangur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 2474127158 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirm a high-risk change</source>
           <target>Staðfesta breytingu með mikilli áhættu</target>
@@ -2774,6 +3182,36 @@
           <target>Staða notanda</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Staða notanda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue UserState - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2495863049 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Elevation Status</source>
+          <target>Staða hækkaðs aðgangs</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða hækkaðs aðgangs</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Elevation Status ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2495863049 - EnumValue 1090351696 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active</source>
+          <target>Virkt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Elevation Status ori - EnumValue Active - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2495863049 - EnumValue 1481297009 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expired</source>
+          <target>Útrunnið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útrunnið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Elevation Status ori - EnumValue Expired - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2495863049 - EnumValue 727939721 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Extended</source>
+          <target>Framlengt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framlengt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Elevation Status ori - EnumValue Extended - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2495863049 - EnumValue 2626919904 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Revoked</source>
+          <target>Afturkallað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkallað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Elevation Status ori - EnumValue Revoked - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1786256907 - EnumValue 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Applied</source>

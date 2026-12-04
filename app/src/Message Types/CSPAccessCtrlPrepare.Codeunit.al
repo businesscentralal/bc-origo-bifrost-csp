@@ -22,13 +22,14 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     var
         AddTok: Label 'Add', Locked = true;
         RemoveTok: Label 'Remove', Locked = true;
+        ExtendTok: Label 'Extend', Locked = true;
         SystemTok: Label 'System', Locked = true;
         TenantTok: Label 'Tenant', Locked = true;
         SuperTok: Label 'SUPER', Locked = true;
         SecurityTok: Label 'SECURITY', Locked = true;
         MissingParameterErr: Label 'The parameter %1 is missing.', Comment = '%1 = the parameter name, is-IS=Færibreytuna %1 vantar.';
         MissingUserErr: Label 'Send userSecurityId or userName to name the user.', Comment = 'is-IS=Sendu userSecurityId eða userName til að tilgreina notandann.';
-        BadActionErr: Label 'The action must be Add or Remove.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
+        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
         BadScopeErr: Label 'The scope must be System or Tenant.', Comment = 'is-IS=Umfangið verður að vera System eða Tenant.';
         BadGuidErr: Label 'The parameter %1 must be a GUID.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera GUID.';
         BadBooleanErr: Label 'The parameter %1 must be true or false.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera true eða false.';
@@ -40,7 +41,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         SummaryAddLbl: Label 'Add permission set %1 to user %2', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2';
         SummaryRemoveLbl: Label 'Remove permission set %1 from user %2', Comment = '%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasettið %1 af notandanum %2';
         NextStepLbl: Label 'Open confirmUrl in Business Central and choose Apply before expiresAt. Nothing changes until then.', Comment = 'is-IS=Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Engu er breytt fyrr en þá.';
-        ActionValuesLbl: Label 'Add or Remove', Comment = 'is-IS=Add eða Remove';
+        ActionValuesLbl: Label 'Add, Remove or Extend', Comment = 'is-IS=Add, Remove eða Extend';
         ScopeValuesLbl: Label 'System or Tenant', Comment = 'is-IS=System eða Tenant';
         GuidFormatLbl: Label 'A GUID, for example 00000000-0000-0000-0000-000000000000', Comment = 'is-IS=GUID, til dæmis 00000000-0000-0000-0000-000000000000';
         BooleanValuesLbl: Label 'true or false', Comment = 'is-IS=true eða false';
@@ -51,6 +52,12 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         FixCompanyLbl: Label 'Send an existing company name, or leave companyName out for all companies.', Comment = 'is-IS=Sendu heiti fyrirtækis sem er til, eða slepptu companyName fyrir öll fyrirtæki.';
         FixPreconditionLbl: Label 'Check the current permission sets of the user, then prepare a change that is still needed.', Comment = 'is-IS=Athugaðu núverandi heimildasett notandans og undirbúðu breytingu sem enn er þörf á.';
         FixInputLbl: Label 'Correct the parameter and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu kallið.';
+        BadDateTimeErr: Label 'The parameter %1 must be a date and time in ISO 8601 format, for example 2026-12-05T16:00:00Z.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z.';
+        BadIntegerErr: Label 'The parameter %1 must be a whole number.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.';
+        DateTimeValuesLbl: Label 'An ISO 8601 date and time, for example 2026-12-05T16:00:00Z', Comment = 'is-IS=Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z';
+        WholeNumberLbl: Label 'A whole number from 0 to 10080', Comment = 'is-IS=Heiltala frá 0 til 10080';
+        SummaryExtendLbl: Label 'Extend permission set %1 for user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3';
+        SummaryAddUntilLbl: Label 'Add permission set %1 to user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3';
         PendingTok: Label 'Pending', Locked = true;
 
     /// <summary>Visible only to Support/CSP users who may prepare change requests.</summary>
@@ -139,6 +146,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         ActionParameter := ContractMgt.Parameter('action', 'string', true, 'Add assigns the permission set to the user; Remove takes it away.');
         Allowed.Add(AddTok);
         Allowed.Add(RemoveTok);
+        Allowed.Add(ExtendTok);
         ActionParameter.Add('allowed', Allowed);
         Parameters.Add(ActionParameter);
         Parameters.Add(ContractMgt.Parameter('userSecurityId', 'string', false, 'The User Security ID of the user. Send this or userName.'));
@@ -151,6 +159,11 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Parameters.Add(ScopeParameter);
         Parameters.Add(ContractMgt.Parameter('appId', 'string', false, 'The id of the app that ships the permission set. Omitted, the app of the single permission set with this roleId is used.'));
         Parameters.Add(ContractMgt.Parameter('companyName', 'string', false, 'Limits the assignment to one company. Omitted, the assignment covers all companies.'));
+        Parameters.Add(ContractMgt.Parameter('validUntil', 'string', false, 'Makes the Add time-bound: the end time in ISO 8601, for example 2026-12-05T16:00:00Z, rounded down to whole seconds. Required for Extend (the new end time). Needs reason and approveAutoRevoke true.'));
+        Parameters.Add(ContractMgt.Parameter('reason', 'string', false, 'Why the elevated access is needed. Required with validUntil.'));
+        Parameters.Add(ContractMgt.Parameter('ticketReference', 'string', false, 'The support ticket the access belongs to.'));
+        Parameters.Add(ContractMgt.Parameter('reminderMinutes', 'integer', false, 'Minutes before the end time when the access is flagged as expiring, 0 to 10080 (default 0).'));
+        Parameters.Add(ContractMgt.Parameter('approveAutoRevoke', 'boolean', false, 'Must be true with validUntil: whoever applies the request also approves the scheduled revoke at the end time (decision D5, option a). The revoke is audited as auto-revoke by pre-approval.'));
         Parameters.Add(ContractMgt.Parameter('requireDifferentConfirmer', 'boolean', false, 'True requires that someone other than the caller applies the change. Optional for other permission sets (default false); for SUPER and SECURITY, Add and Remove, it is always true whatever is sent.'));
         exit(true);
     end;
@@ -180,6 +193,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Fields.Add(ContractMgt.ResponseField('scope', 'string', 'System or Tenant.'));
         Fields.Add(ContractMgt.ResponseField('appId', 'string', 'The app of the permission set; empty for a tenant permission set without an app.'));
         Fields.Add(ContractMgt.ResponseField('companyName', 'string', 'The company the assignment is limited to; empty for all companies.'));
+        Fields.Add(ContractMgt.ResponseField('validUntil', 'string', 'Only for time-bound requests: the end time (ISO 8601, whole seconds).'));
+        Fields.Add(ContractMgt.ResponseField('approveAutoRevoke', 'boolean', 'Only for time-bound requests: true, the apply also approves the auto-revoke.'));
         Fields.Add(ContractMgt.ResponseField('requireDifferentConfirmer', 'boolean', 'Whether someone other than the caller must apply the change. Always true for SUPER and SECURITY.'));
         Fields.Add(ContractMgt.ResponseField('privileged', 'boolean', 'True when the change adds or removes SUPER or SECURITY; then someone other than the caller must apply it and the confirmation page shows a warning.'));
         Fields.Add(ContractMgt.ResponseField('nextStep', 'string', 'What the person who applies the change does next.'));
@@ -197,9 +212,9 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'action or roleId is missing, or neither userSecurityId nor userName is sent.', 'Send the missing parameter.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'action is not Add or Remove, scope is not System or Tenant, userSecurityId or appId is not a GUID, or requireDifferentConfirmer is not a boolean.', 'Correct the parameter and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'action is not Add, Remove or Extend, validUntil is not an ISO 8601 date and time, reminderMinutes is not a whole number, approveAutoRevoke is not a boolean, scope is not System or Tenant, userSecurityId or appId is not a GUID, or requireDifferentConfirmer is not a boolean.', 'Correct the parameter and repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The user, the permission set or the company does not exist.', 'Check the name or id, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove), the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'Check the current assignments; send appId and scope when the roleId is ambiguous.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove, Extend), validUntil is not in the future, reason is empty, approveAutoRevoke is not true, reminderMinutes is outside 0 to 10080, Extend finds no active time-bound access or the new end time is not later, the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'Check the current assignments; send appId and scope when the roleId is ambiguous.'));
         exit(true);
     end;
 
@@ -316,6 +331,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
             exit;
         if not BuildPayload(Argument, RequestJson, Action, UserSid, RoleId, Payload) then
             exit;
+        if not ReadElevation(Argument, RequestJson, Action, Payload) then
+            exit;
         if not ReadRequireDifferentConfirmer(Argument, RequestJson, RequireDifferentConfirmer) then
             exit;
         if not CheckApplicable(Argument, Payload) then
@@ -341,6 +358,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
                 Action := AddTok;
             LowerCase(RemoveTok):
                 Action := RemoveTok;
+            LowerCase(ExtendTok):
+                Action := ExtendTok;
             else begin
                 Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, BadActionErr, 'action', Action, ActionValuesLbl, FixInputLbl);
                 exit(false);
@@ -465,6 +484,53 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         exit(true);
     end;
 
+    local procedure ReadElevation(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; Action: Text; var Payload: JsonObject): Boolean
+    var
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
+        Token: JsonToken;
+        ValidUntil: DateTime;
+        Reminder: Integer;
+        Consent: Boolean;
+    begin
+        if Action = RemoveTok then
+            exit(true);
+        if not RequestJson.Get('validUntil', Token) then begin
+            if Action = ExtendTok then
+                exit(RespondMissing(Argument, 'validUntil'));
+            exit(true);
+        end;
+        if not Evaluate(ValidUntil, TokenText(Token), 9) or (ValidUntil = 0DT) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(BadDateTimeErr, 'validUntil'), 'validUntil', TokenText(Token), DateTimeValuesLbl, FixInputLbl);
+            exit(false);
+        end;
+        Payload.Add('validUntil', Format(ElevationMgt.NormalizeValidUntil(ValidUntil), 0, 9));
+        if RequestJson.Get('reason', Token) then
+            Payload.Add('reason', TokenText(Token));
+        if RequestJson.Get('ticketReference', Token) then
+            Payload.Add('ticketReference', TokenText(Token));
+        if RequestJson.Get('reminderMinutes', Token) then begin
+            if not TryReadInteger(Token, Reminder) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(BadIntegerErr, 'reminderMinutes'), 'reminderMinutes', TokenText(Token), WholeNumberLbl, FixInputLbl);
+                exit(false);
+            end;
+            Payload.Add('reminderMinutes', Reminder);
+        end;
+        if RequestJson.Get('approveAutoRevoke', Token) then begin
+            if not TryReadBoolean(Token, Consent) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(BadBooleanErr, 'approveAutoRevoke'), 'approveAutoRevoke', TokenText(Token), BooleanValuesLbl, FixInputLbl);
+                exit(false);
+            end;
+            Payload.Add('approveAutoRevoke', Consent);
+        end;
+        exit(true);
+    end;
+
+    [TryFunction]
+    local procedure TryReadInteger(Token: JsonToken; var Value: Integer)
+    begin
+        Value := Token.AsValue().AsInteger();
+    end;
+
     local procedure ReadRequireDifferentConfirmer(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var RequireDifferentConfirmer: Boolean): Boolean
     var
         Token: JsonToken;
@@ -521,10 +587,16 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Summary: Text;
         RequestId: Guid;
     begin
-        if Action = AddTok then
-            Summary := StrSubstNo(SummaryAddLbl, RoleId, UserName)
-        else
-            Summary := StrSubstNo(SummaryRemoveLbl, RoleId, UserName);
+        case true of
+            Action = ExtendTok:
+                Summary := StrSubstNo(SummaryExtendLbl, RoleId, UserName, TimeText(Payload));
+            (Action = AddTok) and Payload.Contains('validUntil'):
+                Summary := StrSubstNo(SummaryAddUntilLbl, RoleId, UserName, TimeText(Payload));
+            Action = AddTok:
+                Summary := StrSubstNo(SummaryAddLbl, RoleId, UserName);
+            else
+                Summary := StrSubstNo(SummaryRemoveLbl, RoleId, UserName);
+        end;
         RequestId := ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, Summary, RequireDifferentConfirmer, ConfirmUrl);
         Request.Get(RequestId);
 
@@ -548,12 +620,25 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
             Data.Add('companyName', TokenText(Token))
         else
             Data.Add('companyName', '');
+        if Payload.Contains('validUntil') then begin
+            Data.Add('validUntil', TimeText(Payload));
+            Payload.Get('approveAutoRevoke', Token);
+            Data.Add('approveAutoRevoke', Token.AsValue().AsBoolean());
+        end;
         Data.Add('requireDifferentConfirmer', RequireDifferentConfirmer);
         Data.Add('privileged', Privileged);
         Data.Add('nextStep', NextStepLbl);
         ResponseJson.Add('status', 'Success');
         ResponseJson.Add('data', Data);
         Argument.SetResponseJson(ResponseJson);
+    end;
+
+    local procedure TimeText(Payload: JsonObject): Text
+    var
+        Token: JsonToken;
+    begin
+        Payload.Get('validUntil', Token);
+        exit(TokenText(Token));
     end;
 
     local procedure RespondMissing(var Argument: Record "Message Argument ori"; ParameterName: Text): Boolean
