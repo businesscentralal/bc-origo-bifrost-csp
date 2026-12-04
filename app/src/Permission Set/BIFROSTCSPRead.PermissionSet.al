@@ -14,6 +14,11 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Access = Public;
     Caption = 'Bifrost CSP Read', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP (lestur)';
     Permissions =
+        codeunit "CSP Users List Impl ori" = X,
+        codeunit "CSP Users Get Impl ori" = X,
+        codeunit "CSP Dormant Users Impl ori" = X,
+        codeunit "CSP User Reader ori" = X,
+        codeunit "CSP User Contract ori" = X,
         page "CSP Change Requests ori" = X,
         page "CSP Change Lines ori" = X,
         codeunit "CSP Environment Impl ori" = X,

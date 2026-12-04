@@ -18,6 +18,11 @@ permissionset 73741101 "BIFROST CSP ori"
     Access = Public;
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
     Permissions =
+        codeunit "CSP Users List Impl ori" = X,
+        codeunit "CSP Users Get Impl ori" = X,
+        codeunit "CSP Dormant Users Impl ori" = X,
+        codeunit "CSP User Reader ori" = X,
+        codeunit "CSP User Contract ori" = X,
         codeunit "CSP Environment Impl ori" = X,
         codeunit "CSP Apps Impl ori" = X,
         codeunit "CSP Companies Impl ori" = X,
@@ -48,6 +53,12 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP User Bulk Applier ori" = X,
         codeunit "CSP Msg Users Prepare ori" = X,
         codeunit "CSP Offboarding Check ori" = X,
+        codeunit "CSP JobQ Hold Applier ori" = X,
+        codeunit "CSP JobQ Ready Applier ori" = X,
+        codeunit "CSP JobQ Restart Applier ori" = X,
+        codeunit "CSP JobQ Reassign Applier ori" = X,
+        codeunit "CSP JobQ Helper ori" = X,
+        codeunit "CSP Msg JobQueue Prepare ori" = X,
         codeunit "CSP Maintenance Prepare ori" = X,
         codeunit "CSP Maintenance Helper ori" = X,
         codeunit "CSP Retention Applier ori" = X,

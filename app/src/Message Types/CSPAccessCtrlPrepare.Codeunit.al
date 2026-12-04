@@ -151,7 +151,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Parameters.Add(ScopeParameter);
         Parameters.Add(ContractMgt.Parameter('appId', 'string', false, 'The id of the app that ships the permission set. Omitted, the app of the single permission set with this roleId is used.'));
         Parameters.Add(ContractMgt.Parameter('companyName', 'string', false, 'Limits the assignment to one company. Omitted, the assignment covers all companies.'));
-        Parameters.Add(ContractMgt.Parameter('requireDifferentConfirmer', 'boolean', false, 'True requires that someone other than the caller applies the change. Default false.'));
+        Parameters.Add(ContractMgt.Parameter('requireDifferentConfirmer', 'boolean', false, 'True requires that someone other than the caller applies the change. Optional for other permission sets (default false); for SUPER and SECURITY, Add and Remove, it is always true whatever is sent.'));
         exit(true);
     end;
 
@@ -180,8 +180,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Fields.Add(ContractMgt.ResponseField('scope', 'string', 'System or Tenant.'));
         Fields.Add(ContractMgt.ResponseField('appId', 'string', 'The app of the permission set; empty for a tenant permission set without an app.'));
         Fields.Add(ContractMgt.ResponseField('companyName', 'string', 'The company the assignment is limited to; empty for all companies.'));
-        Fields.Add(ContractMgt.ResponseField('requireDifferentConfirmer', 'boolean', 'Whether someone other than the caller must apply the change.'));
-        Fields.Add(ContractMgt.ResponseField('privileged', 'boolean', 'True when the change adds SUPER or SECURITY; the confirmation page shows a warning.'));
+        Fields.Add(ContractMgt.ResponseField('requireDifferentConfirmer', 'boolean', 'Whether someone other than the caller must apply the change. Always true for SUPER and SECURITY.'));
+        Fields.Add(ContractMgt.ResponseField('privileged', 'boolean', 'True when the change adds or removes SUPER or SECURITY; then someone other than the caller must apply it and the confirmation page shows a warning.'));
         Fields.Add(ContractMgt.ResponseField('nextStep', 'string', 'What the person who applies the change does next.'));
         Response.Add('fields', Fields);
         exit(true);
@@ -276,7 +276,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     /// <returns>True; the chapter is supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Adding SUPER or SECURITY is allowed but returns privileged true, and the confirmation page shows a warning. With requireDifferentConfirmer true the caller cannot apply the change. ' +
+        Notes := 'Adding or removing SUPER or SECURITY always needs a second person: requireDifferentConfirmer is forced to true whatever is sent, privileged is true and the confirmation page shows a warning. For other permission sets requireDifferentConfirmer is optional; with true the caller cannot apply the change. ' +
             'When scope or appId is left out and more than one permission set has the roleId, the call is refused; send appId and scope.';
         exit(true);
     end;
@@ -320,7 +320,10 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
             exit;
         if not CheckApplicable(Argument, Payload) then
             exit;
-        Privileged := (Action = AddTok) and (UpperCase(RoleId) in [SuperTok, SecurityTok]);
+        // Decision D3: granting or removing SUPER or SECURITY always needs a second person.
+        Privileged := UpperCase(RoleId) in [SuperTok, SecurityTok];
+        if Privileged then
+            RequireDifferentConfirmer := true;
         RespondPrepared(Argument, Payload, Action, UserSid, UserName, RoleId, Privileged, RequireDifferentConfirmer);
     end;
 
