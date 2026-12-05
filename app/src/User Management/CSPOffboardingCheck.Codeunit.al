@@ -12,7 +12,7 @@ using System.Threading;
 /// CSP.Offboarding.Check (CSP#18). Reads the offboarding checklist for one user: active sessions, job queue entries,
 /// approval setups, open approval entries, notification setups and the last SUPER user. The call reads only.
 /// </summary>
-codeunit 73741114 "CSP Offboarding Check ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 73741155 "CSP Offboarding Check ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
     InherentPermissions = X;
