@@ -29,6 +29,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         TemplateTargetLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
         TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
+        ResponseExampleTxt: Label '{"status":"Success","data":{"requestId":"0b7d4c1e-0000-4000-8000-000000000020","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/?page=73741114","expiresAt":"2026-12-05T18:00:00Z","fourEyes":false}}', Locked = true;
 
     /// <summary>The type is only available to Support/CSP users.</summary>
     /// <returns>True for a Support/CSP user.</returns>
@@ -62,6 +63,11 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     /// <summary>Returns the request and response contract as markdown.</summary>
     /// <param name="Argument">Receives the markdown help.</param>
     procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
+    begin
+        Argument.SetResponseMarkdown(HelpText());
+    end;
+
+    local procedure HelpText(): Text
     var
         Help: TextBuilder;
     begin
@@ -83,7 +89,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template, clean-up or compare step adds or removes SUPER or SECURITY; then someone other than the requester must confirm).');
-        Argument.SetResponseMarkdown(Help.ToText());
+        exit(Help.ToText());
     end;
 
     /// <summary>Prepares the change request.</summary>
@@ -366,32 +372,62 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-                Parameters.Add(ContractMgt.Parameter('payload', 'object', true, 'action (Create, Clone or Edit), roleId and the action fields; see the notes.'));
+        Clear(Parameters);
+        Parameters.Add(ContractMgt.Parameter('payload', 'object', true, 'action (Create, Clone, Edit, ApplyTemplate, Cleanup or Compare) and the fields of that action; see the notes.'));
         exit(true);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Response">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Declares the response.</summary>
+    /// <param name="Response">Receives the response chapter.</param>
+    /// <returns>True.</returns>
     procedure GetResponse(var Response: JsonObject): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Fields: JsonArray;
     begin
-        exit(false);
+        Clear(Response);
+        Response.Add('contentType', 'text/json');
+        Response.Add('description', 'The pending change request that a person confirms in Business Central.');
+        Response.Add('status', 'Success');
+        Response.Add('payloadPath', 'data');
+        Fields.Add(ContractMgt.ResponseField('requestId', 'string', 'The id of the change request (GUID).'));
+        Fields.Add(ContractMgt.ResponseField('requestStatus', 'string', 'Pending.'));
+        Fields.Add(ContractMgt.ResponseField('confirmUrl', 'string', 'Opens the CSP Change Confirmation page for the request.'));
+        Fields.Add(ContractMgt.ResponseField('expiresAt', 'string', 'When the request expires (60 minutes, ISO 8601).'));
+        Fields.Add(ContractMgt.ResponseField('fourEyes', 'boolean', 'True when SUPER or SECURITY is granted or removed; then someone other than the requester must confirm.'));
+        Response.Add('fields', Fields);
+        exit(true);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Errors">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Declares the errors.</summary>
+    /// <param name="Errors">Receives the errors chapter.</param>
+    /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(false);
+        Clear(Errors);
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori, and no all-company SUPER).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'payload is missing or not valid for the action: unknown action, a roleId that exists for Create or Clone or is not a tenant set for Edit (system and extension sets are refused), an unknown template, no or more than 50 users, assignments or steps, an unknown user, or the same user as source.', 'Correct the payload as the message says and repeat the call.'));
+        exit(true);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Effect">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Declares the effect of the call.</summary>
+    /// <param name="Effect">Receives the effect chapter.</param>
+    /// <returns>True.</returns>
     procedure GetEffect(var Effect: JsonObject): Boolean
+    var
+        Preconditions: JsonArray;
     begin
-        exit(false);
+        Clear(Effect);
+        Effect.Add('effect', 'write');
+        Effect.Add('changes', 'Creates one pending CSP change request. No permission set or assignment changes until a person with the needed permissions confirms the request; the change then runs as that person.');
+        Effect.Add('idempotent', false);
+        Effect.Add('permissionSet', 'BIFROST CSP ori');
+        Preconditions.Add('The caller passes the CSP gate (BIFROST CSP ori, BIFROST CSPFull ori or all-company SUPER).');
+        Preconditions.Add('The person who confirms may change tenant permission sets or assign the sets in the request.');
+        Effect.Add('preconditions', Preconditions);
+        exit(true);
     end;
 
     /// <summary>Not declared by this message type.</summary>
@@ -418,12 +454,20 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         exit(false);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Examples">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Returns request and response examples.</summary>
+    /// <param name="Examples">Receives the examples chapter.</param>
+    /// <returns>True.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(false);
+        Clear(Examples);
+        Examples.Add(ContractMgt.Example('Clone a system set to a tenant set', '{"payload":{"action":"Clone","roleId":"SALES-EXT","sourceRoleId":"D365 SALES DOC, EDIT","name":"Sales documents, extended"}}', ResponseExampleTxt));
+        Examples.Add(ContractMgt.Example('Add a permission line to a tenant set', '{"payload":{"action":"Edit","roleId":"SALES-EXT","addPermissions":[{"objectType":"Table Data","objectId":18,"read":"Yes","modify":"Yes"}]}}', ResponseExampleTxt));
+        Examples.Add(ContractMgt.Example('Apply a role template to two users', '{"payload":{"action":"ApplyTemplate","template":"SALES","userSecurityIds":["5f1c2d3e-0000-4000-8000-000000000001","5f1c2d3e-0000-4000-8000-000000000002"]}}', ResponseExampleTxt));
+        Examples.Add(ContractMgt.Example('Remove an assignment found by a read report', '{"payload":{"action":"Cleanup","assignments":[{"userSecurityId":"5f1c2d3e-0000-4000-8000-000000000001","roleId":"D365 BASIC","companyName":"CRONUS International Ltd."}]}}', ResponseExampleTxt));
+        Examples.Add(ContractMgt.Example('Bring a user to the sets of another user', '{"payload":{"action":"Compare","userSecurityId":"5f1c2d3e-0000-4000-8000-000000000001","sourceUserSecurityId":"5f1c2d3e-0000-4000-8000-000000000002","removeExtra":false}}', ResponseExampleTxt));
+        exit(true);
     end;
 
     /// <summary>Returns a one-sentence overview.</summary>
@@ -431,7 +475,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     /// <returns>True.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Prepares a tenant permission set create, clone or edit as a change request. Nothing is changed until a person confirms it in Business Central.';
+        Overview := 'Prepares a tenant permission set create, clone or edit, a role template, a clean-up of assignments or a copy of another user''s sets as a change request. Nothing is changed until a person confirms it in Business Central.';
         exit(true);
     end;
 
@@ -439,11 +483,8 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has help.</returns>
     procedure GetNotes(var Notes: Text): Boolean
-    var
-        TempArgument: Record "Message Argument ori" temporary;
     begin
-        this.GetMessageHelpAsMarkdownDocument(TempArgument);
-        Notes := TempArgument.GetResponseText();
+        Notes := HelpText();
         exit(Notes <> '');
     end;
 }

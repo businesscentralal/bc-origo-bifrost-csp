@@ -199,6 +199,37 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         VerifyPrepare(1039, 'ekki hægt að breyta');
     end;
 
+    /// <summary>The contract declares parameters, response, errors, a write effect and one example per bulk action.</summary>
+    [Test]
+    procedure Scenario_AC05_Contract_ChaptersDeclared()
+    var
+        Contract: Interface "Msg Contract ori";
+        Chapter: JsonObject;
+        Items: JsonArray;
+        Token: JsonToken;
+        Notes: Text;
+    begin
+        Initialize();
+        Contract := Enum::"Message Type ori"::"CSP.PermissionSets.Prepare";
+        Assert.IsTrue(Contract.GetParameters(Items), 'Parameters chapter must exist.');
+        Assert.AreEqual(1, Items.Count(), 'payload is the only parameter.');
+        Assert.IsTrue(Contract.GetResponse(Chapter), 'Response chapter must exist.');
+        Chapter.Get('fields', Token);
+        Assert.AreEqual(5, Token.AsArray().Count(), 'requestId, requestStatus, confirmUrl, expiresAt and fourEyes are declared.');
+        Clear(Chapter);
+        Assert.IsTrue(Contract.GetEffect(Chapter), 'Effect chapter must exist.');
+        Chapter.Get('effect', Token);
+        Assert.AreEqual('write', Token.AsValue().AsText(), 'Preparing a request writes a pending change request.');
+        Clear(Items);
+        Assert.IsTrue(Contract.GetErrors(Items), 'Errors chapter must exist.');
+        Assert.AreEqual(2, Items.Count(), 'PermissionDenied and InvalidParameter are declared.');
+        Clear(Items);
+        Assert.IsTrue(Contract.GetExamples(Items), 'Examples chapter must exist.');
+        Assert.AreEqual(5, Items.Count(), 'Clone, Edit, ApplyTemplate, Cleanup and Compare have an example.');
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes chapter must exist.');
+        Assert.IsTrue(Notes.Contains('| Compare |'), 'The notes document every action.');
+    end;
+
     /// <summary>Cloning SUPER turns four eyes on in the response.</summary>
     [Test]
     procedure Scenario_AC02_CloneSuper_RequiresFourEyes()
