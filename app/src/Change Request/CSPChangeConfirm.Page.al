@@ -65,7 +65,7 @@ page 73741114 "CSP Change Confirm ori"
                 }
                 field("Offboarding Override Note"; Rec."Offboarding Override Note")
                 {
-                    Visible = Rec.Type = Rec.Type::Offboarding;
+                    Visible = IsOffboarding;
                 }
                 field("Result Text"; Rec."Result Text")
                 {
@@ -88,7 +88,7 @@ page 73741114 "CSP Change Confirm ori"
                 ToolTip = 'Records your audit note accepting remaining offboarding blockers. You must be the applier and hold the required target permissions.', Comment = 'is-IS=Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.';
                 Image = Approve;
                 Enabled = IsOpenRequest;
-                Visible = Rec.Type = Rec.Type::Offboarding;
+                Visible = IsOffboarding;
                 trigger OnAction()
                 var
                     Offboarding: Codeunit "CSP Offboarding Mgt ori";
@@ -196,6 +196,7 @@ page 73741114 "CSP Change Confirm ori"
         WarningText: Text;
         HasWarning: Boolean;
         IsOpenRequest: Boolean;
+        IsOffboarding: Boolean;
 
     trigger OnAfterGetCurrRecord()
     begin
@@ -210,6 +211,7 @@ page 73741114 "CSP Change Confirm ori"
         if IsNullGuid(Rec.Id) then
             exit;
         Rec.Get(Rec.Id);
+        IsOffboarding := Rec.Type = Rec.Type::Offboarding;
         Clear(WarningText);
         HasWarning := false;
         IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];
