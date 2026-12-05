@@ -147,16 +147,24 @@ codeunit 98445 "CSP Super Users Tst ori"
         AccessControl: Record "Access Control";
         Response: JsonObject;
         Entry: JsonObject;
+        Token: JsonToken;
         EntryText: Text;
+        BaselineCount: Integer;
+        BaselineDormantCount: Integer;
     begin
         // [GIVEN] BC represents a security group by a User row with a SUPER grant.
         GroupUser."User Security ID" := CreateGuid();
         GroupUser."User Name" := CopyStr('CSP-GRP-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(GroupUser."User Name"));
         GroupUser.State := GroupUser.State::Disabled;
         GroupUser.Insert();
-        AssignRole(GroupUser."User Security ID", 'SUPER', false);
         GroupMock.Set(TargetUser."User Security ID", GroupUser."User Security ID");
         BindSubscription(GroupMock);
+        Response := Call(NewRequest(), LanguageId);
+        AssertSuccess(Response);
+        Response.Get('count', Token);
+        BaselineCount := Token.AsValue().AsInteger();
+        BaselineDormantCount := WarningCount(Response, 'DormantSuperUsers');
+        AssignRole(GroupUser."User Security ID", 'SUPER', false);
         // [WHEN] Dispatcher reads group membership from the isolated directory mock.
         Response := Call(NewRequest(), LanguageId);
         UnbindSubscription(GroupMock);
@@ -168,9 +176,37 @@ codeunit 98445 "CSP Super Users Tst ori"
         Assert.IsTrue(EntryText.Contains('"grantedVia":["SecurityGroup"]'), EntryText);
         Assert.IsTrue(EntryText.Contains('"securityGroups":["CSP-TEST-SUPER"]'), EntryText);
         Assert.IsTrue(BoolValue(Entry, 'allCompanies'), EntryText);
+        Assert.IsTrue(BoolValue(Entry, 'dormant'), EntryText);
+        // The backing group is absent, so only the member increases holder and dormant counts.
+        Assert.IsFalse(LastResponse.Contains(Format(GroupUser."User Security ID", 0, 4)), LastResponse);
+        Response.Get('count', Token);
+        Assert.AreEqual(BaselineCount + 1, Token.AsValue().AsInteger(), LastResponse);
+        Assert.AreEqual(BaselineDormantCount + 1, WarningCount(Response, 'DormantSuperUsers'), LastResponse);
+        if BaselineCount + 1 > 5 then
+            Assert.AreEqual(BaselineCount + 1, WarningCount(Response, 'ManySuperUsers'), LastResponse)
+        else
+            Assert.AreEqual(0, WarningCount(Response, 'ManySuperUsers'), LastResponse);
         AccessControl.SetRange("User Security ID", GroupUser."User Security ID");
         AccessControl.DeleteAll();
         GroupUser.Delete();
+    end;
+
+    local procedure WarningCount(Response: JsonObject; WarningCode: Text): Integer
+    var
+        Token: JsonToken;
+        Warnings: JsonArray;
+        WarningEntry: JsonObject;
+    begin
+        Response.Get('warnings', Token);
+        Warnings := Token.AsArray();
+        foreach Token in Warnings do begin
+            WarningEntry := Token.AsObject();
+            if TextValue(WarningEntry, 'code') = WarningCode then begin
+                WarningEntry.Get('count', Token);
+                exit(Token.AsValue().AsInteger());
+            end;
+        end;
+        exit(0);
     end;
 
     /// <summary>An all-companies SUPER caller without CSP membership can read the audit. Language 1033.</summary>

@@ -149,13 +149,17 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     var
         AccessControl: Record "Access Control";
         TargetUser: Record User;
+        GroupUserSids: List of [Guid];
         GroupCode: Text;
     begin
+        GroupUserSids := GroupSids.Values();
         SetHolderFilters(AccessControl, RequestedCompany);
         if AccessControl.FindSet() then
             repeat
-                if TargetUser.Get(AccessControl."User Security ID") then
-                    AddCandidate(Candidates, TargetUser);
+                // A group's backing User row is a grant principal, not a person to audit.
+                if not GroupUserSids.Contains(AccessControl."User Security ID") then
+                    if TargetUser.Get(AccessControl."User Security ID") then
+                        AddCandidate(Candidates, TargetUser);
                 foreach GroupCode in GroupSids.Keys() do
                     if GroupSids.Get(GroupCode) = AccessControl."User Security ID" then begin
                         TempMember.SetRange("Security Group Code", CopyStr(GroupCode, 1, MaxStrLen(TempMember."Security Group Code")));
