@@ -25,6 +25,7 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         LastResponse: Text;
         CreatedUsers: List of [Guid];
         ExpectedRequestSummary: Text;
+        PreviousLanguage: Integer;
 
     /// <summary>Stages all changes without applying, previews all steps and then applies. LCID 1033.</summary>
     [Test]
@@ -502,8 +503,8 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
     var
         FirstRequest: Record "CSP Change Request ori";
         SelectedRequest: Record "CSP Change Request ori";
-        Confirmation: Page "CSP Change Confirm ori";
-        PreviousLanguage: Integer;
+        SelectionConfirmation: Page "CSP Change Confirm ori";
+        DeepLinkConfirmation: Page "CSP Change Confirm ori";
     begin
         // Cancelled fixtures exercise navigation without describing or applying target changes.
         FirstRequest.Id := CreateGuid();
@@ -524,13 +525,14 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
 
-        Confirmation.SetTableView(FirstRequest);
-        Confirmation.SetRecord(SelectedRequest);
-        Confirmation.RunModal();
-        Clear(Confirmation);
+        SelectionConfirmation.SetTableView(FirstRequest);
+        SelectionConfirmation.SetRecord(SelectedRequest);
+        SelectionConfirmation.RunModal();
+
+        GlobalLanguage(LanguageId);
         SelectedRequest.SetRecFilter();
-        Confirmation.SetTableView(SelectedRequest);
-        Confirmation.RunModal();
+        DeepLinkConfirmation.SetTableView(SelectedRequest);
+        DeepLinkConfirmation.RunModal();
 
         GlobalLanguage(PreviousLanguage);
     end;
@@ -539,9 +541,11 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
     [ModalPageHandler]
     procedure SelectedRequestHandler(var Confirmation: TestPage "CSP Change Confirm ori")
     begin
+        // Restore before assertions so a failing localized check cannot leak the language.
+        GlobalLanguage(PreviousLanguage);
         Confirmation."Target Summary".AssertEquals(ExpectedRequestSummary);
         Assert.IsTrue(Confirmation."Offboarding Override Note".Visible(), 'The selected offboarding request must show its override note.');
-        Confirmation.Close();
+        Confirmation.OK().Invoke();
     end;
 
     local procedure Names() Values: JsonArray
