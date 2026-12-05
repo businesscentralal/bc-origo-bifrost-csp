@@ -21,6 +21,41 @@ codeunit 98442 "CSP JobQueue Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         LastResponse: Text;
 
+    /// <summary>All job queue environment changes have the 24-hour D5 review window.</summary>
+    [Test]
+    procedure Scenario_D5_JobQueueExpiry_Is24Hours()
+    begin
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueHold), 'Hold expires after 24 hours.');
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueReady), 'Ready expires after 24 hours.');
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueRestart), 'Restart expires after 24 hours.');
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueReassign), 'Reassign expires after 24 hours.');
+    end;
+
+    /// <summary>User and permission requests and bundles retain their 60-minute review window.</summary>
+    [Test]
+    procedure Scenario_D5_NonEnvironmentExpiry_Stays60Minutes()
+    begin
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::AccessControl), 'Permission changes expire after 60 minutes.');
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::UserState), 'User changes expire after 60 minutes.');
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::Bundle), 'Bundles expire after 60 minutes.');
+    end;
+
+    /// <summary>Create persists the complete 24-hour window for job queue owner reassignment.</summary>
+    [Test]
+    procedure Scenario_D5_Reassign_CreateExpiresAfter24Hours()
+    var
+        Entry: Record "Job Queue Entry";
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+    begin
+        Initialize();
+        NewEntry(Entry, Entry.Status::"On Hold");
+        RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, NewUser()));
+        Request.Get(RequestId);
+        Assert.AreEqual(Request."Requested At" + 24 * 3600000, Request."Expires At", 'Reassign expires exactly 24 hours after staging.');
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'Staging must not apply the request.');
+    end;
+
     /// <summary>Hold applies only after the confirmation.</summary>
     [Test]
     procedure Scenario_AC01_Hold_Applies()
@@ -240,6 +275,7 @@ codeunit 98442 "CSP JobQueue Tst ori"
         Response.Get('requestId', Token);
         Request.Get(Token.AsValue().AsText());
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'The request must be pending.');
+        Assert.AreEqual(Request."Requested At" + 24 * 3600000, Request."Expires At", 'The Dispatcher stages a full 24-hour review window.');
         Assert.AreEqual(Entry.Status::Ready, GetStatus(Entry.ID), 'Nothing may be applied by the call.');
         Response := Call(LanguageId, 'Nonsense', EntryPayload(Entry.ID));
         Response.Get('status', Token);

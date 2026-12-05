@@ -315,14 +315,15 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         exit(Minutes);
     end;
 
-    /// <summary>Returns the minutes a request of a change type stays confirmable: 24 hours (1440) for environment maintenance changes (Gunnar, 02.12.2026), otherwise <c>GetExpiryMinutes()</c>.</summary>
+    /// <summary>Returns the minutes a request of a change type stays confirmable: 24 hours (1440) for environment setup changes, including job queue changes (Gunnar D5, 02.12.2026), otherwise <c>GetExpiryMinutes()</c>.</summary>
     /// <param name="ChangeType">The change type.</param>
     /// <returns>The minutes.</returns>
     procedure GetExpiryMinutes(ChangeType: Enum "CSP Change Type ori"): Integer
     var
         Minutes: Integer;
     begin
-        if ChangeType in [ChangeType::RetentionPolicy, ChangeType::FeatureToggle] then begin
+        if ChangeType in [ChangeType::RetentionPolicy, ChangeType::FeatureToggle,
+                          ChangeType::JobQueueHold, ChangeType::JobQueueReady, ChangeType::JobQueueRestart, ChangeType::JobQueueReassign] then begin
             Evaluate(Minutes, MaintenanceExpiryMinutesTok);
             exit(Minutes);
         end;
