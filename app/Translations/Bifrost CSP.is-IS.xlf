@@ -2061,6 +2061,138 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, aðgangssett, heimildir, innifalin sett, hlutverk</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Sets List ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 1948890212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set another approver or substitute in User Setup.</source>
+          <target>Settu annan samþykkjanda eða staðgengil í Notandauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu annan samþykkjanda eða staðgengil í Notandauppsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType ApprovalFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 2320491616" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User %1 has this user as approver.</source>
+          <target>Notandinn %1 er með þennan notanda sem samþykkjanda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user ID||is-IS=Notandinn %1 er með þennan notanda sem samþykkjanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType ApproverMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3178682067" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user is already disabled.</source>
+          <target>Notandinn er þegar óvirkur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er þegar óvirkur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType DisabledMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An existing user, given by userSecurityId, userName or the subject.</source>
+          <target>Notandi sem er til, gefinn með userSecurityId, userName eða viðfangi (subject).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandi sem er til, gefinn með userSecurityId, userName eða viðfangi (subject).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 2924870870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is invalid.</source>
+          <target>Gildi %1 er ógilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter||is-IS=Gildi %1 er ógilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType InvalidInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 1869886931" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reassign the job queue entry to another user (CSP.JobQueue.Prepare) or put it on hold.</source>
+          <target>Úthlutaðu verkraðarfærslunni á annan notanda (CSP.JobQueue.Prepare) eða settu hana í bið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu verkraðarfærslunni á annan notanda (CSP.JobQueue.Prepare) eða settu hana í bið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType JobQueueFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 2315753361" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Job queue entry %1 runs as this user (status %2).</source>
+          <target>Verkraðarfærsla %1 keyrir sem þessi notandi (staða %2).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = description, %2 = status||is-IS=Verkraðarfærsla %1 keyrir sem þessi notandi (staða %2).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType JobQueueMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 1090261264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign SUPER for all companies to another enabled user first (CSP.AccessControl.Prepare).</source>
+          <target>Úthlutaðu fyrst SUPER fyrir öll fyrirtæki á annan virkan notanda (CSP.AccessControl.Prepare).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu fyrst SUPER fyrir öll fyrirtæki á annan virkan notanda (CSP.AccessControl.Prepare).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType LastSuperFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3272290574" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user is the only enabled user with SUPER for all companies.</source>
+          <target>Notandinn er eini virki notandinn með SUPER fyrir öll fyrirtæki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er eini virki notandinn með SUPER fyrir öll fyrirtæki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType LastSuperMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3235125436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specify a user name or user security ID.</source>
+          <target>Tilgreindu notandanafn eða öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType MissingUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named parameter and repeat the check. Use Help.Implementation.Get for CSP.Offboarding.Check.</source>
+          <target>Leiðréttu tilgreinda færibreytu og endurtaktu athugunina. Notaðu Help.Implementation.Get fyrir CSP.Offboarding.Check.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu athugunina. Notaðu Help.Implementation.Get fyrir CSP.Offboarding.Check.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested user does not exist.</source>
+          <target>Umbeðinn notandi er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 425729366" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove or move the notification setup.</source>
+          <target>Fjarlægðu eða færðu tilkynningauppsetninguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu eða færðu tilkynningauppsetninguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType NotificationFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 1304771032" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A notification setup (%1) is tied to this user.</source>
+          <target>Tilkynningauppsetning (%1) er tengd þessum notanda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = notification type||is-IS=Tilkynningauppsetning (%1) er tengd þessum notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType NotificationMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 521893216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Delegate the open approval entry before offboarding.</source>
+          <target>Framseldu opnu samþykktarfærsluna áður en notandinn hættir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framseldu opnu samþykktarfærsluna áður en notandinn hættir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType OpenApprovalFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 4122533950" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Approval entry %1 is open and waits for this user.</source>
+          <target>Samþykktarfærsla %1 er opin og bíður eftir þessum notanda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number||is-IS=Samþykktarfærsla %1 er opin og bíður eftir þessum notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType OpenApprovalMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3937609771" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask the user to sign out, or end the session in the admin center, before disabling the user.</source>
+          <target>Biddu notandann að skrá sig út, eða ljúktu setunni í stjórnborðinu, áður en notandinn er gerður óvirkur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notandann að skrá sig út, eða ljúktu setunni í stjórnborðinu, áður en notandinn er gerður óvirkur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType SessionFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 999518793" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user has an active session (%1).</source>
+          <target>Notandinn er með virka setu (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = client type||is-IS=Notandinn er með virka setu (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType SessionMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 3227006005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User %1 has this user as substitute approver.</source>
+          <target>Notandinn %1 er með þennan notanda sem staðgengil samþykkjanda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user ID||is-IS=Notandinn %1 er með þennan notanda sem staðgengil samþykkjanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType SubstituteMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter '%1' is not declared by this message type. Nothing was read.</source>
+          <target>Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðagerð. Ekkert var lesið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðagerð. Ekkert var lesið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check what usually breaks when a user leaves: sessions, job queue entries, approvals, notifications and the last SUPER user.</source>
+          <target>Athuga hvað fer oft úrskeiðis þegar notandi hættir: setur, verkraðarfærslur, samþykktir, tilkynningar og síðasta SUPER-notandann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athuga hvað fer oft úrskeiðis þegar notandi hættir: setur, verkraðarfærslur, samþykktir, tilkynningar og síðasta SUPER-notandann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - Method GetDescription - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1559930585 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>offboarding, user leaves, disable user, checklist, job queue owner, approver, substitute, last SUPER</source>
+          <target>starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 637537213 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the status of one prepared CSP change request.</source>
           <target>Skilar stöðu einnar undirbúinnar CSP-breytingarbeiðni.</target>
