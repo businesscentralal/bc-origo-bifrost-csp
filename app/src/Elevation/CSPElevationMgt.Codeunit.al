@@ -302,7 +302,8 @@ codeunit 73741114 "CSP Elevation Mgt ori"
     var
         JobQueueEntry: Record "Job Queue Entry";
     begin
-        // A test clock means a test run: no real background job is scheduled then.
+        // Two early exits: a test clock means a test run, so no real background job is scheduled;
+        // an existing entry for the expiry codeunit makes this call idempotent (one entry only).
         if TestClock <> 0DT then
             exit;
         JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
