@@ -16,6 +16,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ### Fixed
 - PR #40 after main #45: move the unpublished permission lookup codeunits to 73741114 (implementation), 73741115 (input), 73741116 (reader) and 73741129 (help), resolving collisions with the merged job queue appliers. The message value remains 73741106; names, contracts and behavior are unchanged.
+- Job queue Hold, Ready, Restart and Reassign requests now expire after 24 hours, matching environment setup changes (Gunnar D5; #51). User, permission and bundle requests retain 60 minutes. Updated codeunit 73741112 CSP Change Request Mgt ori; regression tests in 98442 CSP JobQueue Tst ori. Job queue help describes the 24-hour window. No new object IDs or translated labels.
 - Merge of main (CSP#23 with CSP#24): test codeunit `CSP JobQueue Tst ori` moved from 98440 to 98442, because main uses 98440 for `CSP Maintenance Tst ori`.
 - Merge of main (CSP#23 with CSP#16): job queue appliers moved from 73741101-73741104 to 73741106, 73741108, 73741109 and 73741110, and `CSP JobQ Helper ori` from 73741105 to 73741111, because main uses 73741101-73741105 for the user read codeunits.
 - Merge main (#42): move the unpublished permission lookup codeunits to free IDs 73741106, 73741108, 73741109 and 73741110, and its `CSP.PermissionSets.Find` enum value to 73741106. Main keeps the user-read IDs 73741101–73741105. Message names, contracts and behavior are unchanged; both features retain their execute grants.
