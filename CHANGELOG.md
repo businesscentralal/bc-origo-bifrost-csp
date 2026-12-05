@@ -2,6 +2,8 @@
 
 ## [28.0.0.0] — Unreleased user reads (#16, draft)
 
+- CSP#18 local offboarding Prepare slice: staging-only `CSP.Offboarding.Prepare` (codeunit/message 73741160), orchestration 73741161 and approval-substitute applier 73741162 reuse existing user/permission/job appliers. Confirmation requires clear blockers or an applying-user audit note (dialog 73741163); last-SUPER safety remains mandatory. Child snapshots prevent changed steps being applied; results page 73741164 and the request audit preserve partial outcomes. Test codeunit 98451 covers Dispatcher 1033/1039. External security-group membership, license/email checks and onboarding remain separate work; this slice does not close #18.
+
 - Add approved `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` contracts, shared CSP gate, literal filters and stable security-ID cursor paging. Codeunits/message values 73741101–73741103; reader 73741104; contract 73741105; test codeunit 98416.
 - Read public user fields, settings, direct permission assignments, recognized local plan IDs, current sessions, owned job count and approval references with explicit source availability. No identity-provider calls or source permission elevation.
 - Historical dormancy is **not complete**: Cloud AL does not expose another user's latest login through a public API. Unknown history is never classified as dormant. Security-group membership and full plan enumeration/names also remain unavailable. Issue #16 stays open pending source/acceptance clarification.

@@ -44,6 +44,19 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Implementation = "CSP Change Applier ori" = "CSP User Bulk Applier ori";
     }
 
+    /// <summary>A reviewed offboarding plan, using existing per-step appliers.</summary>
+    value(50; Offboarding)
+    {
+        Caption = 'Offboarding', Comment = 'is-IS=Starfslok';
+        Implementation = "CSP Change Applier ori" = "CSP Offboarding Mgt ori";
+    }
+    /// <summary>Sets an approval substitute in User Setup.</summary>
+    value(51; ApprovalSubstitute)
+    {
+        Caption = 'Approval substitute', Comment = 'is-IS=Staðgengill samþykkjanda';
+        Implementation = "CSP Change Applier ori" = "CSP Approval Sub Applier ori";
+    }
+
     /// <summary>Several steps applied together as one request (for example offboarding). The steps are in the payload.</summary>
     value(1; Bundle)
     {

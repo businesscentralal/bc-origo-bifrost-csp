@@ -46,6 +46,12 @@ enum 73741116 "CSP Audit Event ori"
         Caption = 'Cancelled', Comment = 'is-IS=Afturkölluð';
     }
 
+    /// <summary>The applier explicitly overrode checklist blockers with an audit note.</summary>
+    value(9; BlockersOverridden)
+    {
+        Caption = 'Blockers overridden', Comment = 'is-IS=Hindrunum hnekkt';
+    }
+
     /// <summary>A maintenance change is about to be applied: the row carries the value before and after, whether the change can be reversed and the expected number of records affected.</summary>
     value(8; Changed)
     {
