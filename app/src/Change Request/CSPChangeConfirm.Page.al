@@ -201,8 +201,10 @@ page 73741114 "CSP Change Confirm ori"
     trigger OnOpenPage()
     begin
         // Field visibility is initialized before the client creates the controls.
-        if Rec.FindFirst() then
-            IsOffboarding := Rec.Type = Rec.Type::Offboarding;
+        if IsNullGuid(Rec.Id) then
+            if not Rec.FindFirst() then
+                exit;
+        IsOffboarding := Rec.Type = Rec.Type::Offboarding;
     end;
 
     trigger OnAfterGetCurrRecord()

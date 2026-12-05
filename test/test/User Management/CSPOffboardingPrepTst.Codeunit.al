@@ -24,6 +24,7 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         Offboarding: Codeunit "CSP Offboarding Mgt ori";
         LastResponse: Text;
         CreatedUsers: List of [Guid];
+        ExpectedRequestSummary: Text;
 
     /// <summary>Stages all changes without applying, previews all steps and then applies. LCID 1033.</summary>
     [Test]
@@ -477,6 +478,70 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         asserterror Offboarding.OverrideBlockers(Id, 'XNo authority to override');
         Assert.ExpectedError('permission');
         PermissionsMock.Set('SUPER');
+    end;
+
+    /// <summary>The confirmation page preserves SetRecord selection and supports a filtered deep link. LCID 1033.</summary>
+    [Test]
+    [HandlerFunctions('SelectedRequestHandler')]
+    procedure Scenario_AC2_SelectedRequest_1033()
+    begin
+        Initialize();
+        VerifySelectedRequest(1033);
+    end;
+
+    /// <summary>The confirmation page preserves SetRecord selection and supports a filtered deep link. LCID 1039.</summary>
+    [Test]
+    [HandlerFunctions('SelectedRequestHandler')]
+    procedure Scenario_AC2_SelectedRequest_1039()
+    begin
+        Initialize();
+        VerifySelectedRequest(1039);
+    end;
+
+    local procedure VerifySelectedRequest(LanguageId: Integer)
+    var
+        FirstRequest: Record "CSP Change Request ori";
+        SelectedRequest: Record "CSP Change Request ori";
+        Confirmation: Page "CSP Change Confirm ori";
+        PreviousLanguage: Integer;
+    begin
+        // Cancelled fixtures exercise navigation without describing or applying target changes.
+        FirstRequest.Id := CreateGuid();
+        FirstRequest.Type := FirstRequest.Type::UserState;
+        FirstRequest.Status := FirstRequest.Status::Cancelled;
+        FirstRequest."Target Summary" := 'XOffboarding first request';
+        SelectedRequest := FirstRequest;
+        SelectedRequest.Id := CreateGuid();
+        FirstRequest.SetFilter(Id, '%1|%2', FirstRequest.Id, SelectedRequest.Id);
+        FirstRequest.Insert();
+        SelectedRequest.Insert();
+        FirstRequest.FindLast();
+        SelectedRequest.Get(FirstRequest.Id);
+        SelectedRequest.Type := SelectedRequest.Type::Offboarding;
+        SelectedRequest."Target Summary" := 'XOffboarding selected request';
+        SelectedRequest.Modify();
+        ExpectedRequestSummary := SelectedRequest."Target Summary";
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+
+        Confirmation.SetTableView(FirstRequest);
+        Confirmation.SetRecord(SelectedRequest);
+        Confirmation.RunModal();
+        Clear(Confirmation);
+        SelectedRequest.SetRecFilter();
+        Confirmation.SetTableView(SelectedRequest);
+        Confirmation.RunModal();
+
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>Checks the selected request and the offboarding controls before closing the card.</summary>
+    [ModalPageHandler]
+    procedure SelectedRequestHandler(var Confirmation: TestPage "CSP Change Confirm ori")
+    begin
+        Confirmation."Target Summary".AssertEquals(ExpectedRequestSummary);
+        Assert.IsTrue(Confirmation."Offboarding Override Note".Visible(), 'The selected offboarding request must show its override note.');
+        Confirmation.Close();
     end;
 
     local procedure Names() Values: JsonArray

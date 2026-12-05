@@ -53,5 +53,6 @@ All notable changes to Bifrost CSP are documented here.
 - Repository scaffold: app registration with Bifröst Foundation, Bifrost CSP permission sets wired into the Foundation Full and Read roles, an empty message type enum extension, a scaffold test, AL-Go CI/CD with COSMO Alpaca, source guards and the AppSource build gate approving Foundation 28.0.20.865.
 
 ### Changed
+- CSP Change Confirmation (page 73741114) preserves an explicitly selected request when initializing offboarding controls; filtered deep links still load their request. Bilingual navigation regressions extend test codeunit 98451. No new object IDs.
 - Main merge: staging codeunits CSP Bundle Step Tracker and CSP Bundle Applier move from 73741118/73741119 to 73741122/73741123, and CSP Staging Tst moves from 98409 to 98412, resolving collisions with main's request/session readers and request tests. Both behaviours are retained.
 - The CSP permission sets are no longer included in the Foundation Full and Read roles (permission set extensions 73741104 and 73741105 removed): ordinary users get no CSP operation.
