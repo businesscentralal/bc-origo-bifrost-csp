@@ -11,6 +11,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- 98442 missing-permission warning test now targets a noncritical codeunit and asserts the specific warning.
+
 - Object ID range extended to 73741100–73741199 (was 73741100–73741149, full). CSP grows upward from the bottom of Public 6; ODBC holds the top (73741260–73741299). Gunnar 04.12.2026.
 
 ### Added
