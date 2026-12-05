@@ -1995,6 +1995,72 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType NextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2968652959 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>List permission set assignments per user and company, direct or through a security group.</source>
+          <target>Birta úthlutanir aðgangssetta á notendur og fyrirtæki, beint eða í gegnum öryggishóp.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birta úthlutanir aðgangssetta á notendur og fyrirtæki, beint eða í gegnum öryggishóp.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Assign List ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2968652959 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>support, permission set assignments, access control, user permissions, security groups</source>
+          <target>stoðþjónusta, úthlutun aðgangssetta, aðgangsstýring, heimildir notanda, öryggishópar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, úthlutun aðgangssetta, aðgangsstýring, heimildir notanda, öryggishópar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Assign List ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1139868559 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Compare two users: permission sets only in one, effective differences by object, optional proposal.</source>
+          <target>Bera saman tvo notendur: aðgangssett aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bera saman tvo notendur: aðgangssett aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Diff Get ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1139868559 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>support, permission diff, compare users, permission sets, effective permissions, proposal</source>
+          <target>stoðþjónusta, heimildamunur, bera saman notendur, aðgangssett, raunverulegar heimildir, tillaga</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, heimildamunur, bera saman notendur, aðgangssett, raunverulegar heimildir, tillaga</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Diff Get ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2025584278 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A valid value as described in the message contract.</source>
+          <target>Gilt gildi eins og lýst er í skilaboðasamningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gilt gildi eins og lýst er í skilaboðasamningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Read Helper ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2025584278 - NamedType 2924870870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is invalid.</source>
+          <target>Gildi %1 er ógilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter; is-IS=Gildi %1 er ógilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Read Helper ori - NamedType InvalidInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2025584278 - NamedType 3235125436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specify a user name or user security ID.</source>
+          <target>Tilgreindu notandanafn eða öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Read Helper ori - NamedType MissingUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2025584278 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named parameter and repeat the request. Use Help.Implementation.Get for the message type.</source>
+          <target>Leiðréttu tilgreinda færibreytu og endurtaktu beiðnina. Notaðu Help.Implementation.Get fyrir skilaboðategundina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu beiðnina. Notaðu Help.Implementation.Get fyrir skilaboðategundina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Read Helper ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2025584278 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested user or company does not exist.</source>
+          <target>Umbeðinn notandi eða fyrirtæki er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi eða fyrirtæki er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Read Helper ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3623011791 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>List system, extension and tenant permission sets with included sets and permission counts.</source>
+          <target>Birta kerfis-, viðbóta- og leigjendaaðgangssett með innifeldum settum og fjölda heimilda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birta kerfis-, viðbóta- og leigjendaaðgangssett með innifeldum settum og fjölda heimilda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Sets List ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3623011791 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>support, permission sets, permissions, included sets, roles</source>
+          <target>stoðþjónusta, aðgangssett, heimildir, innifalin sett, hlutverk</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, aðgangssett, heimildir, innifalin sett, hlutverk</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Sets List ori - NamedType KeywordsTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 637537213 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the status of one prepared CSP change request.</source>
           <target>Skilar stöðu einnar undirbúinnar CSP-breytingarbeiðni.</target>

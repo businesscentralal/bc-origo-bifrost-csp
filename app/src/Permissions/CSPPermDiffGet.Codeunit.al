@@ -1,0 +1,468 @@
+namespace Origo.Bifrost.CSP;
+
+using Origo.Bifrost;
+using System.Reflection;
+using System.Security.AccessControl;
+
+/// <summary>Compares two users: permission sets only in one, in both, effective-permission differences by object and an optional CSP.AccessControl.Prepare proposal (CSP#52, from #19).</summary>
+codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+{
+    Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
+    Permissions = tabledata User = r,
+                  tabledata "Access Control" = r,
+                  tabledata "Aggregate Permission Set" = r,
+                  tabledata "Tenant Permission" = r,
+                  tabledata "Metadata Permission" = r,
+                  tabledata AllObj = r;
+
+    var
+        DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: aðgangssett aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
+        KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, aðgangssett, raunverulegar heimildir, tillaga';
+
+    /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
+    procedure IsEnabled(): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
+    begin
+        exit(Gate.IsEnabled());
+    end;
+
+    /// <summary>Parameters are documented in the contract; no implicit table filter.</summary>
+    procedure GetFilterTableNo(): Integer
+    begin
+        exit(0);
+    end;
+
+    /// <summary>Returns the localized description.</summary>
+    procedure GetDescription(): Text[250]
+    begin
+        exit(DescriptionTxt);
+    end;
+
+    /// <summary>This message reads data.</summary>
+    procedure GetMessageDirection(): Enum "Msg Direction ori"
+    begin
+        exit("Msg Direction ori"::Outbound);
+    end;
+
+    /// <summary>Returns localized discovery keywords.</summary>
+    procedure GetKeywords(): Text
+    begin
+        exit(KeywordsTxt);
+    end;
+
+    /// <summary>Returns the distinguishing description.</summary>
+    procedure GetSelectionDescription(): Text
+    begin
+        exit(GetDescription());
+    end;
+
+    /// <summary>Runs the gated read using the caller's permissions.</summary>
+    procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        UserA: Record User;
+        UserB: Record User;
+        Gate: Codeunit "CSP Gate ori";
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        Request: JsonObject;
+        Result: JsonObject;
+        OnlyA: JsonArray;
+        OnlyB: JsonArray;
+        InBoth: JsonArray;
+        Differences: JsonArray;
+        Proposal: JsonArray;
+        AssignedA: Dictionary of [Text, Text];
+        AssignedB: Dictionary of [Text, Text];
+        RequestedCompany: Text;
+        ProposalFor: Text;
+        IncludeEffective: Boolean;
+        Partial: Boolean;
+        Capped: Boolean;
+    begin
+        Argument.AssertIsLicensed();
+        Argument.AssertVersion1();
+        if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        Request := Argument.GetRequestJson();
+        if not ResolveUsers(Request, Argument, UserA, UserB) then
+            exit;
+        RequestedCompany := CompanyName();
+        if not Helper.ReadText(Request, 'companyName', RequestedCompany, Argument) then
+            exit;
+        if not Helper.ValidateCompany(RequestedCompany, Argument) then
+            exit;
+        IncludeEffective := true;
+        if not Helper.ReadBoolean(Request, 'includeEffective', IncludeEffective, Argument) then
+            exit;
+        if not Helper.ReadText(Request, 'proposalFor', ProposalFor, Argument) then
+            exit;
+        if not (ProposalFor in ['', 'A', 'B']) then begin
+            Helper.Invalid('proposalFor', Argument);
+            exit;
+        end;
+        Helper.GetAssignmentKeys(UserA."User Security ID", RequestedCompany, AssignedA, Partial);
+        Helper.GetAssignmentKeys(UserB."User Security ID", RequestedCompany, AssignedB, Partial);
+        Classify(AssignedA, AssignedB, OnlyA, InBoth, true);
+        Classify(AssignedB, AssignedA, OnlyB, InBoth, false);
+        if IncludeEffective then begin
+            // Microsoft lets only administrators view the effective permissions of other users.
+            EffectivePermissionsMgt.DisallowViewingEffectivePermissionsForNonAdminUsers(UserA."User Security ID");
+            EffectivePermissionsMgt.DisallowViewingEffectivePermissionsForNonAdminUsers(UserB."User Security ID");
+            if not CompareEffective(Request, Argument, UserA, UserB, RequestedCompany, AssignedA, AssignedB, Differences, Capped) then
+                exit;
+        end;
+        if ProposalFor = 'B' then
+            BuildProposal(AssignedA, AssignedB, UserB, RequestedCompany, Proposal);
+        if ProposalFor = 'A' then
+            BuildProposal(AssignedB, AssignedA, UserA, RequestedCompany, Proposal);
+        Result.Add('companyName', RequestedCompany);
+        Result.Add('userA', UserEntry(UserA));
+        Result.Add('userB', UserEntry(UserB));
+        Result.Add('onlyInA', OnlyA);
+        Result.Add('onlyInB', OnlyB);
+        Result.Add('inBoth', InBoth);
+        Result.Add('effectiveCompared', IncludeEffective);
+        Result.Add('effectiveDifferences', Differences);
+        Result.Add('effectiveCapped', Capped);
+        if ProposalFor <> '' then
+            Result.Add('proposal', Proposal);
+        Result.Add('partial', Partial);
+        Argument.SetResponseJson(Result);
+    end;
+
+    local procedure ResolveUsers(Request: JsonObject; var Argument: Record "Message Argument ori"; var UserA: Record User; var UserB: Record User): Boolean
+    var
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        Found: Integer;
+    begin
+        Found := Helper.ResolveUser(Request, Argument, 'userSecurityIdA', 'userNameA', false, UserA);
+        if Found = 0 then
+            Helper.MissingUser('userNameA', Argument);
+        if Found <> 1 then
+            exit(false);
+        Found := Helper.ResolveUser(Request, Argument, 'userSecurityIdB', 'userNameB', false, UserB);
+        if Found = 0 then
+            Helper.MissingUser('userNameB', Argument);
+        if Found <> 1 then
+            exit(false);
+        if UserA."User Security ID" = UserB."User Security ID" then begin
+            Helper.Invalid('userNameB', Argument);
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    local procedure UserEntry(TargetUser: Record User) Entry: JsonObject
+    begin
+        Entry.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Entry.Add('userName', TargetUser."User Name");
+    end;
+
+    // First pass (Both = true) also reports sets in both; the second pass only reports what is missing in the other user.
+    local procedure Classify(Mine: Dictionary of [Text, Text]; Other: Dictionary of [Text, Text]; var Only: JsonArray; var InBoth: JsonArray; ReportBoth: Boolean)
+    var
+        MyKey: Text;
+        Entry: JsonObject;
+    begin
+        foreach MyKey in Mine.Keys() do
+            if not Other.ContainsKey(MyKey) then
+                Only.Add(SetEntry(MyKey, Mine.Get(MyKey), ''))
+            else
+                if ReportBoth then begin
+                    Clear(Entry);
+                    Entry := SetEntry(MyKey, Mine.Get(MyKey), Other.Get(MyKey));
+                    InBoth.Add(Entry);
+                end;
+    end;
+
+    local procedure SetEntry(SetKey: Text; Source: Text; OtherSource: Text) Entry: JsonObject
+    var
+        Parts: List of [Text];
+    begin
+        Parts := SetKey.Split('|');
+        Entry.Add('roleId', Parts.Get(3));
+        Entry.Add('scope', Parts.Get(1));
+        Entry.Add('appId', Parts.Get(2));
+        if OtherSource = '' then
+            Entry.Add('source', Source)
+        else begin
+            Entry.Add('sourceA', Source);
+            Entry.Add('sourceB', OtherSource);
+        end;
+    end;
+
+    local procedure BuildProposal(Donor: Dictionary of [Text, Text]; Receiver: Dictionary of [Text, Text]; Target: Record User; RequestedCompany: Text; var Proposal: JsonArray)
+    var
+        Item: JsonObject;
+        PrepareRequest: JsonObject;
+        Parts: List of [Text];
+        DonorKey: Text;
+    begin
+        foreach DonorKey in Donor.Keys() do
+            if not Receiver.ContainsKey(DonorKey) then begin
+                Parts := DonorKey.Split('|');
+                Clear(Item);
+                Clear(PrepareRequest);
+                PrepareRequest.Add('action', 'Add');
+                PrepareRequest.Add('userSecurityId', Format(Target."User Security ID", 0, 4));
+                PrepareRequest.Add('roleId', Parts.Get(3));
+                PrepareRequest.Add('scope', Parts.Get(1));
+                PrepareRequest.Add('appId', Parts.Get(2));
+                PrepareRequest.Add('companyName', RequestedCompany);
+                Item.Add('messageType', 'CSP.AccessControl.Prepare');
+                Item.Add('request', PrepareRequest);
+                Proposal.Add(Item);
+            end;
+    end;
+
+    local procedure CompareEffective(Request: JsonObject; var Argument: Record "Message Argument ori"; UserA: Record User; UserB: Record User; RequestedCompany: Text; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var Differences: JsonArray; var Capped: Boolean): Boolean
+    var
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        ObjectKeys: List of [Text];
+        ObjectKey: Text;
+        Parts: List of [Text];
+        RightsA: array[5] of Integer;
+        RightsB: array[5] of Integer;
+        ObjectType: Integer;
+        ObjectId: Integer;
+        Index: Integer;
+        Differs: Boolean;
+    begin
+        if not CollectObjects(Request, Argument, AssignedA, AssignedB, ObjectKeys, Capped) then
+            exit(false);
+        foreach ObjectKey in ObjectKeys do begin
+            Parts := ObjectKey.Split('|');
+            Evaluate(ObjectType, Parts.Get(1));
+            Evaluate(ObjectId, Parts.Get(2));
+            Helper.EffectiveRights(UserA."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightsA);
+            Helper.EffectiveRights(UserB."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightsB);
+            Differs := false;
+            for Index := 1 to 5 do
+                if RightsA[Index] <> RightsB[Index] then
+                    Differs := true;
+            if Differs then
+                Differences.Add(DifferenceEntry(ObjectType, ObjectId, RightsA, RightsB));
+        end;
+        exit(true);
+    end;
+
+    local procedure DifferenceEntry(ObjectType: Integer; ObjectId: Integer; RightsA: array[5] of Integer; RightsB: array[5] of Integer) Entry: JsonObject
+    var
+        Object: Record AllObj;
+    begin
+        Entry.Add('objectType', ObjectType);
+        Entry.Add('objectId', ObjectId);
+        Object.SetRange("Object Type", ObjectType);
+        Object.SetRange("Object ID", ObjectId);
+        if Object.FindFirst() then
+            Entry.Add('objectName', Object."Object Name")
+        else
+            Entry.Add('objectName', '');
+        Entry.Add('a', RightsEntry(RightsA));
+        Entry.Add('b', RightsEntry(RightsB));
+    end;
+
+    local procedure RightsEntry(Rights: array[5] of Integer) Entry: JsonObject
+    var
+        Helper: Codeunit "CSP Perm Read Helper ori";
+    begin
+        Entry.Add('read', Helper.RightName(Rights[1]));
+        Entry.Add('insert', Helper.RightName(Rights[2]));
+        Entry.Add('modify', Helper.RightName(Rights[3]));
+        Entry.Add('delete', Helper.RightName(Rights[4]));
+        Entry.Add('execute', Helper.RightName(Rights[5]));
+    end;
+
+    // Objects to compare: the request objects, else the objects named by the permission sets only one user holds.
+    local procedure CollectObjects(Request: JsonObject; var Argument: Record "Message Argument ori"; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var ObjectKeys: List of [Text]; var Capped: Boolean): Boolean
+    var
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        Token: JsonToken;
+        Objects: JsonArray;
+        Item: JsonObject;
+        ItemToken: JsonToken;
+        SetKey: Text;
+        ObjectType: Integer;
+        ObjectId: Integer;
+        Index: Integer;
+    begin
+        if Request.Get('objects', Token) then begin
+            if not Token.IsArray() then
+                exit(Helper.Invalid('objects', Argument));
+            Objects := Token.AsArray();
+            if Objects.Count() > 50 then
+                exit(Helper.Invalid('objects', Argument));
+            for Index := 0 to Objects.Count() - 1 do begin
+                Objects.Get(Index, ItemToken);
+                if not ItemToken.IsObject() then
+                    exit(Helper.Invalid('objects', Argument));
+                Item := ItemToken.AsObject();
+                ObjectType := -1;
+                ObjectId := 0;
+                if not Helper.ReadInteger(Item, 'objectType', ObjectType, Argument) then
+                    exit(false);
+                if not Helper.ReadInteger(Item, 'objectId', ObjectId, Argument) then
+                    exit(false);
+                if not (ObjectType in [0, 1, 3, 5, 6, 7, 8, 9, 10]) or (ObjectId <= 0) then
+                    exit(Helper.Invalid('objects', Argument));
+                AddObject(ObjectKeys, ObjectType, ObjectId, Capped);
+            end;
+            exit(true);
+        end;
+        foreach SetKey in AssignedA.Keys() do
+            if not AssignedB.ContainsKey(SetKey) then
+                AddSetObjects(SetKey, ObjectKeys, Capped);
+        foreach SetKey in AssignedB.Keys() do
+            if not AssignedA.ContainsKey(SetKey) then
+                AddSetObjects(SetKey, ObjectKeys, Capped);
+        exit(true);
+    end;
+
+    local procedure AddSetObjects(SetKey: Text; var ObjectKeys: List of [Text]; var Capped: Boolean)
+    var
+        TenantPermission: Record "Tenant Permission";
+        MetadataPermission: Record "Metadata Permission";
+        Parts: List of [Text];
+        AppId: Guid;
+    begin
+        Parts := SetKey.Split('|');
+        Evaluate(AppId, Parts.Get(2));
+        if Parts.Get(1) = 'Tenant' then begin
+            TenantPermission.SetRange("App ID", AppId);
+            TenantPermission.SetRange("Role ID", Parts.Get(3));
+            TenantPermission.SetRange(Type, TenantPermission.Type::Include);
+            if TenantPermission.FindSet() then
+                repeat
+                    AddObject(ObjectKeys, TenantPermission."Object Type", TenantPermission."Object ID", Capped);
+                until (TenantPermission.Next() = 0) or Capped;
+            exit;
+        end;
+        MetadataPermission.SetRange("App ID", AppId);
+        MetadataPermission.SetRange("Role ID", Parts.Get(3));
+        MetadataPermission.SetRange(Type, MetadataPermission.Type::Include);
+        if MetadataPermission.FindSet() then
+            repeat
+                AddObject(ObjectKeys, MetadataPermission."Object Type", MetadataPermission."Object ID", Capped);
+            until (MetadataPermission.Next() = 0) or Capped;
+    end;
+
+    local procedure AddObject(var ObjectKeys: List of [Text]; ObjectType: Integer; ObjectId: Integer; var Capped: Boolean)
+    var
+        ObjectKey: Text;
+    begin
+        if not (ObjectType in [0, 1, 3, 5, 6, 7, 8, 9, 10]) or (ObjectId <= 0) then
+            exit;
+        ObjectKey := Format(ObjectType, 0, 9) + '|' + Format(ObjectId, 0, 9);
+        if ObjectKeys.Contains(ObjectKey) then
+            exit;
+        if ObjectKeys.Count() >= 100 then begin
+            Capped := true;
+            exit;
+        end;
+        ObjectKeys.Add(ObjectKey);
+    end;
+
+    /// <summary>Declares version 1.0, JSON and the optional subject identifier.</summary>
+    procedure GetEnvelope(var Envelope: JsonObject): Boolean
+    begin
+        Envelope.ReadFrom('{"subject":{"use":"optional","forms":["userName","guid"],"description":"Not used; name both users in data."},"dataRequired":false,"version":"1.0","contentType":"text/json"}');
+        exit(true);
+    end;
+
+    /// <summary>Documents identifier precedence.</summary>
+    procedure GetTarget(var Target: JsonArray): Boolean
+    begin
+        Target.ReadFrom('[{"source":"data.userSecurityIdA / userNameA","form":"guid or string","description":"User A; the security ID takes precedence."},{"source":"data.userSecurityIdB / userNameB","form":"guid or string","description":"User B; the security ID takes precedence. Must differ from user A."}]');
+        exit(true);
+    end;
+
+    /// <summary>Declares every accepted request parameter and its bounds.</summary>
+    procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Parameter: JsonObject;
+    begin
+        Parameter := ContractMgt.Parameter('userSecurityIdA', 'string', false, 'Security ID of user A; send this or userNameA.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('userNameA', 'string', false, 'Exact user name of user A.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('userSecurityIdB', 'string', false, 'Security ID of user B; send this or userNameB.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('userNameB', 'string', false, 'Exact user name of user B.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('companyName', 'string', false, 'Company to compare (assignments for it and for all companies). Default current company.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('includeEffective', 'boolean', false, 'Compare effective rights by object (default true). Microsoft allows this only for administrators.');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare. Omitted, the objects named by the sets only one user holds (at most 100).');
+        Parameters.Add(Parameter);
+        Parameter := ContractMgt.Parameter('proposalFor', 'string', false, 'A or B: return CSP.AccessControl.Prepare requests that add to this user the sets only the other user holds. Omitted, no proposal.');
+        Parameters.Add(Parameter);
+        exit(true);
+    end;
+
+    /// <summary>Describes the response fields.</summary>
+    procedure GetResponse(var Response: JsonObject): Boolean
+    begin
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. Nothing is staged."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
+        exit(true);
+    end;
+
+    /// <summary>Documents validation and authorization failures.</summary>
+    procedure GetErrors(var Errors: JsonArray): Boolean
+    begin
+        Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"InvalidParameterFormat","when":"A parameter has the wrong type or is outside its bounds.","fix":"Correct the named parameter."},{"code":"MissingParameter","when":"A required parameter is missing.","fix":"Send the named parameter."},{"code":"RecordNotFound","when":"A named user or company does not exist.","fix":"Use an existing user or company."},{"error":"Microsoft admin permission error","when":"includeEffective is true and the caller cannot manage users.","fix":"Ask a SUPER or SECURITY administrator, or send includeEffective false."}]');
+        exit(true);
+    end;
+
+    /// <summary>Declares a read without changes.</summary>
+    procedure GetEffect(var Effect: JsonObject): Boolean
+    begin
+        Effect.ReadFrom('{"effect":"read","changes":"None. Nothing is written or staged. Foundation request logging and metering follow Foundation policy.","idempotent":true,"permissionSet":"BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)","preconditions":["CSP gate passes"]}');
+        exit(true);
+    end;
+
+    /// <summary>No app-specific meters supplement Foundation metering.</summary>
+    procedure GetMetering(var Metering: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Points to related types.</summary>
+    procedure GetRelated(var Related: JsonArray): Boolean
+    begin
+        Related.ReadFrom('[{"name":"CSP.PermissionSetAssignments.List","useInsteadWhen":"List the assignments of one user."},{"name":"CSP.EffectivePermissions.Check","useInsteadWhen":"Explain one right on one object for one user."},{"name":"CSP.AccessControl.Prepare","useInsteadWhen":"Stage the assignments named in proposal."}]');
+        exit(true);
+    end;
+
+    /// <summary>Describes the workflow.</summary>
+    procedure GetWorkflow(var Workflow: JsonObject): Boolean
+    begin
+        Workflow.ReadFrom('{"steps":[{"messageType":"CSP.PermissionDiff.Get","purpose":"Find what differs; ask for a proposal with proposalFor."},{"messageType":"CSP.AccessControl.Prepare","purpose":"Optional: stage a proposed Add; it is applied on the CSP Change Confirmation page."}],"text":"This type changes no permissions."}');
+        exit(true);
+    end;
+
+    /// <summary>Shows an example request and response.</summary>
+    procedure GetExamples(var Examples: JsonArray): Boolean
+    begin
+        Examples.ReadFrom('[{"title":"Why does user B see less than user A?","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","proposalFor":"B"}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[],"effectiveCapped":false,"proposal":[{"messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000002","roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","companyName":"CRONUS International Ltd."}}],"partial":false}}]');
+        exit(true);
+    end;
+
+    /// <summary>Explains the read.</summary>
+    procedure GetOverview(var Overview: Text): Boolean
+    begin
+        Overview := 'Compare the permission sets of two users for one company (direct and through security groups) and, optionally, the effective rights on the objects those sets differ on. proposalFor returns ready CSP.AccessControl.Prepare requests that give one user the sets only the other holds.';
+        exit(true);
+    end;
+
+    /// <summary>Explains limits of the read.</summary>
+    procedure GetNotes(var Notes: Text): Boolean
+    begin
+        Notes := 'Rights, scope and source names are invariant English tokens in both locales. The proposal only adds sets; it never removes any and stages nothing. Effective rights come from Microsoft Effective Permissions Mgt. and may differ from the sets because of entitlements, Exclude entries and inherent permissions. Comparing another user requires an administrator unless includeEffective is false.';
+        exit(true);
+    end;
+}

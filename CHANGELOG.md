@@ -11,6 +11,9 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#52: permission reads remaining from #19
+- Add `CSP.PermissionSets.List` (system, extension and tenant sets with included sets, optional transitive tree and permission counts), `CSP.PermissionSetAssignments.List` (Access Control rows per user or for all users, per company, Direct or SecurityGroup) and `CSP.PermissionDiff.Get` (sets only in A or B, in both, effective-right differences by object and an optional `CSP.AccessControl.Prepare` proposal). Read only, gated by `CSP Gate ori`, paged (`limit` 1-500, `offset`), no security filter values returned. Codeunits 73741170 (helper), 73741171–73741173; message values 73741171–73741173; test codeunit 98450 (Scenario tests in 1033 and 1039). `CSP.SuperUsers.Get` stays in PR #46. Needs the range extension of #48 (73741199).
+
 - Object ID range extended to 73741100–73741199 (was 73741100–73741149, full). CSP grows upward from the bottom of Public 6; ODBC holds the top (73741260–73741299). Gunnar 04.12.2026.
 
 ### Added
