@@ -216,6 +216,30 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         VerifyAC2_NoPermission(1039);
     end;
 
+    /// <summary>Blank audit reasons are refused without authorizing Apply. LCID 1039.</summary>
+    [Test]
+    procedure Scenario_AC2_BlankOverride_1039()
+    var
+        Id: Guid;
+    begin
+        Initialize();
+        Id := Prepare(Input(), 1039);
+        asserterror Offboarding.OverrideBlockers(Id, '   ');
+        Assert.ExpectedError('audit');
+    end;
+
+    /// <summary>Blank audit reasons are refused without authorizing Apply. LCID 1033.</summary>
+    [Test]
+    procedure Scenario_AC2_BlankOverride_1033()
+    var
+        Id: Guid;
+    begin
+        Initialize();
+        Id := Prepare(Input(), 1033);
+        asserterror Offboarding.OverrideBlockers(Id, '   ');
+        Assert.ExpectedError('audit');
+    end;
+
     local procedure VerifyAC2_StagePreviewApply(LanguageId: Integer)
     var
         Request: Record "CSP Change Request ori";
@@ -258,8 +282,6 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         Assert.IsFalse(Mgt.Confirm(Id, ResultText), 'Unresolved ready job must block Apply.');
         Request.Get(Id);
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'Blocked request stays open.');
-        asserterror Offboarding.OverrideBlockers(Id, '   ');
-        Assert.ExpectedError('audit');
         Offboarding.OverrideBlockers(Id, 'XReviewed job ownership; remaining manual work accepted.');
         Audit.SetRange("Request Id", Id);
         Audit.SetRange("Audit Event", Audit."Audit Event"::BlockersOverridden);
@@ -385,7 +407,7 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         Data: JsonObject;
         Response: JsonObject;
     begin
-        Data.Add('messageType', 'CSP.Offboarding.Prepare');
+        Data.Add('messageTypes', Names());
         Response := DispatchMessage("Message Type ori"::"Help.Implementation.Get", Data, LanguageId);
         Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
         Assert.IsTrue(LastResponse.Contains('useInsteadWhen'), 'Canonical related entries are retained.');
@@ -400,7 +422,9 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         // These permission fixtures are rolled back by codeunit isolation, never committed.
         Assignment.SetRange("Role ID", 'SUPER');
         Assignment.SetRange("Company Name", '');
+        Assignment.SetFilter("User Security ID", '<>%1', UserSecurityId());
         Assignment.DeleteAll(false);
+        Target.Get(UserSecurityId());
         AssignRole(Target."User Security ID", 'SUPER');
         Response := Dispatch(Input(), LanguageId);
         Assert.AreEqual('Error', TextValue(Response, 'status'), 'The last SUPER cannot be staged away. ' + LastResponse);
@@ -452,6 +476,11 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         asserterror Offboarding.OverrideBlockers(Id, 'XNo authority to override');
         Assert.ExpectedError('permission');
         PermissionsMock.Set('SUPER');
+    end;
+
+    local procedure Names() Values: JsonArray
+    begin
+        Values.Add('CSP.Offboarding.Prepare');
     end;
 
     local procedure Initialize()

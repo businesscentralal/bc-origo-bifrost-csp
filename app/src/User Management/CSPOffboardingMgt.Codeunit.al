@@ -46,6 +46,8 @@ codeunit 73741161 "CSP Offboarding Mgt ori" implements "CSP Change Applier ori"
                 Error(BadInputErr, KeyName);
         TargetSid := Helper.GetUserSid(Input, 'userSecurityId');
         Target.Get(TargetSid);
+        Assignment.ReadIsolation := IsolationLevel::ReadCommitted;
+        Assignment.SetLoadFields("User Security ID", "Role ID", "Company Name", "App ID", Scope);
         Assignment.SetRange("User Security ID", TargetSid);
         if Assignment.FindSet() then
             repeat
@@ -67,6 +69,8 @@ codeunit 73741161 "CSP Offboarding Mgt ori" implements "CSP Change Applier ori"
             Replacement.Get(ReplacementSid);
             if (ReplacementSid = TargetSid) or (Replacement.State <> Replacement.State::Enabled) then
                 Error(BadInputErr, 'reassignJobsToUserSecurityId');
+            Job.ReadIsolation := IsolationLevel::ReadCommitted;
+            Job.SetLoadFields(ID, "User ID");
             Job.SetRange("User ID", Target."User Name");
             if Job.FindSet() then
                 repeat
@@ -87,6 +91,7 @@ codeunit 73741161 "CSP Offboarding Mgt ori" implements "CSP Change Applier ori"
             AddStep(Steps, "CSP Change Type ori"::ApprovalSubstitute, StepPayload);
         end;
         if Target.State = Target.State::Enabled then begin
+            Clear(StepPayload);
             StepPayload.Add('userSecurityId', Format(TargetSid, 0, 4));
             StepPayload.Add('state', 'Disabled');
             if Input.Get('acknowledgeSelf', Acknowledge) then begin
@@ -167,6 +172,8 @@ codeunit 73741161 "CSP Offboarding Mgt ori" implements "CSP Change Applier ori"
     begin
         Target.Get(Helper.GetUserSid(Request.GetPayload(), 'userSecurityId'));
         Canonical := Target."User Name" + '|' + Format(Target.State, 0, 9);
+        Assignment.ReadIsolation := IsolationLevel::ReadCommitted;
+        Assignment.SetLoadFields("User Security ID", "Role ID", "Company Name", "App ID", Scope);
         Assignment.SetRange("User Security ID", Target."User Security ID");
         if Assignment.FindSet() then
             repeat
@@ -231,6 +238,16 @@ codeunit 73741161 "CSP Offboarding Mgt ori" implements "CSP Change Applier ori"
             end;
         end;
         exit(Crypto.GenerateHash(Canonical, 2));
+    end;
+
+    /// <summary>Prompts the person applying a request for the blocker audit note.</summary>
+    /// <param name="RequestId">The request being reviewed in the Web Client.</param>
+    internal procedure PromptOverride(RequestId: Guid)
+    var
+        Dialog: Page "CSP Offboarding Override ori";
+    begin
+        if Dialog.RunModal() = Action::OK then
+            OverrideBlockers(RequestId, Dialog.GetNote());
     end;
 
     /// <summary>Records an explicit override by this applier; no target records change.</summary>

@@ -92,12 +92,9 @@ page 73741114 "CSP Change Confirm ori"
                 trigger OnAction()
                 var
                     Offboarding: Codeunit "CSP Offboarding Mgt ori";
-                    Dialog: Page "CSP Offboarding Override ori";
                 begin
-                    if Dialog.RunModal() = Action::OK then begin
-                        Offboarding.OverrideBlockers(Rec.Id, Dialog.GetNote());
-                        Refresh();
-                    end;
+                    Offboarding.PromptOverride(Rec.Id);
+                    Refresh();
                 end;
             }
             action(StepResults)
