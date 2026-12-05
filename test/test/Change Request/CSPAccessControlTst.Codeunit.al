@@ -171,7 +171,7 @@ codeunit 98406 "CSP AccessControl Tst ori"
     begin
         Initialize();
         asserterror Mgt.Create("CSP Change Type ori"::AccessControl, Payload('Delete', NewUser(), 'D365 BASIC'), 'x', ConfirmUrl);
-        Assert.ExpectedError('The action must be Add or Remove.');
+        Assert.ExpectedError('The action must be Add, Remove or Extend.');
     end;
 
     /// <summary>Removing a permission set the user does not have is refused.</summary>

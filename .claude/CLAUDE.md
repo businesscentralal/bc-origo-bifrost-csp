@@ -10,7 +10,7 @@ Origo / AppSource
 Origo.Bifrost.CSP (tests: Origo.Bifrost.CSP.Test)
 
 ## Object ID Range
-App:   73741100-73741149 (50 IDs from Origo's public range 73741100-73741299, assigned to Bifrost CSP 01.12.2026)
+App:   73741100-73741199 (100 IDs from Origo's public range 73741100-73741299; 73741100-73741149 assigned 01.12.2026, extended upward 04.12.2026. CSP grows up from the bottom of the block; ODBC holds the top, 73741260-73741299)
 Tests: 98400-98499
 
 | Type | ID | Name |
@@ -92,7 +92,7 @@ Tests: 98400-98499
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 | Codeunit / message value | 73741129 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
 | Test codeunit | 98443 | CSP Eff Perm Check Tst ori |
-| Codeunit | 73741114 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
+| Codeunit | 73741154 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98445 | CSP Super Users Tst ori |
 | Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
 | Test table | 98408 | CSP Test Target Tst ori |
@@ -112,6 +112,13 @@ Tests: 98400-98499
 | Page | 73741101 | CSP Typed Confirm ori |
 | Test codeunit | 98440 | CSP Maintenance Tst ori |
 | Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
+| Table | 73741100 | CSP Elevated Access ori (time-bound elevated access ledger, CSP#21) |
+| Page | 73741100 | CSP Elevated Access ori |
+| Enum | 73741109 | CSP Elevation Status ori (Active, Expired, Revoked, Extended) |
+| Codeunit | 73741114 | CSP Elevation Mgt ori (injected clock, validation, grant/extend/revoke records, auto-revoke) |
+| Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
+| Codeunit | 73741116 | CSP Elevation Expiry ori (job queue entry point of the auto-revoke) |
+| Test codeunit | 98424 | CSP Elevation Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

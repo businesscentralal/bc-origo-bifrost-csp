@@ -18,7 +18,8 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         SecurityTok: Label 'SECURITY', Locked = true;
         AddTok: Label 'Add', Locked = true;
         RemoveTok: Label 'Remove', Locked = true;
-        BadActionErr: Label 'The action must be Add or Remove.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
+        ExtendTok: Label 'Extend', Locked = true;
+        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add, Remove eða Extend.';
         MissingErr: Label 'The payload must contain %1.', Comment = '%1 = the property name, is-IS=Gögnin verða að innihalda %1.';
         NoUserErr: Label 'The user does not exist.', Comment = 'is-IS=Notandinn er ekki til.';
         AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þetta heimildasett.';
@@ -31,12 +32,14 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
         RemoveWarningLbl: Label 'WARNING: this removes full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).';
         UserLbl: Label 'User', Comment = 'is-IS=Notandi';
+        ExpiresLbl: Label 'Access ends (auto-revoke approved with this request)', Comment = 'is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)';
         StateFingerprintTok: Label 'Assigned=%1;Supers=%2;UserEnabled=%3', Locked = true;
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")
     var
         AccessControl: Record "Access Control";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Payload: JsonObject;
         Action: Text;
         UserSid: Guid;
@@ -44,21 +47,33 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
     begin
         Payload := Request.GetPayload();
         Action := GetText(Payload, 'action');
-        if not (Action in [AddTok, RemoveTok]) then
+        if not (Action in [AddTok, RemoveTok, ExtendTok]) then
             Error(BadActionErr);
         UserSid := GetUserSid(Payload);
         RoleId := GetRoleId(Payload);
         if not UserExists(UserSid) then
             Error(NoUserErr);
         FilterAssignment(AccessControl, Payload, UserSid, RoleId);
-        if Action = AddTok then begin
-            if not AccessControl.IsEmpty() then
-                Error(AlreadyErr);
-        end else begin
-            if AccessControl.IsEmpty() then
-                Error(NotAssignedErr);
-            if IsSuper(RoleId) and (CountOtherEnabledSupers(UserSid) = 0) then
-                Error(LastSuperErr);
+        case Action of
+            ExtendTok:
+                begin
+                    if AccessControl.IsEmpty() then
+                        Error(NotAssignedErr);
+                    ElevationMgt.ValidateExtend(Payload);
+                end;
+            AddTok:
+                begin
+                    if not AccessControl.IsEmpty() then
+                        Error(AlreadyErr);
+                    if ElevationMgt.IsTimeBound(Payload) then
+                        ElevationMgt.ValidatePrepare(Payload);
+                end;
+            else begin
+                if AccessControl.IsEmpty() then
+                    Error(NotAssignedErr);
+                if IsSuper(RoleId) and (CountOtherEnabledSupers(UserSid) = 0) then
+                    Error(LastSuperErr);
+            end;
         end;
     end;
 
@@ -97,26 +112,35 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
     var
         AccessControl: Record "Access Control";
         User: Record User;
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Payload: JsonObject;
         UserSid: Guid;
         RoleId: Text;
         IsAdd: Boolean;
+        IsExtend: Boolean;
         UserName: Text;
     begin
         Payload := Request.GetPayload();
         UserSid := GetUserSid(Payload);
         RoleId := GetRoleId(Payload);
         IsAdd := GetText(Payload, 'action') = AddTok;
+        IsExtend := GetText(Payload, 'action') = ExtendTok;
         if User.Get(UserSid) then
             UserName := User."User Name";
         FilterAssignment(AccessControl, Payload, UserSid, RoleId);
         Lines.AddLine(UserLbl, UserName, UserName, false);
-        if IsAdd then
-            Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), NotAssignedLbl, AssignedLbl, false)
-        else
-            Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
+        case true of
+            IsExtend:
+                Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, AssignedLbl, false);
+            IsAdd:
+                Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), NotAssignedLbl, AssignedLbl, false);
+            else
+                Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
+        end;
+        if ElevationMgt.IsTimeBound(Payload) then
+            Lines.AddLine(ExpiresLbl, '', Format(ElevationMgt.GetValidUntil(Payload), 0, 9), false);
         if IsPrivileged(RoleId) then
-            if IsAdd then
+            if IsAdd or IsExtend then
                 Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(RoleId)), '', '', true)
             else
                 Lines.AddLine(StrSubstNo(RemoveWarningLbl, UpperCase(RoleId)), '', '', true);
@@ -126,6 +150,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
     procedure Apply(var Request: Record "CSP Change Request ori")
     var
         AccessControl: Record "Access Control";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Payload: JsonObject;
         UserSid: Guid;
         RoleId: Text;
@@ -133,6 +158,10 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         Payload := Request.GetPayload();
         UserSid := GetUserSid(Payload);
         RoleId := GetRoleId(Payload);
+        if GetText(Payload, 'action') = ExtendTok then begin
+            ElevationMgt.RecordExtend(Request, Payload);
+            exit;
+        end;
         if GetText(Payload, 'action') = AddTok then begin
             AccessControl.Init();
             AccessControl."User Security ID" := UserSid;
@@ -141,9 +170,12 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
             AccessControl.Scope := GetScope(Payload);
             AccessControl."App ID" := GetAppId(Payload);
             AccessControl.Insert(true);
+            if ElevationMgt.IsTimeBound(Payload) then
+                ElevationMgt.RecordGrant(Request, Payload);
         end else begin
             FilterAssignment(AccessControl, Payload, UserSid, RoleId);
             AccessControl.DeleteAll(true);
+            ElevationMgt.RecordRevoked(Payload);
         end;
     end;
 
@@ -156,7 +188,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         AccessControl.SetRange("App ID", GetAppId(Payload));
     end;
 
-    local procedure CountOtherEnabledSupers(ExceptUserSid: Guid): Integer
+    internal procedure CountOtherEnabledSupers(ExceptUserSid: Guid): Integer
     var
         AccessControl: Record "Access Control";
         Count: Integer;
