@@ -25,6 +25,7 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
         PageOffset: Integer;
         Total: Integer;
         Written: Integer;
+        GroupsLoaded: Boolean;
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean
@@ -78,7 +79,6 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
         AppId: Guid;
         ScopeIndex: Integer;
         UserFound: Integer;
-        GroupsLoaded: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -146,6 +146,24 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
             AccessControl.SetRange(Scope, AccessControl.Scope::Tenant);
     end;
 
+    /// <summary>
+    /// Classifies the holder of an assignment row read without a user: SecurityGroup when the holder is a security group's user,
+    /// Direct otherwise, and Unknown when the security groups could not be read (a group's row cannot then be told from a user's).
+    /// </summary>
+    procedure HolderSource(HolderSid: Guid; GroupsAvailable: Boolean; var Groups: Record "Security Group Buffer" temporary; var GroupCode: Text) RowSource: Text
+    begin
+        GroupCode := '';
+        if not GroupsAvailable then
+            exit('Unknown');
+        RowSource := 'Direct';
+        Groups.SetRange("Group User SID", HolderSid);
+        if Groups.FindFirst() then begin
+            RowSource := 'SecurityGroup';
+            GroupCode := Groups.Code;
+        end;
+        Groups.Reset();
+    end;
+
     // Source blank: read each row as stored; a row held by a security group's user is reported as SecurityGroup.
     local procedure EmitRows(var AccessControl: Record "Access Control"; ReportUser: Record User; Source: Text; GroupCode: Text)
     var
@@ -162,15 +180,8 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
                 AccessControl.CalcFields("User Name", "Role Name", "App Name");
                 RowSource := Source;
                 RowGroup := GroupCode;
-                if RowSource = '' then begin
-                    RowSource := 'Direct';
-                    TempGroup.SetRange("Group User SID", AccessControl."User Security ID");
-                    if TempGroup.FindFirst() then begin
-                        RowSource := 'SecurityGroup';
-                        RowGroup := TempGroup.Code;
-                    end;
-                    TempGroup.Reset();
-                end;
+                if RowSource = '' then
+                    RowSource := HolderSource(AccessControl."User Security ID", GroupsLoaded, TempGroup, RowGroup);
                 Clear(Entry);
                 if Source = '' then begin
                     Entry.Add('userSecurityId', Format(AccessControl."User Security ID", 0, 4));
@@ -237,7 +248,7 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
     /// <summary>Describes the response fields.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"assignments","type":"array","description":"Assignments ordered by user, company, scope, app and role.","children":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"roleId","type":"string"},{"name":"roleName","type":"string"},{"name":"scope","type":"string","description":"System or Tenant."},{"name":"appId","type":"string"},{"name":"appName","type":"string"},{"name":"companyName","type":"string","description":"Empty for all companies."},{"name":"allCompanies","type":"boolean"},{"name":"source","type":"string","description":"Direct or SecurityGroup."},{"name":"securityGroup","type":"string","description":"Security group code, only when source is SecurityGroup."}]},{"name":"count","type":"integer","description":"Records in this response."},{"name":"totalCount","type":"integer","description":"Records that match the filters."},{"name":"offset","type":"integer"},{"name":"limit","type":"integer"},{"name":"truncated","type":"boolean","description":"True when more records match after this page; repeat with offset + count."},{"name":"partial","type":"boolean","description":"True when a source could not be read by the caller."}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"assignments","type":"array","description":"Assignments ordered by user, company, scope, app and role.","children":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"roleId","type":"string"},{"name":"roleName","type":"string"},{"name":"scope","type":"string","description":"System or Tenant."},{"name":"appId","type":"string"},{"name":"appName","type":"string"},{"name":"companyName","type":"string","description":"Empty for all companies."},{"name":"allCompanies","type":"boolean"},{"name":"source","type":"string","description":"Direct, SecurityGroup, or Unknown when security groups could not be read and the holder may be a group."},{"name":"securityGroup","type":"string","description":"Security group code, only when source is SecurityGroup."}]},{"name":"count","type":"integer","description":"Records in this response."},{"name":"totalCount","type":"integer","description":"Records that match the filters."},{"name":"offset","type":"integer"},{"name":"limit","type":"integer"},{"name":"truncated","type":"boolean","description":"True when more records match after this page; repeat with offset + count."},{"name":"partial","type":"boolean","description":"True when a source could not be read by the caller."}]}');
         exit(true);
     end;
 
@@ -292,7 +303,7 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
     /// <summary>Explains limits of the read.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Source, scope and error names are invariant English tokens in both locales. Without a user, rows held by a security group are reported as the group, not expanded to its members. partial is true when security groups could not be read by the caller; Direct rows are still complete. Security filter values are not part of assignments and are never returned.';
+        Notes := 'Source, scope and error names are invariant English tokens in both locales. Without a user, rows held by a security group are reported as the group, not expanded to its members. partial is true when security groups could not be read by the caller; then a row listed without a user has source Unknown, because a group row cannot be told from a user row. Security filter values are not part of assignments and are never returned.';
         exit(true);
     end;
 }

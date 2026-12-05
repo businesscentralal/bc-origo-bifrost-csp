@@ -15,6 +15,8 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
                   tabledata "Aggregate Permission Set" = r,
                   tabledata "Tenant Permission" = r,
                   tabledata "Metadata Permission" = r,
+                  tabledata "Tenant Permission Set Rel." = r,
+                  tabledata "Metadata Permission Set Rel." = r,
                   tabledata AllObj = r;
 
     var
@@ -81,6 +83,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         IncludeEffective: Boolean;
         Partial: Boolean;
         Capped: Boolean;
+        Incomplete: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -111,7 +114,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
             // Microsoft lets only administrators view the effective permissions of other users.
             EffectivePermissionsMgt.DisallowViewingEffectivePermissionsForNonAdminUsers(UserA."User Security ID");
             EffectivePermissionsMgt.DisallowViewingEffectivePermissionsForNonAdminUsers(UserB."User Security ID");
-            if not CompareEffective(Request, Argument, UserA, UserB, RequestedCompany, AssignedA, AssignedB, Differences, Capped) then
+            if not CompareEffective(Request, Argument, UserA, UserB, RequestedCompany, AssignedA, AssignedB, Differences, Capped, Incomplete) then
                 exit;
         end;
         if ProposalFor = 'B' then
@@ -127,6 +130,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Result.Add('effectiveCompared', IncludeEffective);
         Result.Add('effectiveDifferences', Differences);
         Result.Add('effectiveCapped', Capped);
+        Result.Add('effectiveIncomplete', Incomplete);
         if ProposalFor <> '' then
             Result.Add('proposal', Proposal);
         Result.Add('partial', Partial);
@@ -218,7 +222,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
             end;
     end;
 
-    local procedure CompareEffective(Request: JsonObject; var Argument: Record "Message Argument ori"; UserA: Record User; UserB: Record User; RequestedCompany: Text; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var Differences: JsonArray; var Capped: Boolean): Boolean
+    local procedure CompareEffective(Request: JsonObject; var Argument: Record "Message Argument ori"; UserA: Record User; UserB: Record User; RequestedCompany: Text; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var Differences: JsonArray; var Capped: Boolean; var Incomplete: Boolean): Boolean
     var
         Helper: Codeunit "CSP Perm Read Helper ori";
         ObjectKeys: List of [Text];
@@ -231,7 +235,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Index: Integer;
         Differs: Boolean;
     begin
-        if not CollectObjects(Request, Argument, AssignedA, AssignedB, ObjectKeys, Capped) then
+        if not CollectObjects(Request, Argument, AssignedA, AssignedB, ObjectKeys, Capped, Incomplete) then
             exit(false);
         foreach ObjectKey in ObjectKeys do begin
             Parts := ObjectKey.Split('|');
@@ -277,14 +281,13 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     end;
 
     // Objects to compare: the request objects, else the objects named by the permission sets only one user holds.
-    local procedure CollectObjects(Request: JsonObject; var Argument: Record "Message Argument ori"; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var ObjectKeys: List of [Text]; var Capped: Boolean): Boolean
+    local procedure CollectObjects(Request: JsonObject; var Argument: Record "Message Argument ori"; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean): Boolean
     var
         Helper: Codeunit "CSP Perm Read Helper ori";
         Token: JsonToken;
         Objects: JsonArray;
         Item: JsonObject;
         ItemToken: JsonToken;
-        SetKey: Text;
         ObjectType: Integer;
         ObjectId: Integer;
         Index: Integer;
@@ -312,41 +315,93 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
             end;
             exit(true);
         end;
-        foreach SetKey in AssignedA.Keys() do
-            if not AssignedB.ContainsKey(SetKey) then
-                AddSetObjects(SetKey, ObjectKeys, Capped);
-        foreach SetKey in AssignedB.Keys() do
-            if not AssignedA.ContainsKey(SetKey) then
-                AddSetObjects(SetKey, ObjectKeys, Capped);
+        CollectDefaultObjects(AssignedA, AssignedB, ObjectKeys, Capped, Incomplete);
         exit(true);
     end;
 
-    local procedure AddSetObjects(SetKey: Text; var ObjectKeys: List of [Text]; var Capped: Boolean)
+    /// <summary>
+    /// Collects the objects named by the sets only one user holds, following included and excluded sets (CSP#52 amend).
+    /// Incomplete is set when a set names all objects of a type (Object ID 0) or the relation depth limit is reached; such rights are not enumerated.
+    /// </summary>
+    procedure CollectDefaultObjects(AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean)
     var
-        TenantPermission: Record "Tenant Permission";
-        MetadataPermission: Record "Metadata Permission";
+        Visited: List of [Text];
+        SetKey: Text;
+    begin
+        foreach SetKey in AssignedA.Keys() do
+            if not AssignedB.ContainsKey(SetKey) then
+                AddSetObjects(SetKey, ObjectKeys, Capped, Incomplete, Visited);
+        foreach SetKey in AssignedB.Keys() do
+            if not AssignedA.ContainsKey(SetKey) then
+                AddSetObjects(SetKey, ObjectKeys, Capped, Incomplete, Visited);
+    end;
+
+    local procedure AddSetObjects(SetKey: Text; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean; var Visited: List of [Text])
+    var
         Parts: List of [Text];
         AppId: Guid;
     begin
         Parts := SetKey.Split('|');
         Evaluate(AppId, Parts.Get(2));
-        if Parts.Get(1) = 'Tenant' then begin
+        AddRoleObjects(Parts.Get(1) = 'Tenant', AppId, CopyStr(Parts.Get(3), 1, 30), ObjectKeys, Capped, Incomplete, Visited, 0);
+    end;
+
+    local procedure AddRoleObjects(IsTenant: Boolean; AppId: Guid; RoleId: Code[30]; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean; var Visited: List of [Text]; Depth: Integer)
+    var
+        TenantPermission: Record "Tenant Permission";
+        MetadataPermission: Record "Metadata Permission";
+        TenantRelation: Record "Tenant Permission Set Rel.";
+        MetadataRelation: Record "Metadata Permission Set Rel.";
+        VisitKey: Text;
+    begin
+        if Capped then
+            exit;
+        if Depth > 10 then begin
+            Incomplete := true;
+            exit;
+        end;
+        VisitKey := Format(IsTenant) + '|' + Format(AppId, 0, 4) + '|' + RoleId;
+        if Visited.Contains(VisitKey) then
+            exit;
+        Visited.Add(VisitKey);
+        // Include and Exclude entries both change the effective rights, so both name candidate objects.
+        if IsTenant then begin
             TenantPermission.SetRange("App ID", AppId);
-            TenantPermission.SetRange("Role ID", Parts.Get(3));
-            TenantPermission.SetRange(Type, TenantPermission.Type::Include);
+            TenantPermission.SetRange("Role ID", RoleId);
             if TenantPermission.FindSet() then
                 repeat
-                    AddObject(ObjectKeys, TenantPermission."Object Type", TenantPermission."Object ID", Capped);
+                    AddEntryObject(TenantPermission."Object Type", TenantPermission."Object ID", ObjectKeys, Capped, Incomplete);
                 until (TenantPermission.Next() = 0) or Capped;
+            TenantRelation.SetRange("App ID", AppId);
+            TenantRelation.SetRange("Role ID", RoleId);
+            if TenantRelation.FindSet() then
+                repeat
+                    AddRoleObjects(TenantRelation."Related Scope" = TenantRelation."Related Scope"::Tenant, TenantRelation."Related App ID", TenantRelation."Related Role ID", ObjectKeys, Capped, Incomplete, Visited, Depth + 1);
+                until (TenantRelation.Next() = 0) or Capped;
             exit;
         end;
         MetadataPermission.SetRange("App ID", AppId);
-        MetadataPermission.SetRange("Role ID", Parts.Get(3));
-        MetadataPermission.SetRange(Type, MetadataPermission.Type::Include);
+        MetadataPermission.SetRange("Role ID", RoleId);
         if MetadataPermission.FindSet() then
             repeat
-                AddObject(ObjectKeys, MetadataPermission."Object Type", MetadataPermission."Object ID", Capped);
+                AddEntryObject(MetadataPermission."Object Type", MetadataPermission."Object ID", ObjectKeys, Capped, Incomplete);
             until (MetadataPermission.Next() = 0) or Capped;
+        MetadataRelation.SetRange("App ID", AppId);
+        MetadataRelation.SetRange("Role ID", RoleId);
+        if MetadataRelation.FindSet() then
+            repeat
+                AddRoleObjects(false, MetadataRelation."Related App ID", MetadataRelation."Related Role ID", ObjectKeys, Capped, Incomplete, Visited, Depth + 1);
+            until (MetadataRelation.Next() = 0) or Capped;
+    end;
+
+    local procedure AddEntryObject(ObjectType: Integer; ObjectId: Integer; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean)
+    begin
+        // Object ID 0 covers every object of the type; those rights cannot be listed, so the scan is incomplete.
+        if ObjectId = 0 then begin
+            Incomplete := true;
+            exit;
+        end;
+        AddObject(ObjectKeys, ObjectType, ObjectId, Capped);
     end;
 
     local procedure AddObject(var ObjectKeys: List of [Text]; ObjectType: Integer; ObjectId: Integer; var Capped: Boolean)
@@ -397,7 +452,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('includeEffective', 'boolean', false, 'Compare effective rights by object (default true). Microsoft allows this only for administrators.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare. Omitted, the objects named by the sets only one user holds (at most 100).');
+        Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare. Omitted, the objects named by the sets only one user holds and the sets they include or exclude (at most 100).');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('proposalFor', 'string', false, 'A or B: return CSP.AccessControl.Prepare requests that add to this user the sets only the other user holds. Omitted, no proposal.');
         Parameters.Add(Parameter);
@@ -407,7 +462,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes the response fields.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. Nothing is staged."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"effectiveIncomplete","type":"boolean","description":"True when a differing set (or a set it includes) names all objects of a type; those rights are not listed. Send objects to compare them."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. Nothing is staged."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
         exit(true);
     end;
 
@@ -448,7 +503,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Shows an example request and response.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     begin
-        Examples.ReadFrom('[{"title":"Why does user B see less than user A?","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","proposalFor":"B"}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[],"effectiveCapped":false,"proposal":[{"messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000002","roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","companyName":"CRONUS International Ltd."}}],"partial":false}}]');
+        Examples.ReadFrom('[{"title":"Why does user B see less than user A?","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","proposalFor":"B"}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[],"effectiveCapped":false,"effectiveIncomplete":false,"proposal":[{"messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000002","roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","companyName":"CRONUS International Ltd."}}],"partial":false}}]');
         exit(true);
     end;
 
@@ -462,7 +517,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Explains limits of the read.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Rights, scope and source names are invariant English tokens in both locales. The proposal only adds sets; it never removes any and stages nothing. Effective rights come from Microsoft Effective Permissions Mgt. and may differ from the sets because of entitlements, Exclude entries and inherent permissions. Comparing another user requires an administrator unless includeEffective is false.';
+        Notes := 'Rights, scope and source names are invariant English tokens in both locales. The proposal only adds sets; it never removes any and stages nothing. Effective rights come from Microsoft Effective Permissions Mgt. and may differ from the sets because of entitlements, Exclude entries and inherent permissions. Comparing another user requires an administrator unless includeEffective is false. Without objects, the candidates come from the differing sets and the sets they include or exclude; entries for all objects of a type set effectiveIncomplete.';
         exit(true);
     end;
 }

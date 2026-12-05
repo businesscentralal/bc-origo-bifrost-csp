@@ -17,6 +17,7 @@ codeunit 98450 "CSP Perm Reads Tst ori"
     var
         UserA: Record User;
         UserB: Record User;
+        UserC: Record User;
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
         RoleA: Code[20];
@@ -112,6 +113,60 @@ codeunit 98450 "CSP Perm Reads Tst ori"
         // [SCENARIO] Diff SetsEffectiveAndProposal.
         Initialize();
         VerifyDiff(1039);
+    end;
+
+    /// <summary>Diff DefaultFollowsIncludedSets. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_DefaultFollowsIncludedSets1033()
+    begin
+        // [SCENARIO] Without objects, the effective comparison covers the objects of sets a differing set includes.
+        Initialize();
+        VerifyDiffDefaultInherited(1033);
+    end;
+
+    /// <summary>Diff DefaultFollowsIncludedSets. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_DefaultFollowsIncludedSets1039()
+    begin
+        // [SCENARIO] Without objects, the effective comparison covers the objects of sets a differing set includes.
+        Initialize();
+        VerifyDiffDefaultInherited(1039);
+    end;
+
+    /// <summary>Diff WildcardMarksIncomplete. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_WildcardMarksIncomplete1033()
+    begin
+        // [SCENARIO] A differing set that covers all objects of a type marks the default scan incomplete.
+        Initialize();
+        VerifyDiffWildcard(1033);
+    end;
+
+    /// <summary>Diff WildcardMarksIncomplete. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_WildcardMarksIncomplete1039()
+    begin
+        // [SCENARIO] A differing set that covers all objects of a type marks the default scan incomplete.
+        Initialize();
+        VerifyDiffWildcard(1039);
+    end;
+
+    /// <summary>Assignments UnknownSourceWithoutGroups. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Assignments_UnknownSourceWithoutGroups1033()
+    begin
+        // [SCENARIO] Without readable security groups, a row listed without a user is never claimed as Direct.
+        Initialize();
+        VerifyUnknownSource(1033);
+    end;
+
+    /// <summary>Assignments UnknownSourceWithoutGroups. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Assignments_UnknownSourceWithoutGroups1039()
+    begin
+        // [SCENARIO] Without readable security groups, a row listed without a user is never claimed as Direct.
+        Initialize();
+        VerifyUnknownSource(1039);
     end;
 
     /// <summary>Diff InvalidInput. Language 1033.</summary>
@@ -315,6 +370,107 @@ codeunit 98450 "CSP Perm Reads Tst ori"
         Assert.IsFalse(Response.Contains('proposal'), LastResponse);
     end;
 
+    local procedure VerifyDiffDefaultInherited(LanguageId: Integer)
+    var
+        DiffGet: Codeunit "CSP Perm Diff Get ori";
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        Response: JsonObject;
+        Request: JsonObject;
+        AssignedC: Dictionary of [Text, Text];
+        AssignedB: Dictionary of [Text, Text];
+        ObjectKeys: List of [Text];
+        NullGuid: Guid;
+        Capped: Boolean;
+        Incomplete: Boolean;
+    begin
+        // [GIVEN] User C holds RoleWide (no entries of its own; it includes RoleA, table data 293) and RoleBase; user B holds RoleBase.
+        // [WHEN] The users are compared without objects.
+        Request.Add('userSecurityIdA', Format(UserC."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        // [THEN] RoleWide is only in C, the comparison ran and was complete.
+        AssertSuccess(Response);
+        Assert.IsTrue(ArrayContains(Response, 'onlyInA', 'roleId', RoleWide), LastResponse);
+        Assert.IsTrue(BoolValue(Response, 'effectiveCompared'), LastResponse);
+        Assert.IsFalse(BoolValue(Response, 'effectiveCapped'), LastResponse);
+        Assert.IsFalse(BoolValue(Response, 'effectiveIncomplete'), LastResponse);
+        // [THEN] The default candidates include table data 293 inherited from RoleA through RoleWide.
+        AssignedC.Add(Helper.PermissionSetKey(true, NullGuid, RoleWide), 'Direct');
+        AssignedC.Add(Helper.PermissionSetKey(true, NullGuid, RoleBase), 'Direct');
+        AssignedB.Add(Helper.PermissionSetKey(true, NullGuid, RoleBase), 'Direct');
+        DiffGet.CollectDefaultObjects(AssignedC, AssignedB, ObjectKeys, Capped, Incomplete);
+        Assert.IsTrue(ObjectKeys.Contains('0|293'), 'Inherited table data 293 must be a default candidate.');
+        Assert.AreEqual(1, ObjectKeys.Count(), 'Only the inherited object is a candidate.');
+        Assert.IsFalse(Capped, 'Capped');
+        Assert.IsFalse(Incomplete, 'Incomplete');
+    end;
+
+    local procedure VerifyDiffWildcard(LanguageId: Integer)
+    var
+        TenantPermission: Record "Tenant Permission";
+        DiffGet: Codeunit "CSP Perm Diff Get ori";
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        AssignedA: Dictionary of [Text, Text];
+        AssignedB: Dictionary of [Text, Text];
+        ObjectKeys: List of [Text];
+        NullGuid: Guid;
+        RoleAll: Code[20];
+        RoleTop: Code[20];
+        Capped: Boolean;
+        Incomplete: Boolean;
+    begin
+        GlobalLanguage(LanguageId);
+        // [GIVEN] RoleTop includes RoleAll, which reads all table data (Object ID 0), and only user A holds RoleTop.
+        RoleAll := CreateSet(false);
+        TenantPermission.Init();
+        TenantPermission."Role ID" := RoleAll;
+        TenantPermission."Object Type" := TenantPermission."Object Type"::"Table Data";
+        TenantPermission."Object ID" := 0;
+        TenantPermission."Read Permission" := TenantPermission."Read Permission"::Yes;
+        TenantPermission.Insert();
+        RoleTop := CreateSet(false);
+        CreateInclude(RoleTop, RoleAll);
+        AssignedA.Add(Helper.PermissionSetKey(true, NullGuid, RoleTop), 'Direct');
+        // [WHEN] The default candidates are collected.
+        DiffGet.CollectDefaultObjects(AssignedA, AssignedB, ObjectKeys, Capped, Incomplete);
+        GlobalLanguage(1033);
+        // [THEN] No object can be listed for the wildcard and the scan is marked incomplete.
+        Assert.AreEqual(0, ObjectKeys.Count(), 'A wildcard entry names no single object.');
+        Assert.IsTrue(Incomplete, 'A wildcard entry must mark the scan incomplete.');
+        Assert.IsFalse(Capped, 'Capped');
+    end;
+
+    local procedure VerifyUnknownSource(LanguageId: Integer)
+    var
+        TempGroup: Record "Security Group Buffer" temporary;
+        AssignList: Codeunit "CSP Perm Assign List ori";
+        Response: JsonObject;
+        Request: JsonObject;
+        GroupSid: Guid;
+        GroupCode: Text;
+    begin
+        // [GIVEN] A security group buffer row whose group user holds assignments.
+        GroupSid := CreateGuid();
+        TempGroup.Code := 'CSPTGRP';
+        TempGroup."Group User SID" := GroupSid;
+        TempGroup.Insert();
+        // [WHEN] The groups are readable, [THEN] the group's row is SecurityGroup and a user's row Direct.
+        Assert.AreEqual('SecurityGroup', AssignList.HolderSource(GroupSid, true, TempGroup, GroupCode), 'Group row with groups loaded');
+        Assert.AreEqual('CSPTGRP', GroupCode, 'Group code');
+        Assert.AreEqual('Direct', AssignList.HolderSource(UserA."User Security ID", true, TempGroup, GroupCode), 'User row with groups loaded');
+        // [WHEN] The groups could not be read, [THEN] no row is attributed: Unknown, without a group code.
+        Assert.AreEqual('Unknown', AssignList.HolderSource(GroupSid, false, TempGroup, GroupCode), 'Group row without groups');
+        Assert.AreEqual('', GroupCode, 'No group code without groups');
+        Assert.AreEqual('Unknown', AssignList.HolderSource(UserA."User Security ID", false, TempGroup, GroupCode), 'User row without groups');
+        // [THEN] With readable groups the dispatcher still lists the all-users row of RoleA as Direct and partial false.
+        Request.Add('roleId', RoleA);
+        Request.Add('scope', 'Tenant');
+        Response := Call("Message Type ori"::"CSP.PermissionSetAssignments.List", Request, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsFalse(BoolValue(Response, 'partial'), LastResponse);
+        Assert.IsTrue(ArrayContains(Response, 'assignments', 'source', 'Direct'), LastResponse);
+    end;
+
     local procedure VerifyDiffInvalid(LanguageId: Integer)
     var
         Request: JsonObject;
@@ -418,6 +574,9 @@ codeunit 98450 "CSP Perm Reads Tst ori"
         AssignRole(UserA."User Security ID", RoleA, true);
         AssignRole(UserA."User Security ID", RoleBase, true);
         AssignRole(UserB."User Security ID", RoleBase, true);
+        CreateUser(UserC);
+        AssignRole(UserC."User Security ID", RoleWide, true);
+        AssignRole(UserC."User Security ID", RoleBase, true);
     end;
 
     local procedure CreateUser(var NewUser: Record User)
