@@ -19,7 +19,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         AddTok: Label 'Add', Locked = true;
         RemoveTok: Label 'Remove', Locked = true;
         ExtendTok: Label 'Extend', Locked = true;
-        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
+        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add, Remove eða Extend.';
         MissingErr: Label 'The payload must contain %1.', Comment = '%1 = the property name, is-IS=Gögnin verða að innihalda %1.';
         NoUserErr: Label 'The user does not exist.', Comment = 'is-IS=Notandinn er ekki til.';
         AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þetta heimildasett.';
