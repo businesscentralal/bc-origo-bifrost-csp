@@ -21,6 +21,110 @@ codeunit 98442 "CSP JobQueue Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         LastResponse: Text;
 
+    /// <summary>JobQueueHold requests retain their 1440-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC01_JobQueueHold_Expiry1440()
+    begin
+        // Story #51, AC01 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The JobQueueHold change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 1440 minutes.
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueHold), 'JobQueueHold expiry in minutes.');
+    end;
+
+    /// <summary>JobQueueReady requests retain their 1440-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC02_JobQueueReady_Expiry1440()
+    begin
+        // Story #51, AC02 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The JobQueueReady change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 1440 minutes.
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueReady), 'JobQueueReady expiry in minutes.');
+    end;
+
+    /// <summary>JobQueueRestart requests retain their 1440-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC03_JobQueueRestart_Expiry1440()
+    begin
+        // Story #51, AC03 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The JobQueueRestart change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 1440 minutes.
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueRestart), 'JobQueueRestart expiry in minutes.');
+    end;
+
+    /// <summary>JobQueueReassign requests retain their 1440-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC04_JobQueueReassign_Expiry1440()
+    begin
+        // Story #51, AC04 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The JobQueueReassign change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 1440 minutes.
+        Assert.AreEqual(1440, Mgt.GetExpiryMinutes("CSP Change Type ori"::JobQueueReassign), 'JobQueueReassign expiry in minutes.');
+    end;
+
+    /// <summary>AccessControl requests retain their 60-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC05_AccessControl_Expiry60()
+    begin
+        // Story #51, AC05 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The AccessControl change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 60 minutes.
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::AccessControl), 'AccessControl expiry in minutes.');
+    end;
+
+    /// <summary>UserState requests retain their 60-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC06_UserState_Expiry60()
+    begin
+        // Story #51, AC06 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The UserState change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 60 minutes.
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::UserState), 'UserState expiry in minutes.');
+    end;
+
+    /// <summary>Bundle requests retain their 60-minute review window.</summary>
+    [Test]
+    procedure Scenario_AC07_Bundle_Expiry60()
+    begin
+        // Story #51, AC07 | Time: pure minute calculation, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] The Bundle change type.
+        // [WHEN] The typed expiry is calculated.
+        // [THEN] The review window is 60 minutes.
+        Assert.AreEqual(60, Mgt.GetExpiryMinutes("CSP Change Type ori"::Bundle), 'Bundle expiry in minutes.');
+    end;
+
+    /// <summary>Create persists the complete 24-hour window for job queue owner reassignment.</summary>
+    [Test]
+    procedure Scenario_AC08_ReassignCreate_ExpiresAfter24h()
+    var
+        Entry: Record "Job Queue Entry";
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+    begin
+        // Story #51, AC08 | Time: persisted Requested At, WorkDate ignored | Risk: None
+        Initialize();
+        // [GIVEN] A job queue entry on hold and a different target owner.
+        NewEntry(Entry, Entry.Status::"On Hold");
+        // [WHEN] Prepare creates a pending reassignment request.
+        RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, NewUser()));
+        Request.Get(RequestId);
+        // [THEN] It expires exactly 1440 minutes after staging and remains pending.
+        Assert.AreEqual(Request."Requested At" + 1440 * 60000, Request."Expires At", 'Reassign expires exactly 24 hours after staging.');
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'Staging must not apply the request.');
+    end;
+
     /// <summary>Hold applies only after the confirmation.</summary>
     [Test]
     procedure Scenario_AC01_Hold_Applies()
@@ -240,6 +344,7 @@ codeunit 98442 "CSP JobQueue Tst ori"
         Response.Get('requestId', Token);
         Request.Get(Token.AsValue().AsText());
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'The request must be pending.');
+        Assert.AreEqual(Request."Requested At" + 24 * 3600000, Request."Expires At", 'The Dispatcher stages a full 24-hour review window.');
         Assert.AreEqual(Entry.Status::Ready, GetStatus(Entry.ID), 'Nothing may be applied by the call.');
         Response := Call(LanguageId, 'Nonsense', EntryPayload(Entry.ID));
         Response.Get('status', Token);
