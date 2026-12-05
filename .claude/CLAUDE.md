@@ -123,6 +123,9 @@ Tests: 98400-98499
 | Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
 | Codeunit | 73741116 | CSP Elevation Expiry ori (job queue entry point of the auto-revoke) |
 | Test codeunit | 98424 | CSP Elevation Tst ori |
+| Codeunit | 73741155 | CSP Offboarding Check ori (#18) |
+| Message value | 73741129 | CSP.Offboarding.Check (#18) |
+| Test codeunit | 98418 | CSP Offboarding Check Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
