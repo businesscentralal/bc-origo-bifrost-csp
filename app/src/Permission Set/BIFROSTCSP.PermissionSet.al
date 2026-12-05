@@ -59,6 +59,8 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP User Copy Applier ori" = X,
         codeunit "CSP User Bulk Applier ori" = X,
         codeunit "CSP Msg Users Prepare ori" = X,
+        codeunit "CSP Msg PermSets Prepare ori" = X,
+        codeunit "CSP PermSet Applier ori" = X,
         codeunit "CSP JobQ Hold Applier ori" = X,
         codeunit "CSP JobQ Ready Applier ori" = X,
         codeunit "CSP JobQ Restart Applier ori" = X,

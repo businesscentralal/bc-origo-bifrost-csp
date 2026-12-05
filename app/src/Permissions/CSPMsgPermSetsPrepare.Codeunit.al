@@ -1,0 +1,253 @@
+namespace Origo.Bifrost.CSP;
+
+using Origo.Bifrost;
+
+/// <summary>
+/// Message type CSP.PermissionSets.Prepare: prepares a tenant permission set change (Create, Clone or Edit) as a
+/// change request. System and extension permission sets are never edited. Nothing is changed until a person confirms the request
+/// on the CSP Change Confirmation page.
+/// </summary>
+codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori", "Msg Contract ori"
+{
+    Access = Internal;
+
+    var
+        MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
+        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId.';
+        TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
+        NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
+
+    /// <summary>The type is only available to Support/CSP users.</summary>
+    /// <returns>True for a Support/CSP user.</returns>
+    procedure IsEnabled(): Boolean
+    var
+        CspGate: Codeunit "CSP Gate ori";
+    begin
+        exit(CspGate.IsEnabled());
+    end;
+
+    /// <summary>The type works on no table.</summary>
+    /// <returns>0.</returns>
+    procedure GetFilterTableNo(): Integer
+    begin
+    end;
+
+    /// <summary>Describes the type for Bifrost discovery.</summary>
+    /// <returns>The description.</returns>
+    procedure GetDescription(): Text[250]
+    begin
+        exit('Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.');
+    end;
+
+    /// <summary>The type stages a change.</summary>
+    /// <returns>Inbound.</returns>
+    procedure GetMessageDirection(): Enum "Msg Direction ori"
+    begin
+        exit("Msg Direction ori"::Inbound);
+    end;
+
+    /// <summary>Returns the request and response contract as markdown.</summary>
+    /// <param name="Argument">Receives the markdown help.</param>
+    procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
+    var
+        Help: TextBuilder;
+    begin
+        Help.AppendLine('# CSP.PermissionSets.Prepare');
+        Help.AppendLine();
+        Help.AppendLine('Prepares a change to a tenant permission set as a change request. Nothing is changed by this call: a person with permission to change tenant permission sets confirms the request on the CSP Change Confirmation page, opened from `confirmUrl`. The request expires after 60 minutes.');
+        Help.AppendLine();
+        Help.AppendLine('Request: `payload` with `action` and `roleId` (at most 20 characters).');
+        Help.AppendLine();
+        Help.AppendLine('| action | payload |');
+        Help.AppendLine('|---|---|');
+        Help.AppendLine('| Create | `roleId` (must not exist), optional `name`, `addPermissions`, `addIncludedSets`. |');
+        Help.AppendLine('| Clone | `roleId` (must not exist), `sourceRoleId`, optional `sourceAppId`, `sourceScope` (System or Tenant, default System) and `name`. Copies the expanded permissions of the source set into the new tenant set. |');
+        Help.AppendLine('| Edit | `roleId` of an existing tenant permission set and at least one of `addPermissions`, `removePermissions`, `addIncludedSets`, `removeIncludedSets`. System and extension permission sets are refused: clone them first. |');
+        Help.AppendLine();
+        Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
+        Help.AppendLine();
+        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set; then someone other than the requester must confirm).');
+        Argument.SetResponseMarkdown(Help.ToText());
+    end;
+
+    /// <summary>Prepares the change request.</summary>
+    /// <param name="Argument">The Bifrost request and response.</param>
+    procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        Request: Record "CSP Change Request ori";
+        CspGate: Codeunit "CSP Gate ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        PayloadToken: JsonToken;
+        RequestJson: JsonObject;
+        ResponseJson: JsonObject;
+        ChangeType: Enum "CSP Change Type ori";
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        FourEyes: Boolean;
+    begin
+        Argument.AssertIsLicensed();
+        Argument.AssertVersion1();
+        if CspGate.RefuseIfNotCsp(Argument) then
+            exit;
+        RequestJson := Argument.GetRequestJson();
+        if not RequestJson.Get('payload', PayloadToken) or not PayloadToken.IsObject() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, MissingErr, '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        ChangeType := ChangeType::TenantPermissionSet;
+        FourEyes := NeedsFourEyes(ChangeType, PayloadToken.AsObject());
+        if not TryValidate(ChangeType, PayloadToken.AsObject()) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), CopyStr(StrSubstNo(TargetLbl, GetRoleId(PayloadToken.AsObject())), 1, 250), FourEyes, ConfirmUrl);
+        Request.Get(RequestId);
+        ResponseJson.Add('requestId', Format(RequestId, 0, 4));
+        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('confirmUrl', ConfirmUrl);
+        ResponseJson.Add('expiresAt', Request."Expires At");
+        ResponseJson.Add('fourEyes', FourEyes);
+        Argument.SetResponseJson(ResponseJson);
+    end;
+
+    local procedure GetRoleId(Payload: JsonObject): Text
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get('roleId', Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsText());
+        exit('');
+    end;
+
+    [TryFunction]
+    local procedure TryValidate(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject)
+    var
+        TempProbe: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+    begin
+        TempProbe.Id := CreateGuid();
+        TempProbe.Type := ChangeType;
+        TempProbe.SetPayload(Payload);
+        TempProbe.Insert();
+        Applier := ChangeType;
+        Applier.Validate(TempProbe);
+    end;
+
+    local procedure NeedsFourEyes(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject): Boolean
+    var
+        TempProbe: Record "CSP Change Request ori" temporary;
+        PermSetApplier: Codeunit "CSP PermSet Applier ori";
+    begin
+        TempProbe.Id := CreateGuid();
+        TempProbe.Type := ChangeType;
+        TempProbe.SetPayload(Payload);
+        TempProbe.Insert();
+        exit(PermSetApplier.GrantsPrivileged(TempProbe));
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Envelope">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetEnvelope(var Envelope: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Target">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetTarget(var Target: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Declares the request parameters.</summary>
+    /// <param name="Parameters">Receives the parameters chapter.</param>
+    /// <returns>True.</returns>
+    procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+                Parameters.Add(ContractMgt.Parameter('payload', 'object', true, 'action (Create, Clone or Edit), roleId and the action fields; see the notes.'));
+        exit(true);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Response">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetResponse(var Response: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Errors">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetErrors(var Errors: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Effect">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetEffect(var Effect: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Metering">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetMetering(var Metering: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Related">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetRelated(var Related: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Workflow">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetWorkflow(var Workflow: JsonObject): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Not declared by this message type.</summary>
+    /// <param name="Examples">Not used.</param>
+    /// <returns>False.</returns>
+    procedure GetExamples(var Examples: JsonArray): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Returns a one-sentence overview.</summary>
+    /// <param name="Overview">Receives the overview.</param>
+    /// <returns>True.</returns>
+    procedure GetOverview(var Overview: Text): Boolean
+    begin
+        Overview := 'Prepares a tenant permission set create, clone or edit as a change request. Nothing is changed until a person confirms it in Business Central.';
+        exit(true);
+    end;
+
+    /// <summary>Returns the help of the type as its notes chapter.</summary>
+    /// <param name="Notes">Receives the notes.</param>
+    /// <returns>True when the type has help.</returns>
+    procedure GetNotes(var Notes: Text): Boolean
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        this.GetMessageHelpAsMarkdownDocument(TempArgument);
+        Notes := TempArgument.GetResponseText();
+        exit(Notes <> '');
+    end;
+}

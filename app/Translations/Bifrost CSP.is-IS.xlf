@@ -1971,6 +1971,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType NextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>payload with action (Create, Clone or Edit) and roleId.</source>
+          <target>payload með action (Create, Clone eða Edit) og roleId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request must contain payload.</source>
+          <target>Beiðnin verður að innihalda payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin verður að innihalda payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the request and repeat the call. Call this type with help for the payload of each change type.</source>
+          <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tenant permission set %1</source>
+          <target>Heimildasett leigjanda %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett leigjanda %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType TargetLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change type must be one of UserState, UserSettings, UserCopy or UserBulk.</source>
           <target>Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.</target>
@@ -1994,6 +2018,144 @@
           <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The action must be Create, Clone or Edit.</source>
+          <target>Aðgerðin verður að vera Create, Clone eða Edit.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Create, Clone eða Edit.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType BadActionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 597916491" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 is not valid: %2.</source>
+          <target>Gildið á %1 er ekki gilt: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the property name, %2 = the value, is-IS=Gildið á %1 er ekki gilt: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType BadValueErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 132881160" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 permissions</source>
+          <target>%1 heimildir</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of permissions, is-IS=%1 heimildir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType CopyCountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3701423681" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Copied from %1</source>
+          <target>Afritað úr %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source role id, is-IS=Afritað úr %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType CopyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3529219039" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A permission set with the id %1 already exists.</source>
+          <target>Heimildasett með auðkennið %1 er þegar til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett með auðkennið %1 er þegar til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType ExistsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 831116206" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Exists</source>
+          <target>Til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType ExistsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 433293878" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Included set %1</source>
+          <target>Innifalið sett %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Innifalið sett %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType IncludedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 1092061655" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Included</source>
+          <target>Innifalið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Innifalið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType IncludedYesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain %1.</source>
+          <target>Gögnin verða að innihalda %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the property name, is-IS=Gögnin verða að innihalda %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 1303806686" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set %1 has no permission for %2 %3.</source>
+          <target>Heimildasett %1 hefur enga heimild fyrir %2 %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = object type, %3 = object id, is-IS=Heimildasett %1 hefur enga heimild fyrir %2 %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NoLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 2945922260" size-unit="char" translate="yes" xml:space="preserve">
+          <source>None</source>
+          <target>Engin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NoneLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to change tenant permission sets.</source>
+          <target>Þú þarft heimild til að breyta heimildasettum leigjanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta heimildasettum leigjanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3414012361" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Does not exist</source>
+          <target>Ekki til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NotExistsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The permission set %1 does not exist.</source>
+          <target>Heimildasettið %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasettið %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3917977900" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An Edit must add or remove at least one permission or included set.</source>
+          <target>Breyting verður að bæta við eða fjarlægja að minnsta kosti eina heimild eða innifalið sett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyting verður að bæta við eða fjarlægja að minnsta kosti eina heimild eða innifalið sett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NothingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 1842580524" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set %1 does not include %2.</source>
+          <target>Heimildasett %1 inniheldur ekki %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = included role id, is-IS=Heimildasett %1 inniheldur ekki %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NotIncludedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3700666624" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set %1 is a system or extension permission set and cannot be edited. Only tenant permission sets can be edited; clone it to a tenant set first.</source>
+          <target>Heimildasett %1 er kerfis- eða viðbótarheimildasett og því er ekki hægt að breyta. Aðeins er hægt að breyta heimildasettum leigjanda; afritaðu það fyrst í heimildasett leigjanda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett %1 er kerfis- eða viðbótarheimildasett og því er ekki hægt að breyta. Aðeins er hægt að breyta heimildasettum leigjanda; afritaðu það fyrst í heimildasett leigjanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType NotTenantErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 2009142491" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission %1 %2</source>
+          <target>Heimild %1 %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = object type, %2 = object id, is-IS=Heimild %1 %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType PermissionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3615152641" size-unit="char" translate="yes" xml:space="preserve">
+          <source>R=%1 I=%2 M=%3 D=%4 X=%5</source>
+          <target>R=%1 I=%2 M=%3 D=%4 X=%5</target>
+          <note from="Developer" annotates="general" priority="2">%1..%5 = the permission values, is-IS=R=%1 I=%2 M=%3 D=%4 X=%5</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType RwxLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3030689999" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A permission set cannot include itself.</source>
+          <target>Heimildasett getur ekki innihaldið sjálft sig.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett getur ekki innihaldið sjálft sig.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType SelfIncludeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 1653650412" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tenant permission set %1</source>
+          <target>Heimildasett leigjanda %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett leigjanda %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType SetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The permission set id can have at most 20 characters.</source>
+          <target>Auðkenni heimildasetts má vera í mesta lagi 20 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni heimildasetts má vera í mesta lagi 20 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType TooLongErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 2300139140" size-unit="char" translate="yes" xml:space="preserve">
+          <source>WARNING: this gives the tenant set full control (%1).</source>
+          <target>VIÐVÖRUN: þetta veitir heimildasetti leigjanda full yfirráð (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir heimildasetti leigjanda full yfirráð (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType WarningLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 637537213 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the status of one prepared CSP change request.</source>
@@ -3158,6 +3320,12 @@
           <target>Varðveislustefna</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Varðveislustefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue RetentionPolicy - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 3381861023 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tenant permission set</source>
+          <target>Heimildasett leigjanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett leigjanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue TenantPermissionSet - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 538020379 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>User bulk change</source>

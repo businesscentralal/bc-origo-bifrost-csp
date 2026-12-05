@@ -116,6 +116,9 @@ Tests: 98400-98499
 | Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
 | Codeunit | 73741116 | CSP Elevation Expiry ori (job queue entry point of the auto-revoke) |
 | Test codeunit | 98424 | CSP Elevation Tst ori |
+| Codeunit / message value | 73741156 | CSP Msg PermSets Prepare ori / CSP.PermissionSets.Prepare (#20) |
+| Codeunit | 73741157 | CSP PermSet Applier ori (change type TenantPermissionSet, value 40) |
+| Test codeunit | 98450 | CSP PermSet Prepare Tst ori |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
