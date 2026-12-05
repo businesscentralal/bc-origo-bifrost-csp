@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 using System.Security.AccessControl;
+using System.Security.Encryption;
 
 /// <summary>
 /// Applies a change to a tenant permission set: <c>Create</c> a new tenant set, <c>Clone</c> any permission set into a
@@ -36,6 +37,7 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         NotTenantErr: Label 'Permission set %1 is a system or extension permission set and cannot be edited. Only tenant permission sets can be edited; clone it to a tenant set first.', Comment = '%1 = role id, is-IS=Heimildasett %1 er kerfis- eða viðbótarheimildasett og því er ekki hægt að breyta. Aðeins er hægt að breyta heimildasettum leigjanda; afritaðu það fyrst í heimildasett leigjanda.';
         NotFoundErr: Label 'The permission set %1 does not exist.', Comment = '%1 = role id, is-IS=Heimildasettið %1 er ekki til.';
         NoLineErr: Label 'Permission set %1 has no permission for %2 %3.', Comment = '%1 = role id, %2 = object type, %3 = object id, is-IS=Heimildasett %1 hefur enga heimild fyrir %2 %3.';
+        ExcludedErr: Label 'Permission set %1 excludes %2. Remove the exclusion before preparing an include.', Comment = '%1 = role id, %2 = excluded role id, is-IS=Heimildasett %1 útilokar %2. Fjarlægðu útilokunina áður en þú undirbýrð innifalið sett.';
         NotIncludedErr: Label 'Permission set %1 does not include %2.', Comment = '%1 = role id, %2 = included role id, is-IS=Heimildasett %1 inniheldur ekki %2.';
         SelfIncludeErr: Label 'A permission set cannot include itself.', Comment = 'is-IS=Heimildasett getur ekki innihaldið sjálft sig.';
         NothingErr: Label 'An Edit must add or remove at least one permission or included set.', Comment = 'is-IS=Breyting verður að bæta við eða fjarlægja að minnsta kosti eina heimild eða innifalið sett.';
@@ -97,12 +99,11 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
     var
         TenantPermission: Record "Tenant Permission";
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
-        ExpandedPermission: Record "Expanded Permission";
         Payload: JsonObject;
         RoleId: Text;
         Exists: Integer;
         Sum: BigInteger;
-        SourceCount: Integer;
+        SourceFingerprint: Text;
     begin
         Payload := Request.GetPayload();
         RoleId := GetRoleId(Payload, 'roleId');
@@ -116,11 +117,10 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
                        TenantPermission."Delete Permission" * 19 + TenantPermission."Execute Permission" * 23;
             until TenantPermission.Next() = 0;
         FilterTenantRels(TenantPermissionSetRel, RoleId);
-        if GetAction(Payload) = CloneTok then begin
-            FilterSource(ExpandedPermission, Payload);
-            SourceCount := ExpandedPermission.Count();
-        end;
-        exit(StrSubstNo(FingerprintTok, Exists, TenantPermission.Count(), TenantPermissionSetRel.Count(), Sum, SourceCount));
+        SourceFingerprint := '0';
+        if GetAction(Payload) = CloneTok then
+            SourceFingerprint := GetSourceFingerprint(Payload);
+        exit(StrSubstNo(FingerprintTok, Exists, TenantPermission.Count(), TenantPermissionSetRel.Count(), Sum, SourceFingerprint));
     end;
 
     /// <inheritdoc />
@@ -219,6 +219,36 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         exit(false);
     end;
 
+    local procedure GetSourceFingerprint(Payload: JsonObject): Text
+    var
+        ExpandedPermission: Record "Expanded Permission";
+        CryptographyManagement: Codeunit "Cryptography Management";
+        Rows: JsonArray;
+        Row: JsonArray;
+        Canonical: Text;
+    begin
+        FilterSource(ExpandedPermission, Payload);
+        // Primary-key order and JSON boundaries make every identity, right and filter part of the snapshot.
+        if ExpandedPermission.FindSet() then
+            repeat
+                Clear(Row);
+                Row.Add(Format(ExpandedPermission."App ID", 0, 4));
+                Row.Add(ExpandedPermission."Role ID");
+                Row.Add(Format(ExpandedPermission.Scope, 0, 9));
+                Row.Add(Format(ExpandedPermission."Object Type", 0, 9));
+                Row.Add(ExpandedPermission."Object ID");
+                Row.Add(Format(ExpandedPermission."Read Permission", 0, 9));
+                Row.Add(Format(ExpandedPermission."Insert Permission", 0, 9));
+                Row.Add(Format(ExpandedPermission."Modify Permission", 0, 9));
+                Row.Add(Format(ExpandedPermission."Delete Permission", 0, 9));
+                Row.Add(Format(ExpandedPermission."Execute Permission", 0, 9));
+                Row.Add(Format(ExpandedPermission."Security Filter"));
+                Rows.Add(Row);
+            until ExpandedPermission.Next() = 0;
+        Rows.WriteTo(Canonical);
+        exit(CryptographyManagement.GenerateHash(Canonical, 2));
+    end;
+
     local procedure CopySource(Payload: JsonObject; RoleId: Text)
     var
         ExpandedPermission: Record "Expanded Permission";
@@ -239,7 +269,7 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
                 TenantPermission."Delete Permission" := ExpandedPermission."Delete Permission";
                 TenantPermission."Execute Permission" := ExpandedPermission."Execute Permission";
                 TenantPermission."Security Filter" := ExpandedPermission."Security Filter";
-                if TenantPermission.Insert(true) then;
+                TenantPermission.Insert(true);
             until ExpandedPermission.Next() = 0;
     end;
 
@@ -256,7 +286,7 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
                 TenantPermission.Delete(true);
         Items := GetArray(Payload, 'removeIncludedSets');
         for Index := 0 to Items.Count() - 1 do
-            if FindRel(TenantPermissionSetRel, RoleId, GetItem(Items, Index)) then
+            if FindRel(TenantPermissionSetRel, RoleId, GetItem(Items, Index), TenantPermissionSetRel.Type::Include) then
                 TenantPermissionSetRel.Delete(true);
     end;
 
@@ -294,7 +324,7 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         Items := GetArray(Payload, 'addIncludedSets');
         for Index := 0 to Items.Count() - 1 do begin
             Item := GetItem(Items, Index);
-            if not FindRel(TenantPermissionSetRel, RoleId, Item) then begin
+            if not FindRel(TenantPermissionSetRel, RoleId, Item, TenantPermissionSetRel.Type::Include) then begin
                 TenantPermissionSetRel.Init();
                 TenantPermissionSetRel."App ID" := EmptyGuid;
                 TenantPermissionSetRel."Role ID" := CopyStr(RoleId, 1, MaxStrLen(TenantPermissionSetRel."Role ID"));
@@ -350,13 +380,14 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         Items := GetArray(Payload, 'removeIncludedSets');
         for Index := 0 to Items.Count() - 1 do begin
             Item := GetItem(Items, Index);
-            if not FindRel(TenantPermissionSetRel, RoleId, Item) then
+            if not FindRel(TenantPermissionSetRel, RoleId, Item, TenantPermissionSetRel.Type::Include) then
                 Error(NotIncludedErr, RoleId, GetRoleId(Item, 'roleId'));
         end;
     end;
 
     local procedure CheckAdditions(Payload: JsonObject; RoleId: Text)
     var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         AggregatePermissionSet: Record "Aggregate Permission Set";
         Item: JsonObject;
         Items: JsonArray;
@@ -387,6 +418,8 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
                 AggregatePermissionSet.SetRange("App ID", GetGuid(Item, 'appId'));
             if AggregatePermissionSet.IsEmpty() then
                 Error(NotFoundErr, IncludedRoleId);
+            if FindRel(TenantPermissionSetRel, RoleId, Item, TenantPermissionSetRel.Type::Exclude) then
+                Error(ExcludedErr, RoleId, IncludedRoleId);
         end;
     end;
 
@@ -447,12 +480,14 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         exit(TenantPermission.Get(EmptyGuid, CopyStr(RoleId, 1, MaxStrLen(TenantPermission."Role ID")), GetObjectType(Item), GetObjectId(Item)));
     end;
 
-    local procedure FindRel(var TenantPermissionSetRel: Record "Tenant Permission Set Rel."; RoleId: Text; Item: JsonObject): Boolean
+    local procedure FindRel(var TenantPermissionSetRel: Record "Tenant Permission Set Rel."; RoleId: Text; Item: JsonObject; RelationType: Option Include,Exclude): Boolean
     begin
+        TenantPermissionSetRel.Reset();
         FilterTenantRels(TenantPermissionSetRel, RoleId);
+        TenantPermissionSetRel.SetRange(Type, RelationType);
+        TenantPermissionSetRel.SetRange("Related Scope", GetScope(Item, 'scope'));
         TenantPermissionSetRel.SetRange("Related Role ID", CopyStr(GetRoleId(Item, 'roleId'), 1, MaxStrLen(TenantPermissionSetRel."Related Role ID")));
-        if GetText(Item, 'appId', false) <> '' then
-            TenantPermissionSetRel.SetRange("Related App ID", GetGuid(Item, 'appId'));
+        TenantPermissionSetRel.SetRange("Related App ID", ResolveAppId(Item));
         exit(TenantPermissionSetRel.FindFirst());
     end;
 

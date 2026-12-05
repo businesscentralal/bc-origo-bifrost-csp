@@ -2337,6 +2337,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = source role id, is-IS=Afritað úr %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType CopyLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2206891441 - NamedType 3782179825" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set %1 excludes %2. Remove the exclusion before preparing an include.</source>
+          <target>Heimildasett %1 útilokar %2. Fjarlægðu útilokunina áður en þú undirbýrð innifalið sett.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = excluded role id, is-IS=Heimildasett %1 útilokar %2. Fjarlægðu útilokunina áður en þú undirbýrð innifalið sett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP PermSet Applier ori - NamedType ExcludedErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2206891441 - NamedType 3529219039" size-unit="char" translate="yes" xml:space="preserve">
           <source>A permission set with the id %1 already exists.</source>
           <target>Heimildasett með auðkennið %1 er þegar til.</target>

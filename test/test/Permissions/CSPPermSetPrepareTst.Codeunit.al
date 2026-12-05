@@ -167,6 +167,217 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.IsFalse(HasLine('XCSP20-STALE', 27), 'Nothing may be applied.');
     end;
 
+    /// <summary>A same-count source Rights change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleRights_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SOURCE', 18);
+        Payload := SetPayload('Clone', 'XCSP20-STALECLONE');
+        Payload.Add('sourceRoleId', 'XCSP20-SOURCE');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SOURCE', TenantPermission."Object Type"::"Table Data", 18);
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Yes;
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SOURCE'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-STALECLONE'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count source Filter change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleFilter_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SOURCE', 18);
+        Payload := SetPayload('Clone', 'XCSP20-STALECLONE');
+        Payload.Add('sourceRoleId', 'XCSP20-SOURCE');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SOURCE', TenantPermission."Object Type"::"Table Data", 18);
+        Evaluate(TenantPermission."Security Filter", 'WHERE(No.=FILTER(10000))');
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SOURCE'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-STALECLONE'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count source Identity change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleIdentity_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SOURCE', 18);
+        Payload := SetPayload('Clone', 'XCSP20-STALECLONE');
+        Payload.Add('sourceRoleId', 'XCSP20-SOURCE');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SOURCE', TenantPermission."Object Type"::"Table Data", 18);
+        TenantPermission.Rename(EmptyGuid, 'XCSP20-SOURCE', TenantPermission."Object Type", 27);
+        Assert.AreEqual(1, CountLines('XCSP20-SOURCE'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-STALECLONE'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>Adding an explicitly excluded set fails instead of silently reporting an include.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_Excluded_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] An existing exclusion.
+        CreateTenantSet('XCSP20-REL', 18);
+        AddRelationship('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude);
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        // [WHEN] Preparing an include of the same relationship.
+        asserterror Prepare(Payload);
+        // [THEN] The conflict is explicit, and the exclusion remains intact.
+        Assert.ExpectedError('excludes');
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude, 1);
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 0);
+    end;
+
+    /// <summary>Removing an include never removes an exclusion.</summary>
+    [Test]
+    procedure Scenario_AC02_RemoveInclude_Excluded_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-REL', 18);
+        AddRelationship('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude);
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('does not include');
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude, 1);
+    end;
+
+    /// <summary>The same role and app in two scopes remain separate when adding and removing includes.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_Scopes_KeptSeparate()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A tenant role with the same identity as a system role, included only in tenant scope.
+        CreateTenantSet('XCSP20-REL', 18);
+        CreateTenantSet('D365 READ', 18);
+        AddRelationship('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        RequestId := Prepare(Payload);
+        // [WHEN] Adding the system include, both scopes must exist.
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The system include must be applied: ' + ResultText);
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
+        // [WHEN] Removing only the tenant include.
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'Tenant', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The tenant include must be removed: ' + ResultText);
+        // [THEN] The system include survives.
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 0);
+    end;
+
+    /// <summary>A remove with default system scope cannot select a tenant-scope relationship.</summary>
+    [Test]
+    procedure Scenario_AC02_RemoveInclude_WrongScope_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-REL', 18);
+        CreateTenantSet('D365 READ', 18);
+        AddRelationship('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'System', false));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('does not include');
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
+    end;
+
+    /// <summary>A previous explicit app filter cannot leak into a later include with an omitted app.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_AppFilter_Reset()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        Items: JsonArray;
+        Extra: JsonArray;
+        Token: JsonToken;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-REL', 18);
+        AddRelationship('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include);
+        Items := RelationshipArray(CspRoleTok, 'System', true);
+        Extra := RelationshipArray('D365 READ', 'System', false);
+        Extra.Get(0, Token);
+        Items.Add(Token);
+        Payload := SetPayload('Edit', 'XCSP20-REL');
+        Payload.Add('addIncludedSets', Items);
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The existing include must be recognized after the explicit app: ' + ResultText);
+        AssertRelationshipCount('XCSP20-REL', CspRoleTok, TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-REL', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+    end;
+
     /// <summary>A confirmer without permission to change tenant permission sets is refused.</summary>
     [Test]
     procedure Scenario_AC02_ConfirmerWithoutPermission_Refused()
@@ -486,6 +697,53 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'No difference must be an error.');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains('sömu heimildasett'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    local procedure RelationshipArray(RoleId: Code[20]; Scope: Text; ExplicitApp: Boolean) Result: JsonArray
+    var
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+        Item: JsonObject;
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        if Scope = 'Tenant' then
+            AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::Tenant)
+        else
+            AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::System);
+        AggregatePermissionSet.FindFirst();
+        Item.Add('roleId', RoleId);
+        Item.Add('scope', Scope);
+        if ExplicitApp then
+            Item.Add('appId', Format(AggregatePermissionSet."App ID", 0, 4));
+        Result.Add(Item);
+    end;
+
+    local procedure AddRelationship(RoleId: Code[20]; RelatedRoleId: Code[20]; RelatedScope: Option System,Tenant; RelationType: Option Include,Exclude)
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RelatedRoleId);
+        AggregatePermissionSet.SetRange(Scope, RelatedScope);
+        AggregatePermissionSet.FindFirst();
+        TenantPermissionSetRel."Role ID" := RoleId;
+        TenantPermissionSetRel."Related Role ID" := RelatedRoleId;
+        TenantPermissionSetRel."Related App ID" := AggregatePermissionSet."App ID";
+        TenantPermissionSetRel."Related Scope" := RelatedScope;
+        TenantPermissionSetRel.Type := RelationType;
+        TenantPermissionSetRel.Insert();
+    end;
+
+    local procedure AssertRelationshipCount(RoleId: Code[20]; RelatedRoleId: Code[20]; RelatedScope: Option System,Tenant; RelationType: Option Include,Exclude; Expected: Integer)
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        EmptyGuid: Guid;
+    begin
+        TenantPermissionSetRel.SetRange("App ID", EmptyGuid);
+        TenantPermissionSetRel.SetRange("Role ID", RoleId);
+        TenantPermissionSetRel.SetRange("Related Role ID", RelatedRoleId);
+        TenantPermissionSetRel.SetRange("Related Scope", RelatedScope);
+        TenantPermissionSetRel.SetRange(Type, RelationType);
+        Assert.AreEqual(Expected, TenantPermissionSetRel.Count(), 'Only the requested relationship type and scope may change.');
     end;
 
     local procedure AssignmentRow(UserSid: Guid; RoleId: Code[20]) Result: JsonObject

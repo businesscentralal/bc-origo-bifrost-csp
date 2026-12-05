@@ -11,6 +11,9 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- Permission-set clones are refused if source rights, object identities or security filters change after staging. Included-set edits match the complete scope, app and Include relationship; an existing Exclude is refused explicitly. Clone insertion errors now fail instead of silently dropping a permission (#20, PR #57 amendment).
+
 - Object ID range extended to 73741100–73741199 (was 73741100–73741149, full). CSP grows upward from the bottom of Public 6; ODBC holds the top (73741260–73741299). Gunnar 04.12.2026.
 
 ### Added
