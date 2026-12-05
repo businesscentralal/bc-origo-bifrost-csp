@@ -77,18 +77,14 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
         Request: JsonObject;
         Result: JsonObject;
-        Granting: JsonArray;
-        Reasons: JsonArray;
+        Diagnosis: JsonObject;
+        DiagnosisValue: JsonToken;
+        DiagnosisKey: Text;
         RequestedCompany: Text;
         PermissionName: Text;
         ObjectType: Integer;
         ObjectId: Integer;
         RightIndex: Integer;
-        EffectiveRight: Integer;
-        BestSourceRight: Integer;
-        HasExclude: Boolean;
-        HasFilter: Boolean;
-        Partial: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -137,6 +133,38 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'objectId', Format(ObjectId, 0, 9), ExpectedTxt, NextStepTxt);
             exit;
         end;
+        Result.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Result.Add('userName', TargetUser."User Name");
+        Result.Add('companyName', RequestedCompany);
+        Result.Add('objectType', ObjectType);
+        Result.Add('objectId', ObjectId);
+        Result.Add('objectName', Object."Object Name");
+        Result.Add('permission', PermissionName.ToLower());
+        Diagnosis := Diagnose(TargetUser, RequestedCompany, ObjectType, ObjectId, RightIndex);
+        foreach DiagnosisKey in Diagnosis.Keys() do begin
+            Diagnosis.Get(DiagnosisKey, DiagnosisValue);
+            Result.Add(DiagnosisKey, DiagnosisValue);
+        end;
+        Argument.SetResponseJson(Result);
+    end;
+
+    /// <summary>Shared diagnosis of one right for one user in one company. CSP.PermissionSets.Find reuses it for its user diagnostics.</summary>
+    /// <param name="TargetUser">The user to diagnose.</param>
+    /// <param name="RequestedCompany">The validated company name.</param>
+    /// <param name="ObjectType">The object type number (0 = TableData).</param>
+    /// <param name="ObjectId">The object id.</param>
+    /// <param name="RightIndex">1 read, 2 insert, 3 modify, 4 delete, 5 execute.</param>
+    /// <returns>effectiveRight, allowed, indirectOnly, grantingSources, reasons, suggestedFix (when not allowed) and partial.</returns>
+    procedure Diagnose(TargetUser: Record User; RequestedCompany: Text; ObjectType: Integer; ObjectId: Integer; RightIndex: Integer) Diagnosis: JsonObject
+    var
+        Granting: JsonArray;
+        Reasons: JsonArray;
+        EffectiveRight: Integer;
+        BestSourceRight: Integer;
+        HasExclude: Boolean;
+        HasFilter: Boolean;
+        Partial: Boolean;
+    begin
         EffectiveRight := ReadEffectiveRight(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex);
         ReadGrantingSources(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Granting, BestSourceRight, HasFilter);
         // Assignments add up; an Exclude entry only subtracts inside its own composed set,
@@ -149,22 +177,14 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
             AddReason(Reasons, 'Entitlement', '', 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.');
         if (BestSourceRight = 0) and not HasExclude then
             AddReason(Reasons, 'MissingPermission', '', 'No permission set, security group or entitlement assigned to the user in this company grants this right.');
-        Result.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
-        Result.Add('userName', TargetUser."User Name");
-        Result.Add('companyName', RequestedCompany);
-        Result.Add('objectType', ObjectType);
-        Result.Add('objectId', ObjectId);
-        Result.Add('objectName', Object."Object Name");
-        Result.Add('permission', PermissionName.ToLower());
-        Result.Add('effectiveRight', RightName(EffectiveRight));
-        Result.Add('allowed', EffectiveRight = 1);
-        Result.Add('indirectOnly', EffectiveRight = 2);
-        Result.Add('grantingSources', Granting);
-        Result.Add('reasons', Reasons);
+        Diagnosis.Add('effectiveRight', RightName(EffectiveRight));
+        Diagnosis.Add('allowed', EffectiveRight = 1);
+        Diagnosis.Add('indirectOnly', EffectiveRight = 2);
+        Diagnosis.Add('grantingSources', Granting);
+        Diagnosis.Add('reasons', Reasons);
         if EffectiveRight <> 1 then
-            Result.Add('suggestedFix', SuggestedFix(TargetUser, RequestedCompany, HasExclude, IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude)));
-        Result.Add('partial', Partial);
-        Argument.SetResponseJson(Result);
+            Diagnosis.Add('suggestedFix', SuggestedFix(TargetUser, RequestedCompany, HasExclude, IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude)));
+        Diagnosis.Add('partial', Partial);
     end;
 
     local procedure ReadEffectiveRight(SecurityId: Guid; RequestedCompany: Text[50]; ObjectType: Integer; ObjectId: Integer; RightIndex: Integer) Right: Integer
@@ -359,7 +379,8 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         exit(false);
     end;
 
-    local procedure ValidateCompany(RequestedCompany: Text; var Argument: Record "Message Argument ori"): Boolean
+    /// <summary>Refuses an unknown company with RecordNotFound; shared with CSP.PermissionSets.Find.</summary>
+    procedure ValidateCompany(RequestedCompany: Text; var Argument: Record "Message Argument ori"): Boolean
     var
         Company: Record Company;
     begin
