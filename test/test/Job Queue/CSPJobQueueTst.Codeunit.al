@@ -121,7 +121,7 @@ codeunit 98442 "CSP JobQueue Tst ori"
         RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, NewUser()));
         Request.Get(RequestId);
         // [THEN] It expires exactly 1440 minutes after staging and remains pending.
-        Assert.AreEqual(1440 * 60000, Request."Expires At" - Request."Requested At", 'Reassign expires exactly 24 hours after staging.');
+        Assert.AreEqual(Request."Requested At" + 1440 * 60000, Request."Expires At", 'Reassign expires exactly 24 hours after staging.');
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'Staging must not apply the request.');
     end;
 
