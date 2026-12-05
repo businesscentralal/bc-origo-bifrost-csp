@@ -29,7 +29,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         SecurityTok: Label 'SECURITY', Locked = true;
         MissingParameterErr: Label 'The parameter %1 is missing.', Comment = '%1 = the parameter name, is-IS=Færibreytuna %1 vantar.';
         MissingUserErr: Label 'Send userSecurityId or userName to name the user.', Comment = 'is-IS=Sendu userSecurityId eða userName til að tilgreina notandann.';
-        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add eða Remove.';
+        BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add, Remove eða Extend.';
         BadScopeErr: Label 'The scope must be System or Tenant.', Comment = 'is-IS=Umfangið verður að vera System eða Tenant.';
         BadGuidErr: Label 'The parameter %1 must be a GUID.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera GUID.';
         BadBooleanErr: Label 'The parameter %1 must be true or false.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera true eða false.';
