@@ -466,11 +466,19 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
     end;
 
     local procedure FilterSource(var ExpandedPermission: Record "Expanded Permission"; Payload: JsonObject)
+    var
+        AggregatePermissionSet: Record "Aggregate Permission Set";
     begin
-        ExpandedPermission.SetRange("Role ID", CopyStr(GetText(Payload, 'sourceRoleId', true), 1, MaxStrLen(ExpandedPermission."Role ID")));
-        ExpandedPermission.SetRange(Scope, GetScope(Payload, 'sourceScope'));
+        AggregatePermissionSet.SetRange("Role ID", CopyStr(GetText(Payload, 'sourceRoleId', true), 1, MaxStrLen(AggregatePermissionSet."Role ID")));
+        AggregatePermissionSet.SetRange(Scope, GetScope(Payload, 'sourceScope'));
         if GetText(Payload, 'sourceAppId', false) <> '' then
-            ExpandedPermission.SetRange("App ID", GetGuid(Payload, 'sourceAppId'));
+            AggregatePermissionSet.SetRange("App ID", GetGuid(Payload, 'sourceAppId'));
+        AggregatePermissionSet.FindFirst();
+        ExpandedPermission.Reset();
+        ExpandedPermission.SetRange("Role ID", AggregatePermissionSet."Role ID");
+        ExpandedPermission.SetRange(Scope, AggregatePermissionSet.Scope);
+        // The virtual expansion needs a complete set key, including the empty app ID for tenant sets.
+        ExpandedPermission.SetRange("App ID", AggregatePermissionSet."App ID");
     end;
 
     local procedure FindLine(var TenantPermission: Record "Tenant Permission"; RoleId: Text; Item: JsonObject): Boolean
