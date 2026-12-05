@@ -313,6 +313,40 @@ codeunit 98442 "CSP JobQueue Tst ori"
         Assert.AreEqual(Entry.Status::Ready, GetStatus(Entry.ID), 'Nothing may be applied.');
     end;
 
+    /// <summary>The English notes chapter includes the complete review window.</summary>
+    [Test]
+    procedure Scenario_AC10_HelpNotes_1033()
+    begin
+        // Story #51, AC10 | Time: none, WorkDate ignored | Risk: None
+        VerifyHelpNotes(1033);
+    end;
+
+    /// <summary>The Icelandic call retains the English runtime help contract.</summary>
+    [Test]
+    procedure Scenario_AC10_HelpNotes_1039()
+    begin
+        // Story #51, AC10 | Time: none, WorkDate ignored | Risk: None
+        VerifyHelpNotes(1039);
+    end;
+
+    local procedure VerifyHelpNotes(LanguageId: Integer)
+    var
+        PrepareMessage: Codeunit "CSP Msg JobQueue Prepare ori";
+        Notes: Text;
+        HasNotes: Boolean;
+        OriginalLanguage: Integer;
+    begin
+        Initialize();
+        // Help is an agent surface with no page action; exercise the contract directly.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        HasNotes := PrepareMessage.GetNotes(Notes);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(HasNotes, 'The notes chapter must be available.');
+        Assert.IsTrue(Notes.Contains('The request expires after 24 hours.'), 'The notes must contain the request expiry sentence.');
+        Assert.IsTrue(Notes.Contains('JobQueueReassign'), 'The notes must retain the reassign payload contract.');
+    end;
+
     /// <summary>Through the Dispatcher in English.</summary>
     [Test]
     procedure Scenario_AC04_Prepare_Dispatcher_1033()
