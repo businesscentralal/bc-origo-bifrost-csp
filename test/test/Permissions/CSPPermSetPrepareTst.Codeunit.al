@@ -224,6 +224,163 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.IsTrue(Request."Require Different Confirmer", 'The request must require a different confirmer.');
     end;
 
+    /// <summary>AC3: a role template applied to three users through the Dispatcher; one step fails, the others apply and each step is recorded.</summary>
+    [Test]
+    procedure Scenario_AC03_Template_ThreeUsers_OneFails()
+    var
+        Step: Record "CSP Change Step ori";
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+        User2: Guid;
+        User3: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        CreateTemplate('XT20-SALES', 'D365 BASIC');
+        User1 := NewUser();
+        User2 := NewUser();
+        User3 := NewUser();
+        Response := Call(1033, TemplateRequest('XT20-SALES', User1, User2, User3));
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsFalse(HasRole(User1, 'D365 BASIC'), 'Nothing applies before the confirmation.');
+        // User 3 gets the set after the preparation, so its step must fail alone.
+        AssignRole(User3, 'D365 BASIC');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The request applies the valid steps: ' + ResultText);
+        Assert.IsTrue(HasRole(User1, 'D365 BASIC'), 'User 1 must get the set.');
+        Assert.IsTrue(HasRole(User2, 'D365 BASIC'), 'User 2 must get the set.');
+        Step.SetRange("Request Id", RequestId);
+        Assert.AreEqual(3, Step.Count(), 'One record per step.');
+        Step.SetRange(Status, Step.Status::Applied);
+        Assert.AreEqual(2, Step.Count(), 'Two steps applied.');
+        Step.SetRange(Status, Step.Status::Failed);
+        Assert.AreEqual(1, Step.Count(), 'One step failed.');
+        Step.FindFirst();
+        Assert.AreEqual(3, Step."Step No.", 'Step 3 is the failed one.');
+        Request.Get(RequestId);
+        Assert.IsTrue(Request.GetPayload().Contains('roleTemplateVersion'), 'The request records the template version.');
+    end;
+
+    /// <summary>AC3: an unknown role template is refused in the call language (1039).</summary>
+    [Test]
+    procedure Scenario_AC03_Template_Unknown_Refused_1039()
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize();
+        AssignCspRole();
+        Response := Call(1039, TemplateRequest('XT20-NONE', NewUser(), NewUser(), NewUser()));
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'An unknown template must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('er ekki til'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    /// <summary>AC3: a template that assigns SUPER needs a second person; changing its lines raises its version.</summary>
+    [Test]
+    procedure Scenario_AC03_Template_Super_FourEyes_AndVersion()
+    var
+        RoleTemplate: Record "CSP Role Template ori";
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize();
+        AssignCspRole();
+        CreateTemplate('XT20-ADMIN', 'D365 BASIC');
+        RoleTemplate.Get('XT20-ADMIN');
+        Assert.AreEqual(2, RoleTemplate.Version, 'Adding a line raises the version from 1 to 2.');
+        AddTemplateLine('XT20-ADMIN', 'SUPER');
+        RoleTemplate.Get('XT20-ADMIN');
+        Assert.AreEqual(3, RoleTemplate.Version, 'Each line change raises the version.');
+        Response := Call(1033, TemplateRequest('XT20-ADMIN', NewUser(), NewUser(), NewUser()));
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'A template with SUPER requires four eyes.');
+    end;
+
+    local procedure TemplateRequest(TemplateCode: Text; User1: Guid; User2: Guid; User3: Guid) Result: JsonObject
+    var
+        Inner: JsonObject;
+        Users: JsonArray;
+    begin
+        Users.Add(Format(User1, 0, 4));
+        Users.Add(Format(User2, 0, 4));
+        Users.Add(Format(User3, 0, 4));
+        Inner.Add('action', 'ApplyTemplate');
+        Inner.Add('template', TemplateCode);
+        Inner.Add('userSecurityIds', Users);
+        Result.Add('payload', Inner);
+    end;
+
+    local procedure CreateTemplate(TemplateCode: Code[20]; RoleId: Code[20])
+    var
+        RoleTemplate: Record "CSP Role Template ori";
+    begin
+        RoleTemplate.Code := TemplateCode;
+        RoleTemplate.Description := 'CSP20 test template';
+        RoleTemplate.Insert(true);
+        AddTemplateLine(TemplateCode, RoleId);
+    end;
+
+    local procedure AddTemplateLine(TemplateCode: Code[20]; RoleId: Code[20])
+    var
+        RoleTemplateLine: Record "CSP Role Template Line ori";
+        NextLineNo: Integer;
+    begin
+        RoleTemplateLine.SetRange("Template Code", TemplateCode);
+        if RoleTemplateLine.FindLast() then
+            NextLineNo := RoleTemplateLine."Line No.";
+        RoleTemplateLine.Init();
+        RoleTemplateLine."Template Code" := TemplateCode;
+        RoleTemplateLine."Line No." := NextLineNo + 10000;
+        RoleTemplateLine.Validate("Role ID", RoleId);
+        RoleTemplateLine.Insert(true);
+    end;
+
+    local procedure NewUser(): Guid
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPT20' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        exit(User."User Security ID");
+    end;
+
+    local procedure AssignRole(UserSid: Guid; RoleId: Code[20])
+    var
+        AccessControl: Record "Access Control";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        AggregatePermissionSet.FindFirst();
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := RoleId;
+        AccessControl."App ID" := AggregatePermissionSet."App ID";
+        AccessControl.Scope := AggregatePermissionSet.Scope;
+        AccessControl.Insert();
+    end;
+
+    local procedure HasRole(UserSid: Guid; RoleId: Code[20]): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", RoleId);
+        exit(not AccessControl.IsEmpty());
+    end;
+
     local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
     var
         Request: Record "CSP Change Request ori";

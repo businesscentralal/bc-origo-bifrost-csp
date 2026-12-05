@@ -627,6 +627,132 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field User Security ID - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2744208202 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Role Template Line</source>
+          <target>CSP lína hlutverkasniðmáts</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP lína hlutverkasniðmáts</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 2766253784 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the app that defines the permission set.</source>
+          <target>Tilgreinir forritið sem skilgreinir heimildasettið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir forritið sem skilgreinir heimildasettið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field App ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 2766253784 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>App ID</source>
+          <target>Auðkenni forrits</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni forrits</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field App ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 3997336476 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the company the permission set is assigned in. Leave it empty for all companies.</source>
+          <target>Tilgreinir fyrirtækið sem heimildasettinu er úthlutað í. Skildu eftir autt fyrir öll fyrirtæki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fyrirtækið sem heimildasettinu er úthlutað í. Skildu eftir autt fyrir öll fyrirtæki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Company Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 3997336476 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Company</source>
+          <target>Fyrirtæki</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirtæki</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Company Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 3320823955 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the line number.</source>
+          <target>Tilgreinir línunúmerið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir línunúmerið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Line No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 3320823955 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line No.</source>
+          <target>Línunr.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Línunr.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Line No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 1918310387 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the permission set that the template assigns.</source>
+          <target>Tilgreinir heimildasettið sem sniðmátið úthlutar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir heimildasettið sem sniðmátið úthlutar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Role ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 1918310387 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission Set</source>
+          <target>Heimildasett</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Role ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 593885934 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether the permission set is a system or a tenant permission set.</source>
+          <target>Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Scope - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 593885934 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Scope</source>
+          <target>Umfang</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umfang</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Scope - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 593885934 - Property 62802879" size-unit="char" translate="yes" xml:space="preserve">
+          <source>System,Tenant</source>
+          <target>Kerfi,Leigjandi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kerfi,Leigjandi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Scope - Property OptionCaption</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 339805095 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the role template.</source>
+          <target>Tilgreinir hlutverkasniðmátið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hlutverkasniðmátið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Template Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2744208202 - Field 339805095 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Template Code</source>
+          <target>Kóði sniðmáts</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði sniðmáts</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template Line ori - Field Template Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Role Template</source>
+          <target>CSP hlutverkasniðmát</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hlutverkasniðmát</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 3004954119 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the code of the role template.</source>
+          <target>Tilgreinir kóða hlutverkasniðmátsins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir kóða hlutverkasniðmátsins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 3004954119 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>Kóði</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 3461834954 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the role template is for.</source>
+          <target>Tilgreinir til hvers hlutverkasniðmátið er.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir til hvers hlutverkasniðmátið er.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Description - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 3461834954 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <target>Lýsing</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lýsing</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Description - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 237762718 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the version of the role template. It goes up by one each time its permission sets change.</source>
+          <target>Tilgreinir útgáfu hlutverkasniðmátsins. Hún hækkar um einn í hvert sinn sem heimildasettum þess er breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir útgáfu hlutverkasniðmátsins. Hún hækkar um einn í hvert sinn sem heimildasettum þess er breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Version - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1609824684 - Field 237762718 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version</source>
+          <target>Útgáfa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útgáfa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Version - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3525439093" size-unit="char" translate="yes" xml:space="preserve">
           <source>The user already has this permission set.</source>
           <target>Notandinn er þegar með þetta heimildasett.</target>
@@ -1972,9 +2098,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType NextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
-          <source>payload with action (Create, Clone or Edit) and roleId.</source>
-          <target>payload með action (Create, Clone eða Edit) og roleId.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId.</note>
+          <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds.</source>
+          <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType ExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
@@ -1994,6 +2120,12 @@
           <target>Heimildasett leigjanda %1</target>
           <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett leigjanda %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType TargetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 2588255309" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Role template %1</source>
+          <target>Hlutverkasniðmát %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Hlutverkasniðmát %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType TemplateTargetLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change type must be one of UserState, UserSettings, UserCopy or UserBulk.</source>
@@ -2342,6 +2474,30 @@
           <target>stoðþjónusta, umhverfi, birta varðveislureglur, tímabil og villur í varðveisluskrá</target>
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, birta varðveislureglur, tímabil og villur í varðveisluskrá</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Impl ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2187525242 - NamedType 3359697259" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The role template %1 has no permission sets.</source>
+          <target>Hlutverkasniðmátið %1 hefur engin heimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Hlutverkasniðmátið %1 hefur engin heimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Role Template Mgt ori - NamedType NoLinesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2187525242 - NamedType 2012244984" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The role template %1 does not exist.</source>
+          <target>Hlutverkasniðmátið %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Hlutverkasniðmátið %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Role Template Mgt ori - NamedType NoTemplateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2187525242 - NamedType 448740298" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain userSecurityIds with 1 to %1 users.</source>
+          <target>Gögnin verða að innihalda userSecurityIds með 1 til %1 notendum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the maximum number of users, is-IS=Gögnin verða að innihalda userSecurityIds með 1 til %1 notendum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Role Template Mgt ori - NamedType NoUsersErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2187525242 - NamedType 3968869190" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The template and users make %1 steps; at most %2 are allowed in one request.</source>
+          <target>Sniðmátið og notendurnir mynda %1 skref; í mesta lagi %2 eru leyfð í einni beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the number of steps, %2 = the maximum, is-IS=Sniðmátið og notendurnir mynda %1 skref; í mesta lagi %2 eru leyfð í einni beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Role Template Mgt ori - NamedType TooManyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1905771289 - NamedType 3309742093" size-unit="char" translate="yes" xml:space="preserve">
           <source>sessionId, userId, clientType or includeBackground</source>
@@ -3188,6 +3344,24 @@
           <target>CSP hækkaður aðgangur</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CSP hækkaður aðgangur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 29562839 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Role Template Lines</source>
+          <target>Línur hlutverkasniðmáts</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Línur hlutverkasniðmáts</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Role Template Lines ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 656501325 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Role Templates</source>
+          <target>CSP hlutverkasniðmát</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hlutverkasniðmát</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Role Templates ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 656501325 - Control 3471137671 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission Sets</source>
+          <target>Heimildasett</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Role Templates ori - Control Lines - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 2474127158 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirm a high-risk change</source>

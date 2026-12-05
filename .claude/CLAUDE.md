@@ -119,6 +119,9 @@ Tests: 98400-98499
 | Codeunit / message value | 73741156 | CSP Msg PermSets Prepare ori / CSP.PermissionSets.Prepare (#20) |
 | Codeunit | 73741157 | CSP PermSet Applier ori (change type TenantPermissionSet, value 40) |
 | Test codeunit | 98450 | CSP PermSet Prepare Tst ori |
+| Table / page | 73741156 | CSP Role Template ori / CSP Role Templates ori (#20 AC3) |
+| Table / page | 73741157 | CSP Role Template Line ori / CSP Role Template Lines ori (ListPart) |
+| Codeunit | 73741158 | CSP Role Template Mgt ori (template + users to UserBulk steps) |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).

@@ -13,7 +13,9 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
 
     var
         MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
-        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId.';
+        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.';
+        ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
+        TemplateTargetLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
         TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
 
@@ -62,11 +64,12 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine('|---|---|');
         Help.AppendLine('| Create | `roleId` (must not exist), optional `name`, `addPermissions`, `addIncludedSets`. |');
         Help.AppendLine('| Clone | `roleId` (must not exist), `sourceRoleId`, optional `sourceAppId`, `sourceScope` (System or Tenant, default System) and `name`. Copies the expanded permissions of the source set into the new tenant set. |');
+        Help.AppendLine('| ApplyTemplate | `template` (code of a role template on the CSP Role Templates page) and `userSecurityIds` (1 to 50 users). Creates one bulk request with an Access Control Add per user and permission set of the template (at most 50 steps). A step that is not valid at confirmation, for example because the user already has the set, is skipped and recorded as failed; the others are applied. The request records the template code and version. |');
         Help.AppendLine('| Edit | `roleId` of an existing tenant permission set and at least one of `addPermissions`, `removePermissions`, `addIncludedSets`, `removeIncludedSets`. System and extension permission sets are refused: clone them first. |');
         Help.AppendLine();
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
-        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set; then someone other than the requester must confirm).');
+        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template assigns SUPER or SECURITY; then someone other than the requester must confirm).');
         Argument.SetResponseMarkdown(Help.ToText());
     end;
 
@@ -77,12 +80,17 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Request: Record "CSP Change Request ori";
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        TemplateMgt: Codeunit "CSP Role Template Mgt ori";
         PayloadToken: JsonToken;
+        Payload: JsonObject;
+        BulkPayload: JsonObject;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         ChangeType: Enum "CSP Change Type ori";
         RequestId: Guid;
         ConfirmUrl: Text;
+        TemplateCode: Text;
+        Target: Text;
         FourEyes: Boolean;
     begin
         Argument.AssertIsLicensed();
@@ -94,13 +102,27 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, MissingErr, '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        ChangeType := ChangeType::TenantPermissionSet;
-        FourEyes := NeedsFourEyes(ChangeType, PayloadToken.AsObject());
-        if not TryValidate(ChangeType, PayloadToken.AsObject()) then begin
+        Payload := PayloadToken.AsObject();
+        if GetValue(Payload, 'action') = ApplyTemplateTok then begin
+            ChangeType := ChangeType::UserBulk;
+            TemplateCode := GetValue(Payload, 'template');
+            if not TryBuildBulk(TemplateCode, Payload, BulkPayload) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+                exit;
+            end;
+            FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
+            Payload := BulkPayload;
+            Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
+        end else begin
+            ChangeType := ChangeType::TenantPermissionSet;
+            FourEyes := NeedsFourEyes(ChangeType, Payload);
+            Target := StrSubstNo(TargetLbl, GetValue(Payload, 'roleId'));
+        end;
+        if not TryValidate(ChangeType, Payload) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), CopyStr(StrSubstNo(TargetLbl, GetRoleId(PayloadToken.AsObject())), 1, 250), FourEyes, ConfirmUrl);
+        RequestId := Mgt.Create(ChangeType, Payload, CopyStr(Target, 1, 250), FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
         ResponseJson.Add('requestStatus', Format(Request.Status));
@@ -110,11 +132,24 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Argument.SetResponseJson(ResponseJson);
     end;
 
-    local procedure GetRoleId(Payload: JsonObject): Text
+    [TryFunction]
+    local procedure TryBuildBulk(TemplateCode: Text; Payload: JsonObject; var BulkPayload: JsonObject)
+    var
+        TemplateMgt: Codeunit "CSP Role Template Mgt ori";
+        Token: JsonToken;
+        Users: JsonArray;
+    begin
+        if Payload.Get('userSecurityIds', Token) then
+            if Token.IsArray() then
+                Users := Token.AsArray();
+        BulkPayload := TemplateMgt.BuildBulkPayload(TemplateCode, Users);
+    end;
+
+    local procedure GetValue(Payload: JsonObject; PropertyName: Text): Text
     var
         Token: JsonToken;
     begin
-        if Payload.Get('roleId', Token) then
+        if Payload.Get(PropertyName, Token) then
             if Token.IsValue() then
                 if not Token.AsValue().IsNull() then
                     exit(Token.AsValue().AsText());
