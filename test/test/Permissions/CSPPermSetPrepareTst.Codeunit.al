@@ -386,6 +386,77 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.IsTrue(Token.AsValue().AsText().Contains('verða að innihalda assignments'), 'The error must be in Icelandic. ' + LastResponse);
     end;
 
+    /// <summary>Compare: add-only brings the missing sets of the source user and keeps the extra ones; with removeExtra the extra sets are removed too.</summary>
+    [Test]
+    procedure Scenario_AC05_Compare_AddOnly_And_AddRemove()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Source: Guid;
+        Target: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'D365 BASIC');
+        AssignRole(Target, 'D365 READ');
+        Inner.Add('action', 'Compare');
+        Inner.Add('userSecurityId', Format(Target, 0, 4));
+        Inner.Add('sourceUserSecurityId', Format(Source, 0, 4));
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRole(Target, 'D365 BASIC'), 'The missing set must be added.');
+        Assert.IsTrue(HasRole(Target, 'D365 READ'), 'Add-only keeps the extra set.');
+        Inner.Add('removeExtra', true);
+        Payload.Replace('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRole(Target, 'D365 READ'), 'removeExtra removes the extra set.');
+        Assert.IsTrue(HasRole(Target, 'D365 BASIC'), 'The shared set stays.');
+    end;
+
+    /// <summary>Compare of users with the same sets is refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC05_Compare_NoDifference_Refused_1039()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Source: Guid;
+        Target: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'D365 BASIC');
+        AssignRole(Target, 'D365 BASIC');
+        Inner.Add('action', 'Compare');
+        Inner.Add('userSecurityId', Format(Target, 0, 4));
+        Inner.Add('sourceUserSecurityId', Format(Source, 0, 4));
+        Payload.Add('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'No difference must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('sömu heimildasett'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
     local procedure AssignmentRow(UserSid: Guid; RoleId: Code[20]) Result: JsonObject
     begin
         Result.Add('userSecurityId', Format(UserSid, 0, 4));

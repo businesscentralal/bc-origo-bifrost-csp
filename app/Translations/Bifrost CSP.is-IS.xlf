@@ -2103,10 +2103,22 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Hreinsun heimilda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CleanupTargetLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 733294496" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission sets aligned with another user</source>
+          <target>Heimildasett samræmd við annan notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett samræmd við annan notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CompareTargetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 1104559484" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain two different users: userSecurityId (the user to change) and sourceUserSecurityId.</source>
+          <target>Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CompareUsersErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
-          <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments.</source>
-          <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.</note>
+          <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments, or action Compare with userSecurityId and sourceUserSecurityId.</source>
+          <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType ExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
@@ -2126,6 +2138,12 @@
           <target>Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NoAssignmentsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 3692309659" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The users already have the same permission sets.</source>
+          <target>Notendurnir eru þegar með sömu heimildasett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notendurnir eru þegar með sömu heimildasett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NoDiffErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
           <source>Tenant permission set %1</source>

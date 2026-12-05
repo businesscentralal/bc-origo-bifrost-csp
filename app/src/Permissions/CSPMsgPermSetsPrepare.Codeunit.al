@@ -15,9 +15,13 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
 
     var
         MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
-        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.';
+        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments, or action Compare with userSecurityId and sourceUserSecurityId.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.';
         ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
         CleanupTok: Label 'Cleanup', Locked = true;
+        CompareTok: Label 'Compare', Locked = true;
+        CompareTargetLbl: Label 'Permission sets aligned with another user', Comment = 'is-IS=Heimildasett samræmd við annan notanda';
+        NoDiffErr: Label 'The users already have the same permission sets.', Comment = 'is-IS=Notendurnir eru þegar með sömu heimildasett.';
+        CompareUsersErr: Label 'The payload must contain two different users: userSecurityId (the user to change) and sourceUserSecurityId.', Comment = 'is-IS=Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.';
         SuperTok: Label 'SUPER', Locked = true;
         SecurityTok: Label 'SECURITY', Locked = true;
         CleanupTargetLbl: Label 'Permission clean-up', Comment = 'is-IS=Hreinsun heimilda';
@@ -73,11 +77,12 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine('| Clone | `roleId` (must not exist), `sourceRoleId`, optional `sourceAppId`, `sourceScope` (System or Tenant, default System) and `name`. Copies the expanded permissions of the source set into the new tenant set. |');
         Help.AppendLine('| ApplyTemplate | `template` (code of a role template on the CSP Role Templates page) and `userSecurityIds` (1 to 50 users). Creates one bulk request with an Access Control Add per user and permission set of the template (at most 50 steps). A step that is not valid at confirmation, for example because the user already has the set, is skipped and recorded as failed; the others are applied. The request records the template code and version. |');
         Help.AppendLine('| Cleanup | `assignments`: 1 to 50 objects with `userSecurityId`, `roleId` and optional `appId`, `scope`, `companyName` (when `appId` is left out, the one matching assignment of the user supplies it), for example the dormant users or duplicate assignments from the CSP read reports. Creates one bulk request with an Access Control Remove per assignment; only those assignments are removed. A step that is no longer valid at confirmation is skipped and recorded as failed. Removing SUPER or SECURITY needs a second person, and the last enabled SUPER user is never removed. |');
+        Help.AppendLine('| Compare | `userSecurityId` (the user to change), `sourceUserSecurityId` and optional `removeExtra` (true to also remove the sets the source user does not have; default false, add only). Creates one bulk request that brings the user to the permission sets of the source user. SUPER or SECURITY in a step needs a second person. |');
         Help.AppendLine('| Edit | `roleId` of an existing tenant permission set and at least one of `addPermissions`, `removePermissions`, `addIncludedSets`, `removeIncludedSets`. System and extension permission sets are refused: clone them first. |');
         Help.AppendLine();
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
-        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template assigns or a clean-up removes SUPER or SECURITY; then someone other than the requester must confirm).');
+        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template, clean-up or compare step adds or removes SUPER or SECURITY; then someone other than the requester must confirm).');
         Argument.SetResponseMarkdown(Help.ToText());
     end;
 
@@ -133,6 +138,16 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                     end;
                     Payload := BulkPayload;
                     Target := CleanupTargetLbl;
+                end;
+            CompareTok:
+                begin
+                    ChangeType := ChangeType::UserBulk;
+                    if not TryBuildCompare(Payload, BulkPayload, FourEyes) then begin
+                        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+                        exit;
+                    end;
+                    Payload := BulkPayload;
+                    Target := CompareTargetLbl;
                 end;
             else begin
                 ChangeType := ChangeType::TenantPermissionSet;
@@ -208,6 +223,67 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         end;
         BulkPayload.Add('steps', Steps);
         BulkPayload.Add('cleanup', true);
+    end;
+
+    [TryFunction]
+    local procedure TryBuildCompare(Payload: JsonObject; var BulkPayload: JsonObject; var FourEyes: Boolean)
+    var
+        SourceAccess: Record "Access Control";
+        TargetAccess: Record "Access Control";
+        Steps: JsonArray;
+        TargetSid: Guid;
+        SourceSid: Guid;
+    begin
+        if not Evaluate(TargetSid, GetValue(Payload, 'userSecurityId')) or not Evaluate(SourceSid, GetValue(Payload, 'sourceUserSecurityId')) or (TargetSid = SourceSid) then
+            Error(CompareUsersErr);
+        SourceAccess.SetRange("User Security ID", SourceSid);
+        if SourceAccess.FindSet() then
+            repeat
+                if not HasSameAssignment(TargetSid, SourceAccess) then
+                    AddCompareStep(Steps, 'Add', TargetSid, SourceAccess, FourEyes);
+            until SourceAccess.Next() = 0;
+        if LowerCase(GetValue(Payload, 'removeExtra')) = 'true' then begin
+            TargetAccess.SetRange("User Security ID", TargetSid);
+            if TargetAccess.FindSet() then
+                repeat
+                    if not HasSameAssignment(SourceSid, TargetAccess) then
+                        AddCompareStep(Steps, 'Remove', TargetSid, TargetAccess, FourEyes);
+                until TargetAccess.Next() = 0;
+        end;
+        if Steps.Count() = 0 then
+            Error(NoDiffErr);
+        if Steps.Count() > 50 then
+            Error(NoAssignmentsErr);
+        BulkPayload.Add('steps', Steps);
+        BulkPayload.Add('compareWith', Format(SourceSid, 0, 4));
+    end;
+
+    local procedure HasSameAssignment(UserSid: Guid; var Other: Record "Access Control"): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        exit(AccessControl.Get(UserSid, Other."Role ID", Other."Company Name", Other.Scope, Other."App ID"));
+    end;
+
+    local procedure AddCompareStep(var Steps: JsonArray; Action: Text; TargetSid: Guid; var Assignment: Record "Access Control"; var FourEyes: Boolean)
+    var
+        Step: JsonObject;
+        StepPayload: JsonObject;
+    begin
+        StepPayload.Add('action', Action);
+        StepPayload.Add('userSecurityId', Format(TargetSid, 0, 4));
+        StepPayload.Add('roleId', Assignment."Role ID");
+        if not IsNullGuid(Assignment."App ID") then
+            StepPayload.Add('appId', Format(Assignment."App ID", 0, 4));
+        if Assignment.Scope = Assignment.Scope::Tenant then
+            StepPayload.Add('scope', 'Tenant');
+        if Assignment."Company Name" <> '' then
+            StepPayload.Add('companyName', Assignment."Company Name");
+        if UpperCase(Assignment."Role ID") in [SuperTok, SecurityTok] then
+            FourEyes := true;
+        Step.Add('changeType', 'AccessControl');
+        Step.Add('payload', StepPayload);
+        Steps.Add(Step);
     end;
 
     local procedure AddAssignmentKey(var StepPayload: JsonObject)
