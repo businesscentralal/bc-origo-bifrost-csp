@@ -24,6 +24,13 @@ Tests: 98400-98499
 | Test permission set | 98416 | CSP User Exec ori (execute only; no table data) |
 | Test permission set | 98417 | CSP User Read ori (User read only) |
 | Codeunit | 73741100 | CSP Registration ori |
+| Codeunit | 73741153 | CSP Permission Find Impl ori (CSP.PermissionSets.Find, message value 73741106; issue #37; AC3 reuses CSP Eff Perm Check ori.Diagnose) |
+| Codeunit | 73741150 | CSP Permission Find Input ori |
+| Codeunit | 73741151 | CSP Permission Find Reader ori |
+| Codeunit | 73741152 | CSP Permission Find Help ori |
+| Table | 73741101 | CSP Permission Candidate ori (temporary) |
+| Test codeunit | 98413 | CSP Permission Find Tst ori |
+| Test permission sets | 98441–98444 | XPF Narrow/Include/Indirect/Wildcard ori (installed MCP fixtures) |
 | Permission set | 73741101 | BIFROST CSP ori |
 | Permission set | 73741102 | BIFROST CSPFull ori |
 | Permission set | 73741103 | BIFROST CSPRead ori |
