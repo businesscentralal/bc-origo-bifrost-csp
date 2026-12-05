@@ -23,6 +23,7 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Offboarding: Codeunit "CSP Offboarding Mgt ori";
         LastResponse: Text;
+        CreatedUsers: List of [Guid];
 
     /// <summary>Stages all changes without applying, previews all steps and then applies. LCID 1033.</summary>
     [Test]
@@ -488,6 +489,7 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         if not PermissionsMock.IsStarted() then
             PermissionsMock.Start();
         PermissionsMock.Set('SUPER');
+        CleanupCreatedUsers();
         AssignRole(UserSecurityId(), 'BIFROST CSP ori');
         NewUser(Target);
     end;
@@ -499,6 +501,30 @@ codeunit 98451 "CSP Offboarding Prep Tst ori"
         NewTarget."User Name" := CopyStr('XOFF-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 40);
         NewTarget.State := NewTarget.State::Enabled;
         NewTarget.Insert(true);
+        CreatedUsers.Add(NewTarget."User Security ID");
+    end;
+
+    local procedure CleanupCreatedUsers()
+    var
+        CreatedUser: Record User;
+        Assignment: Record "Access Control";
+        Setup: Record "User Setup";
+        Job: Record "Job Queue Entry";
+        Sid: Guid;
+    begin
+        // Release only our own fixture users between scenarios; never consume additional native-user licences.
+        foreach Sid in CreatedUsers do
+            if CreatedUser.Get(Sid) then begin
+                Assert.IsTrue(CopyStr(CreatedUser."User Name", 1, 5) = 'XOFF-', 'Cleanup is restricted to the users this codeunit created.');
+                Assignment.SetRange("User Security ID", Sid);
+                Assignment.DeleteAll(false);
+                Setup.SetRange("User ID", CreatedUser."User Name");
+                Setup.DeleteAll(false);
+                Job.SetRange("User ID", CreatedUser."User Name");
+                Job.DeleteAll(false);
+                CreatedUser.Delete(true);
+            end;
+        Clear(CreatedUsers);
     end;
 
     local procedure AssignRole(Sid: Guid; RoleId: Code[20])
