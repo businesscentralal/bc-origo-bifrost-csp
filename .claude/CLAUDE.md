@@ -10,7 +10,7 @@ Origo / AppSource
 Origo.Bifrost.CSP (tests: Origo.Bifrost.CSP.Test)
 
 ## Object ID Range
-App:   73741100-73741149 (50 IDs from Origo's public range 73741100-73741299, assigned to Bifrost CSP 01.12.2026)
+App:   73741100-73741199 (100 IDs from Origo's public range 73741100-73741299; 73741100-73741149 assigned 01.12.2026, extended upward 04.12.2026. CSP grows up from the bottom of the block; ODBC holds the top, 73741260-73741299)
 Tests: 98400-98499
 
 | Type | ID | Name |

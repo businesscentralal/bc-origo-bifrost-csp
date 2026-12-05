@@ -767,8 +767,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
           <source>The action must be Add, Remove or Extend.</source>
-          <target>Aðgerðin verður að vera Add eða Remove.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add eða Remove.</note>
+          <target>Aðgerðin verður að vera Add, Remove eða Extend.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add, Remove eða Extend.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType BadActionErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -851,8 +851,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2529099464" size-unit="char" translate="yes" xml:space="preserve">
           <source>The action must be Add, Remove or Extend.</source>
-          <target>Aðgerðin verður að vera Add eða Remove.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add eða Remove.</note>
+          <target>Aðgerðin verður að vera Add, Remove eða Extend.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add, Remove eða Extend.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType BadActionErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 908563330" size-unit="char" translate="yes" xml:space="preserve">
