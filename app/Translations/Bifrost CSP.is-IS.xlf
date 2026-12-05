@@ -2097,10 +2097,16 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg JobQueue Prepare ori - NamedType NextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 3799871037" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission clean-up</source>
+          <target>Hreinsun heimilda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hreinsun heimilda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CleanupTargetLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
-          <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds.</source>
-          <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.</note>
+          <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments.</source>
+          <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType ExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
@@ -2114,6 +2120,12 @@
           <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 2229551528" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The payload must contain assignments with 1 to 50 objects, each with userSecurityId and roleId.</source>
+          <target>Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NoAssignmentsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
           <source>Tenant permission set %1</source>

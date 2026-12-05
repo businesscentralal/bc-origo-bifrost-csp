@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
+using System.Security.AccessControl;
 
 /// <summary>
 /// Message type CSP.PermissionSets.Prepare: prepares a tenant permission set change (Create, Clone or Edit) as a
@@ -10,11 +11,17 @@ using Origo.Bifrost;
 codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori", "Msg Contract ori"
 {
     Access = Internal;
+    Permissions = tabledata "Access Control" = r;
 
     var
         MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
-        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds.';
+        ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments.';
         ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
+        CleanupTok: Label 'Cleanup', Locked = true;
+        SuperTok: Label 'SUPER', Locked = true;
+        SecurityTok: Label 'SECURITY', Locked = true;
+        CleanupTargetLbl: Label 'Permission clean-up', Comment = 'is-IS=Hreinsun heimilda';
+        NoAssignmentsErr: Label 'The payload must contain assignments with 1 to 50 objects, each with userSecurityId and roleId.', Comment = 'is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.';
         TemplateTargetLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
         TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
@@ -65,11 +72,12 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine('| Create | `roleId` (must not exist), optional `name`, `addPermissions`, `addIncludedSets`. |');
         Help.AppendLine('| Clone | `roleId` (must not exist), `sourceRoleId`, optional `sourceAppId`, `sourceScope` (System or Tenant, default System) and `name`. Copies the expanded permissions of the source set into the new tenant set. |');
         Help.AppendLine('| ApplyTemplate | `template` (code of a role template on the CSP Role Templates page) and `userSecurityIds` (1 to 50 users). Creates one bulk request with an Access Control Add per user and permission set of the template (at most 50 steps). A step that is not valid at confirmation, for example because the user already has the set, is skipped and recorded as failed; the others are applied. The request records the template code and version. |');
+        Help.AppendLine('| Cleanup | `assignments`: 1 to 50 objects with `userSecurityId`, `roleId` and optional `appId`, `scope`, `companyName` (when `appId` is left out, the one matching assignment of the user supplies it), for example the dormant users or duplicate assignments from the CSP read reports. Creates one bulk request with an Access Control Remove per assignment; only those assignments are removed. A step that is no longer valid at confirmation is skipped and recorded as failed. Removing SUPER or SECURITY needs a second person, and the last enabled SUPER user is never removed. |');
         Help.AppendLine('| Edit | `roleId` of an existing tenant permission set and at least one of `addPermissions`, `removePermissions`, `addIncludedSets`, `removeIncludedSets`. System and extension permission sets are refused: clone them first. |');
         Help.AppendLine();
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
-        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template assigns SUPER or SECURITY; then someone other than the requester must confirm).');
+        Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template assigns or a clean-up removes SUPER or SECURITY; then someone other than the requester must confirm).');
         Argument.SetResponseMarkdown(Help.ToText());
     end;
 
@@ -103,20 +111,34 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
             exit;
         end;
         Payload := PayloadToken.AsObject();
-        if GetValue(Payload, 'action') = ApplyTemplateTok then begin
-            ChangeType := ChangeType::UserBulk;
-            TemplateCode := GetValue(Payload, 'template');
-            if not TryBuildBulk(TemplateCode, Payload, BulkPayload) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
-                exit;
+        case GetValue(Payload, 'action') of
+            ApplyTemplateTok:
+                begin
+                    ChangeType := ChangeType::UserBulk;
+                    TemplateCode := GetValue(Payload, 'template');
+                    if not TryBuildBulk(TemplateCode, Payload, BulkPayload) then begin
+                        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+                        exit;
+                    end;
+                    FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
+                    Payload := BulkPayload;
+                    Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
+                end;
+            CleanupTok:
+                begin
+                    ChangeType := ChangeType::UserBulk;
+                    if not TryBuildCleanup(Payload, BulkPayload, FourEyes) then begin
+                        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+                        exit;
+                    end;
+                    Payload := BulkPayload;
+                    Target := CleanupTargetLbl;
+                end;
+            else begin
+                ChangeType := ChangeType::TenantPermissionSet;
+                FourEyes := NeedsFourEyes(ChangeType, Payload);
+                Target := StrSubstNo(TargetLbl, GetValue(Payload, 'roleId'));
             end;
-            FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
-            Payload := BulkPayload;
-            Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
-        end else begin
-            ChangeType := ChangeType::TenantPermissionSet;
-            FourEyes := NeedsFourEyes(ChangeType, Payload);
-            Target := StrSubstNo(TargetLbl, GetValue(Payload, 'roleId'));
         end;
         if not TryValidate(ChangeType, Payload) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
@@ -143,6 +165,69 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
             if Token.IsArray() then
                 Users := Token.AsArray();
         BulkPayload := TemplateMgt.BuildBulkPayload(TemplateCode, Users);
+    end;
+
+    [TryFunction]
+    local procedure TryBuildCleanup(Payload: JsonObject; var BulkPayload: JsonObject; var FourEyes: Boolean)
+    var
+        Token: JsonToken;
+        ItemToken: JsonToken;
+        Assignments: JsonArray;
+        Steps: JsonArray;
+        Step: JsonObject;
+        StepPayload: JsonObject;
+        PropertyNames: List of [Text];
+        PropertyName: Text;
+        Index: Integer;
+    begin
+        PropertyNames.AddRange('userSecurityId', 'roleId', 'appId', 'scope', 'companyName');
+        if Payload.Get('assignments', Token) then
+            if Token.IsArray() then
+                Assignments := Token.AsArray();
+        if (Assignments.Count() < 1) or (Assignments.Count() > 50) then
+            Error(NoAssignmentsErr);
+        for Index := 0 to Assignments.Count() - 1 do begin
+            Assignments.Get(Index, ItemToken);
+            if not ItemToken.IsObject() then
+                Error(NoAssignmentsErr);
+            if (GetValue(ItemToken.AsObject(), 'userSecurityId') = '') or (GetValue(ItemToken.AsObject(), 'roleId') = '') then
+                Error(NoAssignmentsErr);
+            Clear(StepPayload);
+            Clear(Step);
+            StepPayload.Add('action', 'Remove');
+            foreach PropertyName in PropertyNames do
+                if GetValue(ItemToken.AsObject(), PropertyName) <> '' then
+                    StepPayload.Add(PropertyName, GetValue(ItemToken.AsObject(), PropertyName));
+            if GetValue(ItemToken.AsObject(), 'appId') = '' then
+                AddAssignmentKey(StepPayload);
+            if UpperCase(GetValue(ItemToken.AsObject(), 'roleId')) in [SuperTok, SecurityTok] then
+                FourEyes := true;
+            Step.Add('changeType', 'AccessControl');
+            Step.Add('payload', StepPayload);
+            Steps.Add(Step);
+        end;
+        BulkPayload.Add('steps', Steps);
+        BulkPayload.Add('cleanup', true);
+    end;
+
+    local procedure AddAssignmentKey(var StepPayload: JsonObject)
+    var
+        AccessControl: Record "Access Control";
+        UserSid: Guid;
+    begin
+        if not Evaluate(UserSid, GetValue(StepPayload, 'userSecurityId')) then
+            exit;
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", CopyStr(GetValue(StepPayload, 'roleId'), 1, MaxStrLen(AccessControl."Role ID")));
+        AccessControl.SetRange("Company Name", CopyStr(GetValue(StepPayload, 'companyName'), 1, MaxStrLen(AccessControl."Company Name")));
+        if AccessControl.Count() <> 1 then
+            exit;
+        AccessControl.FindFirst();
+        if not IsNullGuid(AccessControl."App ID") then
+            StepPayload.Add('appId', Format(AccessControl."App ID", 0, 4));
+        if not StepPayload.Contains('scope') then
+            if AccessControl.Scope = AccessControl.Scope::Tenant then
+                StepPayload.Add('scope', 'Tenant');
     end;
 
     local procedure GetValue(Payload: JsonObject; PropertyName: Text): Text

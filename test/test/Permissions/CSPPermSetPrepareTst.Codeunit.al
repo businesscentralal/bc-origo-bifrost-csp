@@ -306,6 +306,92 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.IsTrue(Token.AsValue().AsBoolean(), 'A template with SUPER requires four eyes.');
     end;
 
+    /// <summary>AC4: a clean-up from a read report removes exactly the listed assignments; the preview has one step per report row and nothing else changes.</summary>
+    [Test]
+    procedure Scenario_AC04_Cleanup_OnlyListedRemoved()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Assignments: JsonArray;
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+        User2: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        User1 := NewUser();
+        User2 := NewUser();
+        AssignRole(User1, 'D365 BASIC');
+        AssignRole(User1, 'D365 READ');
+        AssignRole(User2, 'D365 BASIC');
+        Assignments.Add(AssignmentRow(User1, 'D365 BASIC'));
+        Assignments.Add(AssignmentRow(User2, 'D365 BASIC'));
+        Inner.Add('action', 'Cleanup');
+        Inner.Add('assignments', Assignments);
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsFalse(Token.AsValue().AsBoolean(), 'A clean-up without SUPER or SECURITY needs no second person.');
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetFilter(Description, '*D365 BASIC*');
+        Assert.AreEqual(2, TempLines.Count(), 'The preview must show one removal per report row.');
+        Assert.IsTrue(HasRole(User1, 'D365 BASIC'), 'Nothing applies before the confirmation.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRole(User1, 'D365 BASIC'), 'User 1 D365 BASIC must be removed.');
+        Assert.IsFalse(HasRole(User2, 'D365 BASIC'), 'User 2 D365 BASIC must be removed.');
+        Assert.IsTrue(HasRole(User1, 'D365 READ'), 'An assignment outside the request must stay.');
+    end;
+
+    /// <summary>AC4: a clean-up that removes SUPER needs a second person; an empty clean-up is refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC04_Cleanup_SuperFourEyes_EmptyRefused_1039()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Assignments: JsonArray;
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        User1 := NewUser();
+        AssignRole(User1, 'SUPER');
+        Assignments.Add(AssignmentRow(User1, 'SUPER'));
+        Inner.Add('action', 'Cleanup');
+        Inner.Add('assignments', Assignments);
+        Payload.Add('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'Removing SUPER requires four eyes.');
+        Clear(Assignments);
+        Inner.Replace('assignments', Assignments);
+        Payload.Replace('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'An empty clean-up must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('verða að innihalda assignments'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    local procedure AssignmentRow(UserSid: Guid; RoleId: Code[20]) Result: JsonObject
+    begin
+        Result.Add('userSecurityId', Format(UserSid, 0, 4));
+        Result.Add('roleId', RoleId);
+    end;
+
     local procedure TemplateRequest(TemplateCode: Text; User1: Guid; User2: Guid; User3: Guid) Result: JsonObject
     var
         Inner: JsonObject;
