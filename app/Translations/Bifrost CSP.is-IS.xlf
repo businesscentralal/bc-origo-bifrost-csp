@@ -3747,6 +3747,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Afturkallar eina undirbúna CSP-breytingarbeiðni sem þú undirbjóst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1268192475" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request was cancelled.</source>
+          <target>Beiðnin var afturkölluð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin var afturkölluð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType ExampleResultTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1088896604" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cancel a change request you prepared</source>
+          <target>Afturkallaðu breytingarbeiðni sem þú undirbjóst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType ExampleTitleTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1327788277 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key requestId.</source>
           <target>Lykillinn requestId.</target>

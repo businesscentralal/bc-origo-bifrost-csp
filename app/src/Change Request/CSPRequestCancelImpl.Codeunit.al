@@ -54,7 +54,8 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
         RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
 
-
+        ExampleResultTxt: Label 'The request was cancelled.', Comment = 'is-IS=Beiðnin var afturkölluð.';
+        ExampleTitleTxt: Label 'Cancel a change request you prepared', Comment = 'is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
@@ -210,8 +211,8 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         Response.Add('status', 'Success');
         Response.Add('requestId', '00000000-0000-0000-0000-000000000001');
         Response.Add('requestStatus', 'Cancelled');
-        Response.Add('resultText', 'The request was cancelled.');
-        Example.Add('title', 'Cancel a change request you prepared');
+        Response.Add('resultText', ExampleResultTxt);
+        Example.Add('title', ExampleTitleTxt);
         Example.Add('request', Request);
         Example.Add('response', Response);
         Examples.Add(Example);
