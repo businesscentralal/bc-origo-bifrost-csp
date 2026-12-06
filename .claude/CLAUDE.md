@@ -141,6 +141,20 @@ Tests: 98400-98499
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
 
+## Permission recording objects (#38)
+
+| Type | ID | Name |
+| --- | --- | --- |
+| Codeunit / message value | 73741180–73741182 | CSP Recording Prepare / Get / Analyse ori |
+| Codeunit | 73741183–73741189 | CSP Recording Mgt / Analysis / Contract ori; CSP Recorder Session / Events ori; CSP Recording API / Proposal ori |
+| Table | 73741180–73741181 | CSP Recording ori; CSP Recording Entry ori (cross-company, object-only evidence) |
+| Enum | 73741180 | CSP Recording Status ori |
+| Page | 73741180–73741181 | CSP Recording ori; CSP Recording Entries ori |
+| Permission set | 73741180 | BIFROST CSPRec ori (own recording only, no CSP gate) |
+| Test codeunit | 98464 | CSP Recording Tst ori |
+| Test table | 98464–98466 | XREC Standard / Fallback / Second Tst ori |
+| Test permission set | 98464–98468 | XREC Narrow / Broad / Indirect / SecAlias / Insert ori |
+
 ## Product scope (Gunnar, 01.12.2026)
 - A separate AppSource app focused on support and CSP (Microsoft Cloud Solution Provider) work.
 - **The approval part lives in this app, not in Bifröst Foundation.** Approvals are not added to general data or to

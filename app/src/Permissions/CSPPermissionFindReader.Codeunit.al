@@ -133,6 +133,28 @@ codeunit 73741151 "CSP Permission Find Reader ori"
         Argument.SetResponseJson(Result);
     end;
 
+    /// <summary>Reuses the complete native expansion and ranking for one recorded object's missing rights. No writes or staging.</summary>
+    internal procedure FindForRecording(ObjectType: Integer; ObjectId: Integer; Rights: array[5] of Boolean; var Candidates: JsonArray): Boolean
+    var
+        IndirectSets: JsonArray;
+        CandidateToken: JsonToken;
+        NullGuid: Guid;
+        Total: Integer;
+    begin
+        Clear(Partial);
+        Clear(Unavailable);
+        Clear(UnavailableKeys);
+        Clear(CandidateKeys);
+        Clear(WildcardCounts);
+        Clear(HasUser);
+        SearchObject.Get(ObjectType, ObjectId);
+        CopyArray(RequestedRights, Rights, 1);
+        FindCandidates('system', NullGuid, false, 10000, 0, Candidates, IndirectSets, Total);
+        foreach CandidateToken in IndirectSets do
+            Candidates.Add(CandidateToken);
+        exit(not Partial and (Candidates.Count() = Total));
+    end;
+
     local procedure FindCandidates(ScopeFilter: Text; AppFilter: Guid; FilterApp: Boolean; Take: Integer; Skip: Integer; var DirectSets: JsonArray; var IndirectSets: JsonArray; var Total: Integer)
     var
         PermissionSet: Record "Aggregate Permission Set";

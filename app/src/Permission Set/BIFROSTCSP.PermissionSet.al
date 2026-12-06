@@ -17,7 +17,18 @@ permissionset 73741101 "BIFROST CSP ori"
     Assignable = true;
     Access = Public;
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
+    IncludedPermissionSets = "BIFROST CSPRec ori";
     Permissions =
+        codeunit "CSP Recording Get ori" = X,
+        codeunit "CSP Recording Analyse ori" = X,
+        codeunit "CSP Recording API ori" = X,
+        codeunit "CSP Recording Analysis ori" = X,
+        codeunit "CSP Recording Contract ori" = X,
+        codeunit "CSP Recording Mgt ori" = X,
+        tabledata "CSP Recording ori" = R,
+        tabledata "CSP Recording Entry ori" = R,
+        codeunit "CSP Recording Prepare ori" = X,
+        codeunit "CSP Recording Proposal ori" = X,
         codeunit "CSP Permission Find Impl ori" = X,
         codeunit "CSP Permission Find Input ori" = X,
         codeunit "CSP Permission Find Reader ori" = X,

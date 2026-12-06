@@ -1,0 +1,802 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+
+/// <summary>Issue #38: native recording page actions, bilingual Dispatcher contracts, minimal proposals and separately confirmed grants.</summary>
+codeunit 98464 "CSP Recording Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+    RequiredTestIsolation = Codeunit;
+    var
+        TargetUser: Record User;
+        Assert: Codeunit "Library Assert";
+        PermissionsMock: Codeunit "Permissions Mock";
+        GateSession: Codeunit "CSP Gate Session ori";
+        RecordingIds: List of [Guid];
+        Roles: List of [Code[20]];
+        RequestIds: List of [Guid];
+        LastResponse: Text;
+        ConfirmTarget: Guid;
+        ConfirmRole: Code[20];
+
+    /// <summary>AC01PrepareGet in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01PrepareGet1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyPrepareGet(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC01PrepareGet in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01PrepareGet1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyPrepareGet(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC01NativeRecording in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01NativeRecording1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNativeRecording(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC01NativeRecording in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01NativeRecording1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNativeRecording(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC01WrongOwner in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01WrongOwner1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyWrongOwner(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC01WrongOwner in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01WrongOwner1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyWrongOwner(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC02NarrowCover in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02NarrowCover1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNarrowCover(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC02NarrowCover in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02NarrowCover1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNarrowCover(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC02FallbackAndUnused in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02FallbackAndUnused1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyFallbackAndUnused(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC02FallbackAndUnused in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02FallbackAndUnused1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyFallbackAndUnused(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC02Indirect in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02Indirect1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyIndirect(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC02Indirect in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02Indirect1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyIndirect(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC02TwoObjectCover in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02TwoObjectCover1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyTwoObjectCover(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC02TwoObjectCover in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02TwoObjectCover1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyTwoObjectCover(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC03ApplyAndRetest in language 1033.</summary>
+    [Test]
+    [HandlerFunctions('ConfirmationPage,ResultMessage')]
+    procedure Scenario_AC03ApplyAndRetest1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyApplyAndRetest(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC03ApplyAndRetest in language 1039.</summary>
+    [Test]
+    [HandlerFunctions('ConfirmationPage,ResultMessage')]
+    procedure Scenario_AC03ApplyAndRetest1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyApplyAndRetest(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC04NoBroadOrRemoval in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04NoBroadOrRemoval1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNoBroadOrRemoval(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC04NoBroadOrRemoval in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04NoBroadOrRemoval1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyNoBroadOrRemoval(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC05Gate in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05Gate1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyGate(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC05Gate in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05Gate1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyGate(1039);
+        Cleanup();
+    end;
+
+    /// <summary>AC05Contracts in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05Contracts1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyContracts(1033);
+        Cleanup();
+    end;
+
+    /// <summary>AC05Contracts in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05Contracts1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyContracts(1039);
+        Cleanup();
+    end;
+
+    /// <summary>InvalidInput in language 1033.</summary>
+    [Test]
+    procedure Scenario_InvalidInput1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyInvalidInput(1033);
+        Cleanup();
+    end;
+
+    /// <summary>InvalidInput in language 1039.</summary>
+    [Test]
+    procedure Scenario_InvalidInput1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyInvalidInput(1039);
+        Cleanup();
+    end;
+
+    /// <summary>TaskBounds in language 1033.</summary>
+    [Test]
+    procedure Scenario_TaskBounds1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyTaskBounds(1033);
+        Cleanup();
+    end;
+
+    /// <summary>TaskBounds in language 1039.</summary>
+    [Test]
+    procedure Scenario_TaskBounds1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyTaskBounds(1039);
+        Cleanup();
+    end;
+
+    /// <summary>InvalidRecordingState in language 1033.</summary>
+    [Test]
+    procedure Scenario_InvalidRecordingState1033()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyInvalidRecordingState(1033);
+        Cleanup();
+    end;
+
+    /// <summary>InvalidRecordingState in language 1039.</summary>
+    [Test]
+    procedure Scenario_InvalidRecordingState1039()
+    begin
+        // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
+        Initialize();
+        VerifyInvalidRecordingState(1039);
+        Cleanup();
+    end;
+
+    /// <summary>Two sets can supply separate missing rights on the same object (1033).</summary>
+    [Test]
+    procedure Scenario_AC02SplitRights1033()
+    begin
+        Initialize();
+        VerifySplitRights(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Two sets can supply separate missing rights on the same object (1039).</summary>
+    [Test]
+    procedure Scenario_AC02SplitRights1039()
+    begin
+        Initialize();
+        VerifySplitRights(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifySplitRights(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        Response: JsonObject;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        Entry.Get(Recording.Id, 0, Database::"XREC Standard Tst ori");
+        Entry."Insert Permission" := 1;
+        Entry.Modify();
+        Response := Analyse(Recording, LanguageId);
+        Assert.AreEqual(2, Response.GetArray('missing').Count(), 'Both distinct object rights are missing.');
+        Assert.AreEqual(2, Response.GetArray('standardCover').Count(), 'Read and insert sets together form the cover.');
+        Assert.AreEqual(0, Response.GetArray('fallbackPermissions').Count(), 'A two-set cover avoids a custom set.');
+    end;
+
+    local procedure VerifyPrepareGet(LanguageId: Integer)
+    var
+        Assignment: Record "Access Control";
+        TenantSet: Record "Tenant Permission Set";
+        Response: JsonObject;
+        Request: JsonObject;
+        RecordingId: Guid;
+        BeforeAssignments: Integer;
+        BeforeSets: Integer;
+    begin
+        BeforeAssignments := Assignment.Count();
+        BeforeSets := TenantSet.Count();
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X task'), LanguageId);
+        Assert.AreEqual('requested', Response.GetText('state'), LastResponse);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Assert.IsTrue(Response.GetText('recordingUrl').Contains('page=73741180'), 'The response links to the recording page.');
+        Request.Add('recordingId', Response.GetText('recordingId'));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.AreEqual(0, Response.GetArray('entries').Count(), 'A new request has no recording yet.');
+        Assert.AreEqual(BeforeAssignments, Assignment.Count(), 'Prepare/Get never assign anything.');
+        Assert.AreEqual(BeforeSets, TenantSet.Count(), 'Prepare does not create the native draft.');
+    end;
+
+    local procedure VerifyNativeRecording(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        Fixture: Record "XREC Standard Tst ori";
+        Assignment: Record "Access Control";
+        RecordingPage: TestPage "CSP Recording ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        RecordingId: Guid;
+        PreviousLanguage: Integer;
+    begin
+        Request.Add('userSecurityId', Format(UserSecurityId(), 0, 4));
+        Request.Add('task', 'X open recording fixture');
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Recording.Get(RecordingId);
+        if not Fixture.Get(1) then begin
+            Fixture."Entry No." := 1;
+            Fixture.Insert();
+        end;
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        RecordingPage.StartRecording.Invoke();
+        Fixture.Get(1);
+        RecordingPage.StopRecording.Invoke();
+        RecordingPage.Close();
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        GlobalLanguage(PreviousLanguage);
+        Recording.Get(RecordingId);
+        Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The native page action completes the recording.');
+        Assert.IsTrue(Entry.Get(Recording.Id, 0, Database::"XREC Standard Tst ori"), 'Native recorder observed the fixture read.');
+        Assert.AreEqual(1, Entry."Read Permission", 'Direct read is preserved.');
+        Assignment.SetRange("Role ID", Recording."Draft Role ID");
+        Assert.IsTrue(Assignment.IsEmpty(), 'The draft is never assigned.');
+        Clear(Request);
+        Request.Add('recordingId', Format(Recording.Id, 0, 4));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.IsTrue(Response.GetArray('entries').Count() > 0, 'Get exposes native recorded entries.');
+        Fixture.Delete();
+    end;
+
+    local procedure VerifyWrongOwner(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        Response: JsonObject;
+        RecordingId: Guid;
+    begin
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X another user task'), LanguageId);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Recording.Get(RecordingId);
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        asserterror RecordingPage.StartRecording.Invoke();
+        RecordingPage.Close();
+        Recording.Get(RecordingId);
+        Assert.AreEqual(Recording.Status::Requested, Recording.Status, 'An administrator cannot record for another user.');
+    end;
+
+    local procedure VerifyNarrowCover(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Response: JsonObject;
+        Item: JsonToken;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        Response := Analyse(Recording, LanguageId);
+        Assert.AreEqual(1, Response.GetArray('missing').Count(), LastResponse);
+        Assert.AreEqual(1, Response.GetArray('standardCover').Count(), LastResponse);
+        Response.GetArray('standardCover').Get(0, Item);
+        Assert.AreEqual('XREC Narrow ori', Item.AsObject().GetText('roleId'), 'Use the narrowest standard set.');
+        Assert.AreEqual(0, Response.GetArray('fallbackPermissions').Count(), 'No custom set where a narrow installed set fits.');
+    end;
+
+    local procedure VerifyFallbackAndUnused(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        TenantSet: Record "Tenant Permission Set";
+        Assignment: Record "Access Control";
+        Requests: Record "CSP Change Request ori";
+        Response: JsonObject;
+        BeforeSets: Integer;
+        BeforeAssignments: Integer;
+        BeforeRequests: Integer;
+    begin
+        SeedRecording(Recording, Database::"XREC Fallback Tst ori", 1);
+        Assign('XREC Narrow ori', false);
+        BeforeSets := TenantSet.Count();
+        BeforeAssignments := Assignment.Count();
+        BeforeRequests := Requests.Count();
+        Response := Analyse(Recording, LanguageId);
+        Assert.AreEqual(0, Response.GetArray('standardCover').Count(), 'Security administration alias cannot be suggested.');
+        Assert.AreEqual(1, Response.GetArray('fallbackPermissions').Count(), LastResponse);
+        Assert.AreEqual(1, Response.GetArray('unusedSets').Count(), 'Assigned narrow set has no recorded use.');
+        Assert.AreEqual(2, Response.GetObject('proposal').GetArray('steps').Count(), 'Create and assign are one atomic proposal.');
+        Assert.AreEqual(BeforeSets, TenantSet.Count(), 'Analysis creates no set.');
+        Assert.AreEqual(BeforeAssignments, Assignment.Count(), 'Analysis changes no assignment.');
+        Assert.AreEqual(BeforeRequests, Requests.Count(), 'Analysis is not staging.');
+    end;
+
+    local procedure VerifyIndirect(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Response: JsonObject;
+        Item: JsonToken;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 2);
+        Response := Analyse(Recording, LanguageId);
+        Response.GetArray('standardCover').Get(0, Item);
+        Assert.AreEqual('XREC Indirect ori', Item.AsObject().GetText('roleId'), 'An indirect recording must not be promoted to direct.');
+    end;
+
+    local procedure VerifyTwoObjectCover(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Response: JsonObject;
+        Item: JsonToken;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        AddEntry(Recording.Id, Database::"XREC Second Tst ori", 1);
+        Response := Analyse(Recording, LanguageId);
+        Assert.AreEqual(2, Response.GetArray('missing').Count(), LastResponse);
+        Assert.AreEqual(1, Response.GetArray('standardCover').Count(), 'One two-object set covers both needs.');
+        Response.GetArray('standardCover').Get(0, Item);
+        Assert.AreEqual('XREC Broad ori', Item.AsObject().GetText('roleId'), LastResponse);
+    end;
+
+    local procedure VerifyApplyAndRetest(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        SecondRecording: Record "CSP Recording ori";
+        Request: Record "CSP Change Request ori";
+        Permission: Record "Tenant Permission";
+        Assignment: Record "Access Control";
+        RecordingPage: TestPage "CSP Recording ori";
+        Response: JsonObject;
+        StepToken: JsonToken;
+        NullGuid: Guid;
+    begin
+        SeedRecording(Recording, Database::"XREC Fallback Tst ori", 1);
+        Response := Analyse(Recording, LanguageId);
+        Response.GetObject('proposal').GetArray('steps').Get(0, StepToken);
+        ConfirmRole := CopyStr(StepToken.AsObject().GetObject('payload').GetText('roleId'), 1, 20);
+        Roles.Add(ConfirmRole);
+        ConfirmTarget := TargetUser."User Security ID";
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        RecordingPage.PrepareProposal.Invoke();
+        RecordingPage.Close();
+        Recording.Get(Recording.Id);
+        RequestIds.Add(Recording."Change Request ID");
+        Request.Get(Recording."Change Request ID");
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The user confirmation page applies the bundle.');
+        Permission.SetRange("Role ID", ConfirmRole);
+        Assert.AreEqual(1, Permission.Count(), 'Fallback grants exactly one missing object.');
+        Permission.Get(NullGuid, ConfirmRole, 0, Database::"XREC Fallback Tst ori");
+        Assert.AreEqual(1, Permission."Read Permission", 'Only the recorded read is granted.');
+        Assert.AreEqual(0, Permission."Modify Permission", 'No surplus modify grant.');
+        Assignment.SetRange("User Security ID", ConfirmTarget);
+        Assert.AreEqual(1, Assignment.Count(), 'Exactly one assignment in the requested company.');
+        SeedRecording(SecondRecording, Database::"XREC Fallback Tst ori", 1);
+        Response := Analyse(SecondRecording, LanguageId);
+        Assert.AreEqual(0, Response.GetArray('missing').Count(), 'The second task recording has no missing rights.');
+        Assert.AreEqual(0, Response.GetObject('proposal').GetArray('steps').Count(), 'Retest proposes no redundant writes.');
+    end;
+
+    /// <summary>Asserts staging changed nothing, then exercises the existing Apply action.</summary>
+    [PageHandler]
+    procedure ConfirmationPage(var Confirmation: TestPage "CSP Change Confirm ori")
+    var
+        Assignment: Record "Access Control";
+        TenantSet: Record "Tenant Permission Set";
+        NullGuid: Guid;
+    begin
+        Assignment.SetRange("User Security ID", ConfirmTarget);
+        Assignment.SetRange("Role ID", ConfirmRole);
+        Assert.IsTrue(Assignment.IsEmpty(), 'No assignment before Apply.');
+        Assert.IsFalse(TenantSet.Get(NullGuid, ConfirmRole), 'No tenant set before Apply.');
+        Confirmation.Apply.Invoke();
+        Confirmation.Close();
+    end;
+
+    /// <summary>Consumes the confirmation page outcome without changing its behavior.</summary>
+    [MessageHandler]
+    procedure ResultMessage(MessageText: Text[1024])
+    begin
+        Assert.IsTrue(MessageText <> '', 'Confirmation reports its outcome.');
+    end;
+
+    local procedure VerifyNoBroadOrRemoval(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Response: JsonObject;
+        Item: JsonToken;
+    begin
+        SeedRecording(Recording, Database::"XREC Fallback Tst ori", 1);
+        Response := Analyse(Recording, LanguageId);
+        foreach Item in Response.GetArray('standardCover') do begin
+            Assert.AreNotEqual('SUPER', Item.AsObject().GetText('roleId'), 'Never suggest SUPER.');
+            Assert.AreNotEqual('SECURITY', Item.AsObject().GetText('roleId'), 'Never suggest SECURITY.');
+            Assert.AreNotEqual('XREC SecAlias ori', Item.AsObject().GetText('roleId'), 'Never suggest a security administration alias.');
+        end;
+        Assert.AreEqual(0, Response.GetObject('proposal').GetArray('removals').Count(), 'Unused permissions never cause automatic removal.');
+        Assert.AreEqual(0, Response.GetArray('standardCover').Count(), 'Only unsafe standard grants exist for this fixture.');
+    end;
+
+    local procedure VerifyGate(LanguageId: Integer)
+    var
+        MessageType: Enum "Message Type ori";
+        Implementation: Interface "Msg Interface ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Index: Integer;
+    begin
+        GateSession.Set(TargetUser."User Security ID");
+        for Index := 73741180 to 73741182 do begin
+            MessageType := "Message Type ori".FromInteger(Index);
+            Implementation := MessageType;
+            Assert.IsFalse(Implementation.IsEnabled(), 'Ordinary recorder is not a CSP operator.');
+            Response := Dispatch(MessageType, Request, LanguageId);
+            Assert.AreEqual('PermissionDenied', Response.GetText('code'), LastResponse);
+        end;
+        GateSession.UseSignedInUser();
+    end;
+
+    local procedure VerifyContracts(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.ReadFrom('{"messageTypes":["CSP.PermissionRecording.Prepare","CSP.PermissionRecording.Get","CSP.PermissionRecording.Analyse"]}');
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, LanguageId);
+        Assert.IsFalse(Response.Contains('code'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('CSP.PermissionRecording.Analyse'), 'All approved contracts are discoverable.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(LastResponse.Contains('uppt'), 'Icelandic help is present.')
+        else
+            Assert.IsTrue(LastResponse.Contains('recording'), 'English help is present.');
+    end;
+
+    local procedure VerifyInvalidInput(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := PrepareInput('');
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Request := PrepareInput('X task');
+        Request.Add('userName', TargetUser."User Name");
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Request := PrepareInput('X task');
+        Request.Add('unknown', true);
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Clear(Request);
+        Request.Add('recordingId', Format(CreateGuid(), 0, 4));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.AreEqual('RecordNotFound', Response.GetText('code'), LastResponse);
+        Clear(Request);
+        Request.Add('limit', 0);
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+    end;
+
+    local procedure VerifyTaskBounds(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        RecordingId: Guid;
+    begin
+        Request := PrepareInput(PadStr('X', 250, 'X'));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Assert.AreEqual(250, StrLen(Response.GetText('task')), 'The exact maximum is accepted.');
+        Request := PrepareInput(PadStr('X', 251, 'X'));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Do not silently truncate task descriptions.');
+    end;
+
+    local procedure VerifyInvalidRecordingState(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Response: JsonObject;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        Recording.Status := Recording.Status::Requested;
+        Recording.Modify();
+        Response := Analyse(Recording, LanguageId);
+        Assert.IsTrue(Response.Contains('code'), 'A request without a completed recording cannot produce a proposal.');
+    end;
+
+    local procedure Initialize()
+    begin
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        GateSession.UseSignedInUser();
+        Cleanup();
+        TargetUser."User Security ID" := CreateGuid();
+        TargetUser."User Name" := CopyStr('XREC-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 50);
+        TargetUser.State := TargetUser.State::Disabled;
+        TargetUser.Insert();
+    end;
+
+    local procedure SeedRecording(var Recording: Record "CSP Recording ori"; ObjectId: Integer; ReadRight: Integer)
+    begin
+        Recording.Init();
+        Recording.Id := CreateGuid();
+        Recording."User Security ID" := TargetUser."User Security ID";
+        Recording."Company Name" := CopyStr(CompanyName(), 1, 30);
+        Recording."Task Description" := 'X recorded task';
+        Recording.Status := Recording.Status::Recorded;
+        Recording."Recorded At" := CurrentDateTime();
+        Recording."Entry Count" := 1;
+        Recording.Insert();
+        RecordingIds.Add(Recording.Id);
+        AddEntry(Recording.Id, ObjectId, ReadRight);
+    end;
+
+    local procedure AddEntry(RecordingId: Guid; ObjectId: Integer; ReadRight: Integer)
+    var
+        Entry: Record "CSP Recording Entry ori";
+    begin
+        Entry."Recording ID" := RecordingId;
+        Entry."Object Type" := 0;
+        Entry."Object ID" := ObjectId;
+        Entry."Read Permission" := ReadRight;
+        Entry.Insert();
+    end;
+
+    local procedure Assign(RoleId: Code[20]; Tenant: Boolean)
+    var
+        Assignment: Record "Access Control";
+    begin
+        Assignment."User Security ID" := TargetUser."User Security ID";
+        Assignment."Role ID" := RoleId;
+        Assignment."Company Name" := CopyStr(CompanyName(), 1, 30);
+        if Tenant then
+            Assignment.Scope := Assignment.Scope::Tenant
+        else
+            Evaluate(Assignment."App ID", '70caae4d-a6b2-4d94-9145-1440168ae2c0');
+        Assignment.Insert();
+    end;
+
+    local procedure PrepareInput(TaskDescription: Text) Request: JsonObject
+    begin
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Request.Add('task', TaskDescription);
+    end;
+
+    local procedure Analyse(Recording: Record "CSP Recording ori"; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('recordingId', Format(Recording.Id, 0, 4));
+        exit(Dispatch("Message Type ori"::"CSP.PermissionRecording.Analyse", Request, LanguageId));
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        PermissionsMock.Stop();
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        Clear(LastResponse);
+        ResponseContent.GetSubText(LastResponse, 1);
+        Assert.IsTrue(Response.ReadFrom(LastResponse), 'Dispatcher returns JSON.');
+    end;
+
+    local procedure Cleanup()
+    var
+        Recording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        TenantSet: Record "Tenant Permission Set";
+        Permission: Record "Tenant Permission";
+        Assignment: Record "Access Control";
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RecordingId: Guid;
+        RequestId: Guid;
+        RoleId: Code[20];
+    begin
+        GateSession.UseSignedInUser();
+        foreach RecordingId in RecordingIds do begin
+            Entry.SetRange("Recording ID", RecordingId);
+            Entry.DeleteAll();
+            if Recording.Get(RecordingId) then begin
+                if Recording."Draft Role ID" <> '' then
+                    Roles.Add(Recording."Draft Role ID");
+                Recording.Delete();
+            end;
+        end;
+        foreach RoleId in Roles do begin
+            Permission.SetRange("Role ID", RoleId);
+            Permission.DeleteAll();
+            TenantSet.SetRange("Role ID", RoleId);
+            TenantSet.DeleteAll();
+        end;
+        foreach RequestId in RequestIds do begin
+            Audit.SetRange("Request Id", RequestId);
+            Audit.DeleteAll();
+            if Request.Get(RequestId) then
+                Request.Delete();
+        end;
+        if not IsNullGuid(TargetUser."User Security ID") then begin
+            Assignment.SetRange("User Security ID", TargetUser."User Security ID");
+            Assignment.DeleteAll();
+            if TargetUser.Find() then
+                TargetUser.Delete();
+            Clear(TargetUser);
+        end;
+        Clear(RecordingIds);
+        Clear(Roles);
+        Clear(RequestIds);
+    end;
+}
