@@ -241,4 +241,11 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Perm Diff Get ori",
                          "Msg Contract ori" = "CSP Perm Diff Get ori";
     }
+
+    /// <summary>Prepares a tenant permission set create, clone or edit as a change request.</summary>
+    value(73741156; "CSP.PermissionSets.Prepare")
+    {
+        Caption = 'CSP.PermissionSets.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Msg PermSets Prepare ori", "Msg Contract ori" = "CSP Msg PermSets Prepare ori";
+    }
 }
