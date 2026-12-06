@@ -215,6 +215,33 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP Msg ElevAccess List ori";
     }
 
+    /// <summary>Approved read-only permission read (#52, from #19).</summary>
+    value(73741171; "CSP.PermissionSets.List")
+    {
+        Caption = 'CSP.PermissionSets.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Perm Sets List ori",
+                         "Msg Discovery ori" = "CSP Perm Sets List ori",
+                         "Msg Contract ori" = "CSP Perm Sets List ori";
+    }
+
+    /// <summary>Approved read-only permission read (#52, from #19).</summary>
+    value(73741172; "CSP.PermissionSetAssignments.List")
+    {
+        Caption = 'CSP.PermissionSetAssignments.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Perm Assign List ori",
+                         "Msg Discovery ori" = "CSP Perm Assign List ori",
+                         "Msg Contract ori" = "CSP Perm Assign List ori";
+    }
+
+    /// <summary>Approved read-only permission read (#52, from #19).</summary>
+    value(73741173; "CSP.PermissionDiff.Get")
+    {
+        Caption = 'CSP.PermissionDiff.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Perm Diff Get ori",
+                         "Msg Discovery ori" = "CSP Perm Diff Get ori",
+                         "Msg Contract ori" = "CSP Perm Diff Get ori";
+    }
+
     /// <summary>Prepares a tenant permission set create, clone or edit as a change request.</summary>
     value(73741156; "CSP.PermissionSets.Prepare")
     {

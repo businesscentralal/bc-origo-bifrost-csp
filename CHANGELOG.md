@@ -5,6 +5,9 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 - 98442 missing-permission warning test now targets a noncritical codeunit and asserts the specific warning.
+### CSP#52: permission reads remaining from #19
+- Add `CSP.PermissionSets.List` (system, extension and tenant sets with included sets, optional transitive tree and permission counts), `CSP.PermissionSetAssignments.List` (Access Control rows per user or for all users, per company, Direct or SecurityGroup) and `CSP.PermissionDiff.Get` (sets only in A or B, in both, effective-right differences by object and an optional `CSP.AccessControl.Prepare` proposal). Read only, gated by `CSP Gate ori`, paged (`limit` 1-500, `offset`), no security filter values returned. Codeunits 73741170 (helper), 73741171–73741173; message values 73741171–73741173; test codeunit 98463 (Scenario tests in 1033 and 1039). `CSP.SuperUsers.Get` stays in PR #46. Needs the range extension of #48 (73741199).
+
 ### Fixed
 - Permission-set preparation tests now require codeunit isolation and omit Dispatcher commits, so their native tenant permission fixtures roll back after the run (#20, PR #57 amendment).
 - Permission-set clones are refused if source rights, object identities or security filters change after staging. Tenant sources also fingerprint raw permissions and Include/Exclude relationships recursively, with cycle detection, so same-transaction edits to included tenant sets invalidate the request even when expanded permissions are cached. Included-set edits match the complete scope, app and Include relationship; an existing Exclude is refused explicitly. Clone insertion errors now fail instead of silently dropping a permission (#20, PR #57 amendment).
