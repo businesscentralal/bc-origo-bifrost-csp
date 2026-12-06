@@ -264,12 +264,31 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure WriteSuccess(var Argument: Record "Message Argument ori"; Request: Record "CSP Change Request ori")
     var
-        Mgt: Codeunit "CSP Change Request Mgt ori";
         ResponseJson: JsonObject;
     begin
         ResponseJson.Add('status', 'Success');
+        AddRequestFields(ResponseJson, Request, StatusName(EffectiveStatus(Request)));
+        Argument.SetResponseJson(ResponseJson);
+    end;
+
+    /// <summary>Refuses the call with RecordNotFound for a request id that does not exist.</summary>
+    /// <param name="Argument">The message argument and response record.</param>
+    /// <param name="RequestId">The id that was not found.</param>
+    internal procedure RespondNotFound(var Argument: Record "Message Argument ori"; RequestId: Guid)
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, LowerCase(Format(RequestId, 0, 4))), 'requestId', LowerCase(Format(RequestId, 0, 4)), ExpectedRequestTxt, NextStepIdTxt);
+    end;
+
+    /// <summary>Adds the request fields that CSP.ChangeRequest.Get returns, with the given lifecycle status name.</summary>
+    /// <param name="ResponseJson">The object the fields are added to.</param>
+    /// <param name="Request">The request.</param>
+    /// <param name="RequestStatusName">The lifecycle status name to report.</param>
+    internal procedure AddRequestFields(var ResponseJson: JsonObject; Request: Record "CSP Change Request ori"; RequestStatusName: Text)
+    var
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+    begin
         ResponseJson.Add('requestId', LowerCase(Format(Request.Id, 0, 4)));
-        ResponseJson.Add('requestStatus', StatusName(EffectiveStatus(Request)));
+        ResponseJson.Add('requestStatus', RequestStatusName);
         ResponseJson.Add('type', TypeName(Request.Type));
         ResponseJson.Add('targetSummary', Request."Target Summary");
         ResponseJson.Add('requestedBy', Request."Requested By");
@@ -279,7 +298,6 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         ResponseJson.Add('confirmedAt', Format(Request."Confirmed At", 0, 9));
         ResponseJson.Add('resultText', Request."Result Text");
         ResponseJson.Add('confirmUrl', Mgt.GetConfirmUrl(Request));
-        Argument.SetResponseJson(ResponseJson);
     end;
 
     local procedure EffectiveStatus(Request: Record "CSP Change Request ori"): Enum "CSP Request Status ori"
@@ -289,31 +307,56 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         exit(Request.Status);
     end;
 
-    local procedure StatusName(Status: Enum "CSP Request Status ori"): Text
+    /// <summary>Returns the contract name of a request status.</summary>
+    /// <param name="Status">The status.</param>
+    /// <returns>The enum value name, for example Pending.</returns>
+    internal procedure StatusName(Status: Enum "CSP Request Status ori"): Text
     begin
         exit(Status.Names.Get(Status.Ordinals.IndexOf(Status.AsInteger())));
     end;
 
-    local procedure TypeName(ChangeType: Enum "CSP Change Type ori"): Text
+    /// <summary>Returns the contract name of a change type.</summary>
+    /// <param name="ChangeType">The change type.</param>
+    /// <returns>The enum value name, for example AccessControl.</returns>
+    internal procedure TypeName(ChangeType: Enum "CSP Change Type ori"): Text
     begin
         exit(ChangeType.Names.Get(ChangeType.Ordinals.IndexOf(ChangeType.AsInteger())));
     end;
 
     local procedure RejectUnknownKeys(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
     var
+        AllowedKeys: List of [Text];
+    begin
+        AllowedKeys.Add('requestId');
+        exit(RejectUnknownKeys(Argument, RequestJson, AllowedKeys, ExpectedKnownKeyTxt));
+    end;
+
+    /// <summary>Refuses the call with UnknownParameter when the request carries a key outside the allowed list.</summary>
+    /// <param name="Argument">The message argument and response record.</param>
+    /// <param name="RequestJson">The request data.</param>
+    /// <param name="AllowedKeys">The keys the type accepts.</param>
+    /// <param name="ExpectedText">Text that names the accepted keys.</param>
+    /// <returns>True when every key is allowed.</returns>
+    internal procedure RejectUnknownKeys(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; AllowedKeys: List of [Text]; ExpectedText: Text): Boolean
+    var
         Keys: List of [Text];
         KeyName: Text;
     begin
         Keys := RequestJson.Keys();
         foreach KeyName in Keys do
-            if KeyName <> 'requestId' then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, KeyName), KeyName, '', ExpectedKnownKeyTxt, NextStepProvideTxt);
+            if not AllowedKeys.Contains(KeyName) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, KeyName), KeyName, '', ExpectedText, NextStepProvideTxt);
                 exit(false);
             end;
         exit(true);
     end;
 
-    local procedure ReadRequestId(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; var RequestId: Guid): Boolean
+    /// <summary>Reads data.requestId as a GUID, with or without braces, and refuses a missing or malformed id.</summary>
+    /// <param name="RequestJson">The request data.</param>
+    /// <param name="Argument">The message argument and response record.</param>
+    /// <param name="RequestId">Returns the request id.</param>
+    /// <returns>True when a valid id was read.</returns>
+    internal procedure ReadRequestId(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; var RequestId: Guid): Boolean
     var
         Token: JsonToken;
         Value: Text;
@@ -336,7 +379,12 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         exit(true);
     end;
 
-    local procedure AddField(var Fields: JsonArray; FieldName: Text; FieldType: Text; FieldDescription: Text)
+    /// <summary>Adds one response field description to a contract field list.</summary>
+    /// <param name="Fields">The field list.</param>
+    /// <param name="FieldName">The field name.</param>
+    /// <param name="FieldType">The JSON type.</param>
+    /// <param name="FieldDescription">What the field holds.</param>
+    internal procedure AddField(var Fields: JsonArray; FieldName: Text; FieldType: Text; FieldDescription: Text)
     var
         ResponseField: JsonObject;
     begin

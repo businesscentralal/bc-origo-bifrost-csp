@@ -6,7 +6,7 @@ using System.Environment;
 /// <summary>
 /// Read-only Bifrost CSP role. It can open the CSP Change Requests list, but does not include prepare, validate,
 /// confirm or cancel.
-/// CSP.ChangeRequest.Get and CSP.Sessions.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
+/// CSP.ChangeRequest.Get, CSP.ChangeRequests.List, CSP.ChangeAudit.Get and CSP.Sessions.Get can be executed, and CSP Gate ori still refuses a caller who does not hold BIFROST CSP ori or BIFROST CSPFull ori.
 /// </summary>
 permissionset 73741103 "BIFROST CSPRead ori"
 {
@@ -67,5 +67,8 @@ permissionset 73741103 "BIFROST CSPRead ori"
         codeunit "CSP Sessions Get Impl ori" = X,
         tabledata "Active Session" = R,
         tabledata "Database Locks" = R,
-        codeunit "CSP Request Get Impl ori" = X;
+        codeunit "CSP Request Get Impl ori" = X,
+        codeunit "CSP Requests List Impl ori" = X,
+        codeunit "CSP Audit Get Impl ori" = X,
+        codeunit "CSP Staging Write Guard ori" = X;
 }

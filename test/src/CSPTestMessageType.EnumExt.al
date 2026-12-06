@@ -16,4 +16,28 @@ enumextension 98403 "CSP Test Message Type ori" extends "Message Type ori"
         Caption = 'Test.CSP.ChangeRequest.Get', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Test Request Get Probe ori";
     }
+
+    value(98414; "Test.CSP.ChangeRequests.List")
+    {
+        Caption = 'Test.CSP.ChangeRequests.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Test Staging Probe ori";
+    }
+
+    value(98415; "Test.CSP.ChangeRequest.Preview")
+    {
+        Caption = 'Test.CSP.ChangeRequest.Preview', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Test Staging Probe ori";
+    }
+
+    value(98419; "Test.CSP.ChangeRequest.Cancel")
+    {
+        Caption = 'Test.CSP.ChangeRequest.Cancel', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Test Staging Probe ori";
+    }
+
+    value(98420; "Test.CSP.ChangeAudit.Get")
+    {
+        Caption = 'Test.CSP.ChangeAudit.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Test Staging Probe ori";
+    }
 }
