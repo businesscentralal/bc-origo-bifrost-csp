@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Exercises CSP.PermissionSets.List, CSP.PermissionSetAssignments.List and CSP.PermissionDiff.Get (CSP#52) through Dispatcher in 1033 and 1039.</summary>
-codeunit 98450 "CSP Perm Reads Tst ori"
+codeunit 98463 "CSP Perm Reads Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

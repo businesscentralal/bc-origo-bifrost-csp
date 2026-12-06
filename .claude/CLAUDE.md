@@ -103,7 +103,7 @@ Tests: 98400-98499
 | Codeunit / message value | 73741171 (codeunit and message value) | CSP Perm Sets List ori / CSP.PermissionSets.List (#52) |
 | Codeunit / message value | 73741172 (codeunit and message value) | CSP Perm Assign List ori / CSP.PermissionSetAssignments.List (#52) |
 | Codeunit / message value | 73741173 (codeunit and message value) | CSP Perm Diff Get ori / CSP.PermissionDiff.Get (#52) |
-| Test codeunit | 98450 | CSP Perm Reads Tst ori |
+| Test codeunit | 98463 | CSP Perm Reads Tst ori |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
