@@ -18,7 +18,7 @@ codeunit 73741167 "CSP M365 Sync Impl ori" implements "CSP M365 Sync Seam ori"
     var
         EnvironmentInfo: Codeunit "Environment Information";
     begin
-        exit(EnvironmentInfo.IsSaaS());
+        exit(EnvironmentInfo.IsSaaS() and EnvironmentInfo.IsSaaSInfrastructure());
     end;
 
     /// <summary>Reads user counts without raising an error into the staging transaction.</summary>
