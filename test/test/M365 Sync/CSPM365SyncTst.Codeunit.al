@@ -679,16 +679,16 @@ codeunit 98446 "CSP M365 Sync Tst ori"
                         Mgt.Confirm(RequestId, Outcome)
                     else
                         if Scenario = 34 then begin
-                            ListPage.OpenView();
-                            ListPage.GoToRecord(Request);
+                            Request.SetRecFilter();
+                            ListPage.Trap();
+                            Page.Run(Page::"CSP Change Requests ori", Request);
                             ListPage.Apply.Invoke();
-                            ListPage.Close();
                         end else
                             if Scenario = 35 then begin
-                                ConfirmPage.OpenEdit();
-                                ConfirmPage.GoToRecord(Request);
+                                Request.SetRecFilter();
+                                ConfirmPage.Trap();
+                                Page.Run(Page::"CSP Change Confirm ori", Request);
                                 ConfirmPage.Apply.Invoke();
-                                ConfirmPage.Close();
                             end else
                                 if Scenario <> 30 then
                                     Applier.ApplyFromWizard(RequestId, Outcome);
@@ -727,7 +727,10 @@ codeunit 98446 "CSP M365 Sync Tst ori"
                         27, 41: AssertCounts(Request, 10, 8, -1, -1);
                         28: Assert.AreEqual(Request.Status::Expired, Request.Status, 'Expired request refused.');
                         30: Assert.AreEqual(Request.Status::Cancelled, Request.Status, 'Requester cancelled.');
-                        34, 35: Assert.AreEqual(1, Mock.WizardRuns(), 'Actual page action invokes seam.');
+                        34, 35: begin
+                            Assert.AreEqual(1, Mock.WizardRuns(), 'Actual page action invokes seam.');
+                            Assert.AreEqual(Request.Status::Applied, Request.Status, 'The targeted fixture was applied.');
+                        end;
                         40: AssertCounts(Request, 10, 8, 11, 9);
                     end;
                 end;
