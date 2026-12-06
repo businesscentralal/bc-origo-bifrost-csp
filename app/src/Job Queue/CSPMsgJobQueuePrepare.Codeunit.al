@@ -49,6 +49,11 @@ codeunit 73741128 "CSP Msg JobQueue Prepare ori" implements "Msg Interface ori",
     /// <summary>Returns the request and response contract as markdown.</summary>
     /// <param name="Argument">Receives the markdown help.</param>
     procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
+    begin
+        Argument.SetResponseMarkdown(RenderHelp());
+    end;
+
+    local procedure RenderHelp(): Text
     var
         Help: TextBuilder;
     begin
@@ -66,7 +71,7 @@ codeunit 73741128 "CSP Msg JobQueue Prepare ori" implements "Msg Interface ori",
         Help.AppendLine('| JobQueueReassign | `entryId` or `entryIds` and `userId` (the user name of the new owner). Entries In Process are refused. The preview warns when the new user lacks Execute permission on the object the job runs, and for system-critical jobs (posting, Bifrost, integration). |');
         Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt` and `requestStatus` (Pending). Entries are never created or deleted. A request is refused at confirmation when an entry changed since it was prepared.');
-        Argument.SetResponseMarkdown(Help.ToText());
+        exit(Help.ToText());
     end;
 
     /// <summary>Prepares the change request.</summary>
@@ -223,11 +228,8 @@ codeunit 73741128 "CSP Msg JobQueue Prepare ori" implements "Msg Interface ori",
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has help.</returns>
     procedure GetNotes(var Notes: Text): Boolean
-    var
-        TempArgument: Record "Message Argument ori" temporary;
     begin
-        this.GetMessageHelpAsMarkdownDocument(TempArgument);
-        Notes := TempArgument.GetResponseText();
+        Notes := RenderHelp();
         exit(Notes <> '');
     end;
 }
