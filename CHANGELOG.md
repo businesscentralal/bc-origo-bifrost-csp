@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#6: staged Microsoft 365 user update
+- Add the gated SaaS-only `CSP.Users.SyncFromM365` write contract. It stages one request for 24 hours and returns its review link, without changing users or returning a per-user preview. Customer-side Apply opens Microsoft's standard wizard under that user's permissions.
+- Persist total/enabled user counts before and after every wizard attempt, actor/time and an audit count observation. Only successful wizard return plus readable changed counts marks Applied. Errors, unavailable counts and unchanged counts stay Pending for retry or Cancel; wizard changes are not rolled back. Names-only and plan-only updates cannot be proven from counts. Generic confirmation cannot apply this kind.
+- New codeunits/message: 73741165–73741168; interface CSP M365 Sync Seam ori; change enum value 15; request fields 20–25. Tests 98446, mock 98447 and test-only browser launcher page and runner codeunit 98448. Both review pages show the counts and actor/time; Icelandic captions and messages are synchronized.
+
 ### CSP#38: user-owned permission recording
 - Add the approved `CSP.PermissionRecording.Prepare`, `.Get` and `.Analyse` contracts. The target user starts/stops BC's native recorder in their own session; object-only evidence is retained in an unassigned tenant draft. Analysis compares effective rights, reuses #37's expansion/ranking, selects up to two standard sets and supplies a minimal fallback without promoting indirect rights. Unused assignments are reported but never removed. Proposals exclude SUPER/SECURITY, wildcard table-data access and security-administration grants.
 - The recording page stages one existing atomic change-request bundle for separate BC confirmation. `BIFROST CSPRec ori` permits a user to record their own request without granting the CSP gate. All three messages require the CSP gate; no grant is applied by a message or by recording.

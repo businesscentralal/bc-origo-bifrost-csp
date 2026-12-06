@@ -100,6 +100,46 @@ table 73741109 "CSP Change Request ori"
             ToolTip = 'Specifies that the person who prepared the change cannot confirm it (four eyes). Off by default.', Comment = 'is-IS=Tilgreinir að sá sem undirbjó breytinguna geti ekki staðfest hana (fjögur augu). Slökkt sjálfgefið.';
             Editable = false;
         }
+        field(20; "Users Before Total"; Integer)
+        {
+            Caption = 'Users Before Total', Comment = 'is-IS=Notendur alls fyrir';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: users before total. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls fyrir. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+            InitValue = -1;
+        }
+        field(21; "Users Before Enabled"; Integer)
+        {
+            Caption = 'Users Before Enabled', Comment = 'is-IS=Virkir notendur fyrir';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: users before enabled. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur fyrir. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+            InitValue = -1;
+        }
+        field(22; "Users After Total"; Integer)
+        {
+            Caption = 'Users After Total', Comment = 'is-IS=Notendur alls eftir';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: users after total. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls eftir. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+            InitValue = -1;
+        }
+        field(23; "Users After Enabled"; Integer)
+        {
+            Caption = 'Users After Enabled', Comment = 'is-IS=Virkir notendur eftir';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: users after enabled. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur eftir. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+            InitValue = -1;
+        }
+        field(24; "Last Apply By"; Code[50])
+        {
+            Caption = 'Last Apply By', Comment = 'is-IS=Síðast framkvæmt af';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: last apply by. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt af. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+        }
+        field(25; "Last Apply At"; DateTime)
+        {
+            Caption = 'Last Apply At', Comment = 'is-IS=Síðast framkvæmt þann';
+            ToolTip = 'Specifies the last Microsoft 365 wizard attempt: last apply at. A count of -1 means unavailable.', Comment = 'is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt þann. Fjöldinn -1 merkir að upplýsingar vanti.';
+            Editable = false;
+        }
     }
 
     keys

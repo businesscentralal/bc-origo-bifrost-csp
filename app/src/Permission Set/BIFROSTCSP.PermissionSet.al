@@ -19,6 +19,10 @@ permissionset 73741101 "BIFROST CSP ori"
     Caption = 'Bifrost CSP', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP';
     IncludedPermissionSets = "BIFROST CSPRec ori";
     Permissions =
+        codeunit "CSP M365 Sync Prepare ori" = X,
+        codeunit "CSP M365 Sync Applier ori" = X,
+        codeunit "CSP M365 Sync Impl ori" = X,
+        codeunit "CSP M365 Sync Session ori" = X,
         codeunit "CSP Recording Get ori" = X,
         codeunit "CSP Recording Analyse ori" = X,
         codeunit "CSP Recording API ori" = X,
