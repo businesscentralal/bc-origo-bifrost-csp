@@ -302,8 +302,9 @@ codeunit 98412 "CSP Staging Tst ori"
         Initialize();
         RequestId := NewRequest(CreateJson(1));
         Request.Get(RequestId);
-        RequestsPage.OpenView();
-        RequestsPage.GoToRecord(Request);
+        Request.SetRecFilter();
+        RequestsPage.Trap();
+        Page.Run(Page::"CSP Change Requests ori", Request);
         Assert.IsTrue(RequestsPage.Apply.Enabled(), 'Apply is enabled for an open request.');
         RequestsPage.Validate.Invoke();
         Request.Get(RequestId);
@@ -311,7 +312,7 @@ codeunit 98412 "CSP Staging Tst ori"
         RequestsPage.Cancel.Invoke();
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Cancelled, Request.Status, 'Cancel from the list.');
-        RequestsPage.Close();
+        Clear(RequestsPage);
         Assert.AreEqual(0, CountTargetRows(), 'Nothing may be applied.');
     end;
 

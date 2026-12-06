@@ -138,6 +138,18 @@ Tests: 98400-98499
 | Message value | 73741129 | CSP.Offboarding.Check (#18) |
 | Test codeunit | 98418 | CSP Offboarding Check Tst ori |
 
+| Codeunit / message value | 73741165 | CSP M365 Sync Prepare ori / CSP.Users.SyncFromM365 (#6) |
+| Codeunit | 73741166 | CSP M365 Sync Applier ori |
+| Codeunit | 73741167 | CSP M365 Sync Impl ori (public Microsoft wizard adapter) |
+| Codeunit | 73741168 | CSP M365 Sync Session ori (internal session seam) |
+| Interface | no numeric ID | CSP M365 Sync Seam ori |
+| Enum value | 73741107 / 15 | UserSyncM365 |
+| Table fields | 73741109 / 20–25 | Four counts (-1 unavailable), Last Apply By/At |
+| Test codeunit | 98446 | CSP M365 Sync Tst ori |
+| Test mock codeunit | 98447 | CSP M365 Sync Mock ori |
+| Test UI runner codeunit | 98448 | CSP M365 UI Runner ori (Codeunit.Run error boundary) |
+| Test page | 98448 | CSP M365 Sync UI ori (same-session safe UI launcher) |
+
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
 
