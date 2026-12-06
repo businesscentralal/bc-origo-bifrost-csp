@@ -361,6 +361,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Evaluate(RecordingId, Response.GetText('recordingId'));
         RecordingIds.Add(RecordingId);
         Assert.IsTrue(Response.GetText('recordingUrl').Contains('page=73741180'), 'The response links to the recording page.');
+        Assert.IsTrue(UpperCase(Response.GetText('recordingUrl')).Contains(UpperCase(Format(RecordingId, 0, 4))), 'The deep link is filtered to the requested recording.');
         Request.Add('recordingId', Response.GetText('recordingId'));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.AreEqual(0, Response.GetArray('entries').Count(), 'A new request has no recording yet.');

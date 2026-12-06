@@ -120,6 +120,7 @@ codeunit 73741183 "CSP Recording Mgt ori"
     /// <summary>Returns a link to the target company's recording page.</summary>
     internal procedure RecordingUrl(Recording: Record "CSP Recording ori"): Text
     begin
+        Recording.SetRecFilter();
         exit(GetUrl(ClientType::Web, Recording."Company Name", ObjectType::Page, Page::"CSP Recording ori", Recording, true));
     end;
 
