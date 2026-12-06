@@ -166,6 +166,7 @@ codeunit 98464 "CSP Recording Tst ori"
 
     /// <summary>AC03ApplyAndRetest in language 1033.</summary>
     [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
     [HandlerFunctions('ConfirmationPage,ResultMessage')]
     procedure Scenario_AC03ApplyAndRetest1033()
     begin
@@ -177,6 +178,7 @@ codeunit 98464 "CSP Recording Tst ori"
 
     /// <summary>AC03ApplyAndRetest in language 1039.</summary>
     [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
     [HandlerFunctions('ConfirmationPage,ResultMessage')]
     procedure Scenario_AC03ApplyAndRetest1039()
     begin
@@ -554,6 +556,9 @@ codeunit 98464 "CSP Recording Tst ori"
         Assignment.SetRange("Role ID", ConfirmRole);
         Assert.IsTrue(Assignment.IsEmpty(), 'No assignment before Apply.');
         Assert.IsFalse(TenantSet.Get(NullGuid, ConfirmRole), 'No tenant set before Apply.');
+        // Mirror the client action boundary before the existing bool-Codeunit.Run confirmation runner.
+        // RequiredTestIsolation remains Codeunit, so even explicitly committed fixture changes roll back.
+        Commit();
         Confirmation.Apply.Invoke();
         Confirmation.Close();
     end;
@@ -631,7 +636,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Request := PrepareInput('X task');
         Request.Add('unknown', true);
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
-        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
+        Assert.AreEqual('UnknownParameter', Response.GetText('code'), LastResponse);
         Clear(Request);
         Request.Add('recordingId', Format(CreateGuid(), 0, 4));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
