@@ -54,7 +54,7 @@ codeunit 73741128 "CSP Msg JobQueue Prepare ori" implements "Msg Interface ori",
     begin
         Help.AppendLine('# CSP.JobQueue.Prepare');
         Help.AppendLine();
-        Help.AppendLine('Prepares a job queue change as a change request. Nothing is changed by this call: a person with the needed access confirms the request on the CSP Change Confirmation page, opened from `confirmUrl`. The request expires after 60 minutes.');
+        Help.AppendLine('Prepares a job queue change as a change request. Nothing is changed by this call: a person with the needed access confirms the request on the CSP Change Confirmation page, opened from `confirmUrl`. The request expires after 24 hours.');
         Help.AppendLine();
         Help.AppendLine('Request: `changeType` and `payload`.');
         Help.AppendLine();
