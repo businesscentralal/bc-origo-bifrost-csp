@@ -7,6 +7,15 @@ using Origo.Bifrost;
 /// </summary>
 enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
 {
+    /// <summary>Stages the approved local offboarding plan for human review (#18).</summary>
+    value(73741160; "CSP.Offboarding.Prepare")
+    {
+        Caption = 'CSP.Offboarding.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Offboarding Prepare ori",
+                         "Msg Discovery ori" = "CSP Offboarding Prepare ori",
+                         "Msg Contract ori" = "CSP Offboarding Prepare ori";
+    }
+
     /// <summary>Finds permission sets for an object access requirement.</summary>
     value(73741106; "CSP.PermissionSets.Find")
     {

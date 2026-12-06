@@ -78,6 +78,22 @@ table 73741109 "CSP Change Request ori"
             ToolTip = 'Specifies the outcome or the reason a confirmation was refused.', Comment = 'is-IS=Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.';
             Editable = false;
         }
+        field(14; "Offboarding Override Note"; Text[250])
+        {
+            Caption = 'Offboarding Override Note', Comment = 'is-IS=Athugasemd við hnekkingu starfslokahindrana';
+            ToolTip = 'Specifies why the applier accepted remaining checklist blockers.', Comment = 'is-IS=Tilgreinir hvers vegna framkvæmdaraðili samþykkti óleystar hindranir gátlistans.';
+            Editable = false;
+        }
+        field(15; "Override User Security ID"; Guid)
+        {
+            Caption = 'Override User Security ID', Comment = 'is-IS=Öryggisauðkenni notanda sem hnekkir';
+            Editable = false;
+        }
+        field(16; "Override Findings Hash"; Text[88])
+        {
+            Caption = 'Override Findings Hash', Comment = 'is-IS=Hakk hindrana sem var hnekkt';
+            Editable = false;
+        }
         field(13; "Require Different Confirmer"; Boolean)
         {
             Caption = 'Require Different Confirmer', Comment = 'is-IS=Krefjast annars staðfestanda';

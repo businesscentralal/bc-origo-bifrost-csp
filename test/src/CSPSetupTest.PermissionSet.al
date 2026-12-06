@@ -24,6 +24,7 @@ permissionset 98401 "CSP Setup Test ori"
         tabledata "CSP Change Request ori" = RIMD,
         tabledata "CSP Change Audit ori" = RIMD,
         codeunit "CSP Scaffold Tst ori" = X,
+        codeunit "CSP Offboarding Prep Tst ori" = X,
         codeunit "CSP Gate Tst ori" = X,
         codeunit "CSP Environment Tst ori" = X,
         codeunit "CSP Change Request Tst ori" = X,

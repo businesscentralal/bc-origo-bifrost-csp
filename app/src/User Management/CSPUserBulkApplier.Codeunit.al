@@ -21,6 +21,7 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         WillApplyLbl: Label 'Will be applied', Comment = 'is-IS=Verður framkvæmt';
         WillSkipLbl: Label 'Will be skipped', Comment = 'is-IS=Verður sleppt';
         SummaryTxt: Label '%1 of %2 steps applied, %3 failed.', Comment = '%1 = applied, %2 = total, %3 = failed, is-IS=%1 af %2 skrefum framkvæmd, %3 mistókust.';
+        StaleStepErr: Label 'The step changed after preparation. Prepare a new request for this step.', Comment = 'is-IS=Skrefið breyttist eftir undirbúning. Undirbúðu nýja beiðni fyrir þetta skref.';
         OkTxt: Label 'Applied', Comment = 'is-IS=Framkvæmt';
 
     /// <inheritdoc />
@@ -190,6 +191,7 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         TempStepRequest.Id := CreateGuid();
         TempStepRequest.Type := ChangeType;
         TempStepRequest."Target Summary" := CopyStr(Format(ChangeType) + ' ' + Helper.GetText(PayloadToken.AsObject(), 'userSecurityId'), 1, MaxStrLen(TempStepRequest."Target Summary"));
+        TempStepRequest.Fingerprint := CopyStr(Helper.GetText(StepObject, 'fingerprint', false), 1, MaxStrLen(TempStepRequest.Fingerprint));
         TempStepRequest.SetPayload(PayloadToken.AsObject());
         TempStepRequest.Insert();
     end;
@@ -197,9 +199,12 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
     [TryFunction]
     local procedure TryValidateStep(var TempStepRequest: Record "CSP Change Request ori" temporary)
     var
+        Crypto: Codeunit "Cryptography Management";
         Applier: Interface "CSP Change Applier ori";
     begin
         Applier := TempStepRequest.Type;
         Applier.Validate(TempStepRequest);
+        if (TempStepRequest.Fingerprint <> '') and (Crypto.GenerateHash(Applier.Fingerprint(TempStepRequest), 2) <> TempStepRequest.Fingerprint) then
+            Error(StaleStepErr);
     end;
 }

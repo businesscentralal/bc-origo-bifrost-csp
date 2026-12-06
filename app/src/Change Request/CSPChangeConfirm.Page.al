@@ -63,6 +63,10 @@ page 73741114 "CSP Change Confirm ori"
                 field("Confirmed At"; Rec."Confirmed At")
                 {
                 }
+                field("Offboarding Override Note"; Rec."Offboarding Override Note")
+                {
+                    Visible = IsOffboarding;
+                }
                 field("Users Before Total"; Rec."Users Before Total")
                 {
                 }
@@ -96,6 +100,29 @@ page 73741114 "CSP Change Confirm ori"
     {
         area(Processing)
         {
+            action(OverrideOffboardingBlockers)
+            {
+                Caption = 'Override Blockers', Comment = 'is-IS=Hnekkja hindrunum';
+                ToolTip = 'Records your audit note accepting remaining offboarding blockers. You must be the applier and hold the required target permissions.', Comment = 'is-IS=Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.';
+                Image = Approve;
+                Enabled = IsOpenRequest;
+                Visible = IsOffboarding;
+                trigger OnAction()
+                var
+                    Offboarding: Codeunit "CSP Offboarding Mgt ori";
+                begin
+                    Offboarding.PromptOverride(Rec.Id);
+                    Refresh();
+                end;
+            }
+            action(StepResults)
+            {
+                Caption = 'Step Results', Comment = 'is-IS=Niðurstöður skrefa';
+                ToolTip = 'Shows the outcome of each step after Apply, including why a changed or invalid step was skipped.', Comment = 'is-IS=Sýnir niðurstöðu hvers skrefs eftir framkvæmd, þar á meðal hvers vegna breyttu eða ógildu skrefi var sleppt.';
+                Image = View;
+                RunObject = page "CSP Change Steps ori";
+                RunPageLink = "Request Id" = field(Id);
+            }
             action(Apply)
             {
                 Caption = 'Apply', Comment = 'is-IS=Framkvæma';
@@ -180,6 +207,16 @@ page 73741114 "CSP Change Confirm ori"
         WarningText: Text;
         HasWarning: Boolean;
         IsOpenRequest: Boolean;
+        IsOffboarding: Boolean;
+
+    trigger OnOpenPage()
+    begin
+        // Field visibility is initialized before the client creates the controls.
+        if IsNullGuid(Rec.Id) then
+            if not Rec.FindFirst() then
+                exit;
+        IsOffboarding := Rec.Type = Rec.Type::Offboarding;
+    end;
 
     trigger OnAfterGetCurrRecord()
     begin
@@ -194,6 +231,7 @@ page 73741114 "CSP Change Confirm ori"
         if IsNullGuid(Rec.Id) then
             exit;
         Rec.Get(Rec.Id);
+        IsOffboarding := Rec.Type = Rec.Type::Offboarding;
         Clear(WarningText);
         HasWarning := false;
         IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];

@@ -227,6 +227,10 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Finish(Request, Request.Status::Applied, AppliedTxt, "CSP Audit Event ori"::Applied);
         Applier.Apply(Request);
         ResultText := AppliedTxt;
+        if Request.Type = Request.Type::Offboarding then begin
+            ResultText := Request."Result Text";
+            LogEvent(Request.Id, "CSP Audit Event ori"::Changed, ResultText);
+        end;
         exit(true);
     end;
 
