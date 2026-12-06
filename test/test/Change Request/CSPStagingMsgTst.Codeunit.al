@@ -671,6 +671,105 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         Assert.IsTrue(LastResponse.ToLower().Contains(IdText(RequestId)), 'The generic read returns the request. ' + LastResponse);
     end;
 
+    /// <summary>Full help assembles all staging contracts through Foundation in both supported sessions.</summary>
+    [Test]
+    procedure StagingContracts_FullHelp_1033()
+    begin
+        VerifyFullContracts(1033);
+    end;
+
+    /// <summary>Foundation keeps public chapters English even in an Icelandic session (#777).</summary>
+    [Test]
+    procedure StagingContracts_FullHelp_1039()
+    begin
+        VerifyFullContracts(1039);
+    end;
+
+    /// <summary>Malformed optional filters return structured dispatcher errors in both languages.</summary>
+    [Test]
+    procedure List_MalformedFilters_1033()
+    begin
+        VerifyMalformedFilters(1033);
+    end;
+
+    /// <summary>Malformed optional filters return structured dispatcher errors in Icelandic.</summary>
+    [Test]
+    procedure List_MalformedFilters_1039()
+    begin
+        VerifyMalformedFilters(1039);
+    end;
+
+    local procedure VerifyMalformedFilters(LanguageId: Integer)
+    var
+        KeyName: Text;
+        MalformedValue: Text;
+        Response: JsonObject;
+        Keys: List of [Text];
+        Values: List of [Text];
+    begin
+        // CSP#53 review regression: supplied malformed filters must never become unfiltered reads or throw.
+        Initialize(true);
+        Keys.Add('status');
+        Keys.Add('requestedBy');
+        Keys.Add('limit');
+        Values.Add('null');
+        Values.Add('{}');
+        Values.Add('[]');
+        Values.Add('true');
+        foreach KeyName in Keys do
+            foreach MalformedValue in Values do begin
+                Response := Call("Message Type ori"::"CSP.ChangeRequests.List", LanguageId, '{"' + KeyName + '":' + MalformedValue + '}');
+                CheckRefusal(Response, 'InvalidParameter', KeyName);
+            end;
+    end;
+
+    local procedure VerifyFullContracts(LanguageId: Integer)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractInterface: Interface "Msg Contract ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        Contract: JsonObject;
+        Envelope: JsonObject;
+        Subject: JsonToken;
+        Description: JsonToken;
+        Related: JsonToken;
+        Entry: JsonToken;
+        ChapterName: Text;
+        ChapterNames: List of [Text];
+        SavedLanguageId: Integer;
+    begin
+        // CSP#53 review regression: assembly validates related names; direct interface proves translated labels.
+        Initialize(true);
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequests.List");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequest.Preview");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequest.Cancel");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeAudit.Get");
+        ChapterNames := 'envelope,target,parameters,response,errors,effect,related,workflow'.Split(',');
+        foreach MessageType in MessageTypes do begin
+            Clear(Contract);
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Full contract must assemble.');
+            foreach ChapterName in ChapterNames do
+                Assert.IsTrue(Contract.Contains(ChapterName), 'Missing chapter ' + ChapterName);
+            Contract.Get('related', Related);
+            foreach Entry in Related.AsArray() do begin
+                Assert.IsTrue(Entry.IsObject(), 'Related entries must be objects.');
+                Assert.AreNotEqual('', TextValue(Entry.AsObject(), 'name'), 'Related name is required.');
+                Assert.AreNotEqual('', TextValue(Entry.AsObject(), 'useInsteadWhen'), 'Related guidance is required.');
+            end;
+            ContractInterface := MessageType;
+            Clear(Envelope);
+            Assert.IsTrue(ContractInterface.GetEnvelope(Envelope), 'Envelope is declared.');
+            Envelope.Get('subject', Subject);
+            Subject.AsObject().Get('description', Description);
+            if LanguageId = 1039 then
+                Assert.IsTrue(Description.AsValue().AsText().Contains('Viðfangsefnið'), 'CSP labels must support Icelandic.');
+        end;
+        GlobalLanguage(SavedLanguageId);
+    end;
+
     // ---------- helpers ----------
 
     local procedure VerifyListDefault(LanguageId: Integer)

@@ -17,6 +17,35 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         DescriptionLbl: Label 'Returns the audit rows of one CSP change request.', MaxLength = 250, Comment = 'is-IS=Skilar færslum úr skrá einnar CSP-breytingarbeiðni.';
         ExpectedKeysTxt: Label 'The key requestId.', Comment = 'is-IS=Lykillinn requestId.';
 
+        PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
+        PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
+        UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
+        UnknownKeyRecoveryTxt: Label 'Remove the key.', Comment = 'is-IS=Fjarlægðu lykilinn.';
+        SubjectRequestTxt: Label 'The subject is not used. Send the request id in data.requestId.', Comment = 'is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.';
+        RequestTargetTxt: Label 'request id', Comment = 'is-IS=auðkenni beiðni';
+        RequestTargetDescriptionTxt: Label 'Id of the prepared change request, the GUID returned when it was prepared.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.';
+        RequestParameterTxt: Label 'Id of the prepared change request. A GUID, with or without braces.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.';
+        RequestIdFieldTxt: Label 'Id of the change request, lowercase, without braces.', Comment = 'is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.';
+        MissingIdErrorTxt: Label 'requestId is missing or empty.', Comment = 'is-IS=requestId vantar eða er tómt.';
+        MissingIdRecoveryTxt: Label 'Send requestId.', Comment = 'is-IS=Sendu requestId.';
+        InvalidIdErrorTxt: Label 'requestId is not a GUID.', Comment = 'is-IS=requestId er ekki GUID.';
+        InvalidIdRecoveryTxt: Label 'Send the id that was returned when the change was prepared.', Comment = 'is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.';
+        NotFoundErrorTxt: Label 'No change request has that id.', Comment = 'is-IS=Engin breytingarbeiðni hefur þetta auðkenni.';
+        NotFoundRecoveryTxt: Label 'Check the id.', Comment = 'is-IS=Athugaðu auðkennið.';
+        AuditStatusTxt: Label 'Success when the audit was read.', Comment = 'is-IS=Success þegar skráin var lesin.';
+        AuditCountTxt: Label 'Number of audit rows returned.', Comment = 'is-IS=Fjöldi skráningarfærslna sem er skilað.';
+        AuditEntriesTxt: Label 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.', Comment = 'is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.';
+        AuditChangesTxt: Label 'Reads the audit rows of one CSP change request. Writes nothing.', Comment = 'is-IS=Les skráningarfærslur einnar CSP-breytingarbeiðni. Skrifar ekkert.';
+        AuditIdempotentTxt: Label 'Repeating the call returns the same rows while nothing happens to the request.', Comment = 'is-IS=Endurtekið kall skilar sömu færslum meðan ekkert gerist við beiðnina.';
+        AuditPurposeTxt: Label 'See who prepared, previewed, cancelled or decided a change request and when.', Comment = 'is-IS=Sjáðu hver undirbjó, forskoðaði, afturkallaði eða ákvað breytingarbeiðni og hvenær.';
+        RelatedListTxt: Label 'Find prepared change requests.', Comment = 'is-IS=Finndu undirbúnar breytingarbeiðnir.';
+        RelatedGetTxt: Label 'Read the status of one prepared change request.', Comment = 'is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.';
+        RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
+        RelatedCancelTxt: Label 'Cancel a change request you prepared.', Comment = 'is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.';
+
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
+        ExampleTitleTxt: Label 'Read the audit of a change request', Comment = 'is-IS=Lestu skrá breytingarbeiðni';
+
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
     var
@@ -68,7 +97,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         Subject: JsonObject;
     begin
         Subject.Add('use', 'notUsed');
-        Subject.Add('description', 'The subject is not used. Send the request id in data.requestId.');
+        Subject.Add('description', SubjectRequestTxt);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -79,14 +108,14 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     /// <summary>Names the change request whose audit this call reads.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
     begin
-        Target.Add(ContractMgt.TargetEntry('data.requestId', 'request id', 'Id of the prepared change request, the GUID returned when it was prepared.'));
+        Target.Add(ContractMgt.TargetEntry('data.requestId', RequestTargetTxt, RequestTargetDescriptionTxt));
         exit(true);
     end;
 
     /// <summary>Describes the request id parameter.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     begin
-        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, 'Id of the prepared change request. A GUID, with or without braces.'));
+        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, RequestParameterTxt));
         exit(true);
     end;
 
@@ -95,10 +124,10 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         Fields: JsonArray;
     begin
-        RequestGet.AddField(Fields, 'status', 'string', 'Success when the audit was read.');
-        RequestGet.AddField(Fields, 'requestId', 'string', 'Id of the change request, lowercase, without braces.');
-        RequestGet.AddField(Fields, 'count', 'integer', 'Number of audit rows returned.');
-        RequestGet.AddField(Fields, 'entries', 'array', 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.');
+        RequestGet.AddField(Fields, 'status', 'string', AuditStatusTxt);
+        RequestGet.AddField(Fields, 'requestId', 'string', RequestIdFieldTxt);
+        RequestGet.AddField(Fields, 'count', 'integer', AuditCountTxt);
+        RequestGet.AddField(Fields, 'entries', 'array', AuditEntriesTxt);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -107,11 +136,11 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     /// <summary>Describes refusals for the audit read.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Assign BIFROST CSP ori or BIFROST CSPFull ori.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'requestId is missing or empty.', 'Send requestId.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'requestId is not a GUID.', 'Send the id that was returned when the change was prepared.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No change request has that id.', 'Check the id.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrorTxt, PermissionRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingIdErrorTxt, MissingIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErrorTxt, UnknownKeyRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidIdErrorTxt, InvalidIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErrorTxt, NotFoundRecoveryTxt));
         exit(true);
     end;
 
@@ -119,9 +148,9 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'read');
-        Effect.Add('changes', 'Reads the audit rows of one CSP change request. Writes nothing.');
+        Effect.Add('changes', AuditChangesTxt);
         Effect.Add('idempotent', true);
-        Effect.Add('idempotentNote', 'Repeating the call returns the same rows while nothing happens to the request.');
+        Effect.Add('idempotentNote', AuditIdempotentTxt);
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         exit(true);
     end;
@@ -135,10 +164,10 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     /// <summary>Names the related staging types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     begin
-        Related.Add('CSP.ChangeRequests.List');
-        Related.Add('CSP.ChangeRequest.Get');
-        Related.Add('CSP.ChangeRequest.Preview');
-        Related.Add('CSP.ChangeRequest.Cancel');
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequests.List', RelatedListTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Get', RelatedGetTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Preview', RelatedPreviewTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Cancel', RelatedCancelTxt));
         exit(true);
     end;
 
@@ -149,7 +178,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         WorkflowStep: JsonObject;
     begin
         WorkflowStep.Add('messageType', 'CSP.ChangeAudit.Get');
-        WorkflowStep.Add('purpose', 'See who prepared, previewed, cancelled or decided a change request and when.');
+        WorkflowStep.Add('purpose', AuditPurposeTxt);
         Steps.Add(WorkflowStep);
         Workflow.Add('steps', Steps);
         exit(true);
@@ -172,7 +201,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         Entry.Add('auditEvent', 'Created');
         Entry.Add('userId', 'SUPPORT');
         Entry.Add('loggedAt', '2026-12-02T10:00:00Z');
-        Entry.Add('detail', 'Permission set D365 BUS FULL ACCESS for user ADELE');
+        Entry.Add('detail', ExampleTargetTxt);
         Entry.Add('gateRoute', 'CSP');
         Entry.Add('beforeValue', '');
         Entry.Add('afterValue', '');
@@ -183,7 +212,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         Response.Add('requestId', '00000000-0000-0000-0000-000000000001');
         Response.Add('count', 1);
         Response.Add('entries', Entries);
-        Example.Add('title', 'Read the audit of a change request');
+        Example.Add('title', ExampleTitleTxt);
         Example.Add('request', Request);
         Example.Add('response', Response);
         Examples.Add(Example);

@@ -24,6 +24,38 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         NextStepDecidedTxt: Label 'The request is already decided. Read it with CSP.ChangeRequest.Get.', Comment = 'is-IS=Þegar hefur verið tekin ákvörðun um beiðnina. Lestu hana með CSP.ChangeRequest.Get.';
         NextStepRequesterTxt: Label 'Ask the user who prepared the request to cancel it, or reject it on the confirmation page.', Comment = 'is-IS=Biddu notandann sem undirbjó beiðnina að afturkalla hana eða hafnaðu henni á staðfestingarsíðunni.';
 
+        PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
+        PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
+        UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
+        UnknownKeyRecoveryTxt: Label 'Remove the key.', Comment = 'is-IS=Fjarlægðu lykilinn.';
+        SubjectRequestTxt: Label 'The subject is not used. Send the request id in data.requestId.', Comment = 'is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.';
+        RequestTargetTxt: Label 'request id', Comment = 'is-IS=auðkenni beiðni';
+        RequestTargetDescriptionTxt: Label 'Id of the prepared change request, the GUID returned when it was prepared.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.';
+        RequestParameterTxt: Label 'Id of the prepared change request. A GUID, with or without braces.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.';
+        RequestIdFieldTxt: Label 'Id of the change request, lowercase, without braces.', Comment = 'is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.';
+        MissingIdErrorTxt: Label 'requestId is missing or empty.', Comment = 'is-IS=requestId vantar eða er tómt.';
+        MissingIdRecoveryTxt: Label 'Send requestId.', Comment = 'is-IS=Sendu requestId.';
+        InvalidIdErrorTxt: Label 'requestId is not a GUID.', Comment = 'is-IS=requestId er ekki GUID.';
+        InvalidIdRecoveryTxt: Label 'Send the id that was returned when the change was prepared.', Comment = 'is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.';
+        NotFoundErrorTxt: Label 'No change request has that id.', Comment = 'is-IS=Engin breytingarbeiðni hefur þetta auðkenni.';
+        NotFoundRecoveryTxt: Label 'Check the id.', Comment = 'is-IS=Athugaðu auðkennið.';
+        CancelStatusTxt: Label 'Success when the request was cancelled.', Comment = 'is-IS=Success þegar beiðnin var afturkölluð.';
+        CancelRequestStatusTxt: Label 'Stored lifecycle status after the call: Cancelled.', Comment = 'is-IS=Geymd lífsferilsstaða eftir kallið: Cancelled.';
+        CancelResultTxt: Label 'Outcome of the cancel.', Comment = 'is-IS=Niðurstaða afturköllunar.';
+        CancelPreconditionTxt: Label 'The request is not Pending or Validated. Nothing is written.', Comment = 'is-IS=Beiðnin er hvorki Pending né Validated. Ekkert er skrifað.';
+        ReadRequestRecoveryTxt: Label 'Read the request with CSP.ChangeRequest.Get.', Comment = 'is-IS=Lestu beiðnina með CSP.ChangeRequest.Get.';
+        CancelOwnerErrorTxt: Label 'The caller did not prepare the request. Nothing is written.', Comment = 'is-IS=Notandinn undirbjó ekki beiðnina. Ekkert er skrifað.';
+        CancelOwnerRecoveryTxt: Label 'Ask the user who prepared it to cancel it.', Comment = 'is-IS=Biddu notandann sem undirbjó beiðnina að afturkalla hana.';
+        CancelChangesTxt: Label 'Sets the status of one open CSP change request that the caller prepared to Cancelled and adds one Cancelled audit row. Never writes target data and never deletes the request. A refusal writes nothing.', Comment = 'is-IS=Setur stöðu einnar opinnar CSP-breytingarbeiðni sem notandinn undirbjó á Cancelled og bætir við einni Cancelled-skráningarfærslu. Skrifar aldrei markgögn og eyðir aldrei beiðninni. Höfnun skrifar ekkert.';
+        CancelIdempotentTxt: Label 'A second call is refused with PreconditionFailed because the request is no longer open.', Comment = 'is-IS=Öðru kalli er hafnað með PreconditionFailed þar sem beiðnin er ekki lengur opin.';
+        CancelPurposeTxt: Label 'Withdraw a change you prepared before anyone applies it.', Comment = 'is-IS=Dragðu breytingu sem þú undirbjóst til baka áður en nokkur framkvæmir hana.';
+        RelatedListTxt: Label 'Find prepared change requests.', Comment = 'is-IS=Finndu undirbúnar breytingarbeiðnir.';
+        RelatedGetTxt: Label 'Read the status of one prepared change request.', Comment = 'is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.';
+        RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
+        RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
+
+
+
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
     var
@@ -75,7 +107,7 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         Subject: JsonObject;
     begin
         Subject.Add('use', 'notUsed');
-        Subject.Add('description', 'The subject is not used. Send the request id in data.requestId.');
+        Subject.Add('description', SubjectRequestTxt);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -86,14 +118,14 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
     /// <summary>Names the change request this call cancels.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
     begin
-        Target.Add(ContractMgt.TargetEntry('data.requestId', 'request id', 'Id of the prepared change request, the GUID returned when it was prepared.'));
+        Target.Add(ContractMgt.TargetEntry('data.requestId', RequestTargetTxt, RequestTargetDescriptionTxt));
         exit(true);
     end;
 
     /// <summary>Describes the request id parameter.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     begin
-        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, 'Id of the prepared change request. A GUID, with or without braces.'));
+        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, RequestParameterTxt));
         exit(true);
     end;
 
@@ -102,10 +134,10 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
     var
         Fields: JsonArray;
     begin
-        RequestGet.AddField(Fields, 'status', 'string', 'Success when the request was cancelled.');
-        RequestGet.AddField(Fields, 'requestId', 'string', 'Id of the change request, lowercase, without braces.');
-        RequestGet.AddField(Fields, 'requestStatus', 'string', 'Stored lifecycle status after the call: Cancelled.');
-        RequestGet.AddField(Fields, 'resultText', 'string', 'Outcome of the cancel.');
+        RequestGet.AddField(Fields, 'status', 'string', CancelStatusTxt);
+        RequestGet.AddField(Fields, 'requestId', 'string', RequestIdFieldTxt);
+        RequestGet.AddField(Fields, 'requestStatus', 'string', CancelRequestStatusTxt);
+        RequestGet.AddField(Fields, 'resultText', 'string', CancelResultTxt);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -114,13 +146,13 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
     /// <summary>Describes refusals for the cancel.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Assign BIFROST CSP ori or BIFROST CSPFull ori.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'requestId is missing or empty.', 'Send requestId.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'requestId is not a GUID.', 'Send the id that was returned when the change was prepared.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No change request has that id.', 'Check the id.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The request is not Pending or Validated. Nothing is written.', 'Read the request with CSP.ChangeRequest.Get.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller did not prepare the request. Nothing is written.', 'Ask the user who prepared it to cancel it.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrorTxt, PermissionRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingIdErrorTxt, MissingIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErrorTxt, UnknownKeyRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidIdErrorTxt, InvalidIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErrorTxt, NotFoundRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, CancelPreconditionTxt, ReadRequestRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, CancelOwnerErrorTxt, CancelOwnerRecoveryTxt));
         exit(true);
     end;
 
@@ -128,9 +160,9 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'write');
-        Effect.Add('changes', 'Sets the status of one open CSP change request that the caller prepared to Cancelled and adds one Cancelled audit row. Never writes target data and never deletes the request. A refusal writes nothing.');
+        Effect.Add('changes', CancelChangesTxt);
         Effect.Add('idempotent', false);
-        Effect.Add('idempotentNote', 'A second call is refused with PreconditionFailed because the request is no longer open.');
+        Effect.Add('idempotentNote', CancelIdempotentTxt);
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         exit(true);
     end;
@@ -144,10 +176,10 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
     /// <summary>Names the related staging types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     begin
-        Related.Add('CSP.ChangeRequests.List');
-        Related.Add('CSP.ChangeRequest.Get');
-        Related.Add('CSP.ChangeRequest.Preview');
-        Related.Add('CSP.ChangeAudit.Get');
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequests.List', RelatedListTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Get', RelatedGetTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Preview', RelatedPreviewTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeAudit.Get', RelatedAuditTxt));
         exit(true);
     end;
 
@@ -158,7 +190,7 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         WorkflowStep: JsonObject;
     begin
         WorkflowStep.Add('messageType', 'CSP.ChangeRequest.Cancel');
-        WorkflowStep.Add('purpose', 'Withdraw a change you prepared before anyone applies it.');
+        WorkflowStep.Add('purpose', CancelPurposeTxt);
         Steps.Add(WorkflowStep);
         Workflow.Add('steps', Steps);
         exit(true);

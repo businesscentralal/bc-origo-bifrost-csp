@@ -1443,17 +1443,179 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, birta útgefnar viðbætur, uppsetningarstöðu og háðar viðbætur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Apps Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1962061372" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads the audit rows of one CSP change request. Writes nothing.</source>
+          <target>Les skráningarfærslur einnar CSP-breytingarbeiðni. Skrifar ekkert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les skráningarfærslur einnar CSP-breytingarbeiðni. Skrifar ekkert.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditChangesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3327906810" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of audit rows returned.</source>
+          <target>Fjöldi skráningarfærslna sem er skilað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi skráningarfærslna sem er skilað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditCountTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1354724153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.</source>
+          <target>Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditEntriesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3588080448" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Repeating the call returns the same rows while nothing happens to the request.</source>
+          <target>Endurtekið kall skilar sömu færslum meðan ekkert gerist við beiðnina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Endurtekið kall skilar sömu færslum meðan ekkert gerist við beiðnina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditIdempotentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1046597309" size-unit="char" translate="yes" xml:space="preserve">
+          <source>See who prepared, previewed, cancelled or decided a change request and when.</source>
+          <target>Sjáðu hver undirbjó, forskoðaði, afturkallaði eða ákvað breytingarbeiðni og hvenær.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjáðu hver undirbjó, forskoðaði, afturkallaði eða ákvað breytingarbeiðni og hvenær.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditPurposeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 4226025803" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Success when the audit was read.</source>
+          <target>Success þegar skráin var lesin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Success þegar skráin var lesin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditStatusTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the audit rows of one CSP change request.</source>
           <target>Skilar færslum úr skrá einnar CSP-breytingarbeiðni.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skilar færslum úr skrá einnar CSP-breytingarbeiðni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3852335379" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set D365 BUS FULL ACCESS for user ADELE</source>
+          <target>Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType ExampleTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1088896604" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the audit of a change request</source>
+          <target>Lestu skrá breytingarbeiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu skrá breytingarbeiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType ExampleTitleTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key requestId.</source>
           <target>Lykillinn requestId.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lykillinn requestId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType ExpectedKeysTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1514589264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is not a GUID.</source>
+          <target>requestId er ekki GUID.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId er ekki GUID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType InvalidIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1892136737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the id that was returned when the change was prepared.</source>
+          <target>Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType InvalidIdRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is missing or empty.</source>
+          <target>requestId vantar eða er tómt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType MissingIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send requestId.</source>
+          <target>Sendu requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType MissingIdRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3392456461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No change request has that id.</source>
+          <target>Engin breytingarbeiðni hefur þetta auðkenni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin breytingarbeiðni hefur þetta auðkenni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType NotFoundErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3666352836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the id.</source>
+          <target>Athugaðu auðkennið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType NotFoundRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is not a Support/CSP user.</source>
+          <target>Notandinn er ekki Support/CSP-notandi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki Support/CSP-notandi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType PermissionErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1308851852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign BIFROST CSP ori or BIFROST CSPFull ori.</source>
+          <target>Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType PermissionRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 701912267" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cancel a change request you prepared.</source>
+          <target>Afturkallaðu breytingarbeiðni sem þú undirbjóst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RelatedCancelTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 638588323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the status of one prepared change request.</source>
+          <target>Lestu stöðu einnar undirbúinnar breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RelatedGetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1124346287" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Find prepared change requests.</source>
+          <target>Finndu undirbúnar breytingarbeiðnir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Finndu undirbúnar breytingarbeiðnir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RelatedListTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 695766391" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview a prepared change without applying it.</source>
+          <target>Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RelatedPreviewTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 2909200978" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the change request, lowercase, without braces.</source>
+          <target>Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RequestIdFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3639039404" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request. A GUID, with or without braces.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RequestParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 3005299922" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request, the GUID returned when it was prepared.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RequestTargetDescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 2948028972" size-unit="char" translate="yes" xml:space="preserve">
+          <source>request id</source>
+          <target>auðkenni beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=auðkenni beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType RequestTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 2450499551" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The subject is not used. Send the request id in data.requestId.</source>
+          <target>Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType SubjectRequestTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 1954892841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key this type does not accept.</source>
+          <target>Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType UnknownKeyErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1082697577 - NamedType 647047872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key.</source>
+          <target>Fjarlægðu lykilinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType UnknownKeyRecoveryTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1082697577 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>change request, audit, history, log, staging</source>
@@ -3525,6 +3687,60 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi upptaka er þegar með breytingarbeiðni. Skoðaðu hana áður en þú undirbýrð aðra upptöku.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Proposal ori - NamedType ExistingErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1276983749" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sets the status of one open CSP change request that the caller prepared to Cancelled and adds one Cancelled audit row. Never writes target data and never deletes the request. A refusal writes nothing.</source>
+          <target>Setur stöðu einnar opinnar CSP-breytingarbeiðni sem notandinn undirbjó á Cancelled og bætir við einni Cancelled-skráningarfærslu. Skrifar aldrei markgögn og eyðir aldrei beiðninni. Höfnun skrifar ekkert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur stöðu einnar opinnar CSP-breytingarbeiðni sem notandinn undirbjó á Cancelled og bætir við einni Cancelled-skráningarfærslu. Skrifar aldrei markgögn og eyðir aldrei beiðninni. Höfnun skrifar ekkert.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelChangesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1300807409" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A second call is refused with PreconditionFailed because the request is no longer open.</source>
+          <target>Öðru kalli er hafnað með PreconditionFailed þar sem beiðnin er ekki lengur opin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öðru kalli er hafnað með PreconditionFailed þar sem beiðnin er ekki lengur opin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelIdempotentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 365136425" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller did not prepare the request. Nothing is written.</source>
+          <target>Notandinn undirbjó ekki beiðnina. Ekkert er skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn undirbjó ekki beiðnina. Ekkert er skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelOwnerErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2683140288" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask the user who prepared it to cancel it.</source>
+          <target>Biddu notandann sem undirbjó beiðnina að afturkalla hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu notandann sem undirbjó beiðnina að afturkalla hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelOwnerRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2560587726" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request is not Pending or Validated. Nothing is written.</source>
+          <target>Beiðnin er hvorki Pending né Validated. Ekkert er skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin er hvorki Pending né Validated. Ekkert er skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelPreconditionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 3913866276" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Withdraw a change you prepared before anyone applies it.</source>
+          <target>Dragðu breytingu sem þú undirbjóst til baka áður en nokkur framkvæmir hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Dragðu breytingu sem þú undirbjóst til baka áður en nokkur framkvæmir hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelPurposeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1287770973" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stored lifecycle status after the call: Cancelled.</source>
+          <target>Geymd lífsferilsstaða eftir kallið: Cancelled.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Geymd lífsferilsstaða eftir kallið: Cancelled.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelRequestStatusTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 436603425" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Outcome of the cancel.</source>
+          <target>Niðurstaða afturköllunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstaða afturköllunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelResultTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1616185966" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Success when the request was cancelled.</source>
+          <target>Success þegar beiðnin var afturkölluð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Success þegar beiðnin var afturkölluð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType CancelStatusTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1327788277 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cancels one prepared CSP change request that you prepared.</source>
           <target>Afturkallar eina undirbúna CSP-breytingarbeiðni sem þú undirbjóst.</target>
@@ -3549,6 +3765,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Beiðni sem þú undirbjóst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType ExpectedRequesterTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1514589264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is not a GUID.</source>
+          <target>requestId er ekki GUID.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId er ekki GUID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType InvalidIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1892136737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the id that was returned when the change was prepared.</source>
+          <target>Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType InvalidIdRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is missing or empty.</source>
+          <target>requestId vantar eða er tómt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType MissingIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send requestId.</source>
+          <target>Sendu requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType MissingIdRecoveryTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1327788277 - NamedType 2951375525" size-unit="char" translate="yes" xml:space="preserve">
           <source>The request is already decided. Read it with CSP.ChangeRequest.Get.</source>
           <target>Þegar hefur verið tekin ákvörðun um beiðnina. Lestu hana með CSP.ChangeRequest.Get.</target>
@@ -3561,6 +3801,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu notandann sem undirbjó beiðnina að afturkalla hana eða hafnaðu henni á staðfestingarsíðunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType NextStepRequesterTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 3392456461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No change request has that id.</source>
+          <target>Engin breytingarbeiðni hefur þetta auðkenni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin breytingarbeiðni hefur þetta auðkenni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType NotFoundErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 3666352836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the id.</source>
+          <target>Athugaðu auðkennið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType NotFoundRecoveryTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1327788277 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
           <source>Change request %1 is %2 and cannot be cancelled.</source>
           <target>Breytingarbeiðni %1 er %2 og ekki er hægt að afturkalla hana.</target>
@@ -3572,6 +3824,90 @@
           <target>Aðeins %1, sem undirbjó breytingarbeiðni %2, getur afturkallað hana.</target>
           <note from="Developer" annotates="general" priority="2">%1 = user name, %2 = request id||is-IS=Aðeins %1, sem undirbjó breytingarbeiðni %2, getur afturkallað hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType NotRequesterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is not a Support/CSP user.</source>
+          <target>Notandinn er ekki Support/CSP-notandi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki Support/CSP-notandi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType PermissionErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1308851852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign BIFROST CSP ori or BIFROST CSPFull ori.</source>
+          <target>Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType PermissionRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 4152844900" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the request with CSP.ChangeRequest.Get.</source>
+          <target>Lestu beiðnina með CSP.ChangeRequest.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu beiðnina með CSP.ChangeRequest.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType ReadRequestRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2086454262" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the audit rows of a change request.</source>
+          <target>Lestu skráningarfærslur breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu skráningarfærslur breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RelatedAuditTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 638588323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the status of one prepared change request.</source>
+          <target>Lestu stöðu einnar undirbúinnar breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RelatedGetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1124346287" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Find prepared change requests.</source>
+          <target>Finndu undirbúnar breytingarbeiðnir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Finndu undirbúnar breytingarbeiðnir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RelatedListTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 695766391" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview a prepared change without applying it.</source>
+          <target>Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RelatedPreviewTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2909200978" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the change request, lowercase, without braces.</source>
+          <target>Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RequestIdFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 3639039404" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request. A GUID, with or without braces.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RequestParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 3005299922" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request, the GUID returned when it was prepared.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RequestTargetDescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2948028972" size-unit="char" translate="yes" xml:space="preserve">
+          <source>request id</source>
+          <target>auðkenni beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=auðkenni beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType RequestTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 2450499551" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The subject is not used. Send the request id in data.requestId.</source>
+          <target>Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType SubjectRequestTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 1954892841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key this type does not accept.</source>
+          <target>Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType UnknownKeyErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1327788277 - NamedType 647047872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key.</source>
+          <target>Fjarlægðu lykilinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType UnknownKeyRecoveryTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1327788277 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>change request, cancel, withdraw, staging</source>
@@ -3693,6 +4029,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Keyrir prufukeyrslu einnar undirbúinnar CSP-breytingarbeiðni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1359432402" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set</source>
+          <target>Heimildasett</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType ExampleLineTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1268192475" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Validated: 1 line(s), 0 warning(s).</source>
+          <target>Sannreynt: 1 lína, 0 viðvaranir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sannreynt: 1 lína, 0 viðvaranir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType ExampleResultTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1088896604" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview a pending change request</source>
+          <target>Forskoðaðu breytingarbeiðni í bið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðaðu breytingarbeiðni í bið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType ExampleTitleTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3421652177 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key requestId.</source>
           <target>Lykillinn requestId.</target>
@@ -3711,17 +4065,197 @@
           <note from="Developer" annotates="general" priority="2">%1 = request id, %2 = expiry||is-IS=Breytingarbeiðni %1 rann út %2 og ekki er hægt að forskoða hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType ExpiredErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1514589264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is not a GUID.</source>
+          <target>requestId er ekki GUID.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId er ekki GUID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType InvalidIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1892136737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the id that was returned when the change was prepared.</source>
+          <target>Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType InvalidIdRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 146662279" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of lines the change would apply.</source>
+          <target>Fjöldi lína sem breytingin myndi framkvæma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi lína sem breytingin myndi framkvæma.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType LineCountTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2443156569" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lines the change would apply: lineNo, description, before, after and warning.</source>
+          <target>Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType LinesFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>requestId is missing or empty.</source>
+          <target>requestId vantar eða er tómt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType MissingIdErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send requestId.</source>
+          <target>Sendu requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType MissingIdRecoveryTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3421652177 - NamedType 3271678544" size-unit="char" translate="yes" xml:space="preserve">
           <source>Prepare the change again and preview the new request.</source>
           <target>Undirbúðu breytinguna aftur og forskoðaðu nýju beiðnina.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Undirbúðu breytinguna aftur og forskoðaðu nýju beiðnina.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType NextStepPrepareTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3392456461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No change request has that id.</source>
+          <target>Engin breytingarbeiðni hefur þetta auðkenni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin breytingarbeiðni hefur þetta auðkenni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType NotFoundErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3666352836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the id.</source>
+          <target>Athugaðu auðkennið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType NotFoundRecoveryTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3421652177 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
           <source>Change request %1 is %2 and cannot be previewed.</source>
           <target>Breytingarbeiðni %1 er %2 og ekki er hægt að forskoða hana.</target>
           <note from="Developer" annotates="general" priority="2">%1 = request id, %2 = status||is-IS=Breytingarbeiðni %1 er %2 og ekki er hægt að forskoða hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType NotOpenErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is not a Support/CSP user.</source>
+          <target>Notandinn er ekki Support/CSP-notandi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki Support/CSP-notandi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PermissionErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1308851852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign BIFROST CSP ori or BIFROST CSPFull ori.</source>
+          <target>Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PermissionRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1401266630" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prepare the change again.</source>
+          <target>Undirbúðu breytinguna aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbúðu breytinguna aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PrepareRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 4271330393" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Runs the dry run of one open CSP change request. Writes only the request status (Validated, or Failed when the dry run fails or the target changed) and one audit row. Never writes target data. A refusal writes nothing. Apply and Reject stay on the confirmation page.</source>
+          <target>Keyrir prufukeyrslu einnar opinnar CSP-breytingarbeiðni. Skrifar aðeins stöðu beiðninnar (Validated eða Failed ef prufukeyrslan mistekst eða markgögn breyttust) og eina skráningarfærslu. Skrifar aldrei markgögn. Höfnun skrifar ekkert. Apply og Reject eru áfram á staðfestingarsíðunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrir prufukeyrslu einnar opinnar CSP-breytingarbeiðni. Skrifar aðeins stöðu beiðninnar (Validated eða Failed ef prufukeyrslan mistekst eða markgögn breyttust) og eina skráningarfærslu. Skrifar aldrei markgögn. Höfnun skrifar ekkert. Apply og Reject eru áfram á staðfestingarsíðunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewChangesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 4192276813" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Repeating the call runs the dry run again and adds one more Validated audit row.</source>
+          <target>Endurtekið kall keyrir prufukeyrsluna aftur og bætir við einni Validated-skráningarfærslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Endurtekið kall keyrir prufukeyrsluna aftur og bætir við einni Validated-skráningarfærslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewIdempotentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3048426306" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request is not open, or it is past its expiry. Nothing is written.</source>
+          <target>Beiðnin er ekki opin eða er útrunnin. Ekkert er skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin er ekki opin eða er útrunnin. Ekkert er skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewPreconditionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3992350728" size-unit="char" translate="yes" xml:space="preserve">
+          <source>See what a prepared change would do before a person applies it on the confirmation page.</source>
+          <target>Sjáðu hvað undirbúin breyting myndi gera áður en manneskja framkvæmir hana á staðfestingarsíðunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjáðu hvað undirbúin breyting myndi gera áður en manneskja framkvæmir hana á staðfestingarsíðunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewPurposeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1509295345" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stored lifecycle status after the dry run: Validated, or Failed when the dry run failed or the target changed since the request was prepared.</source>
+          <target>Geymd lífsferilsstaða eftir prufukeyrslu: Validated eða Failed ef prufukeyrslan mistókst eða markgögn breyttust frá undirbúningi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Geymd lífsferilsstaða eftir prufukeyrslu: Validated eða Failed ef prufukeyrslan mistókst eða markgögn breyttust frá undirbúningi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewRequestStatusTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3779446861" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Outcome of the dry run.</source>
+          <target>Niðurstaða prufukeyrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstaða prufukeyrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewResultTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 161676354" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Success when the dry run ran, whether or not the request passed it.</source>
+          <target>Success þegar prufukeyrslan var keyrð, hvort sem beiðnin stóðst hana eða ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Success þegar prufukeyrslan var keyrð, hvort sem beiðnin stóðst hana eða ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType PreviewStatusTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2086454262" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the audit rows of a change request.</source>
+          <target>Lestu skráningarfærslur breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu skráningarfærslur breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RelatedAuditTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 638588323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the status of one prepared change request.</source>
+          <target>Lestu stöðu einnar undirbúinnar breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RelatedGetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1124346287" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Find prepared change requests.</source>
+          <target>Finndu undirbúnar breytingarbeiðnir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Finndu undirbúnar breytingarbeiðnir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RelatedListTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2909200978" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the change request, lowercase, without braces.</source>
+          <target>Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RequestIdFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3639039404" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request. A GUID, with or without braces.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RequestParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 3005299922" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id of the prepared change request, the GUID returned when it was prepared.</source>
+          <target>Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RequestTargetDescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2948028972" size-unit="char" translate="yes" xml:space="preserve">
+          <source>request id</source>
+          <target>auðkenni beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=auðkenni beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType RequestTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2450499551" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The subject is not used. Send the request id in data.requestId.</source>
+          <target>Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType SubjectRequestTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 1954892841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key this type does not accept.</source>
+          <target>Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType UnknownKeyErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 647047872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key.</source>
+          <target>Fjarlægðu lykilinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType UnknownKeyRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 2231683260" size-unit="char" translate="yes" xml:space="preserve">
+          <source>True when the dry run passed and the request is Validated.</source>
+          <target>True þegar prufukeyrslan stóðst og beiðnin er Validated.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=True þegar prufukeyrslan stóðst og beiðnin er Validated.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType ValidatedFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3421652177 - NamedType 924634603" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of lines marked as a warning.</source>
+          <target>Fjöldi lína merktur með viðvörun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi lína merktur með viðvörun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType WarningCountTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3421652177 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>change request, preview, dry run, validate, staging</source>
@@ -3765,6 +4299,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Listar undirbúnar CSP-breytingarbeiðnir, nýjustu fyrst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3852335379" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission set D365 BUS FULL ACCESS for user ADELE</source>
+          <target>Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExampleTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1088896604" size-unit="char" translate="yes" xml:space="preserve">
+          <source>List pending change requests</source>
+          <target>Listaðu breytingarbeiðnir í bið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listaðu breytingarbeiðnir í bið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExampleTitleTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
           <source>The keys status, requestedBy and limit.</source>
           <target>Lyklarnir status, requestedBy og limit.</target>
@@ -3783,6 +4329,60 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Eitt af Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExpectedStatusTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1932020653" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A JSON string.</source>
+          <target>JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExpectedTextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 2008395300" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A filter has the wrong JSON type, status is unknown, or limit is not 1 to 500.</source>
+          <target>Sía hefur ranga JSON-tegund, status er óþekkt eða limit er ekki frá 1 til 500.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sía hefur ranga JSON-tegund, status er óþekkt eða limit er ekki frá 1 til 500.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType FilterErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 320217973" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send string filters and a valid status name or limit.</source>
+          <target>Sendu strengsíur og gilt stöðuheiti eða hámark.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu strengsíur og gilt stöðuheiti eða hámark.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType FilterRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3684373695" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The filter must be a JSON string.</source>
+          <target>Sían verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sían verður að vera JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType FilterTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3927511824" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Most requests to return, 1 to 500. Default 100.</source>
+          <target>Hámarksfjöldi beiðna, 1 til 500. Sjálfgefið 100.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hámarksfjöldi beiðna, 1 til 500. Sjálfgefið 100.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType LimitParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 277937257" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads CSP change requests. Writes nothing, including no audit row. An open request past its expiry is reported as Expired without updating the stored row.</source>
+          <target>Les CSP-breytingarbeiðnir. Skrifar ekkert, heldur ekki skráningarfærslu. Opin beiðni sem er útrunnin er sýnd sem Expired án þess að geymda röðin sé uppfærð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les CSP-breytingarbeiðnir. Skrifar ekkert, heldur ekki skráningarfærslu. Opin beiðni sem er útrunnin er sýnd sem Expired án þess að geymda röðin sé uppfærð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ListChangesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1308435869" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Repeating the call returns the same list while no request changes.</source>
+          <target>Endurtekið kall skilar sama lista meðan engin beiðni breytist.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Endurtekið kall skilar sama lista meðan engin beiðni breytist.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ListIdempotentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 346897432" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Find prepared change requests and their status.</source>
+          <target>Finndu undirbúnar breytingarbeiðnir og stöðu þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Finndu undirbúnar breytingarbeiðnir og stöðu þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ListPurposeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 4005475986" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Success when the list was read.</source>
+          <target>Success þegar listinn var lesinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Success þegar listinn var lesinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ListStatusTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 3986703940" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a limit from 1 to 500 or leave it out for 100.</source>
           <target>Sendu limit frá 1 til 500 eða slepptu því til að fá 100.</target>
@@ -3794,6 +4394,102 @@
           <target>Sendu stöðuheiti af listanum eða slepptu status.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu stöðuheiti af listanum eða slepptu status.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType NextStepStatusTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 453759548" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a string value or omit the filter.</source>
+          <target>Sendu streng eða slepptu síunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu streng eða slepptu síunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType NextStepTextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is not a Support/CSP user.</source>
+          <target>Notandinn er ekki Support/CSP-notandi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn er ekki Support/CSP-notandi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType PermissionErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1308851852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign BIFROST CSP ori or BIFROST CSPFull ori.</source>
+          <target>Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType PermissionRecoveryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 2086454262" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the audit rows of a change request.</source>
+          <target>Lestu skráningarfærslur breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu skráningarfærslur breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RelatedAuditTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 701912267" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cancel a change request you prepared.</source>
+          <target>Afturkallaðu breytingarbeiðni sem þú undirbjóst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RelatedCancelTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 638588323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the status of one prepared change request.</source>
+          <target>Lestu stöðu einnar undirbúinnar breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RelatedGetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 695766391" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview a prepared change without applying it.</source>
+          <target>Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RelatedPreviewTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 470243806" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of requests returned.</source>
+          <target>Fjöldi beiðna sem er skilað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi beiðna sem er skilað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestCountTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3956824638" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only requests prepared by this user name.</source>
+          <target>Aðeins beiðnir sem þessi notandi undirbjó.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins beiðnir sem þessi notandi undirbjó.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestedByParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 2349851508" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.</source>
+          <target>Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestsFieldTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1485522080" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional lifecycle status filter.</source>
+          <target>Valfrjáls sía fyrir lífsferilsstöðu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls sía fyrir lífsferilsstöðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType StatusFilterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3884486599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only requests with this effective lifecycle status: Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.</source>
+          <target>Aðeins beiðnir með þessa virku lífsferilsstöðu: Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins beiðnir með þessa virku lífsferilsstöðu: Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType StatusParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1916633519" size-unit="char" translate="yes" xml:space="preserve">
+          <source>request status</source>
+          <target>staða beiðni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=staða beiðni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType StatusTargetTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 3460782638" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The subject is not used. Send the optional filters in data.</source>
+          <target>Viðfangsefnið er ekki notað. Sendu valfrjálsar síur í data.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangsefnið er ekki notað. Sendu valfrjálsar síur í data.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType SubjectDescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 1954892841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key this type does not accept.</source>
+          <target>Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType UnknownKeyErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 377783984 - NamedType 647047872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key.</source>
+          <target>Fjarlægðu lykilinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType UnknownKeyRecoveryTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 377783984 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>change requests, list, staging, pending, validated, cancelled, expired</source>

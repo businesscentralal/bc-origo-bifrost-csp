@@ -14,6 +14,9 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         RequestGet: Codeunit "CSP Request Get Impl ori";
         DescriptionLbl: Label 'Lists prepared CSP change requests, newest first.', MaxLength = 250, Comment = 'is-IS=Listar undirbúnar CSP-breytingarbeiðnir, nýjustu fyrst.';
+        FilterTypeErr: Label 'The filter must be a JSON string.', Comment = 'is-IS=Sían verður að vera JSON-strengur.';
+        ExpectedTextTxt: Label 'A JSON string.', Comment = 'is-IS=JSON-strengur.';
+        NextStepTextTxt: Label 'Send a string value or omit the filter.', Comment = 'is-IS=Sendu streng eða slepptu síunni.';
         BadStatusErr: Label 'Unknown request status %1.', Comment = '%1 = status name||is-IS=Óþekkt staða beiðni %1.';
         BadLimitErr: Label 'limit must be a whole number from 1 to 500.', Comment = 'is-IS=limit verður að vera heiltala frá 1 til 500.';
         ExpectedStatusTxt: Label 'One of Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.', Comment = 'is-IS=Eitt af Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.';
@@ -21,6 +24,32 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         ExpectedKeysTxt: Label 'The keys status, requestedBy and limit.', Comment = 'is-IS=Lyklarnir status, requestedBy og limit.';
         NextStepStatusTxt: Label 'Send a status name from the list or leave status out.', Comment = 'is-IS=Sendu stöðuheiti af listanum eða slepptu status.';
         NextStepLimitTxt: Label 'Send a limit from 1 to 500 or leave it out for 100.', Comment = 'is-IS=Sendu limit frá 1 til 500 eða slepptu því til að fá 100.';
+
+        SubjectDescriptionTxt: Label 'The subject is not used. Send the optional filters in data.', Comment = 'is-IS=Viðfangsefnið er ekki notað. Sendu valfrjálsar síur í data.';
+        StatusTargetTxt: Label 'request status', Comment = 'is-IS=staða beiðni';
+        StatusFilterTxt: Label 'Optional lifecycle status filter.', Comment = 'is-IS=Valfrjáls sía fyrir lífsferilsstöðu.';
+        StatusParameterTxt: Label 'Only requests with this effective lifecycle status: Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.', Comment = 'is-IS=Aðeins beiðnir með þessa virku lífsferilsstöðu: Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.';
+        RequestedByParameterTxt: Label 'Only requests prepared by this user name.', Comment = 'is-IS=Aðeins beiðnir sem þessi notandi undirbjó.';
+        LimitParameterTxt: Label 'Most requests to return, 1 to 500. Default 100.', Comment = 'is-IS=Hámarksfjöldi beiðna, 1 til 500. Sjálfgefið 100.';
+        ListStatusTxt: Label 'Success when the list was read.', Comment = 'is-IS=Success þegar listinn var lesinn.';
+        RequestCountTxt: Label 'Number of requests returned.', Comment = 'is-IS=Fjöldi beiðna sem er skilað.';
+        RequestsFieldTxt: Label 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.', Comment = 'is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.';
+        PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
+        PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
+        UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
+        UnknownKeyRecoveryTxt: Label 'Remove the key.', Comment = 'is-IS=Fjarlægðu lykilinn.';
+        FilterErrorTxt: Label 'A filter has the wrong JSON type, status is unknown, or limit is not 1 to 500.', Comment = 'is-IS=Sía hefur ranga JSON-tegund, status er óþekkt eða limit er ekki frá 1 til 500.';
+        FilterRecoveryTxt: Label 'Send string filters and a valid status name or limit.', Comment = 'is-IS=Sendu strengsíur og gilt stöðuheiti eða hámark.';
+        ListChangesTxt: Label 'Reads CSP change requests. Writes nothing, including no audit row. An open request past its expiry is reported as Expired without updating the stored row.', Comment = 'is-IS=Les CSP-breytingarbeiðnir. Skrifar ekkert, heldur ekki skráningarfærslu. Opin beiðni sem er útrunnin er sýnd sem Expired án þess að geymda röðin sé uppfærð.';
+        ListIdempotentTxt: Label 'Repeating the call returns the same list while no request changes.', Comment = 'is-IS=Endurtekið kall skilar sama lista meðan engin beiðni breytist.';
+        ListPurposeTxt: Label 'Find prepared change requests and their status.', Comment = 'is-IS=Finndu undirbúnar breytingarbeiðnir og stöðu þeirra.';
+        RelatedGetTxt: Label 'Read the status of one prepared change request.', Comment = 'is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.';
+        RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
+        RelatedCancelTxt: Label 'Cancel a change request you prepared.', Comment = 'is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.';
+        RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
+
+        ExampleTitleTxt: Label 'List pending change requests', Comment = 'is-IS=Listaðu breytingarbeiðnir í bið';
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
@@ -73,7 +102,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Subject: JsonObject;
     begin
         Subject.Add('use', 'notUsed');
-        Subject.Add('description', 'The subject is not used. Send the optional filters in data.');
+        Subject.Add('description', SubjectDescriptionTxt);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', false);
         Envelope.Add('version', '1.0');
@@ -84,16 +113,16 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     /// <summary>Names the change requests this list returns.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
     begin
-        Target.Add(ContractMgt.TargetEntry('data.status', 'request status', 'Optional lifecycle status filter.'));
+        Target.Add(ContractMgt.TargetEntry('data.status', StatusTargetTxt, StatusFilterTxt));
         exit(true);
     end;
 
     /// <summary>Describes the optional filters.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     begin
-        Parameters.Add(ContractMgt.Parameter('status', 'string', false, 'Only requests with this effective lifecycle status: Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.'));
-        Parameters.Add(ContractMgt.Parameter('requestedBy', 'string', false, 'Only requests prepared by this user name.'));
-        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, 'Most requests to return, 1 to 500. Default 100.'));
+        Parameters.Add(ContractMgt.Parameter('status', 'string', false, StatusParameterTxt));
+        Parameters.Add(ContractMgt.Parameter('requestedBy', 'string', false, RequestedByParameterTxt));
+        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, LimitParameterTxt));
         exit(true);
     end;
 
@@ -102,9 +131,9 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     var
         Fields: JsonArray;
     begin
-        RequestGet.AddField(Fields, 'status', 'string', 'Success when the list was read.');
-        RequestGet.AddField(Fields, 'count', 'integer', 'Number of requests returned.');
-        RequestGet.AddField(Fields, 'requests', 'array', 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.');
+        RequestGet.AddField(Fields, 'status', 'string', ListStatusTxt);
+        RequestGet.AddField(Fields, 'count', 'integer', RequestCountTxt);
+        RequestGet.AddField(Fields, 'requests', 'array', RequestsFieldTxt);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -113,9 +142,9 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     /// <summary>Describes refusals for the list.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Assign BIFROST CSP ori or BIFROST CSPFull ori.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'status is not a status name, or limit is not 1 to 500.', 'Send a valid status name or limit.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrorTxt, PermissionRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErrorTxt, UnknownKeyRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, FilterErrorTxt, FilterRecoveryTxt));
         exit(true);
     end;
 
@@ -123,9 +152,9 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'read');
-        Effect.Add('changes', 'Reads CSP change requests. Writes nothing, including no audit row. An open request past its expiry is reported as Expired without updating the stored row.');
+        Effect.Add('changes', ListChangesTxt);
         Effect.Add('idempotent', true);
-        Effect.Add('idempotentNote', 'Repeating the call returns the same list while no request changes.');
+        Effect.Add('idempotentNote', ListIdempotentTxt);
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         exit(true);
     end;
@@ -139,10 +168,10 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     /// <summary>Names the types that act on a listed request.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     begin
-        Related.Add('CSP.ChangeRequest.Get');
-        Related.Add('CSP.ChangeRequest.Preview');
-        Related.Add('CSP.ChangeRequest.Cancel');
-        Related.Add('CSP.ChangeAudit.Get');
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Get', RelatedGetTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Preview', RelatedPreviewTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Cancel', RelatedCancelTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeAudit.Get', RelatedAuditTxt));
         exit(true);
     end;
 
@@ -153,7 +182,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         WorkflowStep: JsonObject;
     begin
         WorkflowStep.Add('messageType', 'CSP.ChangeRequests.List');
-        WorkflowStep.Add('purpose', 'Find prepared change requests and their status.');
+        WorkflowStep.Add('purpose', ListPurposeTxt);
         Steps.Add(WorkflowStep);
         Workflow.Add('steps', Steps);
         exit(true);
@@ -176,7 +205,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Entry.Add('requestId', '00000000-0000-0000-0000-000000000001');
         Entry.Add('requestStatus', 'Pending');
         Entry.Add('type', 'AccessControl');
-        Entry.Add('targetSummary', 'Permission set D365 BUS FULL ACCESS for user ADELE');
+        Entry.Add('targetSummary', ExampleTargetTxt);
         Entry.Add('requestedBy', 'SUPPORT');
         Entry.Add('requestedAt', '2026-12-02T10:00:00Z');
         Entry.Add('expiresAt', '2026-12-02T11:00:00Z');
@@ -188,7 +217,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Response.Add('status', 'Success');
         Response.Add('count', 1);
         Response.Add('requests', Requests);
-        Example.Add('title', 'List pending change requests');
+        Example.Add('title', ExampleTitleTxt);
         Example.Add('request', Request);
         Example.Add('response', Response);
         Examples.Add(Example);
@@ -265,7 +294,8 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
             exit;
         if not ReadLimit(Argument, RequestJson, Limit) then
             exit;
-        RequestedBy := ReadText(RequestJson, 'requestedBy');
+        if not ReadTextFilter(Argument, RequestJson, 'requestedBy', RequestedBy) then
+            exit;
 
         Request.SetLoadFields(Id, Type, "Target Summary", "Requested By", "Requested At", "Expires At", Status, "Confirmed By", "Confirmed At", "Result Text");
         Request.SetCurrentKey("Requested At");
@@ -302,7 +332,8 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         StatusName: Text;
         Value: Text;
     begin
-        Value := ReadText(RequestJson, 'status');
+        if not ReadTextFilter(Argument, RequestJson, 'status', Value) then
+            exit(false);
         if Value = '' then
             exit(true);
         foreach StatusName in Status.Names() do
@@ -322,26 +353,32 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Limit := 100;
         if not RequestJson.Get('limit', Token) then
             exit(true);
-        if Token.IsValue() then begin
-            Value := Token.AsValue().AsText();
-            if Evaluate(Limit, Value, 9) then
-                if (Limit >= 1) and (Limit <= 500) then
-                    exit(true);
-        end;
+        if Token.IsValue() then
+            if not Token.AsValue().IsNull() then begin
+                Value := Token.AsValue().AsText();
+                if Evaluate(Limit, Value, 9) then
+                    if (Limit >= 1) and (Limit <= 500) then
+                        exit(true);
+            end;
         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, BadLimitErr, 'limit', CopyStr(Value, 1, 50), ExpectedLimitTxt, NextStepLimitTxt);
         exit(false);
     end;
 
-    local procedure ReadText(RequestJson: JsonObject; KeyName: Text): Text
+    local procedure ReadTextFilter(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; KeyName: Text; var Value: Text): Boolean
     var
         Token: JsonToken;
+        Serialized: Text;
     begin
         if not RequestJson.Get(KeyName, Token) then
-            exit('');
-        if not Token.IsValue() then
-            exit('');
-        if Token.AsValue().IsNull() then
-            exit('');
-        exit(DelChr(Token.AsValue().AsText(), '<>', ' '));
+            exit(true);
+        Token.WriteTo(Serialized);
+        if Token.IsValue() then
+            if not Token.AsValue().IsNull() then
+                if CopyStr(Serialized, 1, 1) = '"' then begin
+                    Value := DelChr(Token.AsValue().AsText(), '<>', ' ');
+                    exit(true);
+                end;
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, FilterTypeErr, KeyName, CopyStr(Serialized, 1, 50), ExpectedTextTxt, NextStepTextTxt);
+        exit(false);
     end;
 }

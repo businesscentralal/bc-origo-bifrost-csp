@@ -22,6 +22,41 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         ExpectedKeysTxt: Label 'The key requestId.', Comment = 'is-IS=Lykillinn requestId.';
         NextStepPrepareTxt: Label 'Prepare the change again and preview the new request.', Comment = 'is-IS=Undirbúðu breytinguna aftur og forskoðaðu nýju beiðnina.';
 
+        PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
+        PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
+        UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
+        UnknownKeyRecoveryTxt: Label 'Remove the key.', Comment = 'is-IS=Fjarlægðu lykilinn.';
+        SubjectRequestTxt: Label 'The subject is not used. Send the request id in data.requestId.', Comment = 'is-IS=Viðfangsefnið er ekki notað. Sendu auðkenni beiðninnar í data.requestId.';
+        RequestTargetTxt: Label 'request id', Comment = 'is-IS=auðkenni beiðni';
+        RequestTargetDescriptionTxt: Label 'Id of the prepared change request, the GUID returned when it was prepared.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni, GUID-gildið sem var skilað við undirbúning.';
+        RequestParameterTxt: Label 'Id of the prepared change request. A GUID, with or without braces.', Comment = 'is-IS=Auðkenni undirbúinnar breytingarbeiðni. GUID, með eða án slaufusviga.';
+        PreviewStatusTxt: Label 'Success when the dry run ran, whether or not the request passed it.', Comment = 'is-IS=Success þegar prufukeyrslan var keyrð, hvort sem beiðnin stóðst hana eða ekki.';
+        RequestIdFieldTxt: Label 'Id of the change request, lowercase, without braces.', Comment = 'is-IS=Auðkenni breytingarbeiðninnar, með lágstöfum og án slaufusviga.';
+        ValidatedFieldTxt: Label 'True when the dry run passed and the request is Validated.', Comment = 'is-IS=True þegar prufukeyrslan stóðst og beiðnin er Validated.';
+        PreviewRequestStatusTxt: Label 'Stored lifecycle status after the dry run: Validated, or Failed when the dry run failed or the target changed since the request was prepared.', Comment = 'is-IS=Geymd lífsferilsstaða eftir prufukeyrslu: Validated eða Failed ef prufukeyrslan mistókst eða markgögn breyttust frá undirbúningi.';
+        PreviewResultTxt: Label 'Outcome of the dry run.', Comment = 'is-IS=Niðurstaða prufukeyrslu.';
+        LineCountTxt: Label 'Number of lines the change would apply.', Comment = 'is-IS=Fjöldi lína sem breytingin myndi framkvæma.';
+        WarningCountTxt: Label 'Number of lines marked as a warning.', Comment = 'is-IS=Fjöldi lína merktur með viðvörun.';
+        LinesFieldTxt: Label 'Lines the change would apply: lineNo, description, before, after and warning.', Comment = 'is-IS=Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.';
+        MissingIdErrorTxt: Label 'requestId is missing or empty.', Comment = 'is-IS=requestId vantar eða er tómt.';
+        MissingIdRecoveryTxt: Label 'Send requestId.', Comment = 'is-IS=Sendu requestId.';
+        InvalidIdErrorTxt: Label 'requestId is not a GUID.', Comment = 'is-IS=requestId er ekki GUID.';
+        InvalidIdRecoveryTxt: Label 'Send the id that was returned when the change was prepared.', Comment = 'is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.';
+        NotFoundErrorTxt: Label 'No change request has that id.', Comment = 'is-IS=Engin breytingarbeiðni hefur þetta auðkenni.';
+        NotFoundRecoveryTxt: Label 'Check the id.', Comment = 'is-IS=Athugaðu auðkennið.';
+        PreviewPreconditionTxt: Label 'The request is not open, or it is past its expiry. Nothing is written.', Comment = 'is-IS=Beiðnin er ekki opin eða er útrunnin. Ekkert er skrifað.';
+        PrepareRecoveryTxt: Label 'Prepare the change again.', Comment = 'is-IS=Undirbúðu breytinguna aftur.';
+        PreviewChangesTxt: Label 'Runs the dry run of one open CSP change request. Writes only the request status (Validated, or Failed when the dry run fails or the target changed) and one audit row. Never writes target data. A refusal writes nothing. Apply and Reject stay on the confirmation page.', Comment = 'is-IS=Keyrir prufukeyrslu einnar opinnar CSP-breytingarbeiðni. Skrifar aðeins stöðu beiðninnar (Validated eða Failed ef prufukeyrslan mistekst eða markgögn breyttust) og eina skráningarfærslu. Skrifar aldrei markgögn. Höfnun skrifar ekkert. Apply og Reject eru áfram á staðfestingarsíðunni.';
+        PreviewIdempotentTxt: Label 'Repeating the call runs the dry run again and adds one more Validated audit row.', Comment = 'is-IS=Endurtekið kall keyrir prufukeyrsluna aftur og bætir við einni Validated-skráningarfærslu.';
+        PreviewPurposeTxt: Label 'See what a prepared change would do before a person applies it on the confirmation page.', Comment = 'is-IS=Sjáðu hvað undirbúin breyting myndi gera áður en manneskja framkvæmir hana á staðfestingarsíðunni.';
+        RelatedListTxt: Label 'Find prepared change requests.', Comment = 'is-IS=Finndu undirbúnar breytingarbeiðnir.';
+        RelatedGetTxt: Label 'Read the status of one prepared change request.', Comment = 'is-IS=Lestu stöðu einnar undirbúinnar breytingarbeiðni.';
+        RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
+
+        ExampleTitleTxt: Label 'Preview a pending change request', Comment = 'is-IS=Forskoðaðu breytingarbeiðni í bið';
+        ExampleLineTxt: Label 'Permission set', Comment = 'is-IS=Heimildasett';
+        ExampleResultTxt: Label 'Validated: 1 line(s), 0 warning(s).', Comment = 'is-IS=Sannreynt: 1 lína, 0 viðvaranir.';
+
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
     var
@@ -73,7 +108,7 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         Subject: JsonObject;
     begin
         Subject.Add('use', 'notUsed');
-        Subject.Add('description', 'The subject is not used. Send the request id in data.requestId.');
+        Subject.Add('description', SubjectRequestTxt);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -84,14 +119,14 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
     /// <summary>Names the change request this preview runs.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
     begin
-        Target.Add(ContractMgt.TargetEntry('data.requestId', 'request id', 'Id of the prepared change request, the GUID returned when it was prepared.'));
+        Target.Add(ContractMgt.TargetEntry('data.requestId', RequestTargetTxt, RequestTargetDescriptionTxt));
         exit(true);
     end;
 
     /// <summary>Describes the request id parameter.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     begin
-        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, 'Id of the prepared change request. A GUID, with or without braces.'));
+        Parameters.Add(ContractMgt.Parameter('requestId', 'string', true, RequestParameterTxt));
         exit(true);
     end;
 
@@ -100,14 +135,14 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
     var
         Fields: JsonArray;
     begin
-        RequestGet.AddField(Fields, 'status', 'string', 'Success when the dry run ran, whether or not the request passed it.');
-        RequestGet.AddField(Fields, 'requestId', 'string', 'Id of the change request, lowercase, without braces.');
-        RequestGet.AddField(Fields, 'validated', 'boolean', 'True when the dry run passed and the request is Validated.');
-        RequestGet.AddField(Fields, 'requestStatus', 'string', 'Stored lifecycle status after the dry run: Validated, or Failed when the dry run failed or the target changed since the request was prepared.');
-        RequestGet.AddField(Fields, 'resultText', 'string', 'Outcome of the dry run.');
-        RequestGet.AddField(Fields, 'lineCount', 'integer', 'Number of lines the change would apply.');
-        RequestGet.AddField(Fields, 'warningCount', 'integer', 'Number of lines marked as a warning.');
-        RequestGet.AddField(Fields, 'lines', 'array', 'Lines the change would apply: lineNo, description, before, after and warning.');
+        RequestGet.AddField(Fields, 'status', 'string', PreviewStatusTxt);
+        RequestGet.AddField(Fields, 'requestId', 'string', RequestIdFieldTxt);
+        RequestGet.AddField(Fields, 'validated', 'boolean', ValidatedFieldTxt);
+        RequestGet.AddField(Fields, 'requestStatus', 'string', PreviewRequestStatusTxt);
+        RequestGet.AddField(Fields, 'resultText', 'string', PreviewResultTxt);
+        RequestGet.AddField(Fields, 'lineCount', 'integer', LineCountTxt);
+        RequestGet.AddField(Fields, 'warningCount', 'integer', WarningCountTxt);
+        RequestGet.AddField(Fields, 'lines', 'array', LinesFieldTxt);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -116,12 +151,12 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
     /// <summary>Describes refusals for the preview.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Assign BIFROST CSP ori or BIFROST CSPFull ori.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'requestId is missing or empty.', 'Send requestId.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'requestId is not a GUID.', 'Send the id that was returned when the change was prepared.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No change request has that id.', 'Check the id.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The request is not open, or it is past its expiry. Nothing is written.', 'Prepare the change again.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrorTxt, PermissionRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingIdErrorTxt, MissingIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErrorTxt, UnknownKeyRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidIdErrorTxt, InvalidIdRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErrorTxt, NotFoundRecoveryTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreviewPreconditionTxt, PrepareRecoveryTxt));
         exit(true);
     end;
 
@@ -129,9 +164,9 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'read');
-        Effect.Add('changes', 'Runs the dry run of one open CSP change request. Writes only the request status (Validated, or Failed when the dry run fails or the target changed) and one audit row. Never writes target data. A refusal writes nothing. Apply and Reject stay on the confirmation page.');
+        Effect.Add('changes', PreviewChangesTxt);
         Effect.Add('idempotent', true);
-        Effect.Add('idempotentNote', 'Repeating the call runs the dry run again and adds one more Validated audit row.');
+        Effect.Add('idempotentNote', PreviewIdempotentTxt);
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         exit(true);
     end;
@@ -145,9 +180,9 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
     /// <summary>Names the related staging types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     begin
-        Related.Add('CSP.ChangeRequests.List');
-        Related.Add('CSP.ChangeRequest.Get');
-        Related.Add('CSP.ChangeAudit.Get');
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequests.List', RelatedListTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeRequest.Get', RelatedGetTxt));
+        Related.Add(ContractMgt.RelatedEntry('CSP.ChangeAudit.Get', RelatedAuditTxt));
         exit(true);
     end;
 
@@ -158,7 +193,7 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         WorkflowStep: JsonObject;
     begin
         WorkflowStep.Add('messageType', 'CSP.ChangeRequest.Preview');
-        WorkflowStep.Add('purpose', 'See what a prepared change would do before a person applies it on the confirmation page.');
+        WorkflowStep.Add('purpose', PreviewPurposeTxt);
         Steps.Add(WorkflowStep);
         Workflow.Add('steps', Steps);
         exit(true);
@@ -178,7 +213,7 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         Request.Add('type', 'CSP.ChangeRequest.Preview');
         Request.Add('data', RequestData);
         Line.Add('lineNo', 1);
-        Line.Add('description', 'Permission set');
+        Line.Add('description', ExampleLineTxt);
         Line.Add('before', '');
         Line.Add('after', 'D365 BUS FULL ACCESS');
         Line.Add('warning', false);
@@ -187,11 +222,11 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         Response.Add('requestId', '00000000-0000-0000-0000-000000000001');
         Response.Add('validated', true);
         Response.Add('requestStatus', 'Validated');
-        Response.Add('resultText', 'Validated: 1 line(s), 0 warning(s).');
+        Response.Add('resultText', ExampleResultTxt);
         Response.Add('lineCount', 1);
         Response.Add('warningCount', 0);
         Response.Add('lines', Lines);
-        Example.Add('title', 'Preview a pending change request');
+        Example.Add('title', ExampleTitleTxt);
         Example.Add('request', Request);
         Example.Add('response', Response);
         Examples.Add(Example);
