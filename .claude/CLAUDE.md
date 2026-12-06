@@ -54,6 +54,13 @@ Tests: 98400-98499
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
 | Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
 | Codeunit | 73741118 | CSP Request Get Impl ori |
+| Codeunit / message value | 73741174 | CSP Requests List Impl ori / CSP.ChangeRequests.List (#53) |
+| Codeunit / message value | 73741175 | CSP Request Preview Impl ori / CSP.ChangeRequest.Preview (#53) |
+| Codeunit / message value | 73741176 | CSP Request Cancel Impl ori / CSP.ChangeRequest.Cancel (#53) |
+| Codeunit / message value | 73741177 | CSP Audit Get Impl ori / CSP.ChangeAudit.Get (#53) |
+| Codeunit | 73741178 | CSP Staging Write Guard ori (#53) |
+| PermissionSetExtension | 73741174 | CSP Stg Read ori (extends BIFROST Read ori, #53) |
+| PermissionSetExtension | 73741175 | CSP Stg Full ori (extends BIFROST Full ori, #53) |
 | Codeunit | 73741119 | CSP Sessions Get Impl ori |
 | Codeunit / message value | 73741139 | CSP Database Locks Impl ori / CSP.DatabaseLocks.Get |
 | Test codeunit | 98439 | CSP Database Locks Tst ori |
@@ -94,6 +101,9 @@ Tests: 98400-98499
 | Test codeunit | 98408 | CSP Test Gate User ori |
 | Test codeunit | 98409 | CSP Request Get Tst ori |
 | Test codeunit / test message value | 98410 | CSP Test Request Get Probe ori / Test.CSP.ChangeRequest.Get |
+| Test codeunit | 98414 | CSP Staging Msg Tst ori (#53) |
+| Test permission set | 98414 | CSP Stg Msg Test ori (#53) |
+| Test codeunit / test message values | 98415 | CSP Test Staging Probe ori / Test.CSP.ChangeRequests.List (98414), .ChangeRequest.Preview (98415), .ChangeRequest.Cancel (98419), .ChangeAudit.Get (98420) |
 | Test codeunit | 98411 | CSP Sessions Get Tst ori |
 | Codeunit | 73741130 | CSP User Permissions Get ori |
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
