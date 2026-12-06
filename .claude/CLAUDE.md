@@ -99,6 +99,11 @@ Tests: 98400-98499
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 | Codeunit / message value | 73741129 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
 | Test codeunit | 98443 | CSP Eff Perm Check Tst ori |
+| Codeunit | 73741170 | CSP Perm Read Helper ori (#52) |
+| Codeunit / message value | 73741171 (codeunit and message value) | CSP Perm Sets List ori / CSP.PermissionSets.List (#52) |
+| Codeunit / message value | 73741172 (codeunit and message value) | CSP Perm Assign List ori / CSP.PermissionSetAssignments.List (#52) |
+| Codeunit / message value | 73741173 (codeunit and message value) | CSP Perm Diff Get ori / CSP.PermissionDiff.Get (#52) |
+| Test codeunit | 98463 | CSP Perm Reads Tst ori |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
@@ -142,6 +147,20 @@ Tests: 98400-98499
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
+
+## Permission recording objects (#38)
+
+| Type | ID | Name |
+| --- | --- | --- |
+| Codeunit / message value | 73741180–73741182 | CSP Recording Prepare / Get / Analyse ori |
+| Codeunit | 73741183–73741189 | CSP Recording Mgt / Analysis / Contract ori; CSP Recorder Session / Events ori; CSP Recording API / Proposal ori |
+| Table | 73741180–73741181 | CSP Recording ori; CSP Recording Entry ori (cross-company, object-only evidence) |
+| Enum | 73741180 | CSP Recording Status ori |
+| Page | 73741180–73741181 | CSP Recording ori; CSP Recording Entries ori |
+| Permission set | 73741180 | BIFROST CSPRec ori (own recording only, no CSP gate) |
+| Test codeunit | 98464 | CSP Recording Tst ori |
+| Test table | 98464–98466 | XREC Standard / Fallback / Second Tst ori |
+| Test permission set | 98464–98468 | XREC Narrow / Broad / Indirect / SecAlias / Insert ori |
 
 ## Product scope (Gunnar, 01.12.2026)
 - A separate AppSource app focused on support and CSP (Microsoft Cloud Solution Provider) work.

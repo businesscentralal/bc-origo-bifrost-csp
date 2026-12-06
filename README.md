@@ -146,3 +146,33 @@ Historical dormancy remains unfinished: the public Cloud AL login API exposes pe
 Apply runs with the person's target permissions. Clear checklist blockers first or use **Override Blockers** with a required audit note. The note belongs to that applier and that set of blockers; new blockers need another explicit review. Last-SUPER safety, four-eyes and expiry always apply. Changes to the user's permission inventory invalidate the entire plan. A job or substitute step that changed after preparation is skipped with a failure result; **Step Results** shows every outcome and the request audit records the summary. A runtime Apply error rolls back the transaction.
 
 This slice handles local BC records. External security-group membership removal, license release, email-account ownership and onboarding are still pending; the preview explicitly requires manual review. No directory or email provider is called. Repeat current-company job and approval review in every company.
+
+## Record a user's permission needs (#38)
+
+```json
+{"type":"CSP.PermissionRecording.Prepare","data":{"userName":"DEMO","task":"Open the customer list"}}
+```
+
+1. Support prepares the task with a CSP role. Assign `BIFROST CSPRec ori` to the recording user through the existing reviewed permission process; this set does not grant the CSP gate or general permission administration.
+2. The requested user opens `recordingUrl` in the requested company, chooses **Start recording**, performs the task in that session, then returns and chooses **Stop recording**. A different user cannot record on their behalf. A lost browser session requires a new request; its partial buffer is not reused.
+3. `CSP.PermissionRecording.Get` with `recordingId` returns the state and object permissions. Without an ID it lists headers (`limit` 1–500, `offset` ≥ 0). The native draft is unassigned and retained as evidence. No business record values are recorded.
+4. Support calls `CSP.PermissionRecording.Analyse` with `recordingId`, reviews `missing`, `unusedSets`, `standardCover`, `fallbackPermissions` and `proposal`, then uses **Prepare proposal** on the recording page. That action recomputes the analysis and stages one existing atomic bundle. The administrator reviews and chooses **Apply** on **CSP Change Confirmation**. Create and assign happen in that transaction. The draft is retained.
+5. Prepare a second recording of the same task to verify the resulting access. Unused means unobserved in this task, not safe to revoke. Removals require a separate, explicit request through the existing permission workflow.
+
+`Prepare` accepts exactly one of `userSecurityId` / `userName`, optional `companyName` (current company by default), and `task` (1–250 characters). Unknown properties, invalid users/companies, invalid states and incomplete permission sources are refused. All three messages are gated and have English/Icelandic contracts.
+
+The native recorder supplies direct and indirect rights. Analysis preserves that distinction, compares each right with the target's effective rights, and reuses `CSP.PermissionSets.Find`'s native expansion. Within the complete candidate pool it checks every one-set and two-set combination: maximize covered missing rights, then minimize the sum of native object counts, then prefer one set on ties. Existing Find ordering breaks remaining ties. This is the documented bounded cover metric, not a claim to solve an unrestricted minimum-set problem. Uncovered rights are combined by object into a tenant set with only the missing R/I/M/D/X entries. `proposal.messages` supplies the existing Prepare contracts; use the page to stage dependent create/assign steps atomically rather than sending them independently before the new set exists.
+
+SUPER/SECURITY, CSP operator sets, wildcard TableData access and sets granting writes to User, Access Control or tenant-permission administration are never proposed, including aliases with those effective rights. No proposal contains automatic removals. Analysis refuses incomplete metadata, more than 100 missing object rights or more than 200 candidate sets; recording is bounded to 2000 objects. Record smaller tasks instead of accepting a truncated proposal.
+
+Framework exclusions are read-only TableData access to `AllObj`, `AllObjWithCaption`, `Field`, `CSP Recording ori` and `CSP Recording Entry ori`. Their writes are not excluded. Already granted Foundation permissions disappear through the effective-right comparison; Foundation ranges are not blindly ignored. The exclusion list never changes the original evidence.
+
+### Skrá heimildaþörf notanda
+
+```json
+{"type":"CSP.PermissionRecording.Analyse","data":{"recordingId":"11111111-1111-4111-8111-111111111111"}}
+```
+
+Stoðþjónusta undirbýr verkefnið. Umbeðinn notandi með `BIFROST CSPRec ori` opnar tengilinn í réttu fyrirtæki, velur **Hefja upptöku**, framkvæmir verkefnið í sömu setu og velur **Stöðva upptöku**. Heimildasett upptökunnar er ekki úthlutað; aðeins hlutir og heimildir eru skráð. `Get` birtir gögnin og `Analyse` ber þau saman við virkar heimildir, finnur þröng staðlað mengi og leggur annars til lágmarksheimildasett. Beinum og óbeinum heimildum er haldið aðgreindum.
+
+Veldu **Undirbúa tillögu** eftir yfirferð. Stjórnandi staðfestir síðan breytinguna sérstaklega á CSP staðfestingarsíðunni. Upptaka eða skilaboð beita aldrei úthlutun. Drög eru varðveitt sem gögn. Taktu verkefnið upp aftur til að sannreyna niðurstöðuna. Ónotuð mengi eru aðeins tillögur til skoðunar; engar heimildir eru fjarlægðar sjálfvirkt og SUPER/SECURITY eru aldrei lögð til. Greining hafnar ófullnægjandi lýsigögnum og verkefnum yfir skjalfestum mörkum; taka þarf upp minna verkefni.
