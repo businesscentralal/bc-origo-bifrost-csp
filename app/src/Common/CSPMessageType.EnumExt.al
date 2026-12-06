@@ -272,4 +272,12 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Recording Analyse ori",
                          "Msg Contract ori" = "CSP Recording Analyse ori";
     }
+    /// <summary>Stages the approved customer-side Microsoft 365 user update.</summary>
+    value(73741165; "CSP.Users.SyncFromM365")
+    {
+        Caption = 'CSP.Users.SyncFromM365', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP M365 Sync Prepare ori",
+                         "Msg Discovery ori" = "CSP M365 Sync Prepare ori",
+                         "Msg Contract ori" = "CSP M365 Sync Prepare ori";
+    }
 }

@@ -16,6 +16,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         ExpiredTxt: Label 'The request expired at %1.', Comment = '%1 = the expiry time, is-IS=Beiðnin rann út %1.';
         ChangedTxt: Label 'The state changed after the request was prepared. Prepare a new request.', Comment = 'is-IS=Ástandið breyttist eftir að beiðnin var undirbúin. Undirbúðu nýja beiðni.';
         FourEyesTxt: Label 'A different person than the one who prepared the request must confirm it.', Comment = 'is-IS=Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.';
+        M365PageTxt: Label 'Apply this request from the CSP Change Requests page.', Comment = 'is-IS=Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.';
         AppliedTxt: Label 'The change was applied.', Comment = 'is-IS=Breytingin var framkvæmd.';
         RejectedTxt: Label 'The request was rejected.', Comment = 'is-IS=Beiðninni var hafnað.';
         NotFoundTxt: Label 'The change request does not exist.', Comment = 'is-IS=Breytingarbeiðnin er ekki til.';
@@ -205,6 +206,9 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         if Request."Require Different Confirmer" and (UpperCase(UserId()) = UpperCase(Request."Requested By")) then
             exit(Refuse(Request, FourEyesTxt, ResultText));
 
+        if Request.Type = Request.Type::UserSyncM365 then
+            exit(Refuse(Request, M365PageTxt, ResultText));
+
         Applier := Request.Type;
         if not TryCheckConfirmer(Applier, Request) then
             exit(Refuse(Request, StrSubstNo(DeniedTxt, GetLastErrorText()), ResultText));
@@ -322,7 +326,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     var
         Minutes: Integer;
     begin
-        if ChangeType in [ChangeType::RetentionPolicy, ChangeType::FeatureToggle,
+        if ChangeType in [ChangeType::UserSyncM365, ChangeType::RetentionPolicy, ChangeType::FeatureToggle,
                           ChangeType::JobQueueHold, ChangeType::JobQueueReady, ChangeType::JobQueueRestart, ChangeType::JobQueueReassign] then begin
             Evaluate(Minutes, MaintenanceExpiryMinutesTok);
             exit(Minutes);
@@ -371,14 +375,16 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         exit(CopyStr(StrSubstNo(StepFailedTxt, StepText, ErrorText), 1, 250));
     end;
 
-    local procedure Refuse(var Request: Record "CSP Change Request ori"; Reason: Text; var ResultText: Text): Boolean
+    /// <summary>Records a refusal without changing the request status.</summary>
+    internal procedure Refuse(var Request: Record "CSP Change Request ori"; Reason: Text; var ResultText: Text): Boolean
     begin
         LogEvent(Request.Id, "CSP Audit Event ori"::Refused, Reason);
         ResultText := Reason;
         exit(false);
     end;
 
-    local procedure Finish(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; Result: Text; AuditEvent: Enum "CSP Audit Event ori")
+    /// <summary>Persists the final status, actor and outcome audit row.</summary>
+    internal procedure Finish(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; Result: Text; AuditEvent: Enum "CSP Audit Event ori")
     begin
         Request.Status := NewStatus;
         Request."Confirmed By" := CopyStr(UserId(), 1, MaxStrLen(Request."Confirmed By"));

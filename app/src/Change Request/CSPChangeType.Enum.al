@@ -99,4 +99,10 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Caption = 'Tenant permission set', Comment = 'is-IS=Heimildasett leigjanda';
         Implementation = "CSP Change Applier ori" = "CSP PermSet Applier ori";
     }
+    /// <summary>Customer-side Microsoft 365 wizard, with count observations.</summary>
+    value(15; UserSyncM365)
+    {
+        Caption = 'Update users from Microsoft 365', Comment = 'is-IS=Uppfæra notendur úr Microsoft 365';
+        Implementation = "CSP Change Applier ori" = "CSP M365 Sync Applier ori";
+    }
 }

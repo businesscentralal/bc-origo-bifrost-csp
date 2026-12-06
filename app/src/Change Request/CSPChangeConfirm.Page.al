@@ -63,6 +63,24 @@ page 73741114 "CSP Change Confirm ori"
                 field("Confirmed At"; Rec."Confirmed At")
                 {
                 }
+                field("Users Before Total"; Rec."Users Before Total")
+                {
+                }
+                field("Users Before Enabled"; Rec."Users Before Enabled")
+                {
+                }
+                field("Users After Total"; Rec."Users After Total")
+                {
+                }
+                field("Users After Enabled"; Rec."Users After Enabled")
+                {
+                }
+                field("Last Apply By"; Rec."Last Apply By")
+                {
+                }
+                field("Last Apply At"; Rec."Last Apply At")
+                {
+                }
                 field("Result Text"; Rec."Result Text")
                 {
                 }
@@ -88,11 +106,15 @@ page 73741114 "CSP Change Confirm ori"
                 trigger OnAction()
                 var
                     Mgt: Codeunit "CSP Change Request Mgt ori";
+                    M365: Codeunit "CSP M365 Sync Applier ori";
                     Maintenance: Codeunit "CSP Maintenance Helper ori";
                     ResultText: Text;
                 begin
                     Maintenance.ConfirmHighRisk(Rec);
-                    Mgt.ConfirmAndRecord(Rec.Id, ResultText);
+                    if Rec.Type = Rec.Type::UserSyncM365 then
+                        M365.ApplyFromWizard(Rec.Id, ResultText)
+                    else
+                        Mgt.ConfirmAndRecord(Rec.Id, ResultText);
                     Message(ResultText);
                     Refresh();
                 end;

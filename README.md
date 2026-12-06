@@ -169,3 +169,17 @@ Framework exclusions are read-only TableData access to `AllObj`, `AllObjWithCapt
 Stoðþjónusta undirbýr verkefnið. Umbeðinn notandi með `BIFROST CSPRec ori` opnar tengilinn í réttu fyrirtæki, velur **Hefja upptöku**, framkvæmir verkefnið í sömu setu og velur **Stöðva upptöku**. Heimildasett upptökunnar er ekki úthlutað; aðeins hlutir og heimildir eru skráð. `Get` birtir gögnin og `Analyse` ber þau saman við virkar heimildir, finnur þröng staðlað mengi og leggur annars til lágmarksheimildasett. Beinum og óbeinum heimildum er haldið aðgreindum.
 
 Veldu **Undirbúa tillögu** eftir yfirferð. Stjórnandi staðfestir síðan breytinguna sérstaklega á CSP staðfestingarsíðunni. Upptaka eða skilaboð beita aldrei úthlutun. Drög eru varðveitt sem gögn. Taktu verkefnið upp aftur til að sannreyna niðurstöðuna. Ónotuð mengi eru aðeins tillögur til skoðunar; engar heimildir eru fjarlægðar sjálfvirkt og SUPER/SECURITY eru aldrei lögð til. Greining hafnar ófullnægjandi lýsigögnum og verkefnum yfir skjalfestum mörkum; taka þarf upp minna verkefni.
+
+## Stage an update of users from Microsoft 365
+
+```json
+{"type":"CSP.Users.SyncFromM365","version":"1.0","data":{}}
+```
+
+Returns `requestId`, `requestStatus`, `confirmUrl` and `expiresAt`. Requires the Support/CSP gate and Business Central online. No users, permissions, plans or licences change during staging. Read the contract with `Help.Implementation.Get`, subject `CSP.Users.SyncFromM365` (canonical English chapters at every LCID).
+
+Open **CSP Change Requests** or the returned review link within 24 hours and choose **Apply**. Microsoft's **Update users from Microsoft 365** wizard displays its own changes and checks the applying user's permissions. There is no agent Apply and no duplicated preview list. Cancel remains available to the requester.
+
+The request and audit retain total/enabled user counts before and after, plus the last applying user and time. `-1` means a count was unavailable. Applied requires a successful wizard return and readable counts that differ. Unchanged counts (including names-only or plan-only updates), errors and unreadable counts leave Pending; retry or cancel after checking users. Changes already made in Microsoft's wizard are not rolled back. Each attempt overwrites its four-count snapshot and adds a new audit observation, including unavailable counts.
+
+For local UI verification, test-app page **X M365 sync UI fixtures** opens each real review page with a same-session mock. The mock stages before opening the page, scripts counts 10/8 to 12/10, never calls a provider and removes its own request/audit rows when closed. Live SaaS wizard checks require the owner-run UAT check permitted by issue #6; mock results do not claim a live sync.
