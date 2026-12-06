@@ -12,7 +12,6 @@ codeunit 73741184 "CSP Recording Analysis ori"
         IncompleteErr: Label 'Permission metadata is incomplete or this task exceeds the analysis bound (100 missing object rights, 200 candidate sets). Record a smaller task or restore source access before proposing changes.', Comment = 'is-IS=Lýsigögn heimilda eru ófullnægjandi eða verkefnið fer yfir greiningarmörk (100 hlutaheimildir sem vantar, 200 heimildasett). Taktu upp minna verkefni eða endurheimtu aðgang að uppruna áður en þú leggur til breytingar.';
         StateErr: Label 'Only a completed recording can be analysed.', Comment = 'is-IS=Aðeins er hægt að greina lokið upptöku.';
         GateErr: Label 'A CSP role is required to analyse a recording.', Comment = 'is-IS=CSP hlutverk þarf til að greina upptöku.';
-        NameErr: Label 'No free permission-set name is available for this user today.', Comment = 'is-IS=Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.';
 
     /// <summary>Returns missing rights, unobserved assignments and an unapplied bundle proposal. All rights retain their recorded directness.</summary>
     internal procedure Analyse(Recording: Record "CSP Recording ori") Result: JsonObject
@@ -135,7 +134,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
     begin
         if Candidate.GetBoolean('broad') or Candidate.GetBoolean('excluded') then
             exit(false);
-        if Candidate.GetText('roleId') in ['BIFROST CSP ori', 'BIFROST CSPFull ori'] then
+        if UpperCase(Candidate.GetText('roleId')) in ['BIFROST CSP ORI', 'BIFROST CSPFULL ORI'] then
             exit(false);
         Evaluate(AppId, Candidate.GetObject('app').GetText('id'));
         if DangerousSet(0, AppId, CopyStr(Candidate.GetText('roleId'), 1, 30)) then
@@ -156,7 +155,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
     var
         Expanded: Record "Expanded Permission";
     begin
-        if RoleId in ['SUPER', 'SECURITY', 'BIFROST CSP ori', 'BIFROST CSPFull ori'] then
+        if UpperCase(RoleId) in ['SUPER', 'SECURITY', 'BIFROST CSP ORI', 'BIFROST CSPFULL ORI'] then
             exit(true);
         Expanded.SetRange(Scope, Scope);
         Expanded.SetRange("App ID", AppId);
@@ -295,6 +294,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
 
     local procedure BuildProposal(Recording: Record "CSP Recording ori"; TargetUser: Record User; Cover: JsonArray; Fallback: JsonArray) Result: JsonObject
     var
+        RecordingMgt: Codeunit "CSP Recording Mgt ori";
         Payload: JsonObject;
         Candidate: JsonObject;
         PermissionItem: JsonObject;
@@ -310,7 +310,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
             Steps.Add(AssignmentStep(Recording, Candidate.GetText('roleId'), 'System', AppId));
         end;
         if Fallback.Count() > 0 then begin
-            RoleId := FreeRoleId(TargetUser);
+            RoleId := RecordingMgt.AvailableRoleId(TargetUser);
             foreach Token in Fallback do begin
                 PermissionItem := Token.Clone().AsObject();
                 PermissionItem.Replace('objectType', Format(PermissionItem.GetInteger('objectType'), 0, 9));
@@ -412,23 +412,6 @@ codeunit 73741184 "CSP Recording Analysis ori"
     begin
         Result.Add('type', ChangeType.AsInteger());
         Result.Add('payload', Payload);
-    end;
-
-    local procedure FreeRoleId(TargetUser: Record User): Code[20]
-    var
-        TenantSet: Record "Tenant Permission Set";
-        NullGuid: Guid;
-        RoleId: Code[20];
-        Prefix: Text;
-        Index: Integer;
-    begin
-        Prefix := 'CSP-' + CopyStr(DelChr(TargetUser."User Name", '=', ' |&*?<>'), 1, 5);
-        for Index := 0 to 9 do begin
-            RoleId := CopyStr(Prefix + Format(Index, 0, 9) + '-' + Format(Today(), 0, '<Year4><Month,2><Day,2>'), 1, 20);
-            if not TenantSet.Get(NullGuid, RoleId) then
-                exit(RoleId);
-        end;
-        Error(NameErr);
     end;
 
     local procedure EntryRights(Entry: Record "CSP Recording Entry ori"; var Rights: array[5] of Integer)

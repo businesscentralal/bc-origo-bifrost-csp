@@ -3063,17 +3063,23 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lýsigögn heimilda eru ófullnægjandi eða verkefnið fer yfir greiningarmörk (100 hlutaheimildir sem vantar, 200 heimildasett). Taktu upp minna verkefni eða endurheimtu aðgang að uppruna áður en þú leggur til breytingar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Analysis ori - NamedType IncompleteErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 339050437 - NamedType 883870206" size-unit="char" translate="yes" xml:space="preserve">
-          <source>No free permission-set name is available for this user today.</source>
-          <target>Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Analysis ori - NamedType NameErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 339050437 - NamedType 2146373006" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only a completed recording can be analysed.</source>
           <target>Aðeins er hægt að greina lokið upptöku.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að greina lokið upptöku.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Analysis ori - NamedType StateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4225891595 - NamedType 2146373006" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only a completed recording can be analysed.</source>
+          <target>Aðeins er hægt að greina lokið upptöku.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að greina lokið upptöku.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType StateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4225891595 - NamedType 564536748" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested user must start and stop the task recording first.</source>
+          <target>Umbeðinn notandi þarf fyrst að hefja og stöðva upptöku verkefnisins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi þarf fyrst að hefja og stöðva upptöku verkefnisins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType StateNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing company; default current company.</source>
@@ -3164,6 +3170,12 @@
           <target>CSP upptaka: %1</target>
           <note from="Developer" annotates="general" priority="2">%1 = task description; is-IS=CSP upptaka: %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Mgt ori - NamedType DraftNameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 541700097 - NamedType 883870206" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No free permission-set name is available for this user today.</source>
+          <target>Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Mgt ori - NamedType NameErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 541700097 - NamedType 2744244088" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only the requested user can record this task, in the requested company.</source>

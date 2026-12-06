@@ -354,6 +354,8 @@ codeunit 98464 "CSP Recording Tst ori"
         BeforeSets := TenantSet.Count();
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X task'), LanguageId);
         Assert.AreEqual('requested', Response.GetText('state'), LastResponse);
+        Assert.IsTrue(Response.GetText('draftRoleId').StartsWith('CSP-'), 'Draft follows the CSP-user-date naming convention.');
+        Assert.IsTrue(StrLen(Response.GetText('draftRoleId')) <= 20, 'Native Role ID limit.');
         Evaluate(RecordingId, Response.GetText('recordingId'));
         RecordingIds.Add(RecordingId);
         Assert.IsTrue(Response.GetText('recordingUrl').Contains('page=73741180'), 'The response links to the recording page.');
@@ -440,7 +442,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Assert.AreEqual(1, Response.GetArray('missing').Count(), LastResponse);
         Assert.AreEqual(1, Response.GetArray('standardCover').Count(), LastResponse);
         Response.GetArray('standardCover').Get(0, Item);
-        Assert.AreEqual('XREC Narrow ori', Item.AsObject().GetText('roleId'), 'Use the narrowest standard set.');
+        Assert.AreEqual('XREC NARROW ORI', Item.AsObject().GetText('roleId'), 'Use the narrowest standard set.');
         Assert.AreEqual(0, Response.GetArray('fallbackPermissions').Count(), 'No custom set where a narrow installed set fits.');
     end;
 
@@ -479,7 +481,7 @@ codeunit 98464 "CSP Recording Tst ori"
         SeedRecording(Recording, Database::"XREC Standard Tst ori", 2);
         Response := Analyse(Recording, LanguageId);
         Response.GetArray('standardCover').Get(0, Item);
-        Assert.AreEqual('XREC Indirect ori', Item.AsObject().GetText('roleId'), 'An indirect recording must not be promoted to direct.');
+        Assert.AreEqual('XREC INDIRECT ORI', Item.AsObject().GetText('roleId'), 'An indirect recording must not be promoted to direct.');
     end;
 
     local procedure VerifyTwoObjectCover(LanguageId: Integer)
@@ -494,7 +496,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Assert.AreEqual(2, Response.GetArray('missing').Count(), LastResponse);
         Assert.AreEqual(1, Response.GetArray('standardCover').Count(), 'One two-object set covers both needs.');
         Response.GetArray('standardCover').Get(0, Item);
-        Assert.AreEqual('XREC Broad ori', Item.AsObject().GetText('roleId'), LastResponse);
+        Assert.AreEqual('XREC BROAD ORI', Item.AsObject().GetText('roleId'), LastResponse);
     end;
 
     local procedure VerifyApplyAndRetest(LanguageId: Integer)
@@ -515,10 +517,14 @@ codeunit 98464 "CSP Recording Tst ori"
         ConfirmRole := CopyStr(StepToken.AsObject().GetObject('payload').GetText('roleId'), 1, 20);
         Roles.Add(ConfirmRole);
         ConfirmTarget := TargetUser."User Security ID";
+        // Native effective-permission APIs must see the actual target, not the test runner's mock SUPER.
+        PermissionsMock.Stop();
         RecordingPage.OpenView();
         RecordingPage.GoToRecord(Recording);
         RecordingPage.PrepareProposal.Invoke();
         RecordingPage.Close();
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
         Recording.Get(Recording.Id);
         RequestIds.Add(Recording."Change Request ID");
         Request.Get(Recording."Change Request ID");
@@ -617,15 +623,15 @@ codeunit 98464 "CSP Recording Tst ori"
     begin
         Request := PrepareInput('');
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
-        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
         Request := PrepareInput('X task');
         Request.Add('userName', TargetUser."User Name");
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
-        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
         Request := PrepareInput('X task');
         Request.Add('unknown', true);
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
-        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
         Clear(Request);
         Request.Add('recordingId', Format(CreateGuid(), 0, 4));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
@@ -633,7 +639,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Clear(Request);
         Request.Add('limit', 0);
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
-        Assert.AreEqual('InvalidParameter', Response.GetText('code'), LastResponse);
+        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
     end;
 
     local procedure VerifyTaskBounds(LanguageId: Integer)
@@ -649,7 +655,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Assert.AreEqual(250, StrLen(Response.GetText('task')), 'The exact maximum is accepted.');
         Request := PrepareInput(PadStr('X', 251, 'X'));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
-        Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Do not silently truncate task descriptions.');
+        Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), 'Do not silently truncate task descriptions.');
     end;
 
     local procedure VerifyInvalidRecordingState(LanguageId: Integer)
@@ -661,7 +667,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Recording.Status := Recording.Status::Requested;
         Recording.Modify();
         Response := Analyse(Recording, LanguageId);
-        Assert.IsTrue(Response.Contains('code'), 'A request without a completed recording cannot produce a proposal.');
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'A request without a completed recording cannot produce a proposal.');
     end;
 
     local procedure Initialize()

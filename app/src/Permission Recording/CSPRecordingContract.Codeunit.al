@@ -67,8 +67,9 @@ codeunit 73741185 "CSP Recording Contract ori"
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorTxt, TaskTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorTxt, TaskTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorTxt, IdTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorTxt, IdTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, GateTxt, GateTxt));
         exit(MessageType.AsInteger() <> 0);
     end;

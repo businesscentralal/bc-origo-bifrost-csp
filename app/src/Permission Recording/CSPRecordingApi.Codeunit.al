@@ -8,6 +8,9 @@ codeunit 73741188 "CSP Recording API ori"
 {
     Access = Internal;
     Permissions = tabledata "CSP Recording ori" = r;
+    var
+        StateErr: Label 'Only a completed recording can be analysed.', Comment = 'is-IS=Aðeins er hægt að greina lokið upptöku.';
+        StateNextTxt: Label 'The requested user must start and stop the task recording first.', Comment = 'is-IS=Umbeðinn notandi þarf fyrst að hefja og stöðva upptöku verkefnisins.';
     /// <summary>Runs Prepare, Get or Analyse behind the CSP gate.</summary>
     internal procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
     var
@@ -47,9 +50,13 @@ codeunit 73741188 "CSP Recording API ori"
                 Helper.NotFound('recordingId', Argument);
                 exit;
             end;
-            if MessageType = MessageType::"CSP.PermissionRecording.Analyse" then
-                Result := Analyzer.Analyse(Recording)
-            else
+            if MessageType = MessageType::"CSP.PermissionRecording.Analyse" then begin
+                if Recording.Status <> Recording.Status::Recorded then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StateErr, 'recordingId', Format(Recording.Id, 0, 4), StateErr, StateNextTxt);
+                    exit;
+                end;
+                Result := Analyzer.Analyse(Recording);
+            end else
                 Result := Mgt.Describe(Recording, true);
             Argument.SetResponseJson(Result);
             exit;

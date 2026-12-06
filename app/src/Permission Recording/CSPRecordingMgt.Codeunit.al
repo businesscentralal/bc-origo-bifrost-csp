@@ -17,6 +17,7 @@ codeunit 73741183 "CSP Recording Mgt ori"
         DraftErr: Label 'The recording draft already exists or is assigned. Prepare a new recording.', Comment = 'is-IS=Drög upptökunnar eru þegar til eða hefur verið úthlutað. Undirbúðu nýja upptöku.';
         TooManyErr: Label 'The recording contains more than 2000 objects. Record a smaller task.', Comment = 'is-IS=Upptakan inniheldur fleiri en 2000 hluti. Taktu upp minna verkefni.';
         AccessErr: Label 'You cannot view this recording.', Comment = 'is-IS=Þú mátt ekki skoða þessa upptöku.';
+        NameErr: Label 'No free permission-set name is available for this user today.', Comment = 'is-IS=Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.';
         DraftNameLbl: Label 'CSP recording: %1', Comment = '%1 = task description; is-IS=CSP upptaka: %1';
 
     /// <summary>Creates only a recording request. The caller must already have passed the CSP gate.</summary>
@@ -33,7 +34,7 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Recording."Company Name" := RequestedCompany;
         Recording."Task Description" := TaskDescription;
         Recording."Requested At" := CurrentDateTime();
-        Recording."Draft Role ID" := CopyStr('CSPR-' + DelChr(Format(Recording.Id, 0, 4), '=', '-'), 1, 20);
+        Recording."Draft Role ID" := AvailableRoleId(TargetUser);
         Recording.Insert(true);
     end;
 
@@ -192,6 +193,30 @@ codeunit 73741183 "CSP Recording Mgt ori"
         if Recording."User Security ID" <> UserSecurityId() then
             Error(AccessErr);
         Entry.FilterGroup(0);
+    end;
+
+    /// <summary>Names tenant sets CSP-user-yyyyMMdd within the native 20-character role limit, avoiding existing and requested drafts.</summary>
+    internal procedure AvailableRoleId(TargetUser: Record User): Code[20]
+    var
+        TenantSet: Record "Tenant Permission Set";
+        Reserved: Record "CSP Recording ori";
+        NullGuid: Guid;
+        RoleId: Code[20];
+        UserPart: Text;
+        Suffix: Text;
+        Index: Integer;
+    begin
+        for Index := 0 to 99 do begin
+            Clear(Suffix);
+            if Index > 0 then
+                Suffix := Format(Index, 0, 9);
+            UserPart := CopyStr(DelChr(TargetUser."User Name", '=', ' |&*?<>'), 1, 7 - StrLen(Suffix)) + Suffix;
+            RoleId := CopyStr('CSP-' + UserPart + '-' + Format(Today(), 0, '<Year4><Month,2><Day,2>'), 1, 20);
+            Reserved.SetRange("Draft Role ID", RoleId);
+            if not TenantSet.Get(NullGuid, RoleId) and Reserved.IsEmpty() then
+                exit(RoleId);
+        end;
+        Error(NameErr);
     end;
 
     local procedure AssertOwner(Recording: Record "CSP Recording ori")
