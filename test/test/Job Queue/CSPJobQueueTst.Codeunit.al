@@ -258,7 +258,10 @@ codeunit 98442 "CSP JobQueue Tst ori"
         end;
         RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, FixtureUser."User Name"));
         Request.Get(RequestId);
+        PermissionsMock.Stop();
         Mgt.Describe(Request, TempLines);
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
         TempLines.SetRange(Warning, true);
         Assert.AreEqual(1, TempLines.Count(), 'A user without any permission must give exactly one warning.');
         TempLines.FindFirst();
