@@ -46,6 +46,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Registration ori" = X,
         codeunit "CSP User Permissions Get ori" = X,
         codeunit "CSP Eff Perm Check ori" = X,
+        codeunit "CSP Super Users Get ori" = X,
         codeunit "CSP Database Locks Impl ori" = X,
         codeunit "CSP Change Request Mgt ori" = X,
         codeunit "CSP AccessControl Applier ori" = X,
