@@ -216,6 +216,125 @@ codeunit 98406 "CSP AccessControl Tst ori"
         Assert.IsFalse(HasRole(UserSid, 'D365 BASIC'), 'Nothing may be applied.');
     end;
 
+    /// <summary>CSP#20 AC1: a per-company grant stores the company name and leaves other companies alone.</summary>
+    [Test]
+    procedure Scenario_CSP20_AC1_CompanyGrant_AssignsInCompanyOnly()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        RequestId := PrepareInCompany('Add', UserSid, 'D365 BASIC', CompanyName());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRoleIn(UserSid, 'D365 BASIC', CompanyName()), 'The role must be assigned in the company.');
+        Assert.IsFalse(HasRoleIn(UserSid, 'D365 BASIC', ''), 'A per-company grant must not be global.');
+    end;
+
+    /// <summary>CSP#20 AC1: a per-company revoke removes only that company's assignment; the global one stays.</summary>
+    [Test]
+    procedure Scenario_CSP20_AC1_CompanyRevoke_KeepsGlobal()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        AssignRoleIn(UserSid, 'D365 BASIC', '');
+        AssignRoleIn(UserSid, 'D365 BASIC', CompanyName());
+        RequestId := PrepareInCompany('Remove', UserSid, 'D365 BASIC', CompanyName());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRoleIn(UserSid, 'D365 BASIC', CompanyName()), 'The company assignment must be removed.');
+        Assert.IsTrue(HasRoleIn(UserSid, 'D365 BASIC', ''), 'The global assignment must stay.');
+    end;
+
+    /// <summary>CSP#20 AC1: a global revoke removes only the global assignment; the per-company one stays.</summary>
+    [Test]
+    procedure Scenario_CSP20_AC1_GlobalRevoke_KeepsCompany()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        AssignRoleIn(UserSid, 'D365 BASIC', '');
+        AssignRoleIn(UserSid, 'D365 BASIC', CompanyName());
+        RequestId := Prepare('Remove', UserSid, 'D365 BASIC');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRoleIn(UserSid, 'D365 BASIC', ''), 'The global assignment must be removed.');
+        Assert.IsTrue(HasRoleIn(UserSid, 'D365 BASIC', CompanyName()), 'The company assignment must stay.');
+    end;
+
+    /// <summary>CSP#20 AC1: a per-company grant whose assignment appeared after the prepare is refused as stale.</summary>
+    [Test]
+    procedure Scenario_CSP20_AC1_CompanyGrant_StaleFingerprint_Refused()
+    var
+        Request: Record "CSP Change Request ori";
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        RequestId := PrepareInCompany('Add', UserSid, 'D365 BASIC', CompanyName());
+        AssignRoleIn(UserSid, 'D365 BASIC', CompanyName());
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'Status after a stale request.');
+    end;
+
+    /// <summary>CSP#20 AC1: a per-company grant by a confirmer without write access to Access Control is refused.</summary>
+    [Test]
+    procedure Scenario_CSP20_AC1_CompanyGrant_ConfirmerWithoutPermission_Refused()
+    var
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        RequestId := PrepareInCompany('Add', UserSid, 'D365 BASIC', CompanyName());
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        Assert.IsFalse(HasRoleIn(UserSid, 'D365 BASIC', CompanyName()), 'Nothing may be applied.');
+    end;
+
+    local procedure PrepareInCompany(Action: Text; UserSid: Guid; RoleId: Text; Company: Text): Guid
+    var
+        RequestPayload: JsonObject;
+        ConfirmUrl: Text;
+    begin
+        RequestPayload := Payload(Action, UserSid, RoleId);
+        RequestPayload.Add('companyName', Company);
+        exit(Mgt.Create("CSP Change Type ori"::AccessControl, RequestPayload, 'Test', ConfirmUrl));
+    end;
+
+    local procedure AssignRoleIn(UserSid: Guid; RoleId: Text; Company: Text)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := CopyStr(RoleId, 1, MaxStrLen(AccessControl."Role ID"));
+        AccessControl."Company Name" := CopyStr(Company, 1, MaxStrLen(AccessControl."Company Name"));
+        AccessControl.Insert();
+    end;
+
+    local procedure HasRoleIn(UserSid: Guid; RoleId: Text; Company: Text): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", CopyStr(RoleId, 1, MaxStrLen(AccessControl."Role ID")));
+        AccessControl.SetRange("Company Name", CopyStr(Company, 1, MaxStrLen(AccessControl."Company Name")));
+        exit(not AccessControl.IsEmpty());
+    end;
+
     local procedure Initialize()
     begin
         PermissionsMock.Set('SUPER');

@@ -99,6 +99,11 @@ Tests: 98400-98499
 | Test codeunit | 98430 | CSP User Permissions Tst ori |
 | Codeunit / message value | 73741129 (codeunit), 73741126 (message value) | CSP Eff Perm Check ori / CSP.EffectivePermissions.Check (#19) |
 | Test codeunit | 98443 | CSP Eff Perm Check Tst ori |
+| Codeunit | 73741170 | CSP Perm Read Helper ori (#52) |
+| Codeunit / message value | 73741171 (codeunit and message value) | CSP Perm Sets List ori / CSP.PermissionSets.List (#52) |
+| Codeunit / message value | 73741172 (codeunit and message value) | CSP Perm Assign List ori / CSP.PermissionSetAssignments.List (#52) |
+| Codeunit / message value | 73741173 (codeunit and message value) | CSP Perm Diff Get ori / CSP.PermissionDiff.Get (#52) |
+| Test codeunit | 98463 | CSP Perm Reads Tst ori |
 | Codeunit | 73741154 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98445 | CSP Super Users Tst ori |
 | Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
@@ -126,6 +131,12 @@ Tests: 98400-98499
 | Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
 | Codeunit | 73741116 | CSP Elevation Expiry ori (job queue entry point of the auto-revoke) |
 | Test codeunit | 98424 | CSP Elevation Tst ori |
+| Codeunit / message value | 73741156 | CSP Msg PermSets Prepare ori / CSP.PermissionSets.Prepare (#20) |
+| Codeunit | 73741157 | CSP PermSet Applier ori (change type TenantPermissionSet, value 40) |
+| Test codeunit | 98450 | CSP PermSet Prepare Tst ori |
+| Table / page | 73741156 | CSP Role Template ori / CSP Role Templates ori (#20 AC3) |
+| Table / page | 73741157 | CSP Role Template Line ori / CSP Role Template Lines ori (ListPart) |
+| Codeunit | 73741158 | CSP Role Template Mgt ori (template + users to UserBulk steps) |
 | Codeunit | 73741155 | CSP Offboarding Check ori (#18) |
 | Message value | 73741129 | CSP.Offboarding.Check (#18) |
 | Test codeunit | 98418 | CSP Offboarding Check Tst ori |
