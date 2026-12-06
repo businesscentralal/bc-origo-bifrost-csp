@@ -5,12 +5,14 @@ using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Tests of the tenant permission set change type and the CSP.PermissionSets.Prepare message type (CSP#20 AC2).</summary>
 codeunit 98450 "CSP PermSet Prepare Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
+    RequiredTestIsolation = Codeunit;
 
     var
         Assert: Codeunit "Library Assert";
@@ -257,6 +259,68 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
         Assert.IsFalse(TenantSetExists('XCSP20-CL-IDENTITY'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count change in an included tenant set invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_IncludedChange_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation | Risk: own rolled-back fixtures only.
+        Initialize();
+        // [GIVEN] A staged clone whose source includes another tenant set.
+        CreateTenantSet('XCSP20-SRC-GRAPH', 18);
+        CreateTenantSet('XCSP20-SRC-CHILD', 27);
+        AddRelationship('XCSP20-SRC-GRAPH', 'XCSP20-SRC-CHILD', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Clone', 'XCSP20-CL-GRAPH');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-GRAPH');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] Only the included set changes, with the same row count.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SRC-CHILD', TenantPermission."Object Type"::"Table Data", 27);
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Yes;
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SRC-CHILD'), 'The included source row count must remain unchanged.');
+        // [THEN] The indirect source mutation refuses confirmation.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed included clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-CL-GRAPH'), 'No target set may be created.');
+    end;
+
+    /// <summary>A self-included tenant source fingerprints deterministically without recursion loops.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_SelfCycle_Stable()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP PermSet Applier ori";
+        Payload: JsonObject;
+        Fingerprint: Text;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own rolled-back fixtures only.
+        Initialize();
+        // [GIVEN] A tenant source that includes itself.
+        CreateTenantSet('XCSP20-SRC-CYCLE', 18);
+        AddRelationship('XCSP20-SRC-CYCLE', 'XCSP20-SRC-CYCLE', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Clone', 'XCSP20-CL-CYCLE');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-CYCLE');
+        Payload.Add('sourceScope', 'Tenant');
+        TempRequest.Id := CreateGuid();
+        TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
+        // [WHEN] The graph is fingerprinted repeatedly.
+        Fingerprint := Applier.Fingerprint(TempRequest);
+        // [THEN] Both traversals terminate and produce the same nonempty raw hash.
+        Assert.IsTrue(StrPos(Fingerprint, ';Raw=') > 0, 'The cycle must include a raw tenant graph hash.');
+        Assert.AreEqual(Fingerprint, Applier.Fingerprint(TempRequest), 'The unchanged cyclic source must have a stable fingerprint.');
     end;
 
     /// <summary>Adding an explicitly excluded set fails instead of silently reporting an include.</summary>
@@ -859,8 +923,9 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     local procedure Call(LanguageId: Integer; Payload: JsonObject) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
         RequestContent: BigText;
-        ResponseContent: BigText;
+        ResponseInStream: InStream;
         ResponseContentType: Text[100];
         ResponseTime: Duration;
         TaskId: Guid;
@@ -871,8 +936,9 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Payload.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
         Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.PermissionSets.Prepare", "Message Version ori"::"1.0", 'csp-permsets-test', '', '',
-            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
-        ResponseContent.GetSubText(ResponseText, 1);
+            RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+        ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+        ResponseInStream.ReadText(ResponseText);
         Response.ReadFrom(ResponseText);
         LastResponse := CopyStr(ResponseText, 1, 500);
     end;

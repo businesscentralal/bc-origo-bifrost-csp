@@ -226,6 +226,8 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         Rows: JsonArray;
         Row: JsonArray;
         Canonical: Text;
+        ExpandedHash: Text;
+        Visited: List of [Text];
     begin
         FilterSource(ExpandedPermission, Payload);
         // Primary-key order and JSON boundaries make every identity, right and filter part of the snapshot.
@@ -246,7 +248,61 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
                 Rows.Add(Row);
             until ExpandedPermission.Next() = 0;
         Rows.WriteTo(Canonical);
-        exit(CryptographyManagement.GenerateHash(Canonical, 2));
+        ExpandedHash := CryptographyManagement.GenerateHash(Canonical, 2);
+        if ExpandedPermission.GetRangeMin(Scope) <> ExpandedPermission.Scope::Tenant then
+            exit(ExpandedHash);
+        Clear(Rows);
+        AddRawSourceGraph(ExpandedPermission.GetRangeMin("App ID"), ExpandedPermission.GetRangeMin("Role ID"), Rows, Visited);
+        Rows.WriteTo(Canonical);
+        exit(ExpandedHash + ';Raw=' + CryptographyManagement.GenerateHash(Canonical, 2));
+    end;
+
+    local procedure AddRawSourceGraph(AppId: Guid; RoleId: Code[30]; var Rows: JsonArray; var Visited: List of [Text])
+    var
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Row: JsonArray;
+        Identity: Text;
+    begin
+        // JSON identity boundaries distinguish role names and stop repeated/cyclic tenant references.
+        Row.Add(Format(AppId, 0, 4));
+        Row.Add(RoleId);
+        Row.Add(Format(TenantPermissionSetRel."Related Scope"::Tenant, 0, 9));
+        Row.WriteTo(Identity);
+        if Visited.Contains(Identity) then
+            exit;
+        Visited.Add(Identity);
+        Rows.Add(Row);
+        TenantPermission.SetRange("App ID", AppId);
+        TenantPermission.SetRange("Role ID", RoleId);
+        if TenantPermission.FindSet() then
+            repeat
+                Clear(Row);
+                Row.Add(Format(TenantPermission."App ID", 0, 4));
+                Row.Add(TenantPermission."Role ID");
+                Row.Add(Format(TenantPermission."Object Type", 0, 9));
+                Row.Add(TenantPermission."Object ID");
+                Row.Add(Format(TenantPermission."Read Permission", 0, 9));
+                Row.Add(Format(TenantPermission."Insert Permission", 0, 9));
+                Row.Add(Format(TenantPermission."Modify Permission", 0, 9));
+                Row.Add(Format(TenantPermission."Delete Permission", 0, 9));
+                Row.Add(Format(TenantPermission."Execute Permission", 0, 9));
+                Row.Add(Format(TenantPermission."Security Filter"));
+                Rows.Add(Row);
+            until TenantPermission.Next() = 0;
+        TenantPermissionSetRel.SetRange("App ID", AppId);
+        TenantPermissionSetRel.SetRange("Role ID", RoleId);
+        if TenantPermissionSetRel.FindSet() then
+            repeat
+                Clear(Row);
+                Row.Add(Format(TenantPermissionSetRel."Related App ID", 0, 4));
+                Row.Add(TenantPermissionSetRel."Related Role ID");
+                Row.Add(Format(TenantPermissionSetRel."Related Scope", 0, 9));
+                Row.Add(Format(TenantPermissionSetRel.Type, 0, 9));
+                Rows.Add(Row);
+                if TenantPermissionSetRel."Related Scope" = TenantPermissionSetRel."Related Scope"::Tenant then
+                    AddRawSourceGraph(TenantPermissionSetRel."Related App ID", TenantPermissionSetRel."Related Role ID", Rows, Visited);
+            until TenantPermissionSetRel.Next() = 0;
     end;
 
     local procedure CopySource(Payload: JsonObject; RoleId: Text)
