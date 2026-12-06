@@ -683,12 +683,14 @@ codeunit 98446 "CSP M365 Sync Tst ori"
                             ListPage.Trap();
                             Page.Run(Page::"CSP Change Requests ori", Request);
                             ListPage.Apply.Invoke();
+                            Clear(ListPage);
                         end else
                             if Scenario = 35 then begin
                                 Request.SetRecFilter();
                                 ConfirmPage.Trap();
                                 Page.Run(Page::"CSP Change Confirm ori", Request);
                                 ConfirmPage.Apply.Invoke();
+                                Clear(ConfirmPage);
                             end else
                                 if Scenario <> 30 then
                                     Applier.ApplyFromWizard(RequestId, Outcome);

@@ -312,7 +312,7 @@ codeunit 98412 "CSP Staging Tst ori"
         RequestsPage.Cancel.Invoke();
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Cancelled, Request.Status, 'Cancel from the list.');
-        RequestsPage.Close();
+        Clear(RequestsPage);
         Assert.AreEqual(0, CountTargetRows(), 'Nothing may be applied.');
     end;
 
