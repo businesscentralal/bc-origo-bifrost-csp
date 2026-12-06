@@ -147,6 +147,7 @@ Tests: 98400-98499
 | Table fields | 73741109 / 20–25 | Four counts (-1 unavailable), Last Apply By/At |
 | Test codeunit | 98446 | CSP M365 Sync Tst ori |
 | Test mock codeunit | 98447 | CSP M365 Sync Mock ori |
+| Test UI runner codeunit | 98448 | CSP M365 UI Runner ori (Codeunit.Run error boundary) |
 | Test page | 98448 | CSP M365 Sync UI ori (same-session safe UI launcher) |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook

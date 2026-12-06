@@ -70,6 +70,7 @@ page 98448 "CSP M365 Sync UI ori"
     var
         Session: Codeunit "CSP M365 Sync Session ori";
         Mock: Codeunit "CSP M365 Sync Mock ori";
+        Runner: Codeunit "CSP M365 UI Runner ori";
         RequestId: Guid;
         PreviousLanguage: Integer;
         Failure: Text;
@@ -78,56 +79,26 @@ page 98448 "CSP M365 Sync UI ori"
         GlobalLanguage(LanguageId);
         Mock.Configure(true, false, false, false, false);
         Session.Set(Mock);
-        if not TryStage(RequestId) then begin
+        if not Runner.Run() then begin
             Failure := GetLastErrorText();
             Session.Reset();
             GlobalLanguage(PreviousLanguage);
             Error(Failure);
         end;
+        RequestId := Runner.GetRequestId();
         Session.Reset();
         // UI helper only: finish fixture creation before opening a modal page.
         Commit();
         Mock.Configure(true, false, false, false, false);
         Session.Set(Mock);
-        if not TryOpen(RequestId, ConfirmCard) then
+        Runner.SetReview(RequestId, ConfirmCard);
+        if not Runner.Run() then
             Failure := GetLastErrorText();
         Session.Reset();
         Cleanup(RequestId);
         GlobalLanguage(PreviousLanguage);
         if Failure <> '' then
             Error(Failure);
-    end;
-
-    [TryFunction]
-    local procedure TryStage(var RequestId: Guid)
-    var
-        Mgt: Codeunit "CSP Change Request Mgt ori";
-        Payload: JsonObject;
-        ConfirmUrl: Text;
-    begin
-        RequestId := Mgt.Create("CSP Change Type ori"::UserSyncM365, Payload, 'X CRONUS M365 wizard fixture', ConfirmUrl);
-    end;
-
-    [TryFunction]
-    local procedure TryOpen(RequestId: Guid; ConfirmCard: Boolean)
-    var
-        Request: Record "CSP Change Request ori";
-        Session: Codeunit "CSP M365 Sync Session ori";
-        RequestsPage: Page "CSP Change Requests ori";
-        ConfirmationPage: Page "CSP Change Confirm ori";
-    begin
-        if not Session.IsMockInstalled() then
-            Error('X UI mock is not installed.');
-        Request.Get(RequestId);
-        Request.SetRange(Id, RequestId);
-        if ConfirmCard then begin
-            ConfirmationPage.SetTableView(Request);
-            ConfirmationPage.SetRecord(Request);
-            ConfirmationPage.RunModal();
-        end else begin
-            RequestsPage.SetTableView(Request);
-            RequestsPage.RunModal();
-        end;
     end;
 
     local procedure Cleanup(RequestId: Guid)
