@@ -225,6 +225,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Id - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2016382061 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: last apply at. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt þann. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt þann. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Last Apply At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2016382061 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Apply At</source>
+          <target>Síðast framkvæmt þann</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Síðast framkvæmt þann</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Last Apply At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 426517079 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: last apply by. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt af. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: síðast framkvæmt af. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Last Apply By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 426517079 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Apply By</source>
+          <target>Síðast framkvæmt af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Síðast framkvæmt af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Last Apply By - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3448550389 - Field 4208776898 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Payload</source>
           <target>Gögn</target>
@@ -314,6 +338,54 @@
           <target>Tegund</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Tegund</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2151039149 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: users after enabled. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur eftir. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur eftir. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users After Enabled - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2151039149 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Users After Enabled</source>
+          <target>Virkir notendur eftir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkir notendur eftir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users After Enabled - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3290794040 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: users after total. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls eftir. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls eftir. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users After Total - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3290794040 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Users After Total</source>
+          <target>Notendur alls eftir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notendur alls eftir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users After Total - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2878001962 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: users before enabled. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur fyrir. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: virkir notendur fyrir. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users Before Enabled - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2878001962 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Users Before Enabled</source>
+          <target>Virkir notendur fyrir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkir notendur fyrir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users Before Enabled - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2963884651 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the last Microsoft 365 wizard attempt: users before total. A count of -1 means unavailable.</source>
+          <target>Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls fyrir. Fjöldinn -1 merkir að upplýsingar vanti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir síðustu tilraun með Microsoft 365 leiðarvísinum: notendur alls fyrir. Fjöldinn -1 merkir að upplýsingar vanti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users Before Total - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2963884651 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Users Before Total</source>
+          <target>Notendur alls fyrir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notendur alls fyrir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Users Before Total - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 4040401260 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Change Step</source>
@@ -1479,6 +1551,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType FourEyesTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 3380739834" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Apply this request from the CSP Change Requests page.</source>
+          <target>Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType M365PageTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1856995631 - NamedType 3886226461" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change request does not exist.</source>
           <target>Breytingarbeiðnin er ekki til.</target>
@@ -2108,6 +2186,96 @@
           <target>stoðþjónusta, umhverfi, birta áskriftarleiðir og notendafjölda án breytinga á leyfum</target>
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, birta áskriftarleiðir og notendafjölda án breytinga á leyfum</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP License Impl ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 3192035928" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The wizard closed but user counts could not be read (%1). Changes made in the wizard are not rolled back; check users, then apply again or cancel.</source>
+          <target>Leiðarvísinum var lokað en ekki tókst að lesa fjölda notenda (%1). Breytingum er ekki snúið við; athugaðu notendur og reyndu aftur eða afturkallaðu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = error, is-IS=Leiðarvísinum var lokað en ekki tókst að lesa fjölda notenda (%1). Breytingum er ekki snúið við; athugaðu notendur og reyndu aftur eða afturkallaðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType AfterErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 3754034863" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Microsoft 365 wizard completed and user counts changed.</source>
+          <target>Microsoft 365 leiðarvísinum lauk og fjöldi notenda breyttist.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Microsoft 365 leiðarvísinum lauk og fjöldi notenda breyttist.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType AppliedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 4292706955" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User counts could not be read (%1); the wizard was not opened.</source>
+          <target>Ekki tókst að lesa fjölda notenda (%1); leiðarvísirinn var ekki opnaður.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = error, is-IS=Ekki tókst að lesa fjölda notenda (%1); leiðarvísirinn var ekki opnaður.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType BeforeErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 340344825" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request expired at %1. Users may have changed; stage a new request.</source>
+          <target>Beiðnin rann út %1. Notendur gætu hafa breyst; undirbúðu nýja beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = expiry, is-IS=Beiðnin rann út %1. Notendur gætu hafa breyst; undirbúðu nýja beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType ExpiredTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 4287165928" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A different person must apply this request.</source>
+          <target>Annar einstaklingur verður að framkvæma þessa beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Annar einstaklingur verður að framkvæma þessa beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType FourEyesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 290145321" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No change in user counts was detected; apply again or cancel.</source>
+          <target>Engin breyting á fjölda notenda fannst; reyndu aftur eða afturkallaðu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin breyting á fjölda notenda fannst; reyndu aftur eða afturkallaðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType NoChangeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 3230933171" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request is not open.</source>
+          <target>Beiðnin er ekki opin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin er ekki opin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType NotOpenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 3153845230" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Microsoft 365 user count observation</source>
+          <target>Athugun á fjölda Microsoft 365 notenda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugun á fjölda Microsoft 365 notenda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType ObservationTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 4267712826" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Apply this request from the CSP Change Requests page.</source>
+          <target>Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType PageErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 927408527" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Microsoft 365 user updates are available only in Business Central online.</source>
+          <target>Uppfærsla notenda úr Microsoft 365 er aðeins í boði í Business Central á netinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærsla notenda úr Microsoft 365 er aðeins í boði í Business Central á netinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType SaaSErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2200558415 - NamedType 3029250669" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The update wizard stopped: %1. Changes made before the error are not rolled back; apply again or cancel.</source>
+          <target>Uppfærsluleiðarvísirinn stöðvaðist: %1. Breytingum fyrir villuna er ekki snúið við; reyndu aftur eða afturkallaðu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = error, is-IS=Uppfærsluleiðarvísirinn stöðvaðist: %1. Breytingum fyrir villuna er ekki snúið við; reyndu aftur eða afturkallaðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Applier ori - NamedType WizardErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3134636617 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stage a Microsoft 365 user update for review and application in Business Central.</source>
+          <target>Undirbúa uppfærslu Microsoft 365 notenda til yfirferðar og framkvæmdar í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbúa uppfærslu Microsoft 365 notenda til yfirferðar og framkvæmdar í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Prepare ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3134636617 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>users, Microsoft 365, sync, update, review</source>
+          <target>notendur, Microsoft 365, samstilling, uppfærsla, yfirferð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=notendur, Microsoft 365, samstilling, uppfærsla, yfirferð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Prepare ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3134636617 - NamedType 3268343153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use Business Central online to stage this request.</source>
+          <target>Notaðu Business Central á netinu til að undirbúa þessa beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu Business Central á netinu til að undirbúa þessa beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Prepare ori - NamedType NextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3134636617 - NamedType 927408527" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Microsoft 365 user updates are available only in Business Central online.</source>
+          <target>Uppfærsla notenda úr Microsoft 365 er aðeins í boði í Business Central á netinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærsla notenda úr Microsoft 365 er aðeins í boði í Business Central á netinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP M365 Sync Prepare ori - NamedType SaaSErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1291508073 - NamedType 4025490960" size-unit="char" translate="yes" xml:space="preserve">
           <source>The property %1 must be true or false.</source>
@@ -4880,6 +5048,12 @@
           <target>Staða notanda</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Staða notanda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue UserState - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1833492901 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Update users from Microsoft 365</source>
+          <target>Uppfæra notendur úr Microsoft 365</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfæra notendur úr Microsoft 365</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue UserSyncM365 - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2495863049 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Elevation Status</source>

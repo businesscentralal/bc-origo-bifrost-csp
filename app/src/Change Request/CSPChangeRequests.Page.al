@@ -56,6 +56,24 @@ page 73741120 "CSP Change Requests ori"
                 field("Confirmed At"; Rec."Confirmed At")
                 {
                 }
+                field("Users Before Total"; Rec."Users Before Total")
+                {
+                }
+                field("Users Before Enabled"; Rec."Users Before Enabled")
+                {
+                }
+                field("Users After Total"; Rec."Users After Total")
+                {
+                }
+                field("Users After Enabled"; Rec."Users After Enabled")
+                {
+                }
+                field("Last Apply By"; Rec."Last Apply By")
+                {
+                }
+                field("Last Apply At"; Rec."Last Apply At")
+                {
+                }
                 field("Result Text"; Rec."Result Text")
                 {
                 }
@@ -98,14 +116,8 @@ page 73741120 "CSP Change Requests ori"
                 Image = Approve;
                 Enabled = CanDecide and IsOpenRequest;
                 trigger OnAction()
-                var
-                    Maintenance: Codeunit "CSP Maintenance Helper ori";
-                    ResultText: Text;
                 begin
-                    Maintenance.ConfirmHighRisk(Rec);
-                    Mgt.ConfirmAndRecord(Rec.Id, ResultText);
-                    Message(ResultText);
-                    CurrPage.Update(false);
+                    ApplyRequest();
                 end;
             }
             action(Reject)
@@ -246,5 +258,13 @@ page 73741120 "CSP Change Requests ori"
         if CanDecide and IsOpenRequest and not IsNullGuid(Rec.Id) then
             Mgt.Describe(Rec, TempLines);
         CurrPage.Lines.Page.SetData(TempLines);
+    end;
+    local procedure ApplyRequest()
+    var
+        ResultText: Text;
+    begin
+        Mgt.ApplyFromReview(Rec.Id, ResultText);
+        Message(ResultText);
+        CurrPage.Update(false);
     end;
 }
