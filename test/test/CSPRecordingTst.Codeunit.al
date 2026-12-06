@@ -248,6 +248,26 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>Help errors chapter per type in language 1033 (PR #60 receipt finding).</summary>
+    [Test]
+    procedure Scenario_AC05ErrorsPerType1033()
+    begin
+        // [SCENARIO] Each recording type documents only the refusals it can return, with its own guidance.
+        Initialize();
+        VerifyErrorsPerType(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Help errors chapter per type in language 1039 (PR #60 receipt finding).</summary>
+    [Test]
+    procedure Scenario_AC05ErrorsPerType1039()
+    begin
+        // [SCENARIO] Each recording type documents only the refusals it can return, with its own guidance.
+        Initialize();
+        VerifyErrorsPerType(1039);
+        Cleanup();
+    end;
+
     /// <summary>InvalidInput in language 1033.</summary>
     [Test]
     procedure Scenario_InvalidInput1033()
@@ -626,6 +646,7 @@ codeunit 98464 "CSP Recording Tst ori"
     var
         Request: JsonObject;
         Response: JsonObject;
+        RecordingId: Guid;
     begin
         Request := PrepareInput('');
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
@@ -639,13 +660,97 @@ codeunit 98464 "CSP Recording Tst ori"
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
         Assert.AreEqual('UnknownParameter', Response.GetText('code'), LastResponse);
         Clear(Request);
-        Request.Add('recordingId', Format(CreateGuid(), 0, 4));
+        RecordingId := CreateGuid();
+        Request.Add('recordingId', Format(RecordingId, 0, 4));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.AreEqual('RecordNotFound', Response.GetText('code'), LastResponse);
+        VerifyRecordingNotFound(RecordingId, LanguageId);
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Analyse", Request, LanguageId);
+        Assert.AreEqual('RecordNotFound', Response.GetText('code'), LastResponse);
+        VerifyRecordingNotFound(RecordingId, LanguageId);
         Clear(Request);
         Request.Add('limit', 0);
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), LastResponse);
+    end;
+
+    local procedure VerifyRecordingNotFound(RecordingId: Guid; LanguageId: Integer)
+    begin
+        Assert.IsTrue(LastResponse.Contains(Format(RecordingId, 0, 4)), 'The refusal names the missing recording: ' + LastResponse);
+        Assert.IsTrue(LastResponse.Contains('"recordingId"'), 'The refusal names the recordingId parameter: ' + LastResponse);
+        if LanguageId = 1039 then begin
+            Assert.IsTrue(LastResponse.Contains('Upptaka'), 'Icelandic recording refusal: ' + LastResponse);
+            Assert.IsFalse(LastResponse.Contains('notandi eða fyrirtæki'), 'A missing recording is not a missing user or company: ' + LastResponse);
+        end else begin
+            Assert.IsTrue(LastResponse.Contains('Recording'), 'English recording refusal: ' + LastResponse);
+            Assert.IsFalse(LastResponse.Contains('user or company'), 'A missing recording is not a missing user or company: ' + LastResponse);
+        end;
+    end;
+
+    local procedure VerifyErrorsPerType(LanguageId: Integer)
+    var
+        Errors: Text;
+    begin
+        Errors := ReadErrorsChapter('CSP.PermissionRecording.Prepare', LanguageId);
+        Assert.IsTrue(Errors.Contains('MissingParameter'), 'Prepare documents a missing user: ' + Errors);
+        Assert.IsTrue(Errors.Contains('companyName'), 'Prepare RecordNotFound names user or company: ' + Errors);
+        Assert.IsFalse(Errors.Contains('PreconditionFailed'), 'Prepare has no state precondition: ' + Errors);
+        if LanguageId = 1039 then
+            Assert.IsFalse(Errors.Contains('GUID upptöku'), 'Prepare has no recordingId: ' + Errors)
+        else
+            Assert.IsFalse(Errors.Contains('Recording GUID'), 'Prepare has no recordingId: ' + Errors);
+
+        Errors := ReadErrorsChapter('CSP.PermissionRecording.Get', LanguageId);
+        Assert.IsTrue(Errors.Contains('RecordNotFound'), 'Get documents a missing recording: ' + Errors);
+        Assert.IsTrue(Errors.Contains('limit'), 'Get documents paging refusals: ' + Errors);
+        Assert.IsFalse(Errors.Contains('PreconditionFailed'), 'Get has no state precondition: ' + Errors);
+        Assert.IsFalse(Errors.Contains('MissingParameter'), 'Get has no required user: ' + Errors);
+        VerifyNoTaskGuidance(Errors, LanguageId);
+
+        Errors := ReadErrorsChapter('CSP.PermissionRecording.Analyse', LanguageId);
+        Assert.IsTrue(Errors.Contains('RecordNotFound'), 'Analyse documents a missing recording: ' + Errors);
+        Assert.IsTrue(Errors.Contains('PreconditionFailed'), 'Analyse documents the recording state: ' + Errors);
+        Assert.IsFalse(Errors.Contains('MissingParameter'), 'Analyse has no required user: ' + Errors);
+        Assert.IsFalse(Errors.Contains('limit'), 'Analyse has no paging: ' + Errors);
+        VerifyNoTaskGuidance(Errors, LanguageId);
+    end;
+
+    local procedure VerifyNoTaskGuidance(Errors: Text; LanguageId: Integer)
+    begin
+        if LanguageId = 1039 then begin
+            Assert.IsFalse(Errors.Contains('Verkefnalýsing'), 'No task guidance for a type without task: ' + Errors);
+            Assert.IsFalse(Errors.Contains('notandi eða fyrirtæki'), 'No user/company guidance: ' + Errors);
+        end else begin
+            Assert.IsFalse(Errors.Contains('Task description'), 'No task guidance for a type without task: ' + Errors);
+            Assert.IsFalse(Errors.Contains('user or company'), 'No user/company guidance: ' + Errors);
+        end;
+    end;
+
+    local procedure ReadErrorsChapter(MessageTypeName: Text; LanguageId: Integer): Text
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        MessageTypes: JsonArray;
+        Chapters: JsonArray;
+        Results: JsonArray;
+        Token: JsonToken;
+        TypeErrors: Text;
+    begin
+        MessageTypes.Add(MessageTypeName);
+        Chapters.Add('errors');
+        Request.Add('messageTypes', MessageTypes);
+        Request.Add('chapters', Chapters);
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, LanguageId);
+        Assert.IsFalse(Response.Contains('code'), LastResponse);
+        Response.Get('result', Token);
+        Results := Token.AsArray();
+        Assert.AreEqual(1, Results.Count(), 'One type is described: ' + LastResponse);
+        Results.Get(0, Token);
+        Assert.AreEqual(MessageTypeName, Token.AsObject().GetText('name'), 'The requested type is described.');
+        // Only the type's own errors array; the shared Foundation conventions list every code.
+        Token.AsObject().Get('errors', Token);
+        Token.WriteTo(TypeErrors);
+        exit(TypeErrors);
     end;
 
     local procedure VerifyTaskBounds(LanguageId: Integer)

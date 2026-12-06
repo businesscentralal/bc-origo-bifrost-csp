@@ -3069,6 +3069,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að greina lokið upptöku.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Analysis ori - NamedType StateErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4225891595 - NamedType 353579925" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A recordingId returned by CSP.PermissionRecording.Prepare.</source>
+          <target>recordingId sem CSP.PermissionRecording.Prepare skilaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=recordingId sem CSP.PermissionRecording.Prepare skilaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType RecordingExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4225891595 - NamedType 1382285622" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Call CSP.PermissionRecording.Get without recordingId to list recordings, then repeat the request with an existing recordingId.</source>
+          <target>Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og endurtaktu svo beiðnina með recordingId sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og endurtaktu svo beiðnina með recordingId sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType RecordingNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4225891595 - NamedType 107213213" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Recording %1 was not found.</source>
+          <target>Upptaka %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = recording id; is-IS=Upptaka %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType RecordingNotFoundErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4225891595 - NamedType 2146373006" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only a completed recording can be analysed.</source>
           <target>Aðeins er hægt að greina lokið upptöku.</target>
@@ -3081,23 +3099,41 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi þarf fyrst að hefja og stöðva upptöku verkefnisins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording API ori - NamedType StateNextTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 3055758627" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the recordingId returned by Prepare.</source>
+          <target>Sendu recordingId sem Prepare skilaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu recordingId sem Prepare skilaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType AnalyseFormatFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 767692854" size-unit="char" translate="yes" xml:space="preserve">
+          <source>recordingId is missing or is not a GUID.</source>
+          <target>recordingId vantar eða er ekki GUID.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=recordingId vantar eða er ekki GUID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType AnalyseFormatWhenTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing company; default current company.</source>
           <target>Fyrirtæki sem er til; sjálfgefið er núverandi fyrirtæki.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fyrirtæki sem er til; sjálfgefið er núverandi fyrirtæki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType CompanyTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3224807605 - NamedType 848472796" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Invalid input, missing recording, wrong owner/session, incomplete metadata or an invalid recording state is refused without granting access.</source>
-          <target>Ógildu inntaki, upptöku sem vantar, röngum eiganda/setu, ófullnægjandi lýsigögnum eða ógildri stöðu upptöku er hafnað án þess að veita aðgang.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ógildu inntaki, upptöku sem vantar, röngum eiganda/setu, ófullnægjandi lýsigögnum eða ógildri stöðu upptöku er hafnað án þess að veita aðgang.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType ErrorTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 1234178121" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Gate is required for all three messages. The recording page permits recording only by the requested user in the requested company.</source>
           <target>CSP Gate er áskilið fyrir allar þrjár skilaboðategundir. Upptökusíðan leyfir aðeins umbeðnum notanda að taka upp í umbeðnu fyrirtæki.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CSP Gate er áskilið fyrir allar þrjár skilaboðategundir. Upptökusíðan leyfir aðeins umbeðnum notanda að taka upp í umbeðnu fyrirtæki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType GateTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 4021315718" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a recordingId returned by Prepare; use limit 1 to 500 and offset 0 or greater.</source>
+          <target>Sendu recordingId sem Prepare skilaði; notaðu limit 1 til 500 og offset 0 eða meira.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu recordingId sem Prepare skilaði; notaðu limit 1 til 500 og offset 0 eða meira.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType GetFormatFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 145767147" size-unit="char" translate="yes" xml:space="preserve">
+          <source>recordingId is not a GUID, or limit or offset is out of range.</source>
+          <target>recordingId er ekki GUID, eða limit eða offset er utan marka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=recordingId er ekki GUID, eða limit eða offset er utan marka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType GetFormatWhenTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 619833935" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recording GUID. Required for Analyse. Get with an ID includes entries; without it lists recording headers.</source>
@@ -3123,17 +3159,83 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Síðuskipting lista: limit 1 til 500 (sjálfgefið 100), offset 0 eða meira.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PagingTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 3470838895" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send exactly one user identifier and a task description of 1 to 250 characters.</source>
+          <target>Sendu nákvæmlega eitt notandaauðkenni og verkefnalýsingu sem er 1 til 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nákvæmlega eitt notandaauðkenni og verkefnalýsingu sem er 1 til 250 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PrepareFormatFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 748253538" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Both userSecurityId and userName are sent, a value has the wrong type, or task is empty or longer than 250 characters.</source>
+          <target>Bæði userSecurityId og userName eru send, gildi er af rangri gerð eða task er tómt eða lengra en 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bæði userSecurityId og userName eru send, gildi er af rangri gerð eða task er tómt eða lengra en 250 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PrepareFormatWhenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 3958641467" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Neither userSecurityId nor userName is sent.</source>
+          <target>Hvorki userSecurityId né userName er sent.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki userSecurityId né userName er sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PrepareMissingWhenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 1571417023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the user and the company. The parameter in the error names the value that was not found.</source>
+          <target>Athugaðu notandann og fyrirtækið. Færibreytan í villunni tilgreinir gildið sem fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu notandann og fyrirtækið. Færibreytan í villunni tilgreinir gildið sem fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PrepareNotFoundFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 4057650290" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user named by userSecurityId or userName, or the company named by companyName, does not exist.</source>
+          <target>Notandinn sem userSecurityId eða userName vísar á, eða fyrirtækið sem companyName vísar á, er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn sem userSecurityId eða userName vísar á, eða fyrirtækið sem companyName vísar á, er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType PrepareNotFoundWhenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 1289214091" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Call CSP.PermissionRecording.Get without recordingId to list recordings, then send an existing recordingId.</source>
+          <target>Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og sendu síðan recordingId sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og sendu síðan recordingId sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType RecordingNotFoundFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 100950814" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No recording has the requested recordingId.</source>
+          <target>Engin upptaka hefur umbeðið recordingId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin upptaka hefur umbeðið recordingId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType RecordingNotFoundWhenTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 2263593789" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recording identifiers, state, company, draftRoleId, entryCount and recordingUrl; Get by ID adds entries. Analyse returns missing, unusedSets, standardCover, fallbackPermissions and an unstaged bundle proposal.</source>
           <target>Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType ResponseTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 2733662436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask the requested user to start and stop the task recording on recordingUrl, then analyse again.</source>
+          <target>Biddu umbeðinn notanda að hefja og stöðva upptöku verkefnisins á recordingUrl og greindu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu umbeðinn notanda að hefja og stöðva upptöku verkefnisins á recordingUrl og greindu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType StateFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 1743136541" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The recording is not completed: the requested user has not started and stopped it yet.</source>
+          <target>Upptakan er ekki lokið: umbeðinn notandi hefur ekki enn hafið og stöðvað hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Upptakan er ekki lokið: umbeðinn notandi hefur ekki enn hafið og stöðvað hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType StateWhenTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 1502645263" size-unit="char" translate="yes" xml:space="preserve">
           <source>Task description, 1 to 250 characters. Do not include personal or business record data.</source>
           <target>Verkefnalýsing, 1 til 250 stafir. Ekki hafa persónuupplýsingar eða viðskiptagögn með.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefnalýsing, 1 til 250 stafir. Ekki hafa persónuupplýsingar eða viðskiptagögn með.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType TaskTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 3190271433" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key. Help.Implementation.Get lists the declared parameters.</source>
+          <target>Fjarlægðu lykilinn. Help.Implementation.Get telur upp skilgreindar færibreytur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn. Help.Implementation.Get telur upp skilgreindar færibreytur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType UnknownFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3224807605 - NamedType 2504810280" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key that this message type does not declare.</source>
+          <target>Beiðnin inniheldur lykil sem þessi skilaboðategund skilgreinir ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi skilaboðategund skilgreinir ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType UnknownWhenTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 3709851971" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing user security ID or userName; supply exactly one.</source>

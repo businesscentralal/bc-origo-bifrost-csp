@@ -16,7 +16,21 @@ codeunit 73741185 "CSP Recording Contract ori"
         PagingTxt: Label 'List paging: limit 1 to 500 (default 100), offset 0 or greater.', Comment = 'is-IS=Síðuskipting lista: limit 1 til 500 (sjálfgefið 100), offset 0 eða meira.';
         ResponseTxt: Label 'Recording identifiers, state, company, draftRoleId, entryCount and recordingUrl; Get by ID adds entries. Analyse returns missing, unusedSets, standardCover, fallbackPermissions and an unstaged bundle proposal.', Comment = 'is-IS=Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.';
         GateTxt: Label 'CSP Gate is required for all three messages. The recording page permits recording only by the requested user in the requested company.', Comment = 'is-IS=CSP Gate er áskilið fyrir allar þrjár skilaboðategundir. Upptökusíðan leyfir aðeins umbeðnum notanda að taka upp í umbeðnu fyrirtæki.';
-        ErrorTxt: Label 'Invalid input, missing recording, wrong owner/session, incomplete metadata or an invalid recording state is refused without granting access.', Comment = 'is-IS=Ógildu inntaki, upptöku sem vantar, röngum eiganda/setu, ófullnægjandi lýsigögnum eða ógildri stöðu upptöku er hafnað án þess að veita aðgang.';
+        UnknownWhenTxt: Label 'The request contains a key that this message type does not declare.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi skilaboðategund skilgreinir ekki.';
+        UnknownFixTxt: Label 'Remove the key. Help.Implementation.Get lists the declared parameters.', Comment = 'is-IS=Fjarlægðu lykilinn. Help.Implementation.Get telur upp skilgreindar færibreytur.';
+        PrepareFormatWhenTxt: Label 'Both userSecurityId and userName are sent, a value has the wrong type, or task is empty or longer than 250 characters.', Comment = 'is-IS=Bæði userSecurityId og userName eru send, gildi er af rangri gerð eða task er tómt eða lengra en 250 stafir.';
+        PrepareFormatFixTxt: Label 'Send exactly one user identifier and a task description of 1 to 250 characters.', Comment = 'is-IS=Sendu nákvæmlega eitt notandaauðkenni og verkefnalýsingu sem er 1 til 250 stafir.';
+        PrepareMissingWhenTxt: Label 'Neither userSecurityId nor userName is sent.', Comment = 'is-IS=Hvorki userSecurityId né userName er sent.';
+        PrepareNotFoundWhenTxt: Label 'The user named by userSecurityId or userName, or the company named by companyName, does not exist.', Comment = 'is-IS=Notandinn sem userSecurityId eða userName vísar á, eða fyrirtækið sem companyName vísar á, er ekki til.';
+        PrepareNotFoundFixTxt: Label 'Check the user and the company. The parameter in the error names the value that was not found.', Comment = 'is-IS=Athugaðu notandann og fyrirtækið. Færibreytan í villunni tilgreinir gildið sem fannst ekki.';
+        GetFormatWhenTxt: Label 'recordingId is not a GUID, or limit or offset is out of range.', Comment = 'is-IS=recordingId er ekki GUID, eða limit eða offset er utan marka.';
+        GetFormatFixTxt: Label 'Send a recordingId returned by Prepare; use limit 1 to 500 and offset 0 or greater.', Comment = 'is-IS=Sendu recordingId sem Prepare skilaði; notaðu limit 1 til 500 og offset 0 eða meira.';
+        AnalyseFormatWhenTxt: Label 'recordingId is missing or is not a GUID.', Comment = 'is-IS=recordingId vantar eða er ekki GUID.';
+        AnalyseFormatFixTxt: Label 'Send the recordingId returned by Prepare.', Comment = 'is-IS=Sendu recordingId sem Prepare skilaði.';
+        RecordingNotFoundWhenTxt: Label 'No recording has the requested recordingId.', Comment = 'is-IS=Engin upptaka hefur umbeðið recordingId.';
+        RecordingNotFoundFixTxt: Label 'Call CSP.PermissionRecording.Get without recordingId to list recordings, then send an existing recordingId.', Comment = 'is-IS=Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og sendu síðan recordingId sem er til.';
+        StateWhenTxt: Label 'The recording is not completed: the requested user has not started and stopped it yet.', Comment = 'is-IS=Upptakan er ekki lokið: umbeðinn notandi hefur ekki enn hafið og stöðvað hana.';
+        StateFixTxt: Label 'Ask the requested user to start and stop the task recording on recordingUrl, then analyse again.', Comment = 'is-IS=Biddu umbeðinn notanda að hefja og stöðva upptöku verkefnisins á recordingUrl og greindu svo aftur.';
 
     /// <summary>Envelope for the three version 1.0 JSON contracts.</summary>
     procedure GetEnvelope(MessageType: Enum "Message Type ori"; var Envelope: JsonObject): Boolean
@@ -62,15 +76,33 @@ codeunit 73741185 "CSP Recording Contract ori"
         Response.Add('fields', Fields);
         exit(MessageType.AsInteger() <> 0);
     end;
-    /// <summary>Documents refusals.</summary>
+    /// <summary>Documents the refusals each type can return.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorTxt, TaskTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, ErrorTxt, TaskTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorTxt, IdTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorTxt, IdTxt));
+        case MessageType of
+            MessageType::"CSP.PermissionRecording.Prepare":
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, PrepareFormatWhenTxt, PrepareFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenTxt, UnknownFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, PrepareMissingWhenTxt, UserTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, PrepareNotFoundWhenTxt, PrepareNotFoundFixTxt));
+                end;
+            MessageType::"CSP.PermissionRecording.Get":
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, GetFormatWhenTxt, GetFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenTxt, UnknownFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordingNotFoundWhenTxt, RecordingNotFoundFixTxt));
+                end;
+            MessageType::"CSP.PermissionRecording.Analyse":
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, AnalyseFormatWhenTxt, AnalyseFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenTxt, UnknownFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordingNotFoundWhenTxt, RecordingNotFoundFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StateWhenTxt, StateFixTxt));
+                end;
+        end;
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, GateTxt, GateTxt));
         exit(MessageType.AsInteger() <> 0);
     end;

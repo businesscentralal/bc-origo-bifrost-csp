@@ -10,6 +10,9 @@ codeunit 73741188 "CSP Recording API ori"
     Permissions = tabledata "CSP Recording ori" = r;
     var
         StateErr: Label 'Only a completed recording can be analysed.', Comment = 'is-IS=Aðeins er hægt að greina lokið upptöku.';
+        RecordingNotFoundErr: Label 'Recording %1 was not found.', Comment = '%1 = recording id; is-IS=Upptaka %1 fannst ekki.';
+        RecordingExpectedTxt: Label 'A recordingId returned by CSP.PermissionRecording.Prepare.', Comment = 'is-IS=recordingId sem CSP.PermissionRecording.Prepare skilaði.';
+        RecordingNextTxt: Label 'Call CSP.PermissionRecording.Get without recordingId to list recordings, then repeat the request with an existing recordingId.', Comment = 'is-IS=Kallaðu á CSP.PermissionRecording.Get án recordingId til að birta upptökur og endurtaktu svo beiðnina með recordingId sem er til.';
         StateNextTxt: Label 'The requested user must start and stop the task recording first.', Comment = 'is-IS=Umbeðinn notandi þarf fyrst að hefja og stöðva upptöku verkefnisins.';
     /// <summary>Runs Prepare, Get or Analyse behind the CSP gate.</summary>
     internal procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
@@ -47,7 +50,7 @@ codeunit 73741188 "CSP Recording API ori"
             exit;
         if Request.Contains('recordingId') then begin
             if not Recording.Get(RecordingId) then begin
-                Helper.NotFound('recordingId', Argument);
+                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(RecordingNotFoundErr, Format(RecordingId, 0, 4)), 'recordingId', Format(RecordingId, 0, 4), RecordingExpectedTxt, RecordingNextTxt);
                 exit;
             end;
             if MessageType = MessageType::"CSP.PermissionRecording.Analyse" then begin
