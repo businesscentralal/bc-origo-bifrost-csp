@@ -1,0 +1,1066 @@
+namespace Origo.Bifrost.CSP.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.CSP;
+using System.Security.AccessControl;
+using System.TestLibraries.Security.AccessControl;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
+/// <summary>Tests of the tenant permission set change type and the CSP.PermissionSets.Prepare message type (CSP#20 AC2).</summary>
+codeunit 98450 "CSP PermSet Prepare Tst ori"
+{
+    Subtype = Test;
+    TestPermissions = Restrictive;
+    RequiredTestIsolation = Codeunit;
+
+    var
+        Assert: Codeunit "Library Assert";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        PermissionsMock: Codeunit "Permissions Mock";
+        CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
+        CspFullRoleTok: Label 'BIFROST CSPFull ori', Locked = true;
+        LastResponse: Text;
+
+    /// <summary>Create makes a new tenant set with the requested lines, only after the confirmation.</summary>
+    [Test]
+    procedure Scenario_AC02_Create_Applies()
+    var
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        Payload := SetPayload('Create', 'XCSP20-CREATE');
+        Payload.Add('name', 'CSP20 create test');
+        Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', '', '', '', ''));
+        RequestId := Prepare(Payload);
+        Assert.IsFalse(TenantSetExists('XCSP20-CREATE'), 'Nothing applies before the confirmation.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(TenantSetExists('XCSP20-CREATE'), 'The tenant set must exist.');
+        Assert.AreEqual(1, CountLines('XCSP20-CREATE'), 'The set must have the one requested line.');
+    end;
+
+    /// <summary>Clone copies the expanded permissions of a system set into a new tenant set.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_SystemSet_Applies()
+    var
+        ExpandedPermission: Record "Expanded Permission";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        Payload := SetPayload('Clone', 'XCSP20-CLONE');
+        Payload.Add('sourceRoleId', CspFullRoleTok);
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        ExpandedPermission.SetRange("Role ID", CspFullRoleTok);
+        ExpandedPermission.SetRange(Scope, ExpandedPermission.Scope::System);
+        Assert.IsTrue(CountLines('XCSP20-CLONE') > 0, 'The clone must have permission lines.');
+        Assert.AreEqual(ExpandedPermission.Count(), CountLines('XCSP20-CLONE'), 'The clone must copy every expanded permission.');
+    end;
+
+    /// <summary>Edit adds and removes permission lines and included sets of a tenant set.</summary>
+    [Test]
+    procedure Scenario_AC02_Edit_AddRemove_Applies()
+    var
+        Payload: JsonObject;
+        Included: JsonObject;
+        Includes: JsonArray;
+        Removals: JsonArray;
+        Removal: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        CreateTenantSet('XCSP20-EDIT', 18);
+        Payload := SetPayload('Edit', 'XCSP20-EDIT');
+        Payload.Add('addPermissions', PermissionArray('Table Data', 27, 'Yes', 'Indirect', '', '', ''));
+        Removal.Add('objectType', 'Table Data');
+        Removal.Add('objectId', 18);
+        Removals.Add(Removal);
+        Payload.Add('removePermissions', Removals);
+        Included.Add('roleId', CspRoleTok);
+        Includes.Add(Included);
+        Payload.Add('addIncludedSets', Includes);
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasLine('XCSP20-EDIT', 18), 'Table data 18 must be removed.');
+        Assert.IsTrue(HasLine('XCSP20-EDIT', 27), 'Table data 27 must be added.');
+        Assert.IsTrue(IsIncluded('XCSP20-EDIT', CspRoleTok), 'BIFROST CSP ori must be included.');
+    end;
+
+    /// <summary>The preview shows the set and each changed line before and after.</summary>
+    [Test]
+    procedure Scenario_AC02_Edit_Describe_ShowsBeforeAfter()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        TenantPermission: Record "Tenant Permission";
+        Payload: JsonObject;
+        Found: Integer;
+        YesText: Text;
+        Seen: Text;
+    begin
+        Initialize();
+        YesText := Format(TenantPermission."Read Permission"::Yes);
+        CreateTenantSet('XCSP20-DESC', 18);
+        Payload := SetPayload('Edit', 'XCSP20-DESC');
+        Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', 'Yes', '', '', ''));
+        Request.Get(Prepare(Payload));
+        Mgt.Describe(Request, TempLines);
+        TempLines.FindSet();
+        repeat
+            if TempLines.Before.Contains(StrSubstNo('R=%1 I= ', YesText)) and TempLines.After.Contains(StrSubstNo('R=%1 I=%1', YesText)) then
+                Found += 1;
+            Seen += TempLines.Before + '>' + TempLines.After + '|';
+        until TempLines.Next() = 0;
+        Assert.AreEqual(1, Found, 'The preview must show the line before and after: ' + Seen);
+    end;
+
+    /// <summary>Editing a system or extension permission set is refused with a clear message.</summary>
+    [Test]
+    procedure Scenario_AC02_Edit_SystemSet_Refused()
+    var
+        Payload: JsonObject;
+    begin
+        Initialize();
+        Payload := SetPayload('Edit', CspRoleTok);
+        Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', '', '', '', ''));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('is a system or extension permission set and cannot be edited');
+    end;
+
+    /// <summary>Create with an id that is taken by any permission set is refused.</summary>
+    [Test]
+    procedure Scenario_AC02_Create_ExistingId_Refused()
+    var
+        Payload: JsonObject;
+    begin
+        Initialize();
+        asserterror Prepare(SetPayload('Create', 'SUPER'));
+        Assert.ExpectedError('already exists');
+        Payload := SetPayload('Create', 'XCSP20-BAD');
+        Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Always', '', '', '', ''));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('read');
+    end;
+
+    /// <summary>Edit of a tenant set that changed after the request was prepared is refused.</summary>
+    [Test]
+    procedure Scenario_AC02_Edit_StaleFingerprint_Refused()
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        CreateTenantSet('XCSP20-STALE', 18);
+        Payload := SetPayload('Edit', 'XCSP20-STALE');
+        Payload.Add('addPermissions', PermissionArray('Table Data', 27, 'Yes', '', '', '', ''));
+        RequestId := Prepare(Payload);
+        AddLine('XCSP20-STALE', 36);
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'Status after a stale request.');
+        Assert.IsFalse(HasLine('XCSP20-STALE', 27), 'Nothing may be applied.');
+    end;
+
+    /// <summary>A same-count source Rights change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleRights_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SRC-RIGHTS', 18);
+        Payload := SetPayload('Clone', 'XCSP20-CL-RIGHTS');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-RIGHTS');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SRC-RIGHTS', TenantPermission."Object Type"::"Table Data", 18);
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Yes;
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SRC-RIGHTS'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-CL-RIGHTS'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count source Filter change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleFilter_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SRC-FILTER', 18);
+        Payload := SetPayload('Clone', 'XCSP20-CL-FILTER');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-FILTER');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SRC-FILTER', TenantPermission."Object Type"::"Table Data", 18);
+        Evaluate(TenantPermission."Security Filter", 'Customer: No.=10000');
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SRC-FILTER'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-CL-FILTER'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count source Identity change invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_StaleIdentity_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A staged clone with one source permission.
+        CreateTenantSet('XCSP20-SRC-IDENTITY', 18);
+        Payload := SetPayload('Clone', 'XCSP20-CL-IDENTITY');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-IDENTITY');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] The source changes without adding or removing a row.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SRC-IDENTITY', TenantPermission."Object Type"::"Table Data", 18);
+        TenantPermission.Rename(EmptyGuid, 'XCSP20-SRC-IDENTITY', TenantPermission."Object Type", 27);
+        Assert.AreEqual(1, CountLines('XCSP20-SRC-IDENTITY'), 'The source row count must remain unchanged.');
+        // [THEN] Confirmation refuses and creates no target set.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-CL-IDENTITY'), 'No target permissions may be created.');
+    end;
+
+    /// <summary>A same-count change in an included tenant set invalidates a staged clone.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_IncludedChange_Refused()
+    var
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        RequestId: Guid;
+        EmptyGuid: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation | Risk: own rolled-back fixtures only.
+        Initialize();
+        // [GIVEN] A staged clone whose source includes another tenant set.
+        CreateTenantSet('XCSP20-SRC-GRAPH', 18);
+        CreateTenantSet('XCSP20-SRC-CHILD', 27);
+        AddRelationship('XCSP20-SRC-GRAPH', 'XCSP20-SRC-CHILD', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Clone', 'XCSP20-CL-GRAPH');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-GRAPH');
+        Payload.Add('sourceScope', 'Tenant');
+        RequestId := Prepare(Payload);
+        // [WHEN] Only the included set changes, with the same row count.
+        TenantPermission.Get(EmptyGuid, 'XCSP20-SRC-CHILD', TenantPermission."Object Type"::"Table Data", 27);
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::Yes;
+        TenantPermission.Modify();
+        Assert.AreEqual(1, CountLines('XCSP20-SRC-CHILD'), 'The included source row count must remain unchanged.');
+        // [THEN] The indirect source mutation refuses confirmation.
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A changed included clone source must be refused.');
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'The stale request must fail.');
+        Assert.IsFalse(TenantSetExists('XCSP20-CL-GRAPH'), 'No target set may be created.');
+    end;
+
+    /// <summary>A self-included tenant source fingerprints deterministically without recursion loops.</summary>
+    [Test]
+    procedure Scenario_AC02_Clone_SelfCycle_Stable()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP PermSet Applier ori";
+        Payload: JsonObject;
+        Fingerprint: Text;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own rolled-back fixtures only.
+        Initialize();
+        // [GIVEN] A tenant source that includes itself.
+        CreateTenantSet('XCSP20-SRC-CYCLE', 18);
+        AddRelationship('XCSP20-SRC-CYCLE', 'XCSP20-SRC-CYCLE', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Clone', 'XCSP20-CL-CYCLE');
+        Payload.Add('sourceRoleId', 'XCSP20-SRC-CYCLE');
+        Payload.Add('sourceScope', 'Tenant');
+        TempRequest.Id := CreateGuid();
+        TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
+        // [WHEN] The graph is fingerprinted repeatedly.
+        Fingerprint := Applier.Fingerprint(TempRequest);
+        // [THEN] Both traversals terminate and produce the same nonempty raw hash.
+        Assert.IsTrue(StrPos(Fingerprint, ';Raw=') > 0, 'The cycle must include a raw tenant graph hash.');
+        Assert.AreEqual(Fingerprint, Applier.Fingerprint(TempRequest), 'The unchanged cyclic source must have a stable fingerprint.');
+    end;
+
+    /// <summary>Adding an explicitly excluded set fails instead of silently reporting an include.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_Excluded_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] An existing exclusion.
+        CreateTenantSet('XCSP20-EXCLADD', 18);
+        AddRelationship('XCSP20-EXCLADD', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude);
+        Payload := SetPayload('Edit', 'XCSP20-EXCLADD');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        // [WHEN] Preparing an include of the same relationship.
+        asserterror Prepare(Payload);
+        // [THEN] The conflict is explicit, and the exclusion remains intact.
+        Assert.ExpectedError('excludes');
+    end;
+
+    /// <summary>Removing an include never removes an exclusion.</summary>
+    [Test]
+    procedure Scenario_AC02_RemoveInclude_Excluded_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-EXCLREM', 18);
+        AddRelationship('XCSP20-EXCLREM', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Exclude);
+        Payload := SetPayload('Edit', 'XCSP20-EXCLREM');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('does not include');
+    end;
+
+    /// <summary>The same role and app in two scopes remain separate when adding and removing includes.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_Scopes_KeptSeparate()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        // [GIVEN] A tenant role with the same identity as a system role, included only in tenant scope.
+        CreateTenantSet('XCSP20-SCOPES', 18);
+        CreateTenantSet('D365 READ', 18);
+        AddRelationship('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP20-SCOPES');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        RequestId := Prepare(Payload);
+        // [WHEN] Adding the system include, both scopes must exist.
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The system include must be applied: ' + ResultText);
+        AssertRelationshipCount('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
+        // [WHEN] Removing only the tenant include.
+        Payload := SetPayload('Edit', 'XCSP20-SCOPES');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'Tenant', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The tenant include must be removed: ' + ResultText);
+        // [THEN] The system include survives.
+        AssertRelationshipCount('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 0);
+    end;
+
+    /// <summary>A remove with default system scope cannot select a tenant-scope relationship.</summary>
+    [Test]
+    procedure Scenario_AC02_RemoveInclude_WrongScope_Refused()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+    begin
+        // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-SCOPEMISS', 18);
+        CreateTenantSet('D365 BASIC', 18);
+        AddRelationship('XCSP20-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP20-SCOPEMISS');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 BASIC', 'System', false));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('does not include');
+    end;
+
+    /// <summary>A previous explicit app filter cannot leak into a later include with an omitted app.</summary>
+    [Test]
+    procedure Scenario_AC02_Include_AppFilter_Reset()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        Items: JsonArray;
+        Extra: JsonArray;
+        Token: JsonToken;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #20, AC02 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP20-APPRESET', 18);
+        AddRelationship('XCSP20-APPRESET', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include);
+        Items := RelationshipArray(CspRoleTok, 'System', true);
+        Extra := RelationshipArray('D365 READ', 'System', false);
+        Extra.Get(0, Token);
+        Items.Add(Token);
+        Payload := SetPayload('Edit', 'XCSP20-APPRESET');
+        Payload.Add('addIncludedSets', Items);
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The existing include must be recognized after the explicit app: ' + ResultText);
+        AssertRelationshipCount('XCSP20-APPRESET', CspRoleTok, TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP20-APPRESET', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+    end;
+
+    /// <summary>A confirmer without permission to change tenant permission sets is refused.</summary>
+    [Test]
+    procedure Scenario_AC02_ConfirmerWithoutPermission_Refused()
+    var
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        RequestId := Prepare(SetPayload('Create', 'XCSP20-NOPERM'));
+        LowerPermissions.SetExactPermissionSet(CspFullRoleTok);
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        Assert.IsFalse(TenantSetExists('XCSP20-NOPERM'), 'Nothing may be applied.');
+    end;
+
+    /// <summary>Through the Dispatcher in English: prepare succeeds and a system-set edit is refused in English.</summary>
+    [Test]
+    procedure Scenario_AC05_PermSets_Dispatcher_1033()
+    begin
+        Initialize();
+        VerifyPrepare(1033, 'cannot be edited');
+    end;
+
+    /// <summary>Through the Dispatcher in Icelandic: the refusal text is in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC05_PermSets_Dispatcher_1039()
+    begin
+        Initialize();
+        VerifyPrepare(1039, 'ekki hægt að breyta');
+    end;
+
+    /// <summary>The contract declares parameters, response, errors, a write effect and one example per bulk action.</summary>
+    [Test]
+    procedure Scenario_AC05_Contract_ChaptersDeclared()
+    var
+        Contract: Interface "Msg Contract ori";
+        Chapter: JsonObject;
+        Items: JsonArray;
+        Token: JsonToken;
+        Notes: Text;
+    begin
+        Initialize();
+        Contract := Enum::"Message Type ori"::"CSP.PermissionSets.Prepare";
+        Assert.IsTrue(Contract.GetParameters(Items), 'Parameters chapter must exist.');
+        Assert.AreEqual(1, Items.Count(), 'payload is the only parameter.');
+        Assert.IsTrue(Contract.GetResponse(Chapter), 'Response chapter must exist.');
+        Chapter.Get('fields', Token);
+        Assert.AreEqual(5, Token.AsArray().Count(), 'requestId, requestStatus, confirmUrl, expiresAt and fourEyes are declared.');
+        Clear(Chapter);
+        Assert.IsTrue(Contract.GetEffect(Chapter), 'Effect chapter must exist.');
+        Chapter.Get('effect', Token);
+        Assert.AreEqual('write', Token.AsValue().AsText(), 'Preparing a request writes a pending change request.');
+        Clear(Items);
+        Assert.IsTrue(Contract.GetErrors(Items), 'Errors chapter must exist.');
+        Assert.AreEqual(2, Items.Count(), 'PermissionDenied and InvalidParameter are declared.');
+        Clear(Items);
+        Assert.IsTrue(Contract.GetExamples(Items), 'Examples chapter must exist.');
+        Assert.AreEqual(5, Items.Count(), 'Clone, Edit, ApplyTemplate, Cleanup and Compare have an example.');
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes chapter must exist.');
+        Assert.IsTrue(Notes.Contains('| Compare |'), 'The notes document every action.');
+    end;
+
+    /// <summary>Cloning SUPER turns four eyes on in the response.</summary>
+    [Test]
+    procedure Scenario_AC02_CloneSuper_RequiresFourEyes()
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize();
+        AssignCspRole();
+        Inner := SetPayload('Clone', 'XCSP20-SUPER');
+        Inner.Add('sourceRoleId', 'SUPER');
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'Cloning SUPER requires four eyes.');
+        Response.Get('requestId', Token);
+        Request.Get(Token.AsValue().AsText());
+        Assert.IsTrue(Request."Require Different Confirmer", 'The request must require a different confirmer.');
+    end;
+
+    /// <summary>AC3: a role template applied to three users through the Dispatcher; one step fails, the others apply and each step is recorded.</summary>
+    [Test]
+    procedure Scenario_AC03_Template_ThreeUsers_OneFails()
+    var
+        Step: Record "CSP Change Step ori";
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+        User2: Guid;
+        User3: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        CreateTemplate('XT20-SALES', 'D365 BASIC');
+        User1 := NewUser();
+        User2 := NewUser();
+        User3 := NewUser();
+        Response := Call(1033, TemplateRequest('XT20-SALES', User1, User2, User3));
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsFalse(HasRole(User1, 'D365 BASIC'), 'Nothing applies before the confirmation.');
+        // User 3 gets the set after the preparation, so its step must fail alone.
+        AssignRole(User3, 'D365 BASIC');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The request applies the valid steps: ' + ResultText);
+        Assert.IsTrue(HasRole(User1, 'D365 BASIC'), 'User 1 must get the set.');
+        Assert.IsTrue(HasRole(User2, 'D365 BASIC'), 'User 2 must get the set.');
+        Step.SetRange("Request Id", RequestId);
+        Assert.AreEqual(3, Step.Count(), 'One record per step.');
+        Step.SetRange(Status, Step.Status::Applied);
+        Assert.AreEqual(2, Step.Count(), 'Two steps applied.');
+        Step.SetRange(Status, Step.Status::Failed);
+        Assert.AreEqual(1, Step.Count(), 'One step failed.');
+        Step.FindFirst();
+        Assert.AreEqual(3, Step."Step No.", 'Step 3 is the failed one.');
+        Request.Get(RequestId);
+        Assert.IsTrue(Request.GetPayload().Contains('roleTemplateVersion'), 'The request records the template version.');
+    end;
+
+    /// <summary>AC3: an unknown role template is refused in the call language (1039).</summary>
+    [Test]
+    procedure Scenario_AC03_Template_Unknown_Refused_1039()
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize();
+        AssignCspRole();
+        Response := Call(1039, TemplateRequest('XT20-NONE', NewUser(), NewUser(), NewUser()));
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'An unknown template must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('er ekki til'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    /// <summary>AC3: a template that assigns SUPER needs a second person; changing its lines raises its version.</summary>
+    [Test]
+    procedure Scenario_AC03_Template_Super_FourEyes_AndVersion()
+    var
+        RoleTemplate: Record "CSP Role Template ori";
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Initialize();
+        AssignCspRole();
+        CreateTemplate('XT20-ADMIN', 'D365 BASIC');
+        RoleTemplate.Get('XT20-ADMIN');
+        Assert.AreEqual(2, RoleTemplate.Version, 'Adding a line raises the version from 1 to 2.');
+        AddTemplateLine('XT20-ADMIN', 'SUPER');
+        RoleTemplate.Get('XT20-ADMIN');
+        Assert.AreEqual(3, RoleTemplate.Version, 'Each line change raises the version.');
+        Response := Call(1033, TemplateRequest('XT20-ADMIN', NewUser(), NewUser(), NewUser()));
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'A template with SUPER requires four eyes.');
+    end;
+
+    /// <summary>AC4: a clean-up from a read report removes exactly the listed assignments; the preview has one step per report row and nothing else changes.</summary>
+    [Test]
+    procedure Scenario_AC04_Cleanup_OnlyListedRemoved()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Assignments: JsonArray;
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+        User2: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        User1 := NewUser();
+        User2 := NewUser();
+        AssignRole(User1, 'D365 BASIC');
+        AssignRole(User1, 'D365 READ');
+        AssignRole(User2, 'D365 BASIC');
+        Assignments.Add(AssignmentRow(User1, 'D365 BASIC'));
+        Assignments.Add(AssignmentRow(User2, 'D365 BASIC'));
+        Inner.Add('action', 'Cleanup');
+        Inner.Add('assignments', Assignments);
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsFalse(Token.AsValue().AsBoolean(), 'A clean-up without SUPER or SECURITY needs no second person.');
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetFilter(Description, '*D365 BASIC*');
+        Assert.AreEqual(2, TempLines.Count(), 'The preview must show one removal per report row.');
+        Assert.IsTrue(HasRole(User1, 'D365 BASIC'), 'Nothing applies before the confirmation.');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRole(User1, 'D365 BASIC'), 'User 1 D365 BASIC must be removed.');
+        Assert.IsFalse(HasRole(User2, 'D365 BASIC'), 'User 2 D365 BASIC must be removed.');
+        Assert.IsTrue(HasRole(User1, 'D365 READ'), 'An assignment outside the request must stay.');
+    end;
+
+    /// <summary>AC4: a clean-up that removes SUPER needs a second person; an empty clean-up is refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC04_Cleanup_SuperFourEyes_EmptyRefused_1039()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Assignments: JsonArray;
+        Response: JsonObject;
+        Token: JsonToken;
+        User1: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        User1 := NewUser();
+        AssignRole(User1, 'SUPER');
+        Assignments.Add(AssignmentRow(User1, 'SUPER'));
+        Inner.Add('action', 'Cleanup');
+        Inner.Add('assignments', Assignments);
+        Payload.Add('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('fourEyes', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'Removing SUPER requires four eyes.');
+        Clear(Assignments);
+        Inner.Replace('assignments', Assignments);
+        Payload.Replace('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'An empty clean-up must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('verða að innihalda assignments'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    /// <summary>Compare: add-only brings the missing sets of the source user and keeps the extra ones; with removeExtra the extra sets are removed too.</summary>
+    [Test]
+    procedure Scenario_AC05_Compare_AddOnly_And_AddRemove()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Source: Guid;
+        Target: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'D365 BASIC');
+        AssignRole(Target, 'D365 READ');
+        Inner.Add('action', 'Compare');
+        Inner.Add('userSecurityId', Format(Target, 0, 4));
+        Inner.Add('sourceUserSecurityId', Format(Source, 0, 4));
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRole(Target, 'D365 BASIC'), 'The missing set must be added.');
+        Assert.IsTrue(HasRole(Target, 'D365 READ'), 'Add-only keeps the extra set.');
+        Inner.Add('removeExtra', true);
+        Payload.Replace('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsFalse(HasRole(Target, 'D365 READ'), 'removeExtra removes the extra set.');
+        Assert.IsTrue(HasRole(Target, 'D365 BASIC'), 'The shared set stays.');
+    end;
+
+    /// <summary>Compare of users with the same sets is refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC05_Compare_NoDifference_Refused_1039()
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Source: Guid;
+        Target: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'D365 BASIC');
+        AssignRole(Target, 'D365 BASIC');
+        Inner.Add('action', 'Compare');
+        Inner.Add('userSecurityId', Format(Target, 0, 4));
+        Inner.Add('sourceUserSecurityId', Format(Source, 0, 4));
+        Payload.Add('payload', Inner);
+        Response := Call(1039, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'No difference must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('sömu heimildasett'), 'The error must be in Icelandic. ' + LastResponse);
+    end;
+
+    local procedure RelationshipArray(RoleId: Code[20]; Scope: Text; ExplicitApp: Boolean) Result: JsonArray
+    var
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+        Item: JsonObject;
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        if Scope = 'Tenant' then
+            AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::Tenant)
+        else
+            AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::System);
+        AggregatePermissionSet.FindFirst();
+        Item.Add('roleId', RoleId);
+        Item.Add('scope', Scope);
+        if ExplicitApp then
+            Item.Add('appId', Format(AggregatePermissionSet."App ID", 0, 4));
+        Result.Add(Item);
+    end;
+
+    local procedure AddRelationship(RoleId: Code[20]; RelatedRoleId: Code[20]; RelatedScope: Option System,Tenant; RelationType: Option Include,Exclude)
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RelatedRoleId);
+        AggregatePermissionSet.SetRange(Scope, RelatedScope);
+        AggregatePermissionSet.FindFirst();
+        TenantPermissionSetRel."Role ID" := RoleId;
+        TenantPermissionSetRel."Related Role ID" := RelatedRoleId;
+        TenantPermissionSetRel."Related App ID" := AggregatePermissionSet."App ID";
+        TenantPermissionSetRel."Related Scope" := RelatedScope;
+        TenantPermissionSetRel.Type := RelationType;
+        TenantPermissionSetRel.Insert();
+    end;
+
+    local procedure AssertRelationshipCount(RoleId: Code[20]; RelatedRoleId: Code[20]; RelatedScope: Option System,Tenant; RelationType: Option Include,Exclude; Expected: Integer)
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        EmptyGuid: Guid;
+    begin
+        TenantPermissionSetRel.SetRange("App ID", EmptyGuid);
+        TenantPermissionSetRel.SetRange("Role ID", RoleId);
+        TenantPermissionSetRel.SetRange("Related Role ID", RelatedRoleId);
+        TenantPermissionSetRel.SetRange("Related Scope", RelatedScope);
+        TenantPermissionSetRel.SetRange(Type, RelationType);
+        Assert.AreEqual(Expected, TenantPermissionSetRel.Count(), 'Only the requested relationship type and scope may change.');
+    end;
+
+    local procedure AssignmentRow(UserSid: Guid; RoleId: Code[20]) Result: JsonObject
+    begin
+        Result.Add('userSecurityId', Format(UserSid, 0, 4));
+        Result.Add('roleId', RoleId);
+    end;
+
+    local procedure TemplateRequest(TemplateCode: Text; User1: Guid; User2: Guid; User3: Guid) Result: JsonObject
+    var
+        Inner: JsonObject;
+        Users: JsonArray;
+    begin
+        Users.Add(Format(User1, 0, 4));
+        Users.Add(Format(User2, 0, 4));
+        Users.Add(Format(User3, 0, 4));
+        Inner.Add('action', 'ApplyTemplate');
+        Inner.Add('template', TemplateCode);
+        Inner.Add('userSecurityIds', Users);
+        Result.Add('payload', Inner);
+    end;
+
+    local procedure CreateTemplate(TemplateCode: Code[20]; RoleId: Code[20])
+    var
+        RoleTemplate: Record "CSP Role Template ori";
+    begin
+        RoleTemplate.Code := TemplateCode;
+        RoleTemplate.Description := 'CSP20 test template';
+        RoleTemplate.Insert(true);
+        AddTemplateLine(TemplateCode, RoleId);
+    end;
+
+    local procedure AddTemplateLine(TemplateCode: Code[20]; RoleId: Code[20])
+    var
+        RoleTemplateLine: Record "CSP Role Template Line ori";
+        NextLineNo: Integer;
+    begin
+        RoleTemplateLine.SetRange("Template Code", TemplateCode);
+        if RoleTemplateLine.FindLast() then
+            NextLineNo := RoleTemplateLine."Line No.";
+        RoleTemplateLine.Init();
+        RoleTemplateLine."Template Code" := TemplateCode;
+        RoleTemplateLine."Line No." := NextLineNo + 10000;
+        RoleTemplateLine.Validate("Role ID", RoleId);
+        RoleTemplateLine.Insert(true);
+    end;
+
+    local procedure NewUser(): Guid
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPT20' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        exit(User."User Security ID");
+    end;
+
+    local procedure AssignRole(UserSid: Guid; RoleId: Code[20])
+    var
+        AccessControl: Record "Access Control";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        AggregatePermissionSet.FindFirst();
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := RoleId;
+        AccessControl."App ID" := AggregatePermissionSet."App ID";
+        AccessControl.Scope := AggregatePermissionSet.Scope;
+        AccessControl.Insert();
+    end;
+
+    local procedure HasRole(UserSid: Guid; RoleId: Code[20]): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.SetRange("Role ID", RoleId);
+        exit(not AccessControl.IsEmpty());
+    end;
+
+    local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        AssignCspRole();
+        Inner := SetPayload('Create', 'XCSP20-DISP');
+        Inner.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', '', '', '', ''));
+        Payload.Add('payload', Inner);
+        Response := Call(LanguageId, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'A CSP user must be able to prepare. ' + LastResponse);
+        Response.Get('confirmUrl', Token);
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'The response must carry the confirmation link.');
+        Response.Get('fourEyes', Token);
+        Assert.IsFalse(Token.AsValue().AsBoolean(), 'A plain create needs no second person.');
+        Response.Get('requestId', Token);
+        Request.Get(Token.AsValue().AsText());
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The request must be pending.');
+        Assert.IsFalse(TenantSetExists('XCSP20-DISP'), 'Nothing may be applied by the call.');
+        Inner := SetPayload('Edit', CspRoleTok);
+        Inner.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', '', '', '', ''));
+        Payload.Replace('payload', Inner);
+        Response := Call(LanguageId, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Error', Token.AsValue().AsText(), 'A system set edit must be an error.');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The error must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure Call(LanguageId: Integer; Payload: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseTempBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseInStream: InStream;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Payload.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.PermissionSets.Prepare", "Message Version ori"::"1.0", 'csp-permsets-test', '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseTempBlob, ResponseContentType, ResponseTime, true);
+        ResponseTempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+        ResponseInStream.ReadText(ResponseText);
+        Response.ReadFrom(ResponseText);
+        LastResponse := CopyStr(ResponseText, 1, 500);
+    end;
+
+    local procedure Initialize()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        PermissionsMock.Set('SUPER');
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("Role ID", CspRoleTok);
+        AccessControl.DeleteAll();
+    end;
+
+    local procedure AssignCspRole()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSecurityId();
+        AccessControl."Role ID" := CspRoleTok;
+        Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
+    local procedure Prepare(Payload: JsonObject): Guid
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Interface "CSP Change Applier ori";
+        ConfirmUrl: Text;
+    begin
+        TempRequest.Id := CreateGuid();
+        TempRequest.Type := "CSP Change Type ori"::TenantPermissionSet;
+        TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
+        Applier := TempRequest.Type;
+        Applier.Validate(TempRequest);
+        exit(Mgt.Create("CSP Change Type ori"::TenantPermissionSet, Payload, 'x', ConfirmUrl));
+    end;
+
+    local procedure SetPayload(Action: Text; RoleId: Text) Result: JsonObject
+    begin
+        Result.Add('action', Action);
+        Result.Add('roleId', RoleId);
+    end;
+
+    local procedure PermissionArray(ObjectType: Text; ObjectId: Integer; ReadValue: Text; InsertValue: Text; ModifyValue: Text; DeleteValue: Text; ExecuteValue: Text) Result: JsonArray
+    var
+        Item: JsonObject;
+    begin
+        Item.Add('objectType', ObjectType);
+        Item.Add('objectId', ObjectId);
+        Item.Add('read', ReadValue);
+        Item.Add('insert', InsertValue);
+        Item.Add('modify', ModifyValue);
+        Item.Add('delete', DeleteValue);
+        Item.Add('execute', ExecuteValue);
+        Result.Add(Item);
+    end;
+
+    local procedure CreateTenantSet(RoleId: Code[20]; TableNo: Integer)
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        EmptyGuid: Guid;
+    begin
+        TenantPermissionSet."App ID" := EmptyGuid;
+        TenantPermissionSet."Role ID" := RoleId;
+        TenantPermissionSet.Name := RoleId;
+        TenantPermissionSet.Insert();
+        AddLine(RoleId, TableNo);
+    end;
+
+    local procedure AddLine(RoleId: Code[20]; TableNo: Integer)
+    var
+        TenantPermission: Record "Tenant Permission";
+        EmptyGuid: Guid;
+    begin
+        TenantPermission."App ID" := EmptyGuid;
+        TenantPermission."Role ID" := RoleId;
+        TenantPermission."Object Type" := TenantPermission."Object Type"::"Table Data";
+        TenantPermission."Object ID" := TableNo;
+        TenantPermission."Read Permission" := TenantPermission."Read Permission"::Yes;
+        TenantPermission."Insert Permission" := TenantPermission."Insert Permission"::" ";
+        TenantPermission."Modify Permission" := TenantPermission."Modify Permission"::" ";
+        TenantPermission."Delete Permission" := TenantPermission."Delete Permission"::" ";
+        TenantPermission."Execute Permission" := TenantPermission."Execute Permission"::" ";
+        TenantPermission.Insert();
+    end;
+
+    local procedure TenantSetExists(RoleId: Code[20]): Boolean
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        EmptyGuid: Guid;
+    begin
+        exit(TenantPermissionSet.Get(EmptyGuid, RoleId));
+    end;
+
+    local procedure CountLines(RoleId: Code[20]): Integer
+    var
+        TenantPermission: Record "Tenant Permission";
+        EmptyGuid: Guid;
+    begin
+        TenantPermission.SetRange("App ID", EmptyGuid);
+        TenantPermission.SetRange("Role ID", RoleId);
+        exit(TenantPermission.Count());
+    end;
+
+    local procedure HasLine(RoleId: Code[20]; TableNo: Integer): Boolean
+    var
+        TenantPermission: Record "Tenant Permission";
+        EmptyGuid: Guid;
+    begin
+        exit(TenantPermission.Get(EmptyGuid, RoleId, TenantPermission."Object Type"::"Table Data", TableNo));
+    end;
+
+    local procedure IsIncluded(RoleId: Code[20]; IncludedRoleId: Code[20]): Boolean
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+    begin
+        TenantPermissionSetRel.SetRange("Role ID", RoleId);
+        TenantPermissionSetRel.SetRange("Related Role ID", IncludedRoleId);
+        exit(not TenantPermissionSetRel.IsEmpty());
+    end;
+}
