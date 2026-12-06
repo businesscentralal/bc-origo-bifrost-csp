@@ -105,4 +105,11 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Caption = 'Feature toggle', Comment = 'is-IS=Kveikja eða slökkva á eiginleika';
         Implementation = "CSP Change Applier ori" = "CSP Feature Applier ori";
     }
+
+    /// <summary>Creates, clones or edits a tenant permission set. System and extension permission sets are never edited.</summary>
+    value(40; TenantPermissionSet)
+    {
+        Caption = 'Tenant permission set', Comment = 'is-IS=Heimildasett leigjanda';
+        Implementation = "CSP Change Applier ori" = "CSP PermSet Applier ori";
+    }
 }
