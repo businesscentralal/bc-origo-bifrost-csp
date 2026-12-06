@@ -302,8 +302,9 @@ codeunit 98412 "CSP Staging Tst ori"
         Initialize();
         RequestId := NewRequest(CreateJson(1));
         Request.Get(RequestId);
-        RequestsPage.OpenView();
-        RequestsPage.GoToRecord(Request);
+        Request.SetRecFilter();
+        RequestsPage.Trap();
+        Page.Run(Page::"CSP Change Requests ori", Request);
         Assert.IsTrue(RequestsPage.Apply.Enabled(), 'Apply is enabled for an open request.');
         RequestsPage.Validate.Invoke();
         Request.Get(RequestId);
