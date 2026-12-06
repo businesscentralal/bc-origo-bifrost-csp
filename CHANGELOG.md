@@ -4,6 +4,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- 98442 missing-permission warning test now targets a noncritical codeunit and asserts the specific warning.
 ### CSP#52: permission reads remaining from #19
 - Add `CSP.PermissionSets.List` (system, extension and tenant sets with included sets, optional transitive tree and permission counts), `CSP.PermissionSetAssignments.List` (Access Control rows per user or for all users, per company, Direct or SecurityGroup) and `CSP.PermissionDiff.Get` (sets only in A or B, in both, effective-right differences by object and an optional `CSP.AccessControl.Prepare` proposal). Read only, gated by `CSP Gate ori`, paged (`limit` 1-500, `offset`), no security filter values returned. Codeunits 73741170 (helper), 73741171–73741173; message values 73741171–73741173; test codeunit 98463 (Scenario tests in 1033 and 1039). `CSP.SuperUsers.Get` stays in PR #46. Needs the range extension of #48 (73741199).
 
@@ -25,6 +26,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ### Fixed
 - PR #40 after main #45: move the unpublished permission lookup codeunits to 73741114 (implementation), 73741115 (input), 73741116 (reader) and 73741129 (help), resolving collisions with the merged job queue appliers. The message value remains 73741106; names, contracts and behavior are unchanged.
+- `CSP.JobQueue.Prepare` notes now return the complete help text, including the 24-hour request expiry, through structured MCP help in both call languages (#51). The notes and Markdown response share one renderer; no new objects or IDs.
 - Job queue Hold, Ready, Restart and Reassign requests now expire after 24 hours, matching environment setup changes (Gunnar D5; #51). User, permission and bundle requests retain 60 minutes. Updated codeunit 73741112 CSP Change Request Mgt ori; regression tests in 98442 CSP JobQueue Tst ori. Job queue help describes the 24-hour window. No new object IDs or translated labels.
 - Merge of main (CSP#23 with CSP#24): test codeunit `CSP JobQueue Tst ori` moved from 98440 to 98442, because main uses 98440 for `CSP Maintenance Tst ori`.
 - Merge of main (CSP#23 with CSP#16): job queue appliers moved from 73741101-73741104 to 73741106, 73741108, 73741109 and 73741110, and `CSP JobQ Helper ori` from 73741105 to 73741111, because main uses 73741101-73741105 for the user read codeunits.

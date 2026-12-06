@@ -239,15 +239,34 @@ codeunit 98442 "CSP JobQueue Tst ori"
         Entry: Record "Job Queue Entry";
         Request: Record "CSP Change Request ori";
         TempLines: Record "CSP Change Line ori" temporary;
+        FixtureUser: Record User;
         RequestId: Guid;
+        FixtureNameTok: Label 'CSPJQ-NOEXEC-FIXTURE', Locked = true;
     begin
         Initialize();
         NewEntry(Entry, Entry.Status::"On Hold");
-        RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, NewUser()));
+        Entry."Object ID to Run" := Codeunit::"CSP Test Applier Tst ori";
+        Entry."Job Queue Category Code" := '';
+        Entry.Modify();
+        FixtureUser.SetRange("User Name", FixtureNameTok);
+        if not FixtureUser.FindFirst() then begin
+            FixtureUser.Init();
+            FixtureUser."User Security ID" := CreateGuid();
+            FixtureUser."User Name" := FixtureNameTok;
+            FixtureUser.State := FixtureUser.State::Enabled;
+            FixtureUser.Insert(true);
+        end;
+        RequestId := Prepare("CSP Change Type ori"::JobQueueReassign, ReassignPayload(Entry.ID, FixtureUser."User Name"));
         Request.Get(RequestId);
+        PermissionsMock.Stop();
         Mgt.Describe(Request, TempLines);
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
         TempLines.SetRange(Warning, true);
         Assert.AreEqual(1, TempLines.Count(), 'A user without any permission must give exactly one warning.');
+        TempLines.FindFirst();
+        Assert.IsTrue(TempLines.Description.Contains(FixtureUser."User Name"), 'The missing-permission warning must name the new user.');
+        Assert.IsTrue(TempLines.Description.Contains('98407'), 'The missing-permission warning must name the noncritical codeunit.');
     end;
 
     /// <summary>The preview shows the status before and after, and a critical job gets a warning.</summary>
@@ -311,6 +330,40 @@ codeunit 98442 "CSP JobQueue Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
         PermissionsMock.Set('SUPER');
         Assert.AreEqual(Entry.Status::Ready, GetStatus(Entry.ID), 'Nothing may be applied.');
+    end;
+
+    /// <summary>The English notes chapter includes the complete review window.</summary>
+    [Test]
+    procedure Scenario_AC10_HelpNotes_1033()
+    begin
+        // Story #51, AC10 | Time: none, WorkDate ignored | Risk: None
+        VerifyHelpNotes(1033);
+    end;
+
+    /// <summary>The Icelandic call retains the English runtime help contract.</summary>
+    [Test]
+    procedure Scenario_AC10_HelpNotes_1039()
+    begin
+        // Story #51, AC10 | Time: none, WorkDate ignored | Risk: None
+        VerifyHelpNotes(1039);
+    end;
+
+    local procedure VerifyHelpNotes(LanguageId: Integer)
+    var
+        PrepareMessage: Codeunit "CSP Msg JobQueue Prepare ori";
+        Notes: Text;
+        HasNotes: Boolean;
+        OriginalLanguage: Integer;
+    begin
+        Initialize();
+        // Help is an agent surface with no page action; exercise the contract directly.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        HasNotes := PrepareMessage.GetNotes(Notes);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(HasNotes, 'The notes chapter must be available.');
+        Assert.IsTrue(Notes.Contains('The request expires after 24 hours.'), 'The notes must contain the request expiry sentence.');
+        Assert.IsTrue(Notes.Contains('JobQueueReassign'), 'The notes must retain the reassign payload contract.');
     end;
 
     /// <summary>Through the Dispatcher in English.</summary>
