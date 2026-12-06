@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#38: user-owned permission recording
+- Add the approved `CSP.PermissionRecording.Prepare`, `.Get` and `.Analyse` contracts. The target user starts/stops BC's native recorder in their own session; object-only evidence is retained in an unassigned tenant draft. Analysis compares effective rights, reuses #37's expansion/ranking, selects up to two standard sets and supplies a minimal fallback without promoting indirect rights. Unused assignments are reported but never removed. Proposals exclude SUPER/SECURITY, wildcard table-data access and security-administration grants.
+- The recording page stages one existing atomic change-request bundle for separate BC confirmation. `BIFROST CSPRec ori` permits a user to record their own request without granting the CSP gate. All three messages require the CSP gate; no grant is applied by a message or by recording.
+- New objects: codeunits 73741180–73741189 (three message implementations, manager, analysis, contract, session recorder, event subscriber, API and proposal); message enum values 73741180–73741182; status enum 73741180; tables 73741180–73741181; pages 73741180–73741181; permission set 73741180. Test codeunit 98464, fixture tables 98464–98466 and permission sets 98464–98468. Bilingual Dispatcher and native page-action tests cover the recording workflow and separately confirmed fallback grants.
+
 - 98442 missing-permission warning test now targets a noncritical codeunit and asserts the specific warning.
 ### CSP#52: permission reads remaining from #19
 - Add `CSP.PermissionSets.List` (system, extension and tenant sets with included sets, optional transitive tree and permission counts), `CSP.PermissionSetAssignments.List` (Access Control rows per user or for all users, per company, Direct or SecurityGroup) and `CSP.PermissionDiff.Get` (sets only in A or B, in both, effective-right differences by object and an optional `CSP.AccessControl.Prepare` proposal). Read only, gated by `CSP Gate ori`, paged (`limit` 1-500, `offset`), no security filter values returned. Codeunits 73741170 (helper), 73741171–73741173; message values 73741171–73741173; test codeunit 98463 (Scenario tests in 1033 and 1039). `CSP.SuperUsers.Get` stays in PR #46. Needs the range extension of #48 (73741199).

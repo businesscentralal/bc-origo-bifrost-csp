@@ -248,4 +248,28 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
         Caption = 'CSP.PermissionSets.Prepare', Locked = true;
         Implementation = "Msg Interface ori" = "CSP Msg PermSets Prepare ori", "Msg Contract ori" = "CSP Msg PermSets Prepare ori";
     }
+    /// <summary>Approved permission recording prepare contract (CSP#38).</summary>
+    value(73741180; "CSP.PermissionRecording.Prepare")
+    {
+        Caption = 'CSP.PermissionRecording.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Recording Prepare ori",
+                         "Msg Discovery ori" = "CSP Recording Prepare ori",
+                         "Msg Contract ori" = "CSP Recording Prepare ori";
+    }
+    /// <summary>Approved permission recording get contract (CSP#38).</summary>
+    value(73741181; "CSP.PermissionRecording.Get")
+    {
+        Caption = 'CSP.PermissionRecording.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Recording Get ori",
+                         "Msg Discovery ori" = "CSP Recording Get ori",
+                         "Msg Contract ori" = "CSP Recording Get ori";
+    }
+    /// <summary>Approved permission recording analyse contract (CSP#38).</summary>
+    value(73741182; "CSP.PermissionRecording.Analyse")
+    {
+        Caption = 'CSP.PermissionRecording.Analyse', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Recording Analyse ori",
+                         "Msg Discovery ori" = "CSP Recording Analyse ori",
+                         "Msg Contract ori" = "CSP Recording Analyse ori";
+    }
 }
