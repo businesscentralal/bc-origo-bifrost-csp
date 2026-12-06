@@ -251,6 +251,20 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         exit(false);
     end;
 
+    /// <summary>Routes customer-side Review and Apply while preserving wizard permission checks.</summary>
+    internal procedure ApplyFromReview(RequestId: Guid; var ResultText: Text): Boolean
+    var
+        Request: Record "CSP Change Request ori";
+        Maintenance: Codeunit "CSP Maintenance Helper ori";
+        M365: Codeunit "CSP M365 Sync Applier ori";
+    begin
+        Request.Get(RequestId);
+        Maintenance.ConfirmHighRisk(Request);
+        if Request.Type = Request.Type::UserSyncM365 then
+            exit(M365.ApplyFromWizard(RequestId, ResultText));
+        exit(ConfirmAndRecord(RequestId, ResultText));
+    end;
+
     /// <summary>
     /// Records a request as Failed after its apply raised an error and was rolled back. For a bundle the text names the
     /// step that failed. Nothing is recorded when the request is no longer open.

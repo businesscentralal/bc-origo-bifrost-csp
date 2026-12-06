@@ -104,19 +104,8 @@ page 73741114 "CSP Change Confirm ori"
                 Enabled = IsOpenRequest;
 
                 trigger OnAction()
-                var
-                    Mgt: Codeunit "CSP Change Request Mgt ori";
-                    M365: Codeunit "CSP M365 Sync Applier ori";
-                    Maintenance: Codeunit "CSP Maintenance Helper ori";
-                    ResultText: Text;
                 begin
-                    Maintenance.ConfirmHighRisk(Rec);
-                    if Rec.Type = Rec.Type::UserSyncM365 then
-                        M365.ApplyFromWizard(Rec.Id, ResultText)
-                    else
-                        Mgt.ConfirmAndRecord(Rec.Id, ResultText);
-                    Message(ResultText);
-                    Refresh();
+                    ApplyRequest();
                 end;
             }
             action(Reject)
@@ -218,5 +207,14 @@ page 73741114 "CSP Change Confirm ori"
             TempLines.SetRange(Warning);
         end;
         CurrPage.Lines.Page.SetData(TempLines);
+    end;
+    local procedure ApplyRequest()
+    var
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        ResultText: Text;
+    begin
+        Mgt.ApplyFromReview(Rec.Id, ResultText);
+        Message(ResultText);
+        Refresh();
     end;
 }

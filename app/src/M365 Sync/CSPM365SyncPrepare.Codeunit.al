@@ -170,7 +170,6 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
         Related.Add(Contract.RelatedEntry('CSP.ChangeRequest.Get', 'Read the staged request.'));
-        Related.Add(Contract.RelatedEntry('CSP.ChangeRequest.Cancel', 'Requester cancels without applying.'));
         exit(true);
     end;
 

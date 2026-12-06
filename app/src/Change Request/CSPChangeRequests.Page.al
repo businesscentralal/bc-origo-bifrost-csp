@@ -116,18 +116,8 @@ page 73741120 "CSP Change Requests ori"
                 Image = Approve;
                 Enabled = CanDecide and IsOpenRequest;
                 trigger OnAction()
-                var
-                    M365: Codeunit "CSP M365 Sync Applier ori";
-                    Maintenance: Codeunit "CSP Maintenance Helper ori";
-                    ResultText: Text;
                 begin
-                    Maintenance.ConfirmHighRisk(Rec);
-                    if Rec.Type = Rec.Type::UserSyncM365 then
-                        M365.ApplyFromWizard(Rec.Id, ResultText)
-                    else
-                        Mgt.ConfirmAndRecord(Rec.Id, ResultText);
-                    Message(ResultText);
-                    CurrPage.Update(false);
+                    ApplyRequest();
                 end;
             }
             action(Reject)
@@ -268,5 +258,13 @@ page 73741120 "CSP Change Requests ori"
         if CanDecide and IsOpenRequest and not IsNullGuid(Rec.Id) then
             Mgt.Describe(Rec, TempLines);
         CurrPage.Lines.Page.SetData(TempLines);
+    end;
+    local procedure ApplyRequest()
+    var
+        ResultText: Text;
+    begin
+        Mgt.ApplyFromReview(Rec.Id, ResultText);
+        Message(ResultText);
+        CurrPage.Update(false);
     end;
 }
