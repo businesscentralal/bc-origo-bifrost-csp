@@ -207,7 +207,19 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
     end;
 
     local procedure HelpText(): Text
+    var
+        Help: TextBuilder;
     begin
-        exit('# CSP.Users.SyncFromM365\No parameters. Stages one Pending change request; returns requestId, requestStatus, confirmUrl and expiresAt. Expires after 24 hours.\In Business Central, open CSP Change Requests or confirmUrl and choose Apply. The standard Update users from Microsoft 365 wizard presents the changes and enforces your permissions. No agent applies the request and no per-user list is returned.\After the wizard closes, total and enabled User counts are recorded before and after, with the applying user and time. Applied requires a successful wizard return and changed readable counts. Names-only or plan-only changes cannot be detected by counts and leave Pending. Equal counts, wizard errors and unavailable counts leave Pending for retry or Cancel. Changes made in the wizard are not rolled back. A count of -1 means unavailable.\Support/CSP gate required. Business Central online only. No licence assignment or Entra ID writes are made by this message type.');
+        Help.AppendLine('# CSP.Users.SyncFromM365');
+        Help.AppendLine();
+        Help.AppendLine('No parameters. Stages one Pending change request; returns requestId, requestStatus, confirmUrl and expiresAt. Expires after 24 hours.');
+        Help.AppendLine();
+        Help.AppendLine('In Business Central, open CSP Change Requests or confirmUrl and choose Apply. The standard Update users from Microsoft 365 wizard presents the changes and enforces your permissions. No agent applies the request and no per-user list is returned.');
+        Help.AppendLine();
+        Help.AppendLine('After the wizard closes, total and enabled User counts are recorded before and after, with the applying user and time. Applied requires a successful wizard return and changed readable counts. Names-only or plan-only changes cannot be detected by counts and leave Pending. Equal counts, wizard errors and unavailable counts leave Pending for retry or Cancel. Changes made in the wizard are not rolled back. A count of -1 means unavailable.');
+        Help.AppendLine();
+        Help.AppendLine('Support/CSP gate required. Business Central online only. No licence assignment or Entra ID writes are made by this message type.');
+        Help.AppendLine();
+        exit(Help.ToText());
     end;
 }

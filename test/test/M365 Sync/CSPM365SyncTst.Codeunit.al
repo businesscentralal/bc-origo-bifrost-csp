@@ -661,7 +661,7 @@ codeunit 98446 "CSP M365 Sync Tst ori"
                     Assert.AreEqual(Request.Type::UserSyncM365, Request.Type, 'Correct kind.');
                     Assert.AreEqual(Request.Status::Pending, Request.Status, 'Staged.');
                 end;
-                7: Assert.AreEqual(86400000, Request."Expires At" - Request."Requested At", '24 hour expiry.');
+                7: Assert.AreEqual(Request."Requested At" + 86400000, Request."Expires At", '24 hour expiry.');
                 8: Assert.IsTrue(Data.Contains('requestId') and Data.Contains('requestStatus') and Data.Contains('confirmUrl') and Data.Contains('expiresAt'), 'Response contract.');
                 9: Assert.AreEqual(5, Data.Keys().Count(), 'Only response contract and standard status, no per-user details. ' + LastResponse);
                 10: Assert.AreEqual(BeforeSnapshot, Snapshot(Database::User), 'Every user field unchanged.');
@@ -670,7 +670,7 @@ codeunit 98446 "CSP M365 Sync Tst ori"
                 else begin
                     Mock.Configure(true, Scenario in [23, 24, 39, 45], Scenario in [25, 26, 27, 41, 43, 44], Scenario in [21, 22, 40, 41, 42, 43], Scenario in [18, 19, 20, 38]);
                     if Scenario in [28, 29] then begin
-                        Request."Expires At" := CurrentDateTime() - 1;
+                        Request."Expires At" := CurrentDateTime() - 60000;
                         Request.Modify();
                     end;
                     if Scenario in [30, 31] then
