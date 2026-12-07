@@ -2,7 +2,7 @@
   "id": "70caae4d-a6b2-4d94-9145-1440168ae2c0",
   "name": "Bifrost CSP - Tests",
   "publisher": "Origo",
-  "version": "28.0.0.0",
+  "version": "28.0.1.0",
   "brief": "Bifrost CSP - Tests",
   "description": "Tests for Bifrost CSP.",
   "privacyStatement": "https://www.origo.is/um-origo/stefnur/personuverndarstefna",
@@ -21,7 +21,7 @@
       "id": "8f42bceb-ae75-4611-b786-3775d870a86c",
       "name": "Bifrost CSP",
       "publisher": "Origo",
-      "version": "28.0.0.0"
+      "version": "28.0.1.0"
     },
     {
       "id": "5d86850b-0d76-4eca-bd7b-951ad998e997",
