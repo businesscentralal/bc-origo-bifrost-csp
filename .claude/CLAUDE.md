@@ -101,6 +101,7 @@ Tests: 98400-98499
 | Test codeunit | 98408 | CSP Test Gate User ori |
 | Test codeunit | 98409 | CSP Request Get Tst ori |
 | Test codeunit / test message value | 98410 | CSP Test Request Get Probe ori / Test.CSP.ChangeRequest.Get |
+| Test codeunit | 98465 | CSP Write Direction Tst ori (#63) |
 | Test codeunit | 98414 | CSP Staging Msg Tst ori (#53) |
 | Test permission set | 98414 | CSP Stg Msg Test ori (#53) |
 | Test codeunit / test message values | 98415 | CSP Test Staging Probe ori / Test.CSP.ChangeRequests.List (98414), .ChangeRequest.Preview (98415), .ChangeRequest.Cancel (98419), .ChangeAudit.Get (98420) |

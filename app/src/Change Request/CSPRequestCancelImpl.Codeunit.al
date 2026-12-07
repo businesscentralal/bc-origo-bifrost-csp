@@ -237,10 +237,10 @@ codeunit 73741176 "CSP Request Cancel Impl ori" implements "Msg Interface ori", 
         exit(true);
     end;
 
-    /// <summary>Returns the outbound message direction.</summary>
+    /// <summary>Returns the inbound message direction because this call changes staging data.</summary>
     procedure GetMessageDirection() MessageDirection: Enum "Msg Direction ori"
     begin
-        exit(Enum::"Msg Direction ori"::Outbound);
+        exit(Enum::"Msg Direction ori"::Inbound);
     end;
 
     /// <summary>Cancels one change request through Bifrost Foundation.</summary>
