@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed - CI probes Foundation 28.0.22
+
+- `.AL-Go/settings.json` probes the published Foundation release `28.0.22` (package 28.0.22.896, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026) instead of `28.0.20`. The AppSource gate approves exactly that package: `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
+
 ### CSP#53: staging v2 message surfaces
 - Repair full-help assembly with named related entries and translated contract labels. List now refuses malformed optional filters with structured InvalidParameter responses, including null limits and object-valued status filters. Regression tests cover full contracts and malformed filters in both supported sessions. Foundation keeps public contract chapters in English (#777); catalogue and CSP labels support Icelandic.
 - Add the four Gunnar-approved (06.12.2026) staging message types: `CSP.ChangeRequests.List` (read; newest first, optional `status`, `requestedBy`, `limit` 1-500), `CSP.ChangeRequest.Preview` (read; runs the existing dry run and writes only the request status and one audit row, never target data), `CSP.ChangeRequest.Cancel` (write; only the user who prepared the request, sets Cancelled and adds one audit row) and `CSP.ChangeAudit.Get` (read; audit rows in Entry No. order). All refusals (RecordNotFound, PreconditionFailed for a request that is not open or is past expiry, PermissionDenied for another user's request or a non-CSP caller, MissingParameter, InvalidParameterFormat, InvalidParameter, UnknownParameter) happen before any write. No Apply or Reject by message type.

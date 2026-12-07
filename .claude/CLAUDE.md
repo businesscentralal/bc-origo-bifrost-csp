@@ -213,8 +213,8 @@ App ID `8f42bceb-ae75-4611-b786-3775d870a86c`, test app ID `70caae4d-a6b2-4d94-9
 ## Build
 - AL-Go for GitHub with COSMO Alpaca, type AppSource App, artifact BC 28.5 w1. CodeCop, UICop and AppSourceCop run on
   app and test app with `failOn: warning`.
-- CI probes the released Foundation `28.0.20`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
-  Foundation 28.0.20.865 (tag commit `9c6c0b0`). Moving the Foundation input means updating the pins in
+- CI probes the released Foundation `28.0.22`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
+  Foundation 28.0.22.896 (tag commit `9c79c86`). Moving the Foundation input means updating the pins in
   `tools/appsource_gate.py`, `tools/stage_foundation_inputs.py` and `tools/check_build_inputs.py` together.
 - `deliverToAppSource.productId` is empty until the AppSource offer exists.
 
