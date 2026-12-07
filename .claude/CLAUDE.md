@@ -115,6 +115,9 @@ Tests: 98400-98499
 | Codeunit / message value | 73741172 (codeunit and message value) | CSP Perm Assign List ori / CSP.PermissionSetAssignments.List (#52) |
 | Codeunit / message value | 73741173 (codeunit and message value) | CSP Perm Diff Get ori / CSP.PermissionDiff.Get (#52) |
 | Test codeunit | 98463 | CSP Perm Reads Tst ori |
+| Codeunit | 73741154 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
+| Test codeunit | 98445 | CSP Super Users Tst ori |
+| Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
