@@ -160,12 +160,12 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         exit(true);
     end;
 
-    /// <summary>Describes that the call reads, and the one status write it makes.</summary>
+    /// <summary>Describes the request status and audit writes.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.Add('effect', 'read');
+        Effect.Add('effect', 'write');
         Effect.Add('changes', PreviewChangesTxt);
-        Effect.Add('idempotent', true);
+        Effect.Add('idempotent', false);
         Effect.Add('idempotentNote', PreviewIdempotentTxt);
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         exit(true);
@@ -251,10 +251,10 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         exit(true);
     end;
 
-    /// <summary>Returns the outbound message direction.</summary>
+    /// <summary>Returns the inbound message direction because this call changes staging data.</summary>
     procedure GetMessageDirection() MessageDirection: Enum "Msg Direction ori"
     begin
-        exit(Enum::"Msg Direction ori"::Outbound);
+        exit(Enum::"Msg Direction ori"::Inbound);
     end;
 
     /// <summary>Previews one change request through Bifrost Foundation.</summary>
