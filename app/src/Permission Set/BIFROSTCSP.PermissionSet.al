@@ -59,6 +59,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Environment Reader ori" = X,
         codeunit "CSP Environment Contract ori" = X,
         codeunit "CSP Registration ori" = X,
+        codeunit "CSP App Status ori" = X,
         codeunit "CSP User Permissions Get ori" = X,
         codeunit "CSP Eff Perm Check ori" = X,
         codeunit "CSP Database Locks Impl ori" = X,

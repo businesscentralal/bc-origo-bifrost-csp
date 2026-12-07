@@ -5889,6 +5889,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst CSP upptaka</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRec ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost CSP needs no setup. Run CSP.Users.List to list the users of this environment.</source>
+          <target>Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 3981847928" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost CSP has no setup page or setup steps. A user needs the BIFROST CSP permission set to see its message types.</source>
+          <target>Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NoSetupNoteLbl</note>
+        </trans-unit>
       </group>
     </body>
   </file>

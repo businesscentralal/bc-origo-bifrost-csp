@@ -59,6 +59,8 @@ Tests: 98400-98499
 | Codeunit / message value | 73741176 | CSP Request Cancel Impl ori / CSP.ChangeRequest.Cancel (#53) |
 | Codeunit / message value | 73741177 | CSP Audit Get Impl ori / CSP.ChangeAudit.Get (#53) |
 | Codeunit | 73741178 | CSP Staging Write Guard ori (#53) |
+| Codeunit | 73741179 | CSP App Status ori (#66; answers Foundation OnGetAppStatus for this app only: ready, no setup) |
+| Test codeunit | 98470 | CSP App Status Tst ori (#66) |
 | PermissionSetExtension | 73741174 | CSP Stg Read ori (extends BIFROST Read ori, #53) |
 | PermissionSetExtension | 73741175 | CSP Stg Full ori (extends BIFROST Full ori, #53) |
 | Codeunit | 73741119 | CSP Sessions Get Impl ori |

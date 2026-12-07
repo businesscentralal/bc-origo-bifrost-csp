@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#66: Foundation 28.0.22 floor and Help.Apps.Get status
+- Raise the Foundation dependency to 28.0.22.0 in `app/app.json` and `test/app.json` (no BC floor change).
+- New subscriber codeunit 73741179 `CSP App Status ori` answers Foundation's `OnGetAppStatus` event for Bifrost CSP only (own app id from `ModuleInfo`). The app has no setup of its own, so it reports ready, names `CSP.Users.List` as the next read message type, and (detail only) adds one note saying there is no setup. Read-only; texts have is-IS translations. Test codeunit 98470.
+
 ### CSP#53: staging v2 message surfaces
 - Repair full-help assembly with named related entries and translated contract labels. List now refuses malformed optional filters with structured InvalidParameter responses, including null limits and object-valued status filters. Regression tests cover full contracts and malformed filters in both supported sessions. Foundation keeps public contract chapters in English (#777); catalogue and CSP labels support Icelandic.
 - Add the four Gunnar-approved (06.12.2026) staging message types: `CSP.ChangeRequests.List` (read; newest first, optional `status`, `requestedBy`, `limit` 1-500), `CSP.ChangeRequest.Preview` (read; runs the existing dry run and writes only the request status and one audit row, never target data), `CSP.ChangeRequest.Cancel` (write; only the user who prepared the request, sets Cancelled and adds one audit row) and `CSP.ChangeAudit.Get` (read; audit rows in Entry No. order). All refusals (RecordNotFound, PreconditionFailed for a request that is not open or is past expiry, PermissionDenied for another user's request or a non-CSP caller, MissingParameter, InvalidParameterFormat, InvalidParameter, UnknownParameter) happen before any write. No Apply or Reject by message type.
