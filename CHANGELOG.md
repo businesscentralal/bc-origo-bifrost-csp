@@ -7,6 +7,9 @@ All notable changes to Bifrost CSP are documented here.
 ### Changed - CI probes Foundation 28.0.22
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.22` (package 28.0.22.896, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026) instead of `28.0.20`. The AppSource gate approves exactly that package: `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
+### CSP#66: Foundation 28.0.22 floor and Help.Apps.Get status
+- Raise the Foundation dependency to 28.0.22.0 in `app/app.json` and `test/app.json` (no BC floor change).
+- New subscriber codeunit 73741179 `CSP App Status ori` answers Foundation's `OnGetAppStatus` event for Bifrost CSP only (own app id from `ModuleInfo`). The app has no setup of its own, so it reports ready, names `CSP.Users.List` as the next read message type, and (detail only) adds one note saying there is no setup. Read-only; texts have is-IS translations. Test codeunit 98470.
 
 ### CSP#53: staging v2 message surfaces
 - Repair full-help assembly with named related entries and translated contract labels. List now refuses malformed optional filters with structured InvalidParameter responses, including null limits and object-valued status filters. Regression tests cover full contracts and malformed filters in both supported sessions. Foundation keeps public contract chapters in English (#777); catalogue and CSP labels support Icelandic.
