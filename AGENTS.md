@@ -8,7 +8,7 @@
   `BIFROST CSP ori`. These sets are not included in Foundation's `BIFROST Read ori` or `BIFROST Full ori`. Do not grant
   or read Foundation's `Setup ori` table directly.
 - Product and test app Foundation floor is 28.0.20.0. CI probes and the AppSource gate approves the released Foundation
-  28.0.20.865 (release `28.0.20`, build `865`, tag commit `9c6c0b0`); `application` floor 28.0.0.0. CodeCop, UICop and
+  28.0.22.896 (release `28.0.22`, build `896`, tag commit `9c79c86`); `application` floor 28.0.0.0. CodeCop, UICop and
   AppSourceCop run on app and test app with `failOn: warning`.
 - App ID range: `73741100-73741199` (100 IDs; grows upward, ODBC holds 73741260-73741299); test ID range: `98400-98499`.
 

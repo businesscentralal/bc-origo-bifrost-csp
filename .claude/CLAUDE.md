@@ -59,6 +59,8 @@ Tests: 98400-98499
 | Codeunit / message value | 73741176 | CSP Request Cancel Impl ori / CSP.ChangeRequest.Cancel (#53) |
 | Codeunit / message value | 73741177 | CSP Audit Get Impl ori / CSP.ChangeAudit.Get (#53) |
 | Codeunit | 73741178 | CSP Staging Write Guard ori (#53) |
+| Codeunit | 73741179 | CSP App Status ori (#66; answers Foundation OnGetAppStatus for this app only: ready, no setup) |
+| Test codeunit | 98470 | CSP App Status Tst ori (#66) |
 | PermissionSetExtension | 73741174 | CSP Stg Read ori (extends BIFROST Read ori, #53) |
 | PermissionSetExtension | 73741175 | CSP Stg Full ori (extends BIFROST Full ori, #53) |
 | Codeunit | 73741119 | CSP Sessions Get Impl ori |
@@ -115,6 +117,10 @@ Tests: 98400-98499
 | Codeunit / message value | 73741172 (codeunit and message value) | CSP Perm Assign List ori / CSP.PermissionSetAssignments.List (#52) |
 | Codeunit / message value | 73741173 (codeunit and message value) | CSP Perm Diff Get ori / CSP.PermissionDiff.Get (#52) |
 | Test codeunit | 98463 | CSP Perm Reads Tst ori |
+| Codeunit | 73741154 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
+| Test codeunit | 98445 | CSP Super Users Tst ori |
+| Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
+| Test codeunit | 98425 | CSP Login Mock ori (manual login-date mock, #72) |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
@@ -210,8 +216,8 @@ App ID `8f42bceb-ae75-4611-b786-3775d870a86c`, test app ID `70caae4d-a6b2-4d94-9
 ## Build
 - AL-Go for GitHub with COSMO Alpaca, type AppSource App, artifact BC 28.5 w1. CodeCop, UICop and AppSourceCop run on
   app and test app with `failOn: warning`.
-- CI probes the released Foundation `28.0.20`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
-  Foundation 28.0.20.865 (tag commit `9c6c0b0`). Moving the Foundation input means updating the pins in
+- CI probes the released Foundation `28.0.22`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
+  Foundation 28.0.22.896 (tag commit `9c79c86`). Moving the Foundation input means updating the pins in
   `tools/appsource_gate.py`, `tools/stage_foundation_inputs.py` and `tools/check_build_inputs.py` together.
 - `deliverToAppSource.productId` is empty until the AppSource offer exists.
 
