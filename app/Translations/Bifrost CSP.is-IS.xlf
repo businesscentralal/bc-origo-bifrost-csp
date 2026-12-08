@@ -249,6 +249,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Síðast framkvæmt af</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Last Apply By - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 1951590763 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies why the applier accepted remaining checklist blockers.</source>
+          <target>Tilgreinir hvers vegna framkvæmdaraðili samþykkti óleystar hindranir gátlistans.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna framkvæmdaraðili samþykkti óleystar hindranir gátlistans.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Offboarding Override Note - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 1951590763 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Offboarding Override Note</source>
+          <target>Athugasemd við hnekkingu starfslokahindrana</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd við hnekkingu starfslokahindrana</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Offboarding Override Note - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 2425544588 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Override Findings Hash</source>
+          <target>Hakk hindrana sem var hnekkt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hakk hindrana sem var hnekkt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Override Findings Hash - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 4078276666 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Override User Security ID</source>
+          <target>Öryggisauðkenni notanda sem hnekkir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda sem hnekkir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Override User Security ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3448550389 - Field 4208776898 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Payload</source>
           <target>Gögn</target>
@@ -1430,6 +1454,36 @@
           <target>Notaðu til að undirbúa veitingu eða fjarlægingu heimildasetts fyrir notanda; einstaklingur framkvæmir hana úr tenglinum sem er skilað.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu til að undirbúa veitingu eða fjarlægingu heimildasetts fyrir notanda; einstaklingur framkvæmir hana úr tenglinum sem er skilað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost CSP needs no setup. Run CSP.Users.List to list the users of this environment.</source>
+          <target>Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 3981847928" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost CSP has no setup page or setup steps. A user needs the BIFROST CSP permission set to see its message types.</source>
+          <target>Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NoSetupNoteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2317324336 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The substitute must be a different enabled user with User Setup. The leaving user must also have User Setup.</source>
+          <target>Staðgengill verður að vera annar virkur notandi með notandauppsetningu. Notandinn sem hættir verður einnig að vera með notandauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðgengill verður að vera annar virkur notandi með notandauppsetningu. Notandinn sem hættir verður einnig að vera með notandauppsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType InvalidErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2317324336 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to change User Setup.</source>
+          <target>Þú þarft heimild til að breyta notandauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta notandauppsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2317324336 - NamedType 4047187228" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Approval substitute for %1</source>
+          <target>Staðgengill samþykkjanda fyrir %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user name, is-IS=Staðgengill samþykkjanda fyrir %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType SubstituteLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2947372666 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List installed extensions, deployment status and dependencies.</source>
@@ -2996,6 +3050,84 @@
           <target>starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</target>
           <note from="Developer" annotates="general" priority="2">is-IS=starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Check ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 4156946952" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Invalid offboarding parameter: %1.</source>
+          <target>Ógild færibreyta við starfslok: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Ógild færibreyta við starfslok: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType BadInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Offboarding has blockers. Clear them or choose Override Blockers and enter an audit note as the applier.</source>
+          <target>Hindranir eru við starfslok. Leystu þær eða veldu Hnekkja hindrunum og skráðu athugasemd sem framkvæmdaraðili.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hindranir eru við starfslok. Leystu þær eða veldu Hnekkja hindrunum og skráðu athugasemd sem framkvæmdaraðili.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType BlockedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 29097818" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The last enabled SUPER user cannot be offboarded. This safeguard cannot be overridden.</source>
+          <target>Ekki er hægt að ljúka starfslokum síðasta virka SUPER-notanda. Ekki er hægt að hnekkja þessari vörn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að ljúka starfslokum síðasta virka SUPER-notanda. Ekki er hægt að hnekkja þessari vörn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType LastSuperErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 4049021392" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Review separately; this request changes local Business Central records only.</source>
+          <target>Yfirfarðu sérstaklega; þessi beiðni breytir aðeins staðbundnum færslum í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Yfirfarðu sérstaklega; þessi beiðni breytir aðeins staðbundnum færslum í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType ManualAfterLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 2444346148" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Manual review: external security-group membership, licenses and email accounts</source>
+          <target>Handvirk yfirferð: aðild að ytri öryggishópum, leyfi og tölvupóstreikningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Handvirk yfirferð: aðild að ytri öryggishópum, leyfi og tölvupóstreikningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType ManualLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 2169162720" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter an audit note between 1 and 250 characters.</source>
+          <target>Skráðu athugasemd sem er á bilinu 1 til 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu athugasemd sem er á bilinu 1 til 250 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType NoteRequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only an open offboarding request can be overridden.</source>
+          <target>Aðeins er hægt að hnekkja opinni starfslokabeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að hnekkja opinni starfslokabeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType NotOpenErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 2120250906" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Blocker override note</source>
+          <target>Athugasemd við hnekkingu hindrana</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd við hnekkingu hindrana</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType OverrideLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4289956993 - NamedType 3968869190" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Offboarding needs more than 50 steps. Split the permission cleanup before preparing again.</source>
+          <target>Starfslok þurfa fleiri en 50 skref. Skiptu hreinsun heimilda áður en þú undirbýrð aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Starfslok þurfa fleiri en 50 skref. Skiptu hreinsun heimilda áður en þú undirbýrð aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType TooManyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 827839068 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An existing userSecurityId and optional replacement user IDs.</source>
+          <target>Öryggisauðkenni notanda sem er til og valfrjáls auðkenni staðgengla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda sem er til og valfrjáls auðkenni staðgengla.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 827839068 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the request and prepare again. Review every step in Business Central before applying.</source>
+          <target>Leiðréttu beiðnina og undirbúðu aftur. Yfirfarðu öll skref í Business Central áður en þú framkvæmir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og undirbúðu aftur. Yfirfarðu öll skref í Business Central áður en þú framkvæmir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 827839068 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prepare user offboarding for review: disable, remove direct permissions and optionally reassign jobs or set an approval substitute.</source>
+          <target>Undirbúa starfslok til yfirferðar: gera óvirkan, fjarlægja beinar heimildir og valfrjálst endurúthluta verkum eða setja staðgengil samþykkjanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbúa starfslok til yfirferðar: gera óvirkan, fjarlægja beinar heimildir og valfrjálst endurúthluta verkum eða setja staðgengil samþykkjanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - Method GetDescription - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 827839068 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>offboarding, user leaves, disable user, checklist, job queue owner, approver, substitute, last SUPER</source>
+          <target>starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2968652959 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List permission set assignments per user and company, direct or through a security group.</source>
@@ -4809,6 +4941,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = request parameter; is-IS=Gildi %1 er ógilt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType InvalidInputErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 1511475662" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Per-company previous sign-in, the same source as CSP.DormantUsers.Get. Absent when there is no previous recorded sign-in (never signed in, or only one sign-in); such a user is dormant. Absent with dormant false and partial true when the date cannot be read.</source>
+          <target>Fyrri innskráning í fyrirtækinu, sami uppruni og CSP.DormantUsers.Get. Reiturinn vantar þegar engin fyrri innskráning er skráð (aldrei skráð inn eða aðeins ein innskráning); slíkur notandi er óvirkur. Reiturinn vantar, með dormant false og partial true, þegar dagsetningin er ólæsileg.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrri innskráning í fyrirtækinu, sami uppruni og CSP.DormantUsers.Get. Reiturinn vantar þegar engin fyrri innskráning er skráð (aldrei skráð inn eða aðeins ein innskráning); slíkur notandi er óvirkur. Reiturinn vantar, með dormant false og partial true, þegar dagsetningin er ólæsileg.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType LastLoginFieldDescTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 769697787 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the named parameter and repeat the read. Use Help.Implementation.Get for CSP.SuperUsers.Get.</source>
           <target>Leiðréttu tilgreinda færibreytu og endurtaktu lesturinn. Notaðu Help.Implementation.Get fyrir CSP.SuperUsers.Get.</target>
@@ -4820,6 +4958,12 @@
           <target>Umbeðið fyrirtæki er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Umbeðið fyrirtæki er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 769697787 - NamedType 3228558608" size-unit="char" translate="yes" xml:space="preserve">
+          <source>True when a login date could not be read.</source>
+          <target>True þegar ekki er hægt að lesa innskráningardagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=True þegar ekki er hægt að lesa innskráningardagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Super Users Get ori - NamedType PartialWhenUnreadableTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 769697787 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>Audit SUPER and SECURITY: every user holding them directly or through a security group, with company, state, last login and dormant flag.</source>
@@ -4875,6 +5019,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType OkTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1215513874 - NamedType 2591469892" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The step changed after preparation. Prepare a new request for this step.</source>
+          <target>Skrefið breyttist eftir undirbúning. Undirbúðu nýja beiðni fyrir þetta skref.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrefið breyttist eftir undirbúning. Undirbúðu nýja beiðni fyrir þetta skref.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType StaleStepErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 2202861068" size-unit="char" translate="yes" xml:space="preserve">
           <source>Step %1: %2</source>
           <target>Skref %1: %2</target>
@@ -4912,9 +5062,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType CursorTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 2072192433" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inactivity threshold, 1..36500 days, default 90. Unknown login history is never classified as dormant.</source>
-          <target>Mörk óvirkni, 1..36500 dagar, sjálfgefið 90. Óþekkt innskráningarsaga er aldrei flokkuð sem óvirkni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Mörk óvirkni, 1..36500 dagar, sjálfgefið 90. Óþekkt innskráningarsaga er aldrei flokkuð sem óvirkni.</note>
+          <source>Inactivity threshold, 1..36500 days, default 90. Compared with the same per-company login date as CSP.SuperUsers.Get (the previous sign-in). No previous recorded sign-in (never signed in, or only one sign-in) is dormant. An unreadable login date is never dormant.</source>
+          <target>Mörk óvirkni, 1..36500 dagar, sjálfgefið 90. Borið saman við sömu innskráningardagsetningu fyrirtækis og CSP.SuperUsers.Get (fyrri innskráning). Engin skráð fyrri innskráning (aldrei skráð inn eða aðeins ein innskráning) telst óvirkni. Ólæsileg innskráningardagsetning telst aldrei óvirkni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mörk óvirkni, 1..36500 dagar, sjálfgefið 90. Borið saman við sömu innskráningardagsetningu fyrirtækis og CSP.SuperUsers.Get (fyrri innskráning). Engin skráð fyrri innskráning (aldrei skráð inn eða aðeins ein innskráning) telst óvirkni. Ólæsileg innskráningardagsetning telst aldrei óvirkni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType DaysTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 3921460112" size-unit="char" translate="yes" xml:space="preserve">
@@ -4959,17 +5109,23 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stöðugt enskt heiti leyfisflokks, til dæmis Full User, Limited User eða Application.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType LicenseTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2116303489 - NamedType 3901859836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Users.Get and DormantUsers.Get read the same per-company login date as CSP.SuperUsers.Get: the previous recorded sign-in, returned as lastLoginDateTime. No previous recorded sign-in (never signed in, or only one sign-in) counts as dormant. When the login date cannot be read, the user is not dormant and notAvailable lists lastLogin with SourceReadFailed.</source>
+          <target>Users.Get og DormantUsers.Get lesa sömu innskráningardagsetningu fyrirtækis og CSP.SuperUsers.Get: fyrri skráðu innskráningu, skilað sem lastLoginDateTime. Engin skráð fyrri innskráning (aldrei skráð inn eða aðeins ein innskráning) telst óvirkni. Ef ekki er hægt að lesa innskráningardagsetningu telst notandinn ekki óvirkur og notAvailable tilgreinir lastLogin með SourceReadFailed.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Users.Get og DormantUsers.Get lesa sömu innskráningardagsetningu fyrirtækis og CSP.SuperUsers.Get: fyrri skráðu innskráningu, skilað sem lastLoginDateTime. Engin skráð fyrri innskráning (aldrei skráð inn eða aðeins ein innskráning) telst óvirkni. Ef ekki er hægt að lesa innskráningardagsetningu telst notandinn ekki óvirkur og notAvailable tilgreinir lastLogin með SourceReadFailed.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType LoginNotesTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 463045352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read only. No users, settings, permissions, login history or licenses are modified.</source>
           <target>Aðeins lestur. Notendum, stillingum, heimildum, innskráningarsögu eða leyfum er ekki breytt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins lestur. Notendum, stillingum, heimildum, innskráningarsögu eða leyfum er ekki breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType NoChangesTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2116303489 - NamedType 774924109" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Latest login for another user is not exposed by the public Cloud AL API. lastLogin is unavailable; penultimate login is not substituted. DormantUsers currently returns no classifications and an explicit partial marker when human candidates exist. Security-group membership would require an external identity lookup and is unavailable. Plans use the local read-only API and list recognized Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator and Microsoft 365 plan IDs. Plan names and enumeration of other plans are explicitly unavailable. The plan filter can check any supplied plan GUID. Company filtering uses direct assignments, not effective access through groups. Activity counts and approval setup refer to the current company. A missing settings or approval row yields an empty object. No price estimate is made. Application, group, device, agent, blank-name, SYSTEM and NT AUTHORITY accounts are excluded from dormant candidates. Other service accounts cannot reliably be distinguished from human accounts by local license type.</source>
-          <target>Opinbert Cloud AL API birtir ekki nýjustu innskráningu annars notanda. lastLogin er óaðgengilegt; næstsíðasta innskráning er ekki notuð í staðinn. DormantUsers skilar enn engri óvirkniflokkun og merkir niðurstöðu sem hluta þegar mannlegir notendur koma til greina. Aðild að öryggishópum krefst ytri auðkennisfyrirspurnar og er óaðgengileg. Áskriftir nota staðbundið les-API og birta þekkt auðkenni Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator og Microsoft 365. Áskriftarheiti og upptalning annarra áskrifta eru sérstaklega merkt óaðgengileg. Áskriftarsían getur athugað hvaða gefna GUID-auðkenni sem er. Fyrirtækjasía notar beinar úthlutanir, ekki virkan aðgang gegnum hópa. Virknifjöldi og samþykktaruppsetning eiga við núverandi fyrirtæki. Vanti stillinga- eða samþykktarfærslu er skilað tómum hlut. Ekkert verð er áætlað. Application-, hópa-, tækja-, agent-, nafnlausir, SYSTEM- og NT AUTHORITY-reikningar eru undanskildir óvirknimati. Aðra þjónustureikninga er ekki hægt að greina örugglega frá mannlegum notendum með staðbundnum leyfisflokki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opinbert Cloud AL API birtir ekki nýjustu innskráningu annars notanda. lastLogin er óaðgengilegt; næstsíðasta innskráning er ekki notuð í staðinn. DormantUsers skilar enn engri óvirkniflokkun og merkir niðurstöðu sem hluta þegar mannlegir notendur koma til greina. Aðild að öryggishópum krefst ytri auðkennisfyrirspurnar og er óaðgengileg. Áskriftir nota staðbundið les-API og birta þekkt auðkenni Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator og Microsoft 365. Áskriftarheiti og upptalning annarra áskrifta eru sérstaklega merkt óaðgengileg. Áskriftarsían getur athugað hvaða gefna GUID-auðkenni sem er. Fyrirtækjasía notar beinar úthlutanir, ekki virkan aðgang gegnum hópa. Virknifjöldi og samþykktaruppsetning eiga við núverandi fyrirtæki. Vanti stillinga- eða samþykktarfærslu er skilað tómum hlut. Ekkert verð er áætlað. Application-, hópa-, tækja-, agent-, nafnlausir, SYSTEM- og NT AUTHORITY-reikningar eru undanskildir óvirknimati. Aðra þjónustureikninga er ekki hægt að greina örugglega frá mannlegum notendum með staðbundnum leyfisflokki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType NotesTxt</note>
+        <trans-unit id="Codeunit 2116303489 - NamedType 4190856981" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Security-group membership would require an external identity lookup and is unavailable. Plans use the local read-only API and list recognized Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator and Microsoft 365 plan IDs. Plan names and enumeration of other plans are explicitly unavailable. The plan filter can check any supplied plan GUID. Company filtering uses direct assignments, not effective access through groups. Activity counts and approval setup refer to the current company. A missing settings or approval row yields an empty object. No price estimate is made. Application, group, device, agent, blank-name, SYSTEM and NT AUTHORITY accounts are excluded from dormant candidates. Other service accounts cannot reliably be distinguished from human accounts by local license type.</source>
+          <target>Aðild að öryggishópum krefst ytri auðkennisfyrirspurnar og er óaðgengileg. Áskriftir nota staðbundið les-API og birta þekkt auðkenni Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator og Microsoft 365. Áskriftarheiti og upptalning annarra áskrifta eru sérstaklega merkt óaðgengileg. Áskriftarsían getur athugað hvaða gefna GUID-auðkenni sem er. Fyrirtækjasía notar beinar úthlutanir, ekki virkan aðgang gegnum hópa. Virknifjöldi og samþykktaruppsetning eiga við núverandi fyrirtæki. Vanti stillinga- eða samþykktarfærslu er skilað tómum hlut. Ekkert verð er áætlað. Application-, hópa-, tækja-, agent-, nafnlausir, SYSTEM- og NT AUTHORITY-reikningar eru undanskildir óvirknimati. Aðra þjónustureikninga er ekki hægt að greina örugglega frá mannlegum notendum með staðbundnum leyfisflokki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðild að öryggishópum krefst ytri auðkennisfyrirspurnar og er óaðgengileg. Áskriftir nota staðbundið les-API og birta þekkt auðkenni Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator og Microsoft 365. Áskriftarheiti og upptalning annarra áskrifta eru sérstaklega merkt óaðgengileg. Áskriftarsían getur athugað hvaða gefna GUID-auðkenni sem er. Fyrirtækjasía notar beinar úthlutanir, ekki virkan aðgang gegnum hópa. Virknifjöldi og samþykktaruppsetning eiga við núverandi fyrirtæki. Vanti stillinga- eða samþykktarfærslu er skilað tómum hlut. Ekkert verð er áætlað. Application-, hópa-, tækja-, agent-, nafnlausir, SYSTEM- og NT AUTHORITY-reikningar eru undanskildir óvirknimati. Aðra þjónustureikninga er ekki hægt að greina örugglega frá mannlegum notendum með staðbundnum leyfisflokki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType NotesTailTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 3890554914" size-unit="char" translate="yes" xml:space="preserve">
           <source>Maximum users, 1..200; default 50.</source>
@@ -5367,6 +5523,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Afturkalla beiðni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Cancel - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 4202319176 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Records your audit note accepting remaining offboarding blockers. You must be the applier and hold the required target permissions.</source>
+          <target>Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action OverrideOffboardingBlockers - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 4202319176 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Override Blockers</source>
+          <target>Hnekkja hindrunum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hnekkja hindrunum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action OverrideOffboardingBlockers - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1153644764 - Action 113888489 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Rejects the change. Nothing is applied.</source>
           <target>Hafnar breytingunni. Engu er beitt.</target>
@@ -5378,6 +5546,18 @@
           <target>Hafna</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Hafna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action Reject - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 4152530900 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Shows the outcome of each step after Apply, including why a changed or invalid step was skipped.</source>
+          <target>Sýnir niðurstöðu hvers skrefs eftir framkvæmd, þar á meðal hvers vegna breyttu eða ógildu skrefi var sleppt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir niðurstöðu hvers skrefs eftir framkvæmd, þar á meðal hvers vegna breyttu eða ógildu skrefi var sleppt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action StepResults - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Action 4152530900 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Step Results</source>
+          <target>Niðurstöður skrefa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstöður skrefa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action StepResults - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Action 3657829122 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Runs a dry-run: checks the change and shows what Apply will do, without changing anything.</source>
@@ -5511,6 +5691,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sía</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Action Category_Filter - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 399747469 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>CSP Change Step Results</source>
+          <target>Niðurstöður CSP breytingarskrefa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstöður CSP breytingarskrefa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Steps ori - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1578280754 - Property 1064389655" size-unit="char" translate="yes" xml:space="preserve">
           <source>Time-bound elevated access</source>
           <target>Tímabundinn hækkaður aðgangur</target>
@@ -5528,6 +5714,24 @@
           <target>CSP hækkaður aðgangur</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CSP hækkaður aðgangur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1237629295 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Override Offboarding Blockers</source>
+          <target>Hnekkja starfslokahindrunum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hnekkja starfslokahindrunum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1237629295 - Control 1394839815 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Explain why you accept the remaining blockers. Last-SUPER safety and permissions still apply.</source>
+          <target>Útskýrðu hvers vegna þú samþykkir óleystar hindranir. Vörn síðasta SUPER-notanda og heimildir gilda áfram.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útskýrðu hvers vegna þú samþykkir óleystar hindranir. Vörn síðasta SUPER-notanda og heimildir gilda áfram.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Control AuditNote - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1237629295 - Control 1394839815 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Audit Note</source>
+          <target>Athugasemd í breytingaskrá</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd í breytingaskrá</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Control AuditNote - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 2692485757 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recorded Permissions</source>
@@ -5667,6 +5871,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Framkvæmd</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue Applied - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Enum 3677228663 - EnumValue 668701461 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Blockers overridden</source>
+          <target>Hindrunum hnekkt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hindrunum hnekkt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue BlockersOverridden - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 3677228663 - EnumValue 4069904181 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cancelled</source>
           <target>Afturkölluð</target>
@@ -5721,6 +5931,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsstýring</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue AccessControl - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 2790567439 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Approval substitute</source>
+          <target>Staðgengill samþykkjanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðgengill samþykkjanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue ApprovalSubstitute - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 1556180832 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bundle</source>
           <target>Samsett beiðni</target>
@@ -5756,6 +5972,12 @@
           <target>Verkröð: endurræsa</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkröð: endurræsa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue JobQueueRestart - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 4170705511 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Offboarding</source>
+          <target>Starfslok</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Starfslok</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue Offboarding - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 1409077016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Retention policy</source>
@@ -5924,210 +6146,6 @@
           <target>Bifröst CSP upptaka</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst CSP upptaka</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRec ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost CSP needs no setup. Run CSP.Users.List to list the users of this environment.</source>
-          <target>Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NextStepLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2179707347 - Method 3482399934 - NamedType 3981847928" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost CSP has no setup page or setup steps. A user needs the BIFROST CSP permission set to see its message types.</source>
-          <target>Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP App Status ori - Method OnGetAppStatus - NamedType NoSetupNoteLbl</note>
-        </trans-unit>
-        <trans-unit id="Table 3448550389 - Field 1951590763 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies why the applier accepted remaining checklist blockers.</source>
-          <target>Tilgreinir hvers vegna framkvæmdaraðili samþykkti óleystar hindranir gátlistans.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvers vegna framkvæmdaraðili samþykkti óleystar hindranir gátlistans.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Offboarding Override Note - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Table 3448550389 - Field 1951590763 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Offboarding Override Note</source>
-          <target>Athugasemd við hnekkingu starfslokahindrana</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd við hnekkingu starfslokahindrana</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Offboarding Override Note - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3448550389 - Field 2425544588 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Override Findings Hash</source>
-          <target>Hakk hindrana sem var hnekkt</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hakk hindrana sem var hnekkt</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Override Findings Hash - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3448550389 - Field 4078276666 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Override User Security ID</source>
-          <target>Öryggisauðkenni notanda sem hnekkir</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda sem hnekkir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Override User Security ID - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2317324336 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The substitute must be a different enabled user with User Setup. The leaving user must also have User Setup.</source>
-          <target>Staðgengill verður að vera annar virkur notandi með notandauppsetningu. Notandinn sem hættir verður einnig að vera með notandauppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðgengill verður að vera annar virkur notandi með notandauppsetningu. Notandinn sem hættir verður einnig að vera með notandauppsetningu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType InvalidErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2317324336 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You need permission to change User Setup.</source>
-          <target>Þú þarft heimild til að breyta notandauppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að breyta notandauppsetningu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType PermissionErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2317324336 - NamedType 4047187228" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approval substitute for %1</source>
-          <target>Staðgengill samþykkjanda fyrir %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = user name, is-IS=Staðgengill samþykkjanda fyrir %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Approval Sub Applier ori - NamedType SubstituteLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 4156946952" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Invalid offboarding parameter: %1.</source>
-          <target>Ógild færibreyta við starfslok: %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Ógild færibreyta við starfslok: %1.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType BadInputErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Offboarding has blockers. Clear them or choose Override Blockers and enter an audit note as the applier.</source>
-          <target>Hindranir eru við starfslok. Leystu þær eða veldu Hnekkja hindrunum og skráðu athugasemd sem framkvæmdaraðili.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hindranir eru við starfslok. Leystu þær eða veldu Hnekkja hindrunum og skráðu athugasemd sem framkvæmdaraðili.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType BlockedErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 29097818" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The last enabled SUPER user cannot be offboarded. This safeguard cannot be overridden.</source>
-          <target>Ekki er hægt að ljúka starfslokum síðasta virka SUPER-notanda. Ekki er hægt að hnekkja þessari vörn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að ljúka starfslokum síðasta virka SUPER-notanda. Ekki er hægt að hnekkja þessari vörn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType LastSuperErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 4049021392" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Review separately; this request changes local Business Central records only.</source>
-          <target>Yfirfarðu sérstaklega; þessi beiðni breytir aðeins staðbundnum færslum í Business Central.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Yfirfarðu sérstaklega; þessi beiðni breytir aðeins staðbundnum færslum í Business Central.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType ManualAfterLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 2444346148" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Manual review: external security-group membership, licenses and email accounts</source>
-          <target>Handvirk yfirferð: aðild að ytri öryggishópum, leyfi og tölvupóstreikningar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Handvirk yfirferð: aðild að ytri öryggishópum, leyfi og tölvupóstreikningar</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType ManualLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 2169162720" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enter an audit note between 1 and 250 characters.</source>
-          <target>Skráðu athugasemd sem er á bilinu 1 til 250 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu athugasemd sem er á bilinu 1 til 250 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType NoteRequiredErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only an open offboarding request can be overridden.</source>
-          <target>Aðeins er hægt að hnekkja opinni starfslokabeiðni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að hnekkja opinni starfslokabeiðni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType NotOpenErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 2120250906" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Blocker override note</source>
-          <target>Athugasemd við hnekkingu hindrana</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd við hnekkingu hindrana</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType OverrideLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4289956993 - NamedType 3968869190" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Offboarding needs more than 50 steps. Split the permission cleanup before preparing again.</source>
-          <target>Starfslok þurfa fleiri en 50 skref. Skiptu hreinsun heimilda áður en þú undirbýrð aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Starfslok þurfa fleiri en 50 skref. Skiptu hreinsun heimilda áður en þú undirbýrð aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Mgt ori - NamedType TooManyErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 827839068 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
-          <source>An existing userSecurityId and optional replacement user IDs.</source>
-          <target>Öryggisauðkenni notanda sem er til og valfrjáls auðkenni staðgengla.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda sem er til og valfrjáls auðkenni staðgengla.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - NamedType ExpectedTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 827839068 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct the request and prepare again. Review every step in Business Central before applying.</source>
-          <target>Leiðréttu beiðnina og undirbúðu aftur. Yfirfarðu öll skref í Business Central áður en þú framkvæmir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og undirbúðu aftur. Yfirfarðu öll skref í Business Central áður en þú framkvæmir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - NamedType NextStepTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 827839068 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Prepare user offboarding for review: disable, remove direct permissions and optionally reassign jobs or set an approval substitute.</source>
-          <target>Undirbúa starfslok til yfirferðar: gera óvirkan, fjarlægja beinar heimildir og valfrjálst endurúthluta verkum eða setja staðgengil samþykkjanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Undirbúa starfslok til yfirferðar: gera óvirkan, fjarlægja beinar heimildir og valfrjálst endurúthluta verkum eða setja staðgengil samþykkjanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - Method GetDescription - NamedType DescriptionTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 827839068 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>offboarding, user leaves, disable user, checklist, job queue owner, approver, substitute, last SUPER</source>
-          <target>starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=starfslok, notandi hættir, gera notanda óvirkan, gátlisti, eigandi verkraðar, samþykkjandi, staðgengill, síðasti SUPER</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Offboarding Prepare ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1215513874 - NamedType 2591469892" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The step changed after preparation. Prepare a new request for this step.</source>
-          <target>Skrefið breyttist eftir undirbúning. Undirbúðu nýja beiðni fyrir þetta skref.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skrefið breyttist eftir undirbúning. Undirbúðu nýja beiðni fyrir þetta skref.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType StaleStepErr</note>
-        </trans-unit>
-        <trans-unit id="Page 1153644764 - Action 4202319176 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Records your audit note accepting remaining offboarding blockers. You must be the applier and hold the required target permissions.</source>
-          <target>Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skráir athugasemd þína um samþykki óleystra starfslokahindrana. Þú verður að vera framkvæmdaraðili og hafa nauðsynlegar heimildir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action OverrideOffboardingBlockers - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 1153644764 - Action 4202319176 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Override Blockers</source>
-          <target>Hnekkja hindrunum</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hnekkja hindrunum</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action OverrideOffboardingBlockers - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 1153644764 - Action 4152530900 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Shows the outcome of each step after Apply, including why a changed or invalid step was skipped.</source>
-          <target>Sýnir niðurstöðu hvers skrefs eftir framkvæmd, þar á meðal hvers vegna breyttu eða ógildu skrefi var sleppt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir niðurstöðu hvers skrefs eftir framkvæmd, þar á meðal hvers vegna breyttu eða ógildu skrefi var sleppt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action StepResults - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 1153644764 - Action 4152530900 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Step Results</source>
-          <target>Niðurstöður skrefa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstöður skrefa</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Action StepResults - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 399747469 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>CSP Change Step Results</source>
-          <target>Niðurstöður CSP breytingarskrefa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Niðurstöður CSP breytingarskrefa</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Steps ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 1237629295 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Override Offboarding Blockers</source>
-          <target>Hnekkja starfslokahindrunum</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hnekkja starfslokahindrunum</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 1237629295 - Control 1394839815 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Explain why you accept the remaining blockers. Last-SUPER safety and permissions still apply.</source>
-          <target>Útskýrðu hvers vegna þú samþykkir óleystar hindranir. Vörn síðasta SUPER-notanda og heimildir gilda áfram.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Útskýrðu hvers vegna þú samþykkir óleystar hindranir. Vörn síðasta SUPER-notanda og heimildir gilda áfram.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Control AuditNote - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 1237629295 - Control 1394839815 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Audit Note</source>
-          <target>Athugasemd í breytingaskrá</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd í breytingaskrá</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Offboarding Override ori - Control AuditNote - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Enum 3677228663 - EnumValue 668701461 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Blockers overridden</source>
-          <target>Hindrunum hnekkt</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hindrunum hnekkt</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Audit Event ori - EnumValue BlockersOverridden - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Enum 2838912342 - EnumValue 2790567439 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approval substitute</source>
-          <target>Staðgengill samþykkjanda</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðgengill samþykkjanda</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue ApprovalSubstitute - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Enum 2838912342 - EnumValue 4170705511 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Offboarding</source>
-          <target>Starfslok</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Starfslok</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue Offboarding - Property Caption</note>
         </trans-unit>
       </group>
     </body>

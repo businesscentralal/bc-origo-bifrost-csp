@@ -120,6 +120,7 @@ Tests: 98400-98499
 | Codeunit | 73741154 | CSP Super Users Get ori (CSP.SuperUsers.Get #19, enum value 73741125) |
 | Test codeunit | 98445 | CSP Super Users Tst ori |
 | Test codeunit | 98444 | CSP Super Group Mock ori (manual directory mock) |
+| Test codeunit | 98425 | CSP Login Mock ori (manual login-date mock, #72) |
 | Test table | 98408 | CSP Test Target Tst ori |
 | Test codeunit | 98412 | CSP Staging Tst ori |
 | Test permission set | 98410 | CSP Read Test ori |
