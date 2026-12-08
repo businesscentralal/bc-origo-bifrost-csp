@@ -5,6 +5,7 @@ page 73741100 "CSP Elevated Access ori"
 {
     Caption = 'CSP Elevated Access', Comment = 'is-IS=CSP hækkaður aðgangur';
     PageType = List;
+    ContextSensitiveHelpPage = 'elevated-access';
     SourceTable = "CSP Elevated Access ori";
     SourceTableView = sorting(Status, "Expires At");
     Editable = false;

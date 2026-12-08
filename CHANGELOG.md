@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#74: context-sensitive help links on the nine CSP pages
+- `app/app.json` `contextSensitiveHelpUrl` is now `https://docs.bifrost.origo.is/{0}/help/csp/` (same convention as Foundation's `/{0}/help/foundation/`).
+- `ContextSensitiveHelpPage` on the nine CSP pages: 73741120 `CSP Change Requests ori` → `change-requests`, 73741115 `CSP Change Lines ori` → `change-lines`, 73741114 `CSP Change Confirm ori` → `change-confirmation`, 73741101 `CSP Typed Confirm ori` → `typed-confirmation`, 73741100 `CSP Elevated Access ori` → `elevated-access`, 73741180 `CSP Recording ori` → `permission-recording`, 73741181 `CSP Recording Entries ori` → `recorded-permissions`, 73741156 `CSP Role Templates ori` → `role-templates`, 73741157 `CSP Role Template Lines ori` → `role-template-lines`. The help pages themselves are created by businesscentralal/bifrost#315.
+- No business logic changes. New objects: none.
+
 ### CSP#72: DormantUsers.Get and Users.Get share the SuperUsers.Get login source
 - `CSP.Users.Get` and `CSP.DormantUsers.Get` now read the same per-company login date as `CSP.SuperUsers.Get`: the previous recorded sign-in from System Application `User Login Time Tracker` (`IsFirstLogin` + `GetPenultimateLoginDateTime`). Detail reads return `lastLoginDateTime` and `loginHistoryKnown:true`; `lastLogin`/`NotExposedToCloudAL` is no longer listed. No previous recorded sign-in (never signed in, or only one sign-in) counts as dormant, as in SuperUsers.Get. A failed read lists `lastLogin`/`SourceReadFailed`, sets `partial:true` and never classifies the user as dormant.
 - `CSP.SuperUsers.Get` uses the same reader helpers instead of `User Settings.GetUserSettings`, which inserted User Personalization / Application User Settings rows during a read. Success output is unchanged; an unreadable login omits the date, sets `dormant:false` and `partial:true`.

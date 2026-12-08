@@ -4,6 +4,7 @@ namespace Origo.Bifrost.CSP;
 page 73741181 "CSP Recording Entries ori"
 {
     PageType = ListPart;
+    ContextSensitiveHelpPage = 'recorded-permissions';
     SourceTable = "CSP Recording Entry ori";
     Editable = false;
     InsertAllowed = false;

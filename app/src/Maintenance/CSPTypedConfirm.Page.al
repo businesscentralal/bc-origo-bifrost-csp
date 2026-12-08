@@ -8,6 +8,7 @@ page 73741101 "CSP Typed Confirm ori"
 {
     Caption = 'Confirm a high-risk change', Comment = 'is-IS=Staðfesta breytingu með mikilli áhættu';
     PageType = StandardDialog;
+    ContextSensitiveHelpPage = 'typed-confirmation';
     UsageCategory = None;
     ApplicationArea = All;
 
