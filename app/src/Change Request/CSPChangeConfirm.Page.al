@@ -8,6 +8,7 @@ page 73741114 "CSP Change Confirm ori"
 {
     Caption = 'CSP Change Confirmation', Comment = 'is-IS=CSP breytingarstaðfesting';
     PageType = Card;
+    ContextSensitiveHelpPage = 'change-confirmation';
     SourceTable = "CSP Change Request ori";
     InsertAllowed = false;
     DeleteAllowed = false;

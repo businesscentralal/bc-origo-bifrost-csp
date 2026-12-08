@@ -10,6 +10,7 @@ page 73741120 "CSP Change Requests ori"
 {
     Caption = 'CSP Change Requests', Comment = 'is-IS=CSP breytingarbeiðnir';
     PageType = List;
+    ContextSensitiveHelpPage = 'change-requests';
     SourceTable = "CSP Change Request ori";
     SourceTableView = sorting(Id) order(descending);
     CardPageId = "CSP Change Confirm ori";

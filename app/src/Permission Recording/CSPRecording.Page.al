@@ -4,6 +4,7 @@ namespace Origo.Bifrost.CSP;
 page 73741180 "CSP Recording ori"
 {
     PageType = Card;
+    ContextSensitiveHelpPage = 'permission-recording';
     SourceTable = "CSP Recording ori";
     ApplicationArea = All;
     UsageCategory = None;

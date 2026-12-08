@@ -5,6 +5,7 @@ page 73741156 "CSP Role Templates ori"
 {
     Caption = 'CSP Role Templates', Comment = 'is-IS=CSP hlutverkasniðmát';
     PageType = List;
+    ContextSensitiveHelpPage = 'role-templates';
     SourceTable = "CSP Role Template ori";
     ApplicationArea = All;
     UsageCategory = Administration;

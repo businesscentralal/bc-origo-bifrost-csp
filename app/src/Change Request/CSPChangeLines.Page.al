@@ -5,6 +5,7 @@ page 73741115 "CSP Change Lines ori"
 {
     Caption = 'Change', Comment = 'is-IS=Breyting';
     PageType = ListPart;
+    ContextSensitiveHelpPage = 'change-lines';
     SourceTable = "CSP Change Line ori";
     SourceTableTemporary = true;
     Editable = false;
