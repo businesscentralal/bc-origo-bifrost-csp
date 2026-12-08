@@ -2,7 +2,7 @@
   "id": "8f42bceb-ae75-4611-b786-3775d870a86c",
   "name": "Bifrost CSP",
   "publisher": "Origo",
-  "version": "28.0.0.0",
+  "version": "28.0.1.0",
   "brief": "Bifrost CSP - support and CSP message types, with approvals",
   "description": "Bifröst message types for partner support and Microsoft Cloud Solution Provider (CSP) work in Business Central, including the approval steps that support and CSP requests need. A prepared change is confirmed on the CSP Change Confirmation page, opened from a link.",
   "url": "https://www.origo.is/",
