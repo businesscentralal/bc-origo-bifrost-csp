@@ -8,7 +8,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 using System.Utilities;
 
-/// <summary>Issue 16: user reads through Dispatcher. Historical dormancy remains unverified pending a supported source.</summary>
+/// <summary>Issue 16: user reads through Dispatcher. Issue 72: Users.Get and DormantUsers.Get share the SuperUsers.Get login source.</summary>
 codeunit 98416 "CSP User Reads Tst ori"
 {
     Subtype = Test;
@@ -17,6 +17,7 @@ codeunit 98416 "CSP User Reads Tst ori"
     var
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
+        B200: DateTime;
 
     /// <summary>CspReads through the real Dispatcher in LCID 1033.</summary>
     [Test]
@@ -153,6 +154,585 @@ codeunit 98416 "CSP User Reads Tst ori"
         GlobalLanguage(SavedLanguage);
     end;
 
+    /// <summary>Issue 72: A user whose previous sign-in is 200 days old is dormant at 180 days. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_OldLogin_Returned1033()
+    begin
+        VerifyOldLogin(1033);
+    end;
+
+    /// <summary>Issue 72: A user whose previous sign-in is 200 days old is dormant at 180 days. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_OldLogin_Returned1039()
+    begin
+        VerifyOldLogin(1039);
+    end;
+
+    /// <summary>Issue 72: A user whose previous sign-in is 10 days old is not dormant at 180 days. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_RecentLogin_Omitted1033()
+    begin
+        VerifyRecentLogin(1033);
+    end;
+
+    /// <summary>Issue 72: A user whose previous sign-in is 10 days old is not dormant at 180 days. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_RecentLogin_Omitted1039()
+    begin
+        VerifyRecentLogin(1039);
+    end;
+
+    /// <summary>Issue 72: A user who never signed in is dormant. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_NeverSignedIn_Returned1033()
+    begin
+        VerifyNeverSignedIn(1033);
+    end;
+
+    /// <summary>Issue 72: A user who never signed in is dormant. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03_NeverSignedIn_Returned1039()
+    begin
+        VerifyNeverSignedIn(1039);
+    end;
+
+    /// <summary>Issue 72: A user with one sign-in and no previous recorded sign-in is dormant in both types. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03b_OneSignInOnly_Returned1033()
+    begin
+        VerifyOneSignInOnly(1033);
+    end;
+
+    /// <summary>Issue 72: A user with one sign-in and no previous recorded sign-in is dormant in both types. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03b_OneSignInOnly_Returned1039()
+    begin
+        VerifyOneSignInOnly(1039);
+    end;
+
+    /// <summary>Issue 72: DormantUsers.Get returns exactly the fixture users SuperUsers.Get flags dormant. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_TypesAgree1033()
+    begin
+        VerifyTypesAgree(1033);
+    end;
+
+    /// <summary>Issue 72: DormantUsers.Get returns exactly the fixture users SuperUsers.Get flags dormant. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_TypesAgree1039()
+    begin
+        VerifyTypesAgree(1039);
+    end;
+
+    /// <summary>Issue 72: SuperUsers.Get lists the recent user with a date and dormant false. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_RecentPresentInSuper1033()
+    begin
+        VerifyRecentInSuper(1033);
+    end;
+
+    /// <summary>Issue 72: SuperUsers.Get lists the recent user with a date and dormant false. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_RecentPresentInSuper1039()
+    begin
+        VerifyRecentInSuper(1039);
+    end;
+
+    /// <summary>Issue 72: Users.Get returns the readable login date. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC06_UsersGetDate1033()
+    begin
+        VerifyUsersGetDate(1033);
+    end;
+
+    /// <summary>Issue 72: Users.Get returns the readable login date. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_UsersGetDate1039()
+    begin
+        VerifyUsersGetDate(1039);
+    end;
+
+    /// <summary>Issue 72: Users.Get returns loginHistoryKnown true when the read succeeds. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC07_UsersGetKnown1033()
+    begin
+        VerifyUsersGetKnown(1033);
+    end;
+
+    /// <summary>Issue 72: Users.Get returns loginHistoryKnown true when the read succeeds. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC07_UsersGetKnown1039()
+    begin
+        VerifyUsersGetKnown(1039);
+    end;
+
+    /// <summary>Issue 72: DormantUsers.Get lists no lastLogin marker when the read succeeds. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC08_NoLastLoginMarker1033()
+    begin
+        VerifyNoLastLoginMarker(1033);
+    end;
+
+    /// <summary>Issue 72: DormantUsers.Get lists no lastLogin marker when the read succeeds. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC08_NoLastLoginMarker1039()
+    begin
+        VerifyNoLastLoginMarker(1039);
+    end;
+
+    /// <summary>Issue 72: A caller without User Personalization or User Login grants still gets the dated login. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC09_RestrictedReadsLogin1033()
+    begin
+        VerifyRestrictedLogin(1033);
+    end;
+
+    /// <summary>Issue 72: A caller without User Personalization or User Login grants still gets the dated login. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC09_RestrictedReadsLogin1039()
+    begin
+        VerifyRestrictedLogin(1039);
+    end;
+
+    /// <summary>Issue 72: Reading login dates inserts no User Personalization row. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC10_NoSettingsInsert1033()
+    begin
+        VerifyNoSettingsInsert(1033);
+    end;
+
+    /// <summary>Issue 72: Reading login dates inserts no User Personalization row. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC10_NoSettingsInsert1039()
+    begin
+        VerifyNoSettingsInsert(1039);
+    end;
+
+    /// <summary>Issue 72: A failed login read is listed as lastLogin SourceReadFailed. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC11_ReadFails_Marker1033()
+    begin
+        VerifyReadFailsMarker(1033);
+    end;
+
+    /// <summary>Issue 72: A failed login read is listed as lastLogin SourceReadFailed. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC11_ReadFails_Marker1039()
+    begin
+        VerifyReadFailsMarker(1039);
+    end;
+
+    /// <summary>Issue 72: A failed login read excludes the user from DormantUsers.Get. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC12_ReadFails_NotDormant1033()
+    begin
+        VerifyReadFailsNotDormant(1033);
+    end;
+
+    /// <summary>Issue 72: A failed login read excludes the user from DormantUsers.Get. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC12_ReadFails_NotDormant1039()
+    begin
+        VerifyReadFailsNotDormant(1039);
+    end;
+
+    /// <summary>Issue 72: The days parameter text names the shared login source. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC15_DaysText1033()
+    begin
+        VerifyDaysText(1033);
+    end;
+
+    /// <summary>Issue 72: The days parameter text names the shared login source. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC15_DaysText1039()
+    begin
+        VerifyDaysText(1039);
+    end;
+
+    /// <summary>Issue 72: The contract notes name the shared login source. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC16_NotesText1033()
+    begin
+        VerifyNotesText(1033);
+    end;
+
+    /// <summary>Issue 72: The contract notes name the shared login source. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC16_NotesText1039()
+    begin
+        VerifyNotesText(1039);
+    end;
+
+    local procedure VerifyOldLogin(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Assert.IsTrue(InDormant(Dormant180(LanguageId), B), 'A 200-day-old login is dormant at 180 days.');
+    end;
+
+    local procedure VerifyRecentLogin(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Assert.IsFalse(InDormant(Dormant180(LanguageId), C), 'A 10-day-old login is not dormant at 180 days.');
+    end;
+
+    local procedure VerifyNeverSignedIn(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Item: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Assert.IsTrue(FindBySid(Dormant180(LanguageId), A, Item), 'A user who never signed in is dormant.');
+        Assert.IsFalse(Item.Contains('lastLoginDateTime'), 'No login date is fabricated.');
+    end;
+
+    local procedure VerifyOneSignInOnly(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Item: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        // One recorded sign-in leaves Penultimate Login Date at 0DT.
+        LoginMock.SetLogin(B."User Security ID", 0DT);
+        Assert.IsTrue(FindBySid(Dormant180(LanguageId), B, Item), 'One sign-in only (no previous sign-in) is dormant.');
+        Assert.IsFalse(Item.Contains('lastLoginDateTime'), 'No previous sign-in gives no date.');
+        Assert.IsTrue(FindBySid(Super180(LanguageId), B, Item), 'SuperUsers.Get lists the SUPER holder.');
+        Assert.IsTrue(BoolAt(Item, 'dormant'), 'SuperUsers.Get flags the same user dormant.');
+    end;
+
+    local procedure VerifyTypesAgree(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        DormantResponse: JsonObject;
+        SuperResponse: JsonObject;
+        Item: JsonObject;
+        Fixture: List of [Guid];
+        Sid: Guid;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        DormantResponse := Dormant180(LanguageId);
+        SuperResponse := Super180(LanguageId);
+        Fixture.Add(A."User Security ID");
+        Fixture.Add(B."User Security ID");
+        Fixture.Add(C."User Security ID");
+        foreach Sid in Fixture do begin
+            A.Get(Sid);
+            Assert.IsTrue(FindBySid(SuperResponse, A, Item), 'SuperUsers.Get lists every fixture SUPER holder.');
+            Assert.AreEqual(BoolAt(Item, 'dormant'), InDormant(DormantResponse, A), 'Both types agree for ' + A."Full Name");
+        end;
+        B.Get(Fixture.Get(2));
+        C.Get(Fixture.Get(3));
+        Assert.IsTrue(InDormant(DormantResponse, B), 'The agreement covers a dormant dated user.');
+        Assert.IsFalse(InDormant(DormantResponse, C), 'The agreement covers a recent user.');
+    end;
+
+    local procedure VerifyRecentInSuper(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Item: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Assert.IsTrue(FindBySid(Super180(LanguageId), C, Item), 'SuperUsers.Get lists the recent SUPER holder.');
+        Assert.IsTrue(Item.Contains('lastLoginDateTime'), 'The recent user carries a login date.');
+        Assert.IsFalse(BoolAt(Item, 'dormant'), 'The recent user is not dormant.');
+    end;
+
+    local procedure VerifyUsersGetDate(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Item: JsonObject;
+        Token: JsonToken;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Item := FirstItem(UsersGet(B, LanguageId));
+        Assert.IsTrue(Item.Get('lastLoginDateTime', Token), 'Users.Get returns lastLoginDateTime.');
+        Assert.AreEqual(Format(B200, 0, 9), Format(Token.AsValue().AsDateTime(), 0, 9), 'Users.Get returns the readable login date.');
+    end;
+
+    local procedure VerifyUsersGetKnown(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Assert.IsTrue(BoolAt(FirstItem(UsersGet(C, LanguageId)), 'loginHistoryKnown'), 'loginHistoryKnown is true after a successful read.');
+    end;
+
+    local procedure VerifyNoLastLoginMarker(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Request.Add('days', 180);
+        Request.Add('userSecurityId', Format(B."User Security ID", 0, 4));
+        Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
+        Assert.AreEqual(1, IntegerAt(Response, 'count'), 'The dated dormant user is returned.');
+        Assert.IsFalse(HasArea(Response, 'lastLogin'), 'No lastLogin entry is listed when the read succeeds.');
+    end;
+
+    local procedure VerifyRestrictedLogin(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        Personalization: Record "User Personalization";
+        LoginMock: Codeunit "CSP Login Mock ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Item: JsonObject;
+        Response: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        LowerPermissions.AddPermissionSet('CSP User Exec ori');
+        LowerPermissions.AddPermissionSet('CSP User Read ori');
+        Assert.IsFalse(Personalization.ReadPermission(), 'The caller holds no User Personalization grant.');
+        Response := UsersGet(B, LanguageId);
+        Item := FirstItem(Response);
+        Assert.IsTrue(Item.Contains('lastLoginDateTime'), 'The restricted caller still gets the dated login.');
+        Assert.IsTrue(BoolAt(Item, 'loginHistoryKnown'), 'The restricted read is known.');
+        Assert.IsFalse(HasArea(Response, 'lastLogin'), 'The restricted read lists no lastLogin marker.');
+        PermissionsMock.Set('SUPER');
+    end;
+
+    local procedure VerifyNoSettingsInsert(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        Personalization: Record "User Personalization";
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Before: Integer;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Personalization.SetRange("User SID", A."User Security ID");
+        Before := Personalization.Count();
+        Dormant180(LanguageId);
+        Super180(LanguageId);
+        UsersGet(A, LanguageId);
+        Assert.AreEqual(Before, Personalization.Count(), 'Reading login dates inserts no User Personalization row.');
+    end;
+
+    local procedure VerifyReadFailsMarker(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Response: JsonObject;
+        Item: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Response := UsersGet(D, LanguageId);
+        Item := FirstItem(Response);
+        Assert.IsTrue(HasMissing(Response, 'lastLogin', 'SourceReadFailed'), 'A failed read is listed as lastLogin SourceReadFailed.');
+        Assert.IsTrue(BoolAt(Response, 'partial'), 'A failed read makes the response partial.');
+        Assert.IsFalse(BoolAt(Item, 'loginHistoryKnown'), 'A failed read is not known.');
+        Assert.IsFalse(Item.Contains('lastLoginDateTime'), 'A failed read gives no date.');
+    end;
+
+    local procedure VerifyReadFailsNotDormant(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Response: JsonObject;
+    begin
+        LoginFixture(A, B, C, D, LoginMock);
+        Response := Dormant180(LanguageId);
+        Assert.IsFalse(InDormant(Response, D), 'An unreadable login is never dormant.');
+        Assert.IsTrue(InDormant(Response, A), 'Readable dormant users are still returned.');
+        Assert.IsTrue(HasMissing(Response, 'lastLogin', 'SourceReadFailed'), 'The failure is explicit.');
+    end;
+
+    local procedure VerifyDaysText(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+        Description: Text;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := "Message Type ori"::"CSP.DormantUsers.Get";
+        Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters are documented.');
+        foreach Parameter in Parameters do
+            if TextAt(Parameter.AsObject(), 'name') = 'days' then
+                Description := TextAt(Parameter.AsObject(), 'description');
+        GlobalLanguage(SavedLanguage);
+        Assert.IsTrue(Description.Contains('CSP.SuperUsers.Get'), 'The days text names the shared source: ' + Description);
+        if LanguageId = 1033 then
+            Assert.IsTrue(Description.Contains('previous sign-in'), 'The days text names the previous sign-in.')
+        else
+            Assert.IsTrue(Description.Contains('fyrri'), 'The Icelandic days text names the previous sign-in: ' + Description);
+    end;
+
+    local procedure VerifyNotesText(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        Notes: Text;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := "Message Type ori"::"CSP.DormantUsers.Get";
+        Contract.GetNotes(Notes);
+        GlobalLanguage(SavedLanguage);
+        Assert.IsTrue(Notes.Contains('CSP.SuperUsers.Get'), 'The notes name the shared login source.');
+        Assert.IsTrue(Notes.Contains('lastLoginDateTime'), 'The notes name the returned field.');
+        Assert.IsTrue(Notes.Contains('SourceReadFailed'), 'The notes name the failure marker.');
+        Assert.IsFalse(Notes.Contains('NotExposedToCloudAL'), 'The old unavailable statement is gone.');
+    end;
+
+    /// <summary>A never signed in, B previous sign-in 200 days ago, C 10 days ago, D unreadable; all hold SUPER.</summary>
+    local procedure LoginFixture(var A: Record User; var B: Record User; var C: Record User; var D: Record User; var LoginMock: Codeunit "CSP Login Mock ori")
+    begin
+        Initialize();
+        NewUser(A, '72 A');
+        NewUser(B, '72 B');
+        NewUser(C, '72 C');
+        NewUser(D, '72 D');
+        AssignSuper(A);
+        AssignSuper(B);
+        AssignSuper(C);
+        AssignSuper(D);
+        B200 := CurrentDateTime() - 200 * 86400000L;
+        LoginMock.SetLogin(B."User Security ID", B200);
+        LoginMock.SetLogin(C."User Security ID", CurrentDateTime() - 10 * 86400000L);
+        LoginMock.SetFail(D."User Security ID");
+        BindSubscription(LoginMock);
+    end;
+
+    local procedure AssignSuper(TargetUser: Record User)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := TargetUser."User Security ID";
+        AccessControl."Role ID" := 'SUPER';
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
+    local procedure Dormant180(LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('days', 180);
+        Request.Add('top', 200);
+        Request.Add('search', 'X-CSP16 Demo 72');
+        exit(Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId));
+    end;
+
+    local procedure Super180(LanguageId: Integer) Response: JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('dormantDays', 180);
+        Response := Call("Message Type ori"::"CSP.SuperUsers.Get", Request, LanguageId);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'SuperUsers.Get succeeds.');
+    end;
+
+    local procedure UsersGet(TargetUser: Record User; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        exit(Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId));
+    end;
+
+    local procedure InDormant(Response: JsonObject; TargetUser: Record User): Boolean
+    var
+        Item: JsonObject;
+    begin
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'DormantUsers.Get succeeds.');
+        Assert.IsFalse(BoolAt(Response, 'hasMore'), 'The fixture fits in one page.');
+        exit(FindBySid(Response, TargetUser, Item));
+    end;
+
+    local procedure FindBySid(Response: JsonObject; TargetUser: Record User; var Item: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        Entry: JsonToken;
+    begin
+        if not Response.Get('items', Token) then
+            Assert.IsTrue(Response.Get('users', Token), 'The response lists users.');
+        foreach Entry in Token.AsArray() do
+            if TextAt(Entry.AsObject(), 'userSecurityId') = Format(TargetUser."User Security ID", 0, 4) then begin
+                Item := Entry.AsObject();
+                exit(true);
+            end;
+        exit(false);
+    end;
+
+    local procedure BoolAt(Value: JsonObject; Name: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Name, Token), 'Response field: ' + Name);
+        exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure HasArea(Response: JsonObject; SourceArea: Text): Boolean
+    var
+        Token: JsonToken;
+        Entry: JsonToken;
+    begin
+        Response.Get('notAvailable', Token);
+        foreach Entry in Token.AsArray() do
+            if TextAt(Entry.AsObject(), 'area') = SourceArea then
+                exit(true);
+        exit(false);
+    end;
+
     local procedure VerifyReads(LanguageId: Integer)
     var
         TargetUser: Record User;
@@ -175,7 +755,9 @@ codeunit 98416 "CSP User Reads Tst ori"
         Assert.IsTrue(Item.Contains('permissionSets'), 'Assignments are supplied.');
         Assert.IsTrue(Item.Contains('currentSessionsCount'), 'Current sessions are counted.');
         Assert.IsFalse(Item.Contains('password'), 'No credentials are included.');
-        Assert.IsTrue(HasMissing(Response, 'lastLogin', 'NotExposedToCloudAL'), 'Missing login source must be explicit.');
+        Assert.IsFalse(HasArea(Response, 'lastLogin'), 'The shared login source is read, so lastLogin is not marked unavailable.');
+        Assert.IsTrue(BoolAt(Item, 'loginHistoryKnown'), 'Login history is known when the read succeeds.');
+        Assert.IsFalse(Item.Contains('lastLoginDateTime'), 'A user who never signed in has no login date.');
         TargetUser.Delete(true);
     end;
 
@@ -314,6 +896,7 @@ codeunit 98416 "CSP User Reads Tst ori"
 
     local procedure VerifyInvalid(LanguageId: Integer)
     var
+        EdgeUser: Record User;
         Inputs: List of [Text];
         Input: Text;
         Request: JsonObject;
@@ -353,6 +936,14 @@ codeunit 98416 "CSP User Reads Tst ori"
         Response := Call("Message Type ori"::"CSP.Users.List", Request, LanguageId);
         Assert.AreEqual('Success', TextAt(Response, 'status'), 'Inclusive maximum bounds are valid.');
         Assert.AreEqual(0, IntegerAt(Response, 'count'), 'Empty filtered result succeeds.');
+        // Edge (issue 72): the maximum threshold still returns a user with no previous recorded sign-in.
+        NewUser(EdgeUser, '72 EDGE');
+        Clear(Request);
+        Request.Add('days', 36500);
+        Request.Add('userSecurityId', Format(EdgeUser."User Security ID", 0, 4));
+        Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
+        Assert.AreEqual(1, IntegerAt(Response, 'count'), 'days 36500 returns a never-signed-in user.');
+        EdgeUser.Delete(true);
     end;
 
     local procedure VerifyUnknownHistory(LanguageId: Integer)
@@ -365,9 +956,9 @@ codeunit 98416 "CSP User Reads Tst ori"
         NewUser(TargetUser, 'HISTORY');
         Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
         Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
-        Assert.AreEqual(0, IntegerAt(Response, 'count'), 'Unknown history is never evidence of dormancy.');
+        Assert.AreEqual(1, IntegerAt(Response, 'count'), 'No previous recorded sign-in counts as dormant (issue 72).');
         Assert.AreEqual(90, IntegerAt(Response, 'days'), 'Default day threshold is documented and returned.');
-        Assert.IsTrue(HasMissing(Response, 'lastLogin', 'NotExposedToCloudAL'), 'No unsupported login history is fabricated.');
+        Assert.IsFalse(HasArea(Response, 'lastLogin'), 'The login date was read, so no lastLogin marker is listed.');
         TargetUser."License Type" := TargetUser."License Type"::Application;
         TargetUser.Modify();
         Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);

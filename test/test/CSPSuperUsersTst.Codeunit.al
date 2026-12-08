@@ -250,6 +250,45 @@ codeunit 98445 "CSP Super Users Tst ori"
             until TempSavedCsp.Next() = 0;
     end;
 
+    /// <summary>Issue 72: a failed login read sets partial true and never flags the user dormant. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC13_ReadFails_SuperPartial1033()
+    begin
+        Initialize();
+        VerifyReadFails(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Issue 72: a failed login read sets partial true and never flags the user dormant. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC13_ReadFails_SuperPartial1039()
+    begin
+        Initialize();
+        VerifyReadFails(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifyReadFails(LanguageId: Integer)
+    var
+        LoginMock: Codeunit "CSP Login Mock ori";
+        Response: JsonObject;
+        Entry: JsonObject;
+    begin
+        // [GIVEN] A SUPER holder whose login date cannot be read.
+        AssignRole(TargetUser."User Security ID", 'SUPER', false);
+        LoginMock.SetFail(TargetUser."User Security ID");
+        BindSubscription(LoginMock);
+        // [WHEN] The audit is read.
+        Response := Call(NewRequest(), LanguageId);
+        UnbindSubscription(LoginMock);
+        // [THEN] The read is partial, the user is listed without a date and is not dormant.
+        AssertSuccess(Response);
+        Assert.IsTrue(BoolValue(Response, 'partial'), LastResponse);
+        Assert.IsTrue(FindUser(Response, Entry), LastResponse);
+        Assert.IsFalse(Entry.Contains('lastLoginDateTime'), LastResponse);
+        Assert.IsFalse(BoolValue(Entry, 'dormant'), LastResponse);
+    end;
+
     local procedure VerifyDirect(LanguageId: Integer)
     var
         Response: JsonObject;

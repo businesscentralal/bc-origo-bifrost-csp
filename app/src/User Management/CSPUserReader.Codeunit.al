@@ -50,7 +50,7 @@ codeunit 73741104 "CSP User Reader ori"
         SuperFilter: Boolean;
         HasMore: Boolean;
         Match: Boolean;
-        IsDormant: Boolean;
+        UserDormant: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -129,10 +129,10 @@ codeunit 73741104 "CSP User Reader ori"
                         Match := Match and IsHuman(TargetUser);
                     if Match then begin
                         Clear(Entry);
-                        ReadUser(TargetUser, Entry, Missing, MessageType <> "Message Type ori"::"CSP.Users.List", IsDormant);
+                        ReadUser(TargetUser, Entry, Missing, MessageType <> "Message Type ori"::"CSP.Users.List", Days, UserDormant);
                         Match := MatchesOptional(TargetUser, Entry, Missing, CompanyFilter, Plan, Request.Contains('isSuper'), SuperFilter);
                         if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
-                            Match := Match and IsDormant;
+                            Match := Match and UserDormant;
                         if Match then
                             if Items.Count() = PageSize then
                                 HasMore := true
@@ -161,9 +161,10 @@ codeunit 73741104 "CSP User Reader ori"
         Argument.SetResponseJson(Result);
     end;
 
-    local procedure ReadUser(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray; Detail: Boolean; var Dormant: Boolean)
+    local procedure ReadUser(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray; Detail: Boolean; Days: Integer; var Dormant: Boolean)
     var
         Plans: JsonArray;
+        LastLogin: DateTime;
     begin
         Entry.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
         Entry.Add('userName', TargetUser."User Name");
@@ -186,12 +187,44 @@ codeunit 73741104 "CSP User Reader ori"
             exit;
         ReadSettings(TargetUser, Entry, Missing);
         ReadActivity(TargetUser, Entry, Missing);
-        // User Login is internal to Microsoft. Its public API exposes only penultimate login for another user.
-        // Do not substitute that value or an active-session timestamp for complete last-login history.
-        AddMissing(Missing, 'lastLogin', 'NotExposedToCloudAL');
+        // Same per-company login source as CSP.SuperUsers.Get (issue 72): the previous recorded sign-in.
+        if ReadLastLogin(TargetUser."User Security ID", LastLogin) then begin
+            if LastLogin <> 0DT then
+                Entry.Add('lastLoginDateTime', LastLogin);
+            Entry.Add('loginHistoryKnown', true);
+            Dormant := IsDormant(LastLogin, Days);
+        end else begin
+            // An unreadable login date is never evidence of dormancy.
+            AddMissing(Missing, 'lastLogin', 'SourceReadFailed');
+            Entry.Add('loginHistoryKnown', false);
+        end;
         AddMissing(Missing, 'securityGroups', 'ExternalLookupExcluded');
-        Entry.Add('loginHistoryKnown', false);
         Entry.Add('licenseCostHint', 'ReviewAssignedPlansNoPriceEstimate');
+    end;
+
+    /// <summary>Reads the per-company previous sign-in shared by CSP.SuperUsers.Get and CSP.DormantUsers.Get. 0DT = no previous recorded sign-in. Inserts no settings rows.</summary>
+    [TryFunction]
+    procedure ReadLastLogin(UserSid: Guid; var LastLogin: DateTime)
+    var
+        LoginTracker: Codeunit "User Login Time Tracker";
+    begin
+        LastLogin := 0DT;
+        if not LoginTracker.IsFirstLogin(UserSid) then
+            LastLogin := LoginTracker.GetPenultimateLoginDateTime(UserSid);
+        OnAfterReadLastLogin(UserSid, LastLogin);
+    end;
+
+    /// <returns>True when no previous sign-in is recorded or it is older than the threshold.</returns>
+    procedure IsDormant(LastLogin: DateTime; Days: Integer): Boolean
+    begin
+        if LastLogin = 0DT then
+            exit(true);
+        exit(LastLogin < CurrentDateTime() - Days * 86400000L);
+    end;
+
+    [InternalEvent(false)]
+    local procedure OnAfterReadLastLogin(UserSid: Guid; var LastLogin: DateTime)
+    begin
     end;
 
     local procedure ReadAssignments(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)

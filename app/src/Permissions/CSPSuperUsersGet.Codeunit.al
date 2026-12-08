@@ -77,6 +77,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         DormantDays: Integer;
         DormantCount: Integer;
         UserCount: Integer;
+        LoginUnreadable: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -97,7 +98,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
                 Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'companyName', RequestedCompany, ExpectedTxt, NextStepTxt);
                 exit;
             end;
-        UserCount := WriteUsers(RequestedCompany, DormantDays, Users, DormantCount);
+        UserCount := WriteUsers(RequestedCompany, DormantDays, Users, DormantCount, LoginUnreadable);
         if DormantCount > 0 then
             Warnings.Add(Warning('DormantSuperUsers', DormantCount));
         if UserCount > 5 then
@@ -107,11 +108,11 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         Result.Add('count', UserCount);
         Result.Add('users', Users);
         Result.Add('warnings', Warnings);
-        Result.Add('partial', false);
+        Result.Add('partial', LoginUnreadable);
         Argument.SetResponseJson(Result);
     end;
 
-    local procedure WriteUsers(RequestedCompany: Text; DormantDays: Integer; var Users: JsonArray; var DormantCount: Integer) UserCount: Integer
+    local procedure WriteUsers(RequestedCompany: Text; DormantDays: Integer; var Users: JsonArray; var DormantCount: Integer; var LoginUnreadable: Boolean) UserCount: Integer
     var
         TargetUser: Record User;
         TempMember: Record "Security Group Member Buffer" temporary;
@@ -137,7 +138,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
             repeat
                 if Candidates.ContainsKey(TargetUser."User Security ID") then begin
                     Clear(Entry);
-                    if BuildEntry(TargetUser, RequestedCompany, DormantDays, TempMember, GroupSids, Entry) then
+                    if BuildEntry(TargetUser, RequestedCompany, DormantDays, TempMember, GroupSids, Entry, LoginUnreadable) then
                         DormantCount += 1;
                     Users.Add(Entry);
                     UserCount += 1;
@@ -192,11 +193,10 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     end;
 
     /// <returns>True when the user is dormant.</returns>
-    local procedure BuildEntry(TargetUser: Record User; RequestedCompany: Text; DormantDays: Integer; var TempMember: Record "Security Group Member Buffer" temporary; GroupSids: Dictionary of [Text, Guid]; var Entry: JsonObject) Dormant: Boolean
+    local procedure BuildEntry(TargetUser: Record User; RequestedCompany: Text; DormantDays: Integer; var TempMember: Record "Security Group Member Buffer" temporary; GroupSids: Dictionary of [Text, Guid]; var Entry: JsonObject; var LoginUnreadable: Boolean) Dormant: Boolean
     var
-        TempUserSettings: Record "User Settings" temporary;
-        LoginTracker: Codeunit "User Login Time Tracker";
-        UserSettingsMgt: Codeunit "User Settings";
+        UserReader: Codeunit "CSP User Reader ori";
+        LastLogin: DateTime;
         Roles: List of [Text];
         Companies: List of [Text];
         Groups: List of [Text];
@@ -242,14 +242,13 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         Entry.Add('companies', CompanyArray);
         Entry.Add('grantedVia', RouteArray);
         Entry.Add('securityGroups', GroupArray);
-        Dormant := true;
-        if not LoginTracker.IsFirstLogin(TargetUser."User Security ID") then begin
-            UserSettingsMgt.GetUserSettings(TargetUser."User Security ID", TempUserSettings);
-            if TempUserSettings."Last Login" <> 0DT then begin
-                Entry.Add('lastLoginDateTime', TempUserSettings."Last Login");
-                Dormant := TempUserSettings."Last Login" < CurrentDateTime() - DormantDays * 86400000L;
-            end;
-        end;
+        // Shared with CSP.DormantUsers.Get; an unreadable date is never dormant and makes the read partial.
+        if UserReader.ReadLastLogin(TargetUser."User Security ID", LastLogin) then begin
+            if LastLogin <> 0DT then
+                Entry.Add('lastLoginDateTime', LastLogin);
+            Dormant := UserReader.IsDormant(LastLogin, DormantDays);
+        end else
+            LoginUnreadable := true;
         Entry.Add('dormant', Dormant);
     end;
 
@@ -343,7 +342,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     /// <summary>Describes the user list and warnings.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"dormantDays","type":"integer"},{"name":"count","type":"integer","description":"Number of users returned."},{"name":"users","type":"array","children":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"state","type":"string","description":"Enabled or Disabled."},{"name":"roles","type":"array","description":"SUPER and/or SECURITY."},{"name":"allCompanies","type":"boolean","description":"True when a grant has a blank company."},{"name":"companies","type":"array","description":"Companies named by company-limited grants."},{"name":"grantedVia","type":"array","description":"Direct and/or SecurityGroup."},{"name":"securityGroups","type":"array","description":"Codes of the groups that grant it."},{"name":"lastLoginDateTime","type":"string","description":"Absent when the user never signed in."},{"name":"dormant","type":"boolean"}]},{"name":"warnings","type":"array","description":"DormantSuperUsers and ManySuperUsers (more than 5), each with a count."},{"name":"partial","type":"boolean"}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"dormantDays","type":"integer"},{"name":"count","type":"integer","description":"Number of users returned."},{"name":"users","type":"array","children":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"state","type":"string","description":"Enabled or Disabled."},{"name":"roles","type":"array","description":"SUPER and/or SECURITY."},{"name":"allCompanies","type":"boolean","description":"True when a grant has a blank company."},{"name":"companies","type":"array","description":"Companies named by company-limited grants."},{"name":"grantedVia","type":"array","description":"Direct and/or SecurityGroup."},{"name":"securityGroups","type":"array","description":"Codes of the groups that grant it."},{"name":"lastLoginDateTime","type":"string","description":"Per-company previous sign-in, the same source as CSP.DormantUsers.Get. Absent when there is no previous recorded sign-in (never signed in, or only one sign-in); such a user is dormant. Absent with dormant false and partial true when the date cannot be read."},{"name":"dormant","type":"boolean"}]},{"name":"warnings","type":"array","description":"DormantSuperUsers and ManySuperUsers (more than 5), each with a count."},{"name":"partial","type":"boolean","description":"True when a login date could not be read."}]}');
         exit(true);
     end;
 

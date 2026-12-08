@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#72: DormantUsers.Get and Users.Get share the SuperUsers.Get login source
+- `CSP.Users.Get` and `CSP.DormantUsers.Get` now read the same per-company login date as `CSP.SuperUsers.Get`: the previous recorded sign-in from System Application `User Login Time Tracker` (`IsFirstLogin` + `GetPenultimateLoginDateTime`). Detail reads return `lastLoginDateTime` and `loginHistoryKnown:true`; `lastLogin`/`NotExposedToCloudAL` is no longer listed. No previous recorded sign-in (never signed in, or only one sign-in) counts as dormant, as in SuperUsers.Get. A failed read lists `lastLogin`/`SourceReadFailed`, sets `partial:true` and never classifies the user as dormant.
+- `CSP.SuperUsers.Get` uses the same reader helpers instead of `User Settings.GetUserSettings`, which inserted User Personalization / Application User Settings rows during a read. Success output is unchanged; an unreadable login omits the date, sets `dormant:false` and `partial:true`.
+- Contract texts (days parameter, notes, `lastLoginDateTime` in the Users schema and the SuperUsers field description) name the shared source; is-IS updated.
+- New objects: none in the app. Tests: codeunit 98425 `CSP Login Mock ori` (manual subscriber to the internal `OnAfterReadLastLogin` event); new scenarios in 98416 (AC01-AC12, AC15-AC16, 1033+1039) and 98445 (AC13).
+
 ### Changed - CI probes Foundation 28.0.22
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.22` (package 28.0.22.896, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026) instead of `28.0.20`. The AppSource gate approves exactly that package: `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
