@@ -268,6 +268,51 @@ codeunit 98445 "CSP Super Users Tst ori"
         Cleanup();
     end;
 
+    /// <summary>Issue 72 amend: login and partial descriptions are translated labels. Language 1033.</summary>
+    [Test]
+    procedure Scenario_LoginFieldDesc_Translated1033()
+    begin
+        VerifyLoginFieldDesc(1033);
+    end;
+
+    /// <summary>Issue 72 amend: login and partial descriptions are translated labels. Language 1039.</summary>
+    [Test]
+    procedure Scenario_LoginFieldDesc_Translated1039()
+    begin
+        VerifyLoginFieldDesc(1039);
+    end;
+
+    local procedure VerifyLoginFieldDesc(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Schema: Text;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := "Message Type ori"::"CSP.SuperUsers.Get";
+        Assert.IsTrue(Contract.GetResponse(Response), 'Response schema is supplied.');
+        Response.WriteTo(Schema);
+        GlobalLanguage(SavedLanguage);
+        Assert.IsTrue(Schema.Contains('CSP.DormantUsers.Get'), 'The login description names the shared source.');
+        if LanguageId = 1033 then begin
+            Assert.IsTrue(Schema.Contains('previous sign-in'), 'English login description.');
+            Assert.IsTrue(Schema.Contains('could not be read'), 'English partial description.');
+        end else begin
+            Assert.IsTrue(Schema.Contains('Fyrri innskráning'), 'Icelandic login description.');
+            Assert.IsTrue(Schema.Contains('ólæsileg'), 'Icelandic unreadable-date wording.');
+            Assert.IsTrue(Schema.Contains('ekki er hægt að lesa innskráningardagsetningu'), 'Icelandic partial description.');
+        end;
+        Request.Add('messageType', 'CSP.SuperUsers.Get');
+        Dispatch("Message Type ori"::"Help.Implementation.Get", Request, 'CSP.SuperUsers.Get', LanguageId);
+        Assert.IsTrue(LastResponse.Contains('CSP.DormantUsers.Get'), 'Served help uses the login description.');
+        Assert.IsTrue(
+            LastResponse.Contains('previous sign-in') or LastResponse.Contains('Fyrri innskráning'),
+            'Served help carries the label text.');
+    end;
+
     local procedure VerifyReadFails(LanguageId: Integer)
     var
         LoginMock: Codeunit "CSP Login Mock ori";

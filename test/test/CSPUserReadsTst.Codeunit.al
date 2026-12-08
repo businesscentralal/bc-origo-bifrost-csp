@@ -364,6 +364,20 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyNotesText(1039);
     end;
 
+    /// <summary>Issue 72 amend: Users.List does not publish lastLoginDateTime. Language 1033.</summary>
+    [Test]
+    procedure Scenario_ListOmitsLoginField1033()
+    begin
+        VerifyListOmitsLoginField(1033);
+    end;
+
+    /// <summary>Issue 72 amend: Users.List does not publish lastLoginDateTime. Language 1039.</summary>
+    [Test]
+    procedure Scenario_ListOmitsLoginField1039()
+    begin
+        VerifyListOmitsLoginField(1039);
+    end;
+
     local procedure VerifyOldLogin(LanguageId: Integer)
     var
         A: Record User;
@@ -630,6 +644,39 @@ codeunit 98416 "CSP User Reads Tst ori"
         Assert.IsTrue(Notes.Contains('lastLoginDateTime'), 'The notes name the returned field.');
         Assert.IsTrue(Notes.Contains('SourceReadFailed'), 'The notes name the failure marker.');
         Assert.IsFalse(Notes.Contains('NotExposedToCloudAL'), 'The old unavailable statement is gone.');
+    end;
+
+    local procedure VerifyListOmitsLoginField(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        Response: JsonObject;
+        Notes: Text;
+        Schema: Text;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := "Message Type ori"::"CSP.Users.List";
+        Assert.IsTrue(Contract.GetResponse(Response), 'List schema is supplied.');
+        Response.WriteTo(Schema);
+        Assert.IsFalse(Schema.Contains('lastLoginDateTime'), 'Users.List must not promise lastLoginDateTime.');
+        Contract.GetNotes(Notes);
+        Assert.IsFalse(Notes.Contains('lastLoginDateTime'), 'Users.List notes must not promise lastLoginDateTime.');
+        if LanguageId = 1033 then
+            Assert.IsTrue(Notes.Contains('Security-group membership'), 'List keeps the shared limits.')
+        else
+            Assert.IsTrue(Notes.Contains('Aðild að öryggishópum'), 'List keeps the Icelandic limits: ' + Notes);
+        Clear(Response);
+        Contract := "Message Type ori"::"CSP.Users.Get";
+        Assert.IsTrue(Contract.GetResponse(Response), 'Get schema is supplied.');
+        Response.WriteTo(Schema);
+        Assert.IsTrue(Schema.Contains('lastLoginDateTime'), 'Users.Get publishes lastLoginDateTime.');
+        Clear(Response);
+        Contract := "Message Type ori"::"CSP.DormantUsers.Get";
+        Assert.IsTrue(Contract.GetResponse(Response), 'Dormant schema is supplied.');
+        Response.WriteTo(Schema);
+        Assert.IsTrue(Schema.Contains('lastLoginDateTime'), 'DormantUsers.Get publishes lastLoginDateTime.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A never signed in, B previous sign-in 200 days ago, C 10 days ago, D unreadable; all hold SUPER.</summary>

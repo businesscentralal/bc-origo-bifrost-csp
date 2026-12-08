@@ -9,6 +9,7 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.SuperUsers.Get` uses the same reader helpers instead of `User Settings.GetUserSettings`, which inserted User Personalization / Application User Settings rows during a read. Success output is unchanged; an unreadable login omits the date, sets `dormant:false` and `partial:true`.
 - Contract texts (days parameter, notes, `lastLoginDateTime` in the Users schema and the SuperUsers field description) name the shared source; is-IS updated.
 - New objects: none in the app. Tests: codeunit 98425 `CSP Login Mock ori` (manual subscriber to the internal `OnAfterReadLastLogin` event); new scenarios in 98416 (AC01-AC12, AC15-AC16, 1033+1039) and 98445 (AC13).
+- Amend: `CSP.Users.List` does not publish `lastLoginDateTime` and its notes omit that login guidance. `CSP.Users.Get` and `CSP.DormantUsers.Get` still publish the field. The `CSP.SuperUsers.Get` descriptions of `lastLoginDateTime` and `partial` are bilingual labels.
 
 ### Changed - CI probes Foundation 28.0.22
 
