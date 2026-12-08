@@ -190,3 +190,11 @@ Open **CSP Change Requests** or the returned review link within 24 hours and cho
 The request and audit retain total/enabled user counts before and after, plus the last applying user and time. `-1` means a count was unavailable. Applied requires a successful wizard return and readable counts that differ. Unchanged counts (including names-only or plan-only updates), errors and unreadable counts leave Pending; retry or cancel after checking users. Changes already made in Microsoft's wizard are not rolled back. Each attempt overwrites its four-count snapshot and adds a new audit observation, including unavailable counts.
 
 For local UI verification, test-app page **X M365 sync UI fixtures** opens each real review page with a same-session mock. The mock stages before opening the page, scripts counts 10/8 to 12/10, never calls a provider and removes its own request/audit rows when closed. Live SaaS wizard checks require the owner-run UAT check permitted by issue #6; mock results do not claim a live sync.
+
+## Change request writes
+
+`CSP.ChangeRequest.Preview` and `CSP.ChangeRequest.Cancel` are Inbound write messages.
+Use the write invocation path for both. Preview updates the stored request status and adds an audit row;
+repeating it adds another audit row, so it is not idempotent. Cancel marks the caller's open request
+Cancelled and adds an audit row. Neither message applies target data.
+`CSP.ChangeRequest.Get`, `CSP.ChangeRequests.List` and `CSP.ChangeAudit.Get` remain Outbound reads.

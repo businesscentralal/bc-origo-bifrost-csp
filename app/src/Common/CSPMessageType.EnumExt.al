@@ -215,6 +215,15 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP Eff Perm Check ori";
     }
 
+    /// <summary>Audits SUPER and SECURITY holders, direct and through security groups (CSP#19).</summary>
+    value(73741125; "CSP.SuperUsers.Get")
+    {
+        Caption = 'CSP.SuperUsers.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Super Users Get ori",
+                         "Msg Discovery ori" = "CSP Super Users Get ori",
+                         "Msg Contract ori" = "CSP Super Users Get ori";
+    }
+
     /// <summary>Lists active and expiring time-bound elevated access records (CSP#21).</summary>
     value(73741149; "CSP.ElevatedAccess.List")
     {
@@ -280,6 +289,42 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
         Implementation = "Msg Interface ori" = "CSP Recording Analyse ori",
                          "Msg Discovery ori" = "CSP Recording Analyse ori",
                          "Msg Contract ori" = "CSP Recording Analyse ori";
+    }
+
+    /// <summary>Lists prepared CSP change requests. It writes nothing.</summary>
+    value(73741174; "CSP.ChangeRequests.List")
+    {
+        Caption = 'CSP.ChangeRequests.List', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Requests List Impl ori",
+                         "Msg Discovery ori" = "CSP Requests List Impl ori",
+                         "Msg Contract ori" = "CSP Requests List Impl ori";
+    }
+
+    /// <summary>Runs the dry run of one open change request. It writes only the request status and one audit row.</summary>
+    value(73741175; "CSP.ChangeRequest.Preview")
+    {
+        Caption = 'CSP.ChangeRequest.Preview', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Request Preview Impl ori",
+                         "Msg Discovery ori" = "CSP Request Preview Impl ori",
+                         "Msg Contract ori" = "CSP Request Preview Impl ori";
+    }
+
+    /// <summary>Cancels one open change request the caller prepared.</summary>
+    value(73741176; "CSP.ChangeRequest.Cancel")
+    {
+        Caption = 'CSP.ChangeRequest.Cancel', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Request Cancel Impl ori",
+                         "Msg Discovery ori" = "CSP Request Cancel Impl ori",
+                         "Msg Contract ori" = "CSP Request Cancel Impl ori";
+    }
+
+    /// <summary>Reads the audit rows of one change request. It writes nothing.</summary>
+    value(73741177; "CSP.ChangeAudit.Get")
+    {
+        Caption = 'CSP.ChangeAudit.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Audit Get Impl ori",
+                         "Msg Discovery ori" = "CSP Audit Get Impl ori",
+                         "Msg Contract ori" = "CSP Audit Get Impl ori";
     }
     /// <summary>Stages the approved customer-side Microsoft 365 user update.</summary>
     value(73741165; "CSP.Users.SyncFromM365")

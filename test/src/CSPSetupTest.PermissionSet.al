@@ -31,6 +31,8 @@ permissionset 98401 "CSP Setup Test ori"
         codeunit "CSP AccessControl Tst ori" = X,
         codeunit "CSP Sessions Get Tst ori" = X,
         codeunit "CSP Request Get Tst ori" = X,
+        codeunit "CSP Staging Msg Tst ori" = X,
+        codeunit "CSP Test Staging Probe ori" = X,
         codeunit "CSP Test State Tst ori" = X,
         codeunit "CSP Test Applier Tst ori" = X,
         codeunit "CSP Staging Tst ori" = X,
