@@ -21,6 +21,7 @@ codeunit 98400 "CSP Scaffold Tst ori"
         PermissionsMock: Codeunit "Permissions Mock";
         AppUnderTestId: Guid;
         AppNameTok: Label 'Bifrost CSP', Locked = true;
+        RemovedPrefixTok: Label 'CSP.Off', Locked = true;
         AppIdNotFoundErr: Label 'The test app must depend on %1 for this test to resolve its app id.', Comment = '%1 = the app name', Locked = true;
 
     /// <summary>Checks the installed app registration through Foundation discovery.</summary>
@@ -61,6 +62,18 @@ codeunit 98400 "CSP Scaffold Tst ori"
         Assert.AreEqual(1, TempApps.Count(), 'Repeated discovery must not duplicate the application.');
         TempApps.FindFirst();
         Assert.AreEqual(0, TempApps."Setup Page Id", 'The scaffold has no setup page.');
+    end;
+
+    /// <summary>Checks that no CSP message type name starts with the removed prefix (CSP#78 AC1).</summary>
+    [Test]
+    procedure Scenario_AC01_NoRemovedPrefixMessageTypes()
+    var
+        MessageType: Enum "Message Type ori";
+        TypeName: Text;
+    begin
+        // [SCENARIO] CSP#78: the removed message types are deleted, not disabled.
+        foreach TypeName in MessageType.Names() do
+            Assert.IsFalse(TypeName.StartsWith(RemovedPrefixTok), 'Message type must not exist: ' + TypeName);
     end;
 
     /// <summary>Exercises licence-administrator setup access in English.</summary>

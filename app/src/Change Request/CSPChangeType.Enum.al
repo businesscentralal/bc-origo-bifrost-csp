@@ -44,7 +44,7 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Implementation = "CSP Change Applier ori" = "CSP User Bulk Applier ori";
     }
 
-    /// <summary>Several steps applied together as one request (for example offboarding). The steps are in the payload.</summary>
+    /// <summary>Several steps applied together as one request (for example a set of permission changes). The steps are in the payload.</summary>
     value(1; Bundle)
     {
         Caption = 'Bundle', Comment = 'is-IS=Samsett beiðni';
