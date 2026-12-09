@@ -32,6 +32,9 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
         RemoveWarningLbl: Label 'WARNING: this removes full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).';
         UserLbl: Label 'User', Comment = 'is-IS=Notandi';
+        DefaultEndLbl: Label '2 hours after Apply', Comment = 'is-IS=2 klukkustundir eftir að beiðnin er framkvæmd';
+        LatestEndAddLbl: Label '8 hours after Apply', Comment = 'is-IS=8 klukkustundir eftir að beiðnin er framkvæmd';
+        LatestEndLbl: Label 'Latest possible end', Comment = 'is-IS=Síðasti mögulegi lokatími';
         ExpiresLbl: Label 'Access ends (auto-revoke approved with this request)', Comment = 'is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)';
         StateFingerprintTok: Label 'Assigned=%1;Supers=%2;UserEnabled=%3', Locked = true;
 
@@ -137,8 +140,17 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
             else
                 Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
         end;
-        if ElevationMgt.IsTimeBound(Payload) then
-            Lines.AddLine(ExpiresLbl, '', Format(ElevationMgt.GetValidUntil(Payload), 0, 9), false);
+        if ElevationMgt.IsTimeBound(Payload) then begin
+            if ElevationMgt.UsesDefaultEnd(Payload) then
+                Lines.AddLine(ExpiresLbl, '', DefaultEndLbl, false)
+            else
+                Lines.AddLine(ExpiresLbl, '', Format(ElevationMgt.GetValidUntil(Payload), 0, 9), false);
+            if IsPrivileged(RoleId) then
+                if IsExtend then
+                    Lines.AddLine(LatestEndLbl, '', Format(ElevationMgt.GetExtendLatestEnd(Payload), 0, 9), false)
+                else
+                    Lines.AddLine(LatestEndLbl, '', LatestEndAddLbl, false);
+        end;
         if IsPrivileged(RoleId) then
             if IsAdd or IsExtend then
                 Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(RoleId)), '', '', true)

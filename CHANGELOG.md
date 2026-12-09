@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#70: SUPER and SECURITY grants through CSP.AccessControl.Prepare are time-bound
+- Add of SUPER or SECURITY is always time-bound: without `validUntil` the access ends 2 hours after the request is applied (internal payload flag `useDefaultEnd`); `reason` and `approveAutoRevoke: true` are required; a `validUntil` more than 8 hours ahead is refused at Prepare, Preview and Apply.
+- Extend of SUPER or SECURITY is refused past 8 hours after the first grant, naming the latest allowed end time. The 2 h / 8 h values are fixed (`CSP Elevation Mgt ori`.`DefaultMinutes` / `MaxMinutes`), not setup fields.
+- New field 19 `First Granted At` on table 73741100 (no migration; older records fall back to `Granted At`), shown on page 73741100; `CSP.ElevatedAccess.List` returns `firstGrantedAt` and `latestEnd`.
+- The confirmation page shows the effective end ("2 hours after Apply") and the latest possible end. Contract text, notes, captions and `Bifrost CSP.is-IS.xlf` updated. Other grant paths are unchanged (CSP#76). New objects: none.
+
 ### CSP#74: context-sensitive help links on the nine CSP pages
 - `app/app.json` `contextSensitiveHelpUrl` is now `https://docs.bifrost.origo.is/{0}/help/csp/` (same convention as Foundation's `/{0}/help/foundation/`).
 - `ContextSensitiveHelpPage` on the nine CSP pages: 73741120 `CSP Change Requests ori` → `change-requests`, 73741115 `CSP Change Lines ori` → `change-lines`, 73741114 `CSP Change Confirm ori` → `change-confirmation`, 73741101 `CSP Typed Confirm ori` → `typed-confirmation`, 73741100 `CSP Elevated Access ori` → `elevated-access`, 73741180 `CSP Recording ori` → `permission-recording`, 73741181 `CSP Recording Entries ori` → `recorded-permissions`, 73741156 `CSP Role Templates ori` → `role-templates`, 73741157 `CSP Role Template Lines ori` → `role-template-lines`. The help pages themselves are created by businesscentralal/bifrost#315.

@@ -21,12 +21,16 @@ codeunit 73741114 "CSP Elevation Mgt ori"
     var
         TestClock: DateTime;
         SuperTok: Label 'SUPER', Locked = true;
+        SecurityTok: Label 'SECURITY', Locked = true;
+        AddTok: Label 'Add', Locked = true;
         AutoRevokeTok: Label 'auto-revoke by pre-approval', Locked = true;
         FutureErr: Label 'validUntil must be in the future.', Comment = 'is-IS=validUntil verður að vera í framtíðinni.';
         ReasonErr: Label 'reason is required for time-bound access.', Comment = 'is-IS=reason er áskilið fyrir tímabundinn aðgang.';
         ConsentErr: Label 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', Comment = 'is-IS=approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.';
         ReminderErr: Label 'reminderMinutes must be between 0 and 10080.', Comment = 'is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.';
         NoConsentErr: Label 'The request carries no approval of the auto-revoke.', Comment = 'is-IS=Beiðnin inniheldur ekki samþykki fyrir sjálfvirkri afturköllun.';
+        TooLongErr: Label 'validUntil must not be later than %1: SUPER and SECURITY are granted for at most 8 hours.', Comment = '%1 = the latest allowed end time, is-IS=validUntil má ekki vera síðar en %1: SUPER og SECURITY eru veitt í mesta lagi í 8 klukkustundir.';
+        ExtendTooLongErr: Label 'SUPER and SECURITY can be extended to at most 8 hours after the first grant. The latest allowed end time is %1.', Comment = '%1 = the latest allowed end time, is-IS=SUPER og SECURITY má framlengja í mesta lagi í 8 klukkustundir frá fyrstu veitingu. Síðasti leyfilegi lokatími er %1.';
         NoActiveErr: Label 'The user has no active elevated access record for this permission set.', Comment = 'is-IS=Notandinn er ekki með virka færslu hækkaðs aðgangs fyrir þetta heimildasett.';
         NotLaterErr: Label 'The new end time must be later than the current end time %1.', Comment = '%1 = the current end time, is-IS=Nýr lokatími verður að vera síðar en núverandi lokatími %1.';
         NoPreApprovalFindingLbl: Label 'Auto-revoke skipped: no pre-approval is stored for this access.', Comment = 'is-IS=Sjálfvirkri afturköllun sleppt: ekkert fyrirfram samþykki er skráð fyrir þennan aðgang.';
@@ -51,14 +55,74 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         TestClock := NewTime;
     end;
 
-    /// <summary>True when the payload carries a validUntil, so the grant or extension is time-bound.</summary>
+    /// <summary>The default length of a SUPER or SECURITY grant without validUntil, in minutes (2 hours). Fixed, not a setup field.</summary>
+    /// <returns>120.</returns>
+    procedure DefaultMinutes(): Integer
+    begin
+        exit(120);
+    end;
+
+    /// <summary>The longest total lifetime of a SUPER or SECURITY grant chain, in minutes (8 hours). Fixed, not a setup field.</summary>
+    /// <returns>480.</returns>
+    procedure MaxMinutes(): Integer
+    begin
+        exit(480);
+    end;
+
+    /// <summary>True for the permission sets SUPER and SECURITY, in any case.</summary>
+    /// <param name="RoleId">The permission set id.</param>
+    /// <returns>True when privileged.</returns>
+    procedure IsPrivilegedRole(RoleId: Text): Boolean
+    begin
+        exit(UpperCase(RoleId) in [SuperTok, SecurityTok]);
+    end;
+
+    /// <summary>True when the grant ends DefaultMinutes after it is applied: the request carries the internal flag useDefaultEnd.</summary>
+    /// <param name="Payload">The change request payload.</param>
+    /// <returns>True when the default end applies.</returns>
+    procedure UsesDefaultEnd(Payload: JsonObject): Boolean
+    begin
+        exit(GetBoolean(Payload, 'useDefaultEnd'));
+    end;
+
+    /// <summary>The latest end time of a grant chain.</summary>
+    /// <param name="FirstGrantedAt">The time of the first grant of the chain.</param>
+    /// <returns>The first grant plus MaxMinutes.</returns>
+    procedure GetLatestEnd(FirstGrantedAt: DateTime): DateTime
+    begin
+        exit(FirstGrantedAt + MaxMinutes() * 60000);
+    end;
+
+    /// <summary>The time of the first grant of the chain the record belongs to.</summary>
+    /// <param name="Elevated">The elevated access record.</param>
+    /// <returns>First Granted At; the record's own Granted At for records from before the field existed.</returns>
+    procedure GetFirstGrantedAt(Elevated: Record "CSP Elevated Access ori"): DateTime
+    begin
+        if Elevated."First Granted At" <> 0DT then
+            exit(Elevated."First Granted At");
+        exit(Elevated."Granted At");
+    end;
+
+    /// <summary>The latest end time an Extend request can reach: the first grant of the active record plus MaxMinutes.</summary>
+    /// <param name="Payload">The Extend request payload.</param>
+    /// <returns>The latest end time; 0DT when there is no active record.</returns>
+    procedure GetExtendLatestEnd(Payload: JsonObject): DateTime
+    var
+        Elevated: Record "CSP Elevated Access ori";
+    begin
+        if not FindActive(Elevated, Payload) then
+            exit(0DT);
+        exit(GetLatestEnd(GetFirstGrantedAt(Elevated)));
+    end;
+
+    /// <summary>True when the payload carries a validUntil or the default end, so the grant or extension is time-bound.</summary>
     /// <param name="Payload">The change request payload.</param>
     /// <returns>True when time-bound.</returns>
     procedure IsTimeBound(Payload: JsonObject): Boolean
     var
         Token: JsonToken;
     begin
-        exit(Payload.Get('validUntil', Token));
+        exit(Payload.Get('validUntil', Token) or UsesDefaultEnd(Payload));
     end;
 
     /// <summary>Rounds an end time down to whole seconds, the value stored in the payload and the record.</summary>
@@ -77,8 +141,13 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         Reminder: Integer;
     begin
         ValidUntil := GetValidUntil(Payload);
-        if ValidUntil <= Now() then
-            Error(FutureErr);
+        if not UsesDefaultEnd(Payload) then begin
+            if ValidUntil <= Now() then
+                Error(FutureErr);
+            if (GetText(Payload, 'action') = AddTok) and IsPrivilegedRole(GetText(Payload, 'roleId')) then
+                if ValidUntil > Now() + MaxMinutes() * 60000 then
+                    Error(TooLongErr, Format(Now() + MaxMinutes() * 60000, 0, 9));
+        end;
         if GetText(Payload, 'reason') = '' then
             Error(ReasonErr);
         if not GetBoolean(Payload, 'approveAutoRevoke') then
@@ -115,7 +184,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
     var
         Elevated: Record "CSP Elevated Access ori";
     begin
-        InsertRecord(Elevated, Request, Payload);
+        InsertRecord(Elevated, Request, Payload, 0DT);
         EnsureJobQueueEntry();
     end;
 
@@ -130,6 +199,9 @@ codeunit 73741114 "CSP Elevation Mgt ori"
             Error(NoActiveErr);
         if GetValidUntil(Payload) <= Elevated."Expires At" then
             Error(NotLaterErr, Elevated."Expires At");
+        if IsPrivilegedRole(GetText(Payload, 'roleId')) then
+            if GetValidUntil(Payload) > GetLatestEnd(GetFirstGrantedAt(Elevated)) then
+                Error(ExtendTooLongErr, Format(GetLatestEnd(GetFirstGrantedAt(Elevated)), 0, 9));
     end;
 
     /// <summary>Closes the active record as Extended and records the new one.</summary>
@@ -146,7 +218,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         Old."Closed At" := Now();
         Old."Closed By" := CopyStr(UserId(), 1, MaxStrLen(Old."Closed By"));
         Old.Modify();
-        InsertRecord(Elevated, Request, Payload);
+        InsertRecord(Elevated, Request, Payload, GetFirstGrantedAt(Old));
         EnsureJobQueueEntry();
     end;
 
@@ -249,7 +321,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         Audit.Insert();
     end;
 
-    local procedure InsertRecord(var Elevated: Record "CSP Elevated Access ori"; Request: Record "CSP Change Request ori"; Payload: JsonObject)
+    local procedure InsertRecord(var Elevated: Record "CSP Elevated Access ori"; Request: Record "CSP Change Request ori"; Payload: JsonObject; FirstGrantedAt: DateTime)
     begin
         Elevated.Init();
         Elevated."Grant Request Id" := Request.Id;
@@ -261,7 +333,14 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         Elevated."Company Name" := CopyStr(GetText(Payload, 'companyName'), 1, MaxStrLen(Elevated."Company Name"));
         Elevated."Granted By" := CopyStr(UserId(), 1, MaxStrLen(Elevated."Granted By"));
         Elevated."Granted At" := Now();
-        Elevated."Expires At" := GetValidUntil(Payload);
+        if FirstGrantedAt = 0DT then
+            Elevated."First Granted At" := Elevated."Granted At"
+        else
+            Elevated."First Granted At" := FirstGrantedAt;
+        if UsesDefaultEnd(Payload) then
+            Elevated."Expires At" := NormalizeValidUntil(Now() + DefaultMinutes() * 60000)
+        else
+            Elevated."Expires At" := GetValidUntil(Payload);
         Elevated.Reason := CopyStr(GetText(Payload, 'reason'), 1, MaxStrLen(Elevated.Reason));
         Elevated."Ticket Reference" := CopyStr(GetText(Payload, 'ticketReference'), 1, MaxStrLen(Elevated."Ticket Reference"));
         Elevated."Reminder Minutes" := GetReminder(Payload);

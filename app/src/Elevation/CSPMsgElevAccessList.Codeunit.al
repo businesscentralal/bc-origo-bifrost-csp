@@ -129,7 +129,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Fields.Add(ContractMgt.ResponseField('count', 'integer', 'The number of records returned.'));
         Fields.Add(ContractMgt.ResponseField('truncated', 'boolean', 'True when more records match than limit.'));
         Fields.Add(ContractMgt.ResponseField('now', 'string', 'The time used to judge expiry (ISO 8601).'));
-        Fields.Add(ContractMgt.ResponseField('records', 'array', 'The records: entryNo, requestId, userSecurityId, userName, roleId, scope, appId, companyName, status, grantedBy, grantedAt, expiresAt, secondsRemaining, expiring, reason, ticketReference, reminderMinutes, autoRevokeApproved, closedAt, closedBy, finding.'));
+        Fields.Add(ContractMgt.ResponseField('records', 'array', 'The records: entryNo, requestId, userSecurityId, userName, roleId, scope, appId, companyName, status, grantedBy, grantedAt, firstGrantedAt (the first grant of the chain; extensions keep it), latestEnd (only for SUPER and SECURITY: firstGrantedAt plus 8 hours), expiresAt, secondsRemaining, expiring, reason, ticketReference, reminderMinutes, autoRevokeApproved, closedAt, closedBy, finding.'));
         Response.Add('fields', Fields);
         exit(true);
     end;
@@ -309,6 +309,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
     local procedure RecordJson(Elevated: Record "CSP Elevated Access ori"; Now: DateTime): JsonObject
     var
         User: Record User;
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Item: JsonObject;
         Remaining: BigInteger;
         UserName: Text;
@@ -332,6 +333,9 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Item.Add('status', Elevated.Status.Names().Get(Elevated.Status.Ordinals().IndexOf(Elevated.Status.AsInteger())));
         Item.Add('grantedBy', Elevated."Granted By");
         Item.Add('grantedAt', Format(Elevated."Granted At", 0, 9));
+        Item.Add('firstGrantedAt', Format(ElevationMgt.GetFirstGrantedAt(Elevated), 0, 9));
+        if ElevationMgt.IsPrivilegedRole(Elevated."Role ID") then
+            Item.Add('latestEnd', Format(ElevationMgt.GetLatestEnd(ElevationMgt.GetFirstGrantedAt(Elevated)), 0, 9));
         Item.Add('expiresAt', Format(Elevated."Expires At", 0, 9));
         Remaining := (Elevated."Expires At" - Now) div 1000;
         if Elevated.Status <> Elevated.Status::Active then

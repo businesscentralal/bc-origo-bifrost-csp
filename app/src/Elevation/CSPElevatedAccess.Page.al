@@ -51,6 +51,9 @@ page 73741100 "CSP Elevated Access ori"
                 field("Granted At"; Rec."Granted At")
                 {
                 }
+                field("First Granted At"; Rec."First Granted At")
+                {
+                }
                 field("Reminder Minutes"; Rec."Reminder Minutes")
                 {
                 }
