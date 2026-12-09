@@ -193,6 +193,8 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Initialize(true);
         RequestJson := AddRequest(NewUser(), 'SUPER');
         RequestJson.Add('scope', 'System');
+        RequestJson.Add('reason', 'Support case');
+        RequestJson.Add('approveAutoRevoke', true);
         Data := VerifySuccess(Call(RequestJson, 1033));
         Assert.IsTrue(GetBool(Data, 'privileged'), 'Adding SUPER must be flagged privileged.');
     end;
@@ -270,6 +272,9 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"CSP.AccessControl.Prepare", Contract), 'The type must publish a contract.');
         Contract.WriteTo(ContractText);
         Assert.IsTrue(ContractText.Contains('for SUPER and SECURITY, Add and Remove, it is always true whatever is sent'), 'The parameter must say four eyes is forced for SUPER and SECURITY.');
+        Assert.IsTrue(ContractText.Contains('2 hours after the request is applied'), 'The parameter must state the 2-hour default.');
+        Assert.IsTrue(ContractText.Contains('at most 8 hours in total'), 'The notes must state the 8-hour total.');
+        Assert.IsFalse(ContractText.Contains('send force'), 'No text may suggest force.');
         Assert.IsTrue(ContractText.Contains('Optional for other permission sets'), 'The parameter must say the option is optional for other sets only.');
         Assert.IsTrue(ContractText.Contains('Adding or removing SUPER or SECURITY always needs a second person'), 'The notes must say grant and removal need a second person.');
     end;
@@ -294,6 +299,10 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         RequestJson.Add('userSecurityId', Format(UserSid, 0, 4));
         RequestJson.Add('roleId', RoleId);
         RequestJson.Add('scope', 'System');
+        if Action = 'Add' then begin
+            RequestJson.Add('reason', 'Support case');
+            RequestJson.Add('approveAutoRevoke', true);
+        end;
         if SendFalse then
             RequestJson.Add('requireDifferentConfirmer', false);
         LanguageId := 1033;

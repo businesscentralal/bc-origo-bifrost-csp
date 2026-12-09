@@ -573,6 +573,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field Finding - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 4037862172 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the first grant of this access was applied. Extensions keep it; SUPER and SECURITY end at the latest 8 hours after it.</source>
+          <target>Tilgreinir hvenær fyrsta veiting þessa aðgangs var framkvæmd. Framlengingar halda því; SUPER og SECURITY enda í síðasta lagi 8 klukkustundum eftir það.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær fyrsta veiting þessa aðgangs var framkvæmd. Framlengingar halda því; SUPER og SECURITY enda í síðasta lagi 8 klukkustundum eftir það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field First Granted At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1578280754 - Field 4037862172 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>First Granted At</source>
+          <target>Fyrst veitt kl.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrst veitt kl.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Elevated Access ori - Field First Granted At - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 1578280754 - Field 3497988686 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the change request that granted or extended the access and carried the approval of the auto-revoke.</source>
           <target>Tilgreinir breytingarbeiðnina sem veitti eða framlengdi aðganginn og samþykkti sjálfvirka afturköllun.</target>
@@ -1161,6 +1173,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add, Remove eða Extend.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType BadActionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 1216798994" size-unit="char" translate="yes" xml:space="preserve">
+          <source>2 hours after Apply</source>
+          <target>2 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=2 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType DefaultEndLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Permission set %1 for user %2</source>
           <target>Heimildasett %1 fyrir notandann %2</target>
@@ -1178,6 +1196,18 @@
           <target>Síðasti virki SUPER notandinn getur ekki misst SUPER.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Síðasti virki SUPER notandinn getur ekki misst SUPER.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType LastSuperErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 107337689" size-unit="char" translate="yes" xml:space="preserve">
+          <source>8 hours after Apply</source>
+          <target>8 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=8 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType LatestEndAddLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 1096769458" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Latest possible end</source>
+          <target>Síðasti mögulegi lokatími</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Síðasti mögulegi lokatími</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType LatestEndLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>The payload must contain %1.</source>
@@ -1293,6 +1323,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType DateTimeValuesLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 1216798994" size-unit="char" translate="yes" xml:space="preserve">
+          <source>2 hours after Apply</source>
+          <target>2 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=2 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType DefaultEndLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 1176411206" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send an existing company name, or leave companyName out for all companies.</source>
           <target>Sendu heiti fyrirtækis sem er til, eða slepptu companyName fyrir öll fyrirtæki.</target>
@@ -1370,6 +1406,12 @@
           <target>System eða Tenant</target>
           <note from="Developer" annotates="general" priority="2">is-IS=System eða Tenant</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType ScopeValuesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 748979496" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add permission set %1 to user %2 for 2 hours after Apply</source>
+          <target>Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddDefaultLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2883297649" size-unit="char" translate="yes" xml:space="preserve">
           <source>Add permission set %1 to user %2</source>
@@ -1935,6 +1977,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ConsentErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 1754233663" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SUPER and SECURITY can be extended to at most 8 hours after the first grant. The latest allowed end time is %1.</source>
+          <target>SUPER og SECURITY má framlengja í mesta lagi í 8 klukkustundir frá fyrstu veitingu. Síðasti leyfilegi lokatími er %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the latest allowed end time, is-IS=SUPER og SECURITY má framlengja í mesta lagi í 8 klukkustundir frá fyrstu veitingu. Síðasti leyfilegi lokatími er %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ExtendTooLongErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2630081471 - NamedType 3077912804" size-unit="char" translate="yes" xml:space="preserve">
           <source>validUntil must be in the future.</source>
           <target>validUntil verður að vera í framtíðinni.</target>
@@ -1982,6 +2030,12 @@
           <target>reminderMinutes verður að vera á bilinu 0 til 10080.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ReminderErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>validUntil must not be later than %1: SUPER and SECURITY are granted for at most 8 hours.</source>
+          <target>validUntil má ekki vera síðar en %1: SUPER og SECURITY eru veitt í mesta lagi í 8 klukkustundir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the latest allowed end time, is-IS=validUntil má ekki vera síðar en %1: SUPER og SECURITY eru veitt í mesta lagi í 8 klukkustundir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType TooLongErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3578505333 - NamedType 1466581505" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing company name; defaults to the current company. Permissions are never elevated.</source>

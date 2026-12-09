@@ -180,6 +180,317 @@ codeunit 98424 "CSP Elevation Tst ori"
         Cleanup();
     end;
 
+    /// <summary>CSP#70 AC1/AC6: Add SUPER without validUntil ends 2 hours after Apply, English.</summary>
+    [Test]
+    procedure Scenario_70_AC01_DefaultSuper1033()
+    begin
+        VerifyDefaultGrant(1033, 'SUPER');
+    end;
+
+    /// <summary>CSP#70 AC1/AC6: Add SECURITY without validUntil ends 2 hours after Apply, Icelandic.</summary>
+    [Test]
+    procedure Scenario_70_AC01_DefaultSecurity1039()
+    begin
+        VerifyDefaultGrant(1039, 'SECURITY');
+    end;
+
+    /// <summary>CSP#70 AC2/AC3: refusals for reason, consent and more than 8 hours, English.</summary>
+    [Test]
+    procedure Scenario_70_AC02_AC03_Refusals1033()
+    begin
+        VerifyPrivilegedRefusals(1033);
+    end;
+
+    /// <summary>CSP#70 AC2/AC3: refusals for reason, consent and more than 8 hours, Icelandic.</summary>
+    [Test]
+    procedure Scenario_70_AC02_AC03_Refusals1039()
+    begin
+        VerifyPrivilegedRefusals(1039);
+    end;
+
+    /// <summary>CSP#70 AC4/AC5/AC6: extensions are capped at 8 hours after the first grant, English.</summary>
+    [Test]
+    procedure Scenario_70_AC04_ExtendCap1033()
+    begin
+        VerifyExtendCap(1033);
+    end;
+
+    /// <summary>CSP#70 AC4/AC5/AC6: extensions are capped at 8 hours after the first grant, Icelandic.</summary>
+    [Test]
+    procedure Scenario_70_AC04_ExtendCap1039()
+    begin
+        VerifyExtendCap(1039);
+    end;
+
+    /// <summary>CSP#70 AC7: the confirmation page shows the default end and the latest end, English.</summary>
+    [Test]
+    procedure Scenario_70_AC07_Describe1033()
+    begin
+        VerifyDescribe(1033);
+    end;
+
+    /// <summary>CSP#70 AC7: the confirmation page shows the default end and the latest end, Icelandic.</summary>
+    [Test]
+    procedure Scenario_70_AC07_Describe1039()
+    begin
+        VerifyDescribe(1039);
+    end;
+
+    /// <summary>CSP#70 AC8: other permission sets stay permanent and have no 8-hour cap.</summary>
+    [Test]
+    procedure Scenario_70_AC08_OtherSetsUncapped()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        Request: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        Request := BaseRequest('Add', UserSid);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, 1033));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRole(UserSid, PlainRoleTok), 'The plain set is assigned.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.IsTrue(Elevated.IsEmpty(), 'A plain Add without validUntil is permanent.');
+        Cleanup();
+        Initialize();
+        UserSid := NewUser();
+        Request := ElevatedRequest(UserSid, Clock() + 10 * 3600000);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, 1033));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Assert.AreEqual(Clock() + 10 * 3600000, Elevated."Expires At", 'No 8-hour cap on other sets.');
+        Cleanup();
+    end;
+
+    /// <summary>CSP#70 AC10: an old record without First Granted At is capped from its own Granted At.</summary>
+    [Test]
+    procedure Scenario_70_AC10_OldRecordFallsBack()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Request: JsonObject;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        AssignRole(UserSid, 'SECURITY');
+        Elevated.Init();
+        Elevated."User Security ID" := UserSid;
+        Elevated."Role ID" := 'SECURITY';
+        Elevated."Granted At" := Clock() - 7 * 3600000;
+        Elevated."Expires At" := Clock() + 1800000;
+        Elevated."Auto Revoke Approved" := true;
+        Elevated.Status := Elevated.Status::Active;
+        Elevated.Insert();
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() + 3600000 + 1000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, 1033), 'PreconditionFailed', Format(Clock() + 3600000, 0, 9));
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() + 3600000);
+        VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, 1033));
+        Cleanup();
+    end;
+
+    /// <summary>CSP#70 AC11: a default grant is auto-revoked at its end time.</summary>
+    [Test]
+    procedure Scenario_70_AC11_DefaultGrantExpires()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        GrantPrivileged(1033, UserSid, 'SECURITY', 0DT, Clock());
+        Assert.IsTrue(HasRole(UserSid, 'SECURITY'), 'SECURITY is granted.');
+        ElevationMgt.SetClock(Clock() + 2 * 3600000 - 1000);
+        Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'Not yet.');
+        ElevationMgt.SetClock(Clock() + 2 * 3600000);
+        Assert.AreEqual(1, ElevationMgt.ExpireDue(), 'The default end revokes.');
+        Assert.IsFalse(HasRole(UserSid, 'SECURITY'), 'SECURITY is removed.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Expired, Elevated.Status, 'The record is Expired.');
+        Assert.AreEqual(AutoRevokeTok, Elevated."Closed By", 'Auto-revoke by pre-approval.');
+        Cleanup();
+    end;
+
+    local procedure VerifyDefaultGrant(LanguageId: Integer; RoleId: Text)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        ApplyAt: DateTime;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        ApplyAt := Clock() + 1800000;
+        Data := GrantPrivileged(LanguageId, UserSid, RoleId, 0DT, ApplyAt);
+        Assert.IsFalse(Data.Contains('validUntil'), 'A default grant has no validUntil before Apply.');
+        Assert.AreEqual(LanguageText(LanguageId, '2 hours after Apply', '2 klukkustundir eftir að beiðnin er framkvæmd'), GetText(Data, 'defaultEnd'), 'The response names the default end.');
+        Assert.IsTrue(HasRole(UserSid, RoleId), 'The permission set is assigned.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.AreEqual(1, Elevated.Count(), 'One record.');
+        Elevated.FindFirst();
+        Assert.AreEqual(Elevated.Status::Active, Elevated.Status, 'Active.');
+        Assert.AreEqual(ApplyAt + 7200000, Elevated."Expires At", 'Two hours after Apply, not after Prepare.');
+        Assert.AreEqual(ApplyAt, Elevated."Granted At", 'Granted at Apply.');
+        Assert.AreEqual(ApplyAt, Elevated."First Granted At", 'First Granted At is the grant.');
+        Cleanup();
+    end;
+
+    local procedure VerifyPrivilegedRefusals(LanguageId: Integer)
+    var
+        UserSid: Guid;
+        Request: JsonObject;
+        Role: Text;
+        RequestCount: Integer;
+        LimitText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        LimitText := LanguageText(LanguageId, '8 hours', '8 klukkustundir');
+        foreach Role in 'SUPER,SECURITY'.Split(',') do begin
+            RequestCount := CountRequests();
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Remove('reason');
+            VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', '');
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Remove('approveAutoRevoke');
+            VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', '');
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Replace('approveAutoRevoke', false);
+            VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', '');
+            Request := PrivilegedRequest('Add', UserSid, Role, Clock() + 8 * 3600000 + 1000);
+            VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LimitText);
+            Assert.AreEqual(RequestCount, CountRequests(), 'No change request is created by a refusal.');
+            Request := PrivilegedRequest('Add', UserSid, Role, Clock() + 8 * 3600000);
+            VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
+        end;
+        Cleanup();
+    end;
+
+    local procedure VerifyExtendCap(LanguageId: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        Request: JsonObject;
+        Item: JsonObject;
+        Latest: DateTime;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        GrantPrivileged(LanguageId, UserSid, 'SECURITY', Clock() + 7200000, Clock());
+        Latest := Clock() + 8 * 3600000;
+        ExtendPrivileged(LanguageId, UserSid, Clock() + 4 * 3600000, Clock() + 3600000);
+        ExtendPrivileged(LanguageId, UserSid, Clock() + 6 * 3600000, Clock() + 2 * 3600000);
+        ElevationMgt.SetClock(Clock() + 3 * 3600000);
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Latest + 1000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', Format(Latest, 0, 9));
+        ExtendPrivileged(LanguageId, UserSid, Latest, Clock() + 3 * 3600000);
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Latest + 1000);
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', Format(Latest, 0, 9));
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.AreEqual(4, Elevated.Count(), 'The grant and three extensions.');
+        Elevated.FindSet();
+        repeat
+            Assert.AreEqual(Clock(), Elevated."First Granted At", 'Every record of the chain keeps the first grant.');
+        until Elevated.Next() = 0;
+        Elevated.SetRange(Status, Elevated.Status::Active);
+        Elevated.FindFirst();
+        Assert.AreEqual(Latest, Elevated."Expires At", 'The last extension ends at the latest end.');
+        Assert.AreEqual(Clock() + 3 * 3600000, Elevated."Granted At", 'Granted At is the own time of the record.');
+        Request.ReadFrom('{}');
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        Request.Add('status', 'Active');
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
+        Item := FirstRecord(Data);
+        Assert.AreEqual(Format(Clock(), 0, 9), GetText(Item, 'firstGrantedAt'), 'The list returns the first grant.');
+        Assert.AreEqual(Format(Latest, 0, 9), GetText(Item, 'latestEnd'), 'The list returns the latest end.');
+        Cleanup();
+    end;
+
+    local procedure VerifyDescribe(LanguageId: Integer)
+    var
+        TempLines: Record "CSP Change Line ori" temporary;
+        ChangeRequest: Record "CSP Change Request ori";
+        UserSid: Guid;
+        Data: JsonObject;
+        RequestId: Guid;
+        OldLanguage: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", PrivilegedRequest('Add', UserSid, 'SECURITY', 0DT), LanguageId));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        ChangeRequest.Get(RequestId);
+        ChangeRequestMgt.Describe(ChangeRequest, TempLines);
+        TempLines.SetRange(After, LanguageText(LanguageId, '2 hours after Apply', '2 klukkustundir eftir að beiðnin er framkvæmd'));
+        Assert.AreEqual(1, TempLines.Count(), 'The default end line.');
+        TempLines.SetRange(After, LanguageText(LanguageId, '8 hours after Apply', '8 klukkustundir eftir að beiðnin er framkvæmd'));
+        Assert.AreEqual(1, TempLines.Count(), 'The latest end line.');
+        GlobalLanguage(OldLanguage);
+        Cleanup();
+    end;
+
+    local procedure PrivilegedRequest(Action: Text; UserSid: Guid; RoleId: Text; ValidUntil: DateTime) Request: JsonObject
+    begin
+        Request := BaseRequest(Action, UserSid);
+        Request.Replace('roleId', RoleId);
+        if ValidUntil <> 0DT then
+            Request.Add('validUntil', Format(ValidUntil, 0, 9));
+        Request.Add('reason', 'Fix posting setup');
+        Request.Add('approveAutoRevoke', true);
+    end;
+
+    local procedure GrantPrivileged(LanguageId: Integer; UserSid: Guid; RoleId: Text; ValidUntil: DateTime; ApplyAt: DateTime) Data: JsonObject
+    begin
+        Data := PrepareAndApply(LanguageId, PrivilegedRequest('Add', UserSid, RoleId, ValidUntil), ApplyAt);
+    end;
+
+    local procedure ExtendPrivileged(LanguageId: Integer; UserSid: Guid; NewEnd: DateTime; ApplyAt: DateTime)
+    begin
+        PrepareAndApply(LanguageId, PrivilegedRequest('Extend', UserSid, 'SECURITY', NewEnd), ApplyAt);
+    end;
+
+    local procedure PrepareAndApply(LanguageId: Integer; Request: JsonObject; ApplyAt: DateTime) Data: JsonObject
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
+        Evaluate(RequestId, GetText(Data, 'requestId'));
+        // SUPER and SECURITY need a second person: another user applies the request.
+        ChangeRequest.Get(RequestId);
+        ChangeRequest."Requested By" := 'CSP OTHER USER';
+        ChangeRequest.Modify();
+        ElevationMgt.SetClock(ApplyAt);
+        Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+    end;
+
+    local procedure AssignRole(UserSid: Guid; RoleId: Text)
+    var
+        AccessControl: Record "Access Control";
+        AggregatePermissionSet: Record "Aggregate Permission Set";
+    begin
+        AggregatePermissionSet.SetRange("Role ID", RoleId);
+        AggregatePermissionSet.SetRange(Scope, AggregatePermissionSet.Scope::System);
+        AggregatePermissionSet.FindFirst();
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSid;
+        AccessControl."Role ID" := AggregatePermissionSet."Role ID";
+        AccessControl."App ID" := AggregatePermissionSet."App ID";
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
     local procedure VerifyGrant(LanguageId: Integer)
     var
         Elevated: Record "CSP Elevated Access ori";

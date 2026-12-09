@@ -107,6 +107,11 @@ table 73741100 "CSP Elevated Access ori"
             Caption = 'Finding', Comment = 'is-IS=Athugasemd';
             ToolTip = 'Specifies why the auto-revoke did not remove the access, for example the last enabled SUPER user.', Comment = 'is-IS=Tilgreinir hvers vegna sjálfvirk afturköllun fjarlægði ekki aðganginn, til dæmis síðasti virki SUPER notandinn.';
         }
+        field(19; "First Granted At"; DateTime)
+        {
+            Caption = 'First Granted At', Comment = 'is-IS=Fyrst veitt kl.';
+            ToolTip = 'Specifies when the first grant of this access was applied. Extensions keep it; SUPER and SECURITY end at the latest 8 hours after it.', Comment = 'is-IS=Tilgreinir hvenær fyrsta veiting þessa aðgangs var framkvæmd. Framlengingar halda því; SUPER og SECURITY enda í síðasta lagi 8 klukkustundum eftir það.';
+        }
     }
 
     keys

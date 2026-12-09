@@ -57,6 +57,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         DateTimeValuesLbl: Label 'An ISO 8601 date and time, for example 2026-12-05T16:00:00Z', Comment = 'is-IS=Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z';
         WholeNumberLbl: Label 'A whole number from 0 to 10080', Comment = 'is-IS=Heiltala frá 0 til 10080';
         SummaryExtendLbl: Label 'Extend permission set %1 for user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3';
+        SummaryAddDefaultLbl: Label 'Add permission set %1 to user %2 for 2 hours after Apply', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd';
+        DefaultEndLbl: Label '2 hours after Apply', Comment = 'is-IS=2 klukkustundir eftir að beiðnin er framkvæmd';
         SummaryAddUntilLbl: Label 'Add permission set %1 to user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3';
         PendingTok: Label 'Pending', Locked = true;
 
@@ -159,11 +161,11 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Parameters.Add(ScopeParameter);
         Parameters.Add(ContractMgt.Parameter('appId', 'string', false, 'The id of the app that ships the permission set. Omitted, the app of the single permission set with this roleId is used.'));
         Parameters.Add(ContractMgt.Parameter('companyName', 'string', false, 'Limits the assignment to one company. Omitted, the assignment covers all companies.'));
-        Parameters.Add(ContractMgt.Parameter('validUntil', 'string', false, 'Makes the Add time-bound: the end time in ISO 8601, for example 2026-12-05T16:00:00Z, rounded down to whole seconds. Required for Extend (the new end time). Needs reason and approveAutoRevoke true.'));
-        Parameters.Add(ContractMgt.Parameter('reason', 'string', false, 'Why the elevated access is needed. Required with validUntil.'));
+        Parameters.Add(ContractMgt.Parameter('validUntil', 'string', false, 'For SUPER and SECURITY the Add is always time-bound: omitted, the access ends 2 hours after the request is applied; the end time can be at most 8 hours after the check time. For other permission sets it makes the Add time-bound: the end time in ISO 8601, for example 2026-12-05T16:00:00Z, rounded down to whole seconds. Required for Extend (the new end time). Needs reason and approveAutoRevoke true.'));
+        Parameters.Add(ContractMgt.Parameter('reason', 'string', false, 'Why the elevated access is needed. Required with validUntil, and always required for SUPER and SECURITY.'));
         Parameters.Add(ContractMgt.Parameter('ticketReference', 'string', false, 'The support ticket the access belongs to.'));
         Parameters.Add(ContractMgt.Parameter('reminderMinutes', 'integer', false, 'Minutes before the end time when the access is flagged as expiring, 0 to 10080 (default 0).'));
-        Parameters.Add(ContractMgt.Parameter('approveAutoRevoke', 'boolean', false, 'Must be true with validUntil: whoever applies the request also approves the scheduled revoke at the end time (decision D5, option a). The revoke is audited as auto-revoke by pre-approval.'));
+        Parameters.Add(ContractMgt.Parameter('approveAutoRevoke', 'boolean', false, 'Must be true with validUntil, and always for SUPER and SECURITY: whoever applies the request also approves the scheduled revoke at the end time (decision D5, option a). The revoke is audited as auto-revoke by pre-approval.'));
         Parameters.Add(ContractMgt.Parameter('requireDifferentConfirmer', 'boolean', false, 'True requires that someone other than the caller applies the change. Optional for other permission sets (default false); for SUPER and SECURITY, Add and Remove, it is always true whatever is sent.'));
         exit(true);
     end;
@@ -194,7 +196,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Fields.Add(ContractMgt.ResponseField('appId', 'string', 'The app of the permission set; empty for a tenant permission set without an app.'));
         Fields.Add(ContractMgt.ResponseField('companyName', 'string', 'The company the assignment is limited to; empty for all companies.'));
         Fields.Add(ContractMgt.ResponseField('validUntil', 'string', 'Only for time-bound requests: the end time (ISO 8601, whole seconds).'));
-        Fields.Add(ContractMgt.ResponseField('approveAutoRevoke', 'boolean', 'Only for time-bound requests: true, the apply also approves the auto-revoke.'));
+        Fields.Add(ContractMgt.ResponseField('defaultEnd', 'string', 'Only for SUPER and SECURITY without validUntil: 2 hours after Apply. The end time is set when the request is applied.'));
+        Fields.Add(ContractMgt.ResponseField('approveAutoRevoke', 'boolean', 'Only for time-bound requests (also the default end of SUPER and SECURITY): true, the apply also approves the auto-revoke.'));
         Fields.Add(ContractMgt.ResponseField('requireDifferentConfirmer', 'boolean', 'Whether someone other than the caller must apply the change. Always true for SUPER and SECURITY.'));
         Fields.Add(ContractMgt.ResponseField('privileged', 'boolean', 'True when the change adds or removes SUPER or SECURITY; then someone other than the caller must apply it and the confirmation page shows a warning.'));
         Fields.Add(ContractMgt.ResponseField('nextStep', 'string', 'What the person who applies the change does next.'));
@@ -214,7 +217,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'action or roleId is missing, or neither userSecurityId nor userName is sent.', 'Send the missing parameter.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'action is not Add, Remove or Extend, validUntil is not an ISO 8601 date and time, reminderMinutes is not a whole number, approveAutoRevoke is not a boolean, scope is not System or Tenant, userSecurityId or appId is not a GUID, or requireDifferentConfirmer is not a boolean.', 'Correct the parameter and repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The user, the permission set or the company does not exist.', 'Check the name or id, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove, Extend), validUntil is not in the future, reason is empty, approveAutoRevoke is not true, reminderMinutes is outside 0 to 10080, Extend finds no active time-bound access or the new end time is not later, the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'Check the current assignments; send appId and scope when the roleId is ambiguous.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove, Extend), validUntil is not in the future, validUntil for SUPER or SECURITY is more than 8 hours ahead, an Extend of SUPER or SECURITY would end more than 8 hours after the first grant, reason is empty, approveAutoRevoke is not true, reminderMinutes is outside 0 to 10080, Extend finds no active time-bound access or the new end time is not later, the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'Check the current assignments; send appId and scope when the roleId is ambiguous.'));
         exit(true);
     end;
 
@@ -291,7 +294,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     /// <returns>True; the chapter is supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Adding or removing SUPER or SECURITY always needs a second person: requireDifferentConfirmer is forced to true whatever is sent, privileged is true and the confirmation page shows a warning. For other permission sets requireDifferentConfirmer is optional; with true the caller cannot apply the change. ' +
+        Notes := 'Adding SUPER or SECURITY is always time-bound: 2 hours after the request is applied unless validUntil is sent, and at most 8 hours in total from the first grant, extensions included; reason and approveAutoRevoke true are required. The stored end time is exact; the auto-revoke job runs every 5 minutes, so removal can be a few minutes late. Adding or removing SUPER or SECURITY always needs a second person: requireDifferentConfirmer is forced to true whatever is sent, privileged is true and the confirmation page shows a warning. For other permission sets requireDifferentConfirmer is optional; with true the caller cannot apply the change. ' +
             'When scope or appId is left out and more than one permission set has the roleId, the call is refused; send appId and scope.';
         exit(true);
     end;
@@ -497,13 +500,17 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         if not RequestJson.Get('validUntil', Token) then begin
             if Action = ExtendTok then
                 exit(RespondMissing(Argument, 'validUntil'));
-            exit(true);
+            if not ((Action = AddTok) and ElevationMgt.IsPrivilegedRole(PayloadText(Payload, 'roleId'))) then
+                exit(true);
+            // SUPER and SECURITY are always time-bound: the end is DefaultMinutes after Apply.
+            Payload.Add('useDefaultEnd', true);
+        end else begin
+            if not Evaluate(ValidUntil, TokenText(Token), 9) or (ValidUntil = 0DT) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(BadDateTimeErr, 'validUntil'), 'validUntil', TokenText(Token), DateTimeValuesLbl, FixInputLbl);
+                exit(false);
+            end;
+            Payload.Add('validUntil', Format(ElevationMgt.NormalizeValidUntil(ValidUntil), 0, 9));
         end;
-        if not Evaluate(ValidUntil, TokenText(Token), 9) or (ValidUntil = 0DT) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(BadDateTimeErr, 'validUntil'), 'validUntil', TokenText(Token), DateTimeValuesLbl, FixInputLbl);
-            exit(false);
-        end;
-        Payload.Add('validUntil', Format(ElevationMgt.NormalizeValidUntil(ValidUntil), 0, 9));
         if RequestJson.Get('reason', Token) then
             Payload.Add('reason', TokenText(Token));
         if RequestJson.Get('ticketReference', Token) then
@@ -523,6 +530,15 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
             Payload.Add('approveAutoRevoke', Consent);
         end;
         exit(true);
+    end;
+
+    local procedure PayloadText(Payload: JsonObject; PropertyName: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Payload.Get(PropertyName, Token) then
+            exit(TokenText(Token));
+        exit('');
     end;
 
     [TryFunction]
@@ -592,6 +608,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
                 Summary := StrSubstNo(SummaryExtendLbl, RoleId, UserName, TimeText(Payload));
             (Action = AddTok) and Payload.Contains('validUntil'):
                 Summary := StrSubstNo(SummaryAddUntilLbl, RoleId, UserName, TimeText(Payload));
+            (Action = AddTok) and Payload.Contains('useDefaultEnd'):
+                Summary := StrSubstNo(SummaryAddDefaultLbl, RoleId, UserName);
             Action = AddTok:
                 Summary := StrSubstNo(SummaryAddLbl, RoleId, UserName);
             else
@@ -620,8 +638,12 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
             Data.Add('companyName', TokenText(Token))
         else
             Data.Add('companyName', '');
-        if Payload.Contains('validUntil') then begin
-            Data.Add('validUntil', TimeText(Payload));
+        if Payload.Contains('validUntil') then
+            Data.Add('validUntil', TimeText(Payload))
+        else
+            if Payload.Contains('useDefaultEnd') then
+                Data.Add('defaultEnd', DefaultEndLbl);
+        if Payload.Contains('validUntil') or Payload.Contains('useDefaultEnd') then begin
             Payload.Get('approveAutoRevoke', Token);
             Data.Add('approveAutoRevoke', Token.AsValue().AsBoolean());
         end;
