@@ -330,7 +330,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         ApplyAt := Clock() + 1800000;
         Data := GrantPrivileged(LanguageId, UserSid, RoleId, 0DT, ApplyAt);
         Assert.IsFalse(Data.Contains('validUntil'), 'A default grant has no validUntil before Apply.');
-        Assert.AreEqual('2 hours after Apply', GetText(Data, 'defaultEnd'), 'The response names the default end.');
+        Assert.AreEqual(LanguageText(LanguageId, '2 hours after Apply', '2 klukkustundir eftir að beiðnin er framkvæmd'), GetText(Data, 'defaultEnd'), 'The response names the default end.');
         Assert.IsTrue(HasRole(UserSid, RoleId), 'The permission set is assigned.');
         Elevated.SetRange("User Security ID", UserSid);
         Assert.AreEqual(1, Elevated.Count(), 'One record.');
