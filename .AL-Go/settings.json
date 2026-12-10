@@ -35,7 +35,8 @@
       ],
       "settings": {
         "doNotBuildTests": true,
-        "doNotRunTests": true
+        "doNotRunTests": true,
+        "skipUpgrade": true
       }
     },
     {
