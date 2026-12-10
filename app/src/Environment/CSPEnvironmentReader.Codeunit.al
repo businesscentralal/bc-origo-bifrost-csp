@@ -19,14 +19,11 @@ codeunit 73741148 "CSP Environment Reader ori"
         Offset: Integer;
         NameFilter: Text;
         SelectedCompany: Text[30];
-        JobId: Guid;
-        StalledMinutes: Integer;
-        MissedMinutes: Integer;
         ObservedAt: DateTime;
         Unavailable: JsonArray;
         HasMore: Boolean;
         InvalidInputErr: Label 'The read parameters are invalid.', Comment = 'is-IS=Færibreytur lestrarkalls eru ógildar.';
-        ExpectedTxt: Label 'top: integer 1..100; offset: integer 0..100000; nameFilter: text; company: existing company name; jobId: GUID; stalledAfterMinutes and missedAfterMinutes: integers 1..1440.', Comment = 'is-IS=top: heiltala 1..100; offset: heiltala 0..100000; nameFilter: texti; company: heiti fyrirtækis sem er til; jobId: GUID; stalledAfterMinutes og missedAfterMinutes: heiltölur 1..1440.';
+        ExpectedTxt: Label 'top: integer 1..100; offset: integer 0..100000; nameFilter: text; company: existing company name.', Comment = 'is-IS=top: heiltala 1..100; offset: heiltala 0..100000; nameFilter: texti; company: heiti fyrirtækis sem er til.';
         CorrectInputTxt: Label 'Correct the parameters using this message type''s help and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytur samkvæmt hjálp skilaboðagerðarinnar og endurtaktu kallið.';
 
     /// <summary>Validates a request after the shared gate, then reads through the caller's permissions.</summary>
@@ -72,21 +69,13 @@ codeunit 73741148 "CSP Environment Reader ori"
     var
         Company: Record Company;
         Token: JsonToken;
-        JobIdText: Text;
     begin
         PageSize := ReadInteger(Request, 'top', 20, 1, 100);
         Offset := ReadInteger(Request, 'offset', 0, 0, 100000);
-        StalledMinutes := ReadInteger(Request, 'stalledAfterMinutes', 30, 1, 1440);
-        MissedMinutes := ReadInteger(Request, 'missedAfterMinutes', 5, 1, 1440);
         NameFilter := ReadText(Request, 'nameFilter', '', 250);
         SelectedCompany := CopyStr(ReadText(Request, 'company', CompanyName(), MaxStrLen(SelectedCompany)), 1, MaxStrLen(SelectedCompany));
         if Company.ReadPermission() then
             if not Company.Get(SelectedCompany) then
-                Error(InvalidInputErr);
-        Clear(JobId);
-        JobIdText := ReadText(Request, 'jobId', '', 38);
-        if JobIdText <> '' then
-            if not Evaluate(JobId, JobIdText) then
                 Error(InvalidInputErr);
         // Validate the BC filter grammar before opening any source.
         Company.SetFilter("Display Name", NameFilter);
@@ -148,16 +137,6 @@ codeunit 73741148 "CSP Environment Reader ori"
             "Message Type ori"::"CSP.Companies.List":
                 begin
                     ReadRows(Database::Company, '1=name;2=evaluation;3=displayName;8000=id', 1, Items);
-                    Result.Add('items', Items);
-                end;
-            "Message Type ori"::"CSP.JobQueue.List":
-                begin
-                    ReadRows(Database::"Job Queue Entry", '1=id;2=ownerUser;6=nextRun;7=objectType;8=objectId;13=status;30=description;33=category;34=lastError;49=scheduled', 30, Items);
-                    Result.Add('items', Items);
-                end;
-            "Message Type ori"::"CSP.JobQueueLog.Get":
-                begin
-                    ReadRows(Database::"Job Queue Log Entry", '1=entryNo;2=jobId;3=ownerUser;4=start;5=end;6=objectType;7=objectId;9=status;10=description;11=error;17=category', 10, Items);
                     Result.Add('items', Items);
                 end;
             "Message Type ori"::"CSP.Features.List":
@@ -239,27 +218,10 @@ codeunit 73741148 "CSP Environment Reader ori"
             Source.ReadIsolation := IsolationLevel::ReadCommitted;
         if TableId = Database::"Retention Policy Setup" then
             Source.SetAutoCalcFields(2);
-        if TableId = Database::"Job Queue Entry" then
-            Source.SetAutoCalcFields(49);
         if (FilterField <> 0) and (NameFilter <> '') then begin
             Filter := Source.Field(FilterField);
             Filter.SetFilter(NameFilter);
         end;
-        if not IsNullGuid(JobId) then
-            case TableId of
-                Database::"Job Queue Entry":
-                    begin
-                        Filter := Source.Field(1);
-                        Filter.SetRange(JobId);
-                    end;
-                Database::"Job Queue Log Entry":
-                    begin
-                        Filter := Source.Field(2);
-                        Filter.SetRange(JobId);
-                    end;
-            end;
-        if TableId = Database::"Job Queue Log Entry" then
-            Source.Ascending(false);
         if Source.FindSet() then
             repeat
                 if Seen >= Offset then
@@ -337,29 +299,11 @@ codeunit 73741148 "CSP Environment Reader ori"
 
     local procedure Enrich(Source: RecordRef; var Item: JsonObject)
     var
-        Job: Record "Job Queue Entry";
         Feature: Record "Feature Key";
         FeatureUpdate: Record "Feature Data Update Status";
         InstalledApp: Record "NAV App Installed App";
-        PossiblyStalled: Boolean;
-        PossiblyMissed: Boolean;
     begin
         case Source.Number() of
-            Database::"Job Queue Entry":
-                begin
-                    Source.SetTable(Job);
-                    PossiblyStalled := false;
-                    PossiblyMissed := false;
-                    if Job.Status = Job.Status::"In Process" then
-                        if Job."User Session Started" <> 0DT then
-                            PossiblyStalled := ObservedAt - Job."User Session Started" > StalledMinutes * 60000;
-                    if Job.Status = Job.Status::Ready then
-                        if Job."Earliest Start Date/Time" <> 0DT then
-                            PossiblyMissed := ObservedAt - Job."Earliest Start Date/Time" > MissedMinutes * 60000;
-                    Item.Add('possiblyStalled', PossiblyStalled);
-                    Item.Add('possiblyMissed', PossiblyMissed);
-                    AddLastRun(Job.ID, Item);
-                end;
             Database::"Feature Key":
                 begin
                     Source.SetTable(Feature);
@@ -379,21 +323,6 @@ codeunit 73741148 "CSP Environment Reader ori"
                     AddDependencies(InstalledApp."App ID", Item);
                 end;
         end;
-    end;
-
-    local procedure AddLastRun(Id: Guid; var Item: JsonObject)
-    var
-        LogEntry: Record "Job Queue Log Entry";
-    begin
-        LogEntry.ChangeCompany(SelectedCompany);
-        if not LogEntry.ReadPermission() then begin
-            NotAvailable('items.lastRun', 'PermissionDenied');
-            exit;
-        end;
-        LogEntry.SetRange(ID, Id);
-        LogEntry.SetLoadFields(ID, "Start Date/Time");
-        if LogEntry.FindLast() then
-            Item.Add('lastRun', LogEntry."Start Date/Time");
     end;
 
     local procedure AddDependencies(AppId: Guid; var Item: JsonObject)

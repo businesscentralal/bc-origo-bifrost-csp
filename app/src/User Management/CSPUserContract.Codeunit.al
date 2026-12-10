@@ -86,9 +86,9 @@ codeunit 73741105 "CSP User Contract ori"
         AddSchema(Fields, 'count:integer;partial:boolean;notAvailable:array;hasMore:boolean;nextCursor:string;observedAt:string;company:string;days:integer');
         // lastLoginDateTime is returned only by the detail readers. Users.List leaves before that read.
         if MessageType <> "Message Type ori"::"CSP.Users.List" then
-            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;jobQueueEntriesOwned:integer;approvalSetup:object;lastLoginDateTime:string;loginHistoryKnown:boolean;licenseCostHint:string')
+            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;approvalSetup:object;lastLoginDateTime:string;loginHistoryKnown:boolean;licenseCostHint:string')
         else
-            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;jobQueueEntriesOwned:integer;approvalSetup:object;loginHistoryKnown:boolean;licenseCostHint:string');
+            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;approvalSetup:object;loginHistoryKnown:boolean;licenseCostHint:string');
         Collection.Add('name', 'items');
         Collection.Add('type', 'array');
         Collection.Add('children', Children);

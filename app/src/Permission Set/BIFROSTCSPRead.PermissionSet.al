@@ -41,8 +41,6 @@ permissionset 73741103 "BIFROST CSPRead ori"
         codeunit "CSP Environment Impl ori" = X,
         codeunit "CSP Apps Impl ori" = X,
         codeunit "CSP Companies Impl ori" = X,
-        codeunit "CSP Job Queue Impl ori" = X,
-        codeunit "CSP Job Queue Log Impl ori" = X,
         codeunit "CSP Features Impl ori" = X,
         codeunit "CSP Retention Impl ori" = X,
         codeunit "CSP Table Sizes Impl ori" = X,
