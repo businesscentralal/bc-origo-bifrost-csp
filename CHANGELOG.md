@@ -4,6 +4,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#84: Bound CI container readiness waits to 10 minutes in Test (5 minutes without new log lines) and 20 minutes in Default (10 minutes without new log lines). Reused Test containers that answer the live app-info check skip the historical ready-log wait. Ported the Alpaca v2.11 fixture and regression tests from iceland#394. No AL, message type, page, documentation, or object ID changes.
+
 - Removed the unreleased offboarding checklist (Gunnar 09.12.2026).
 
 ### CSP#70: SUPER and SECURITY grants through CSP.AccessControl.Prepare are time-bound
