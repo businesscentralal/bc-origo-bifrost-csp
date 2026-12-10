@@ -329,17 +329,6 @@ codeunit 98423 "CSP Environment Tst ori"
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON.');
     end;
 
-    local procedure FirstItem(Response: JsonObject): JsonObject
-    var
-        Token: JsonToken;
-        Item: JsonToken;
-    begin
-        Assert.AreEqual('Success', TextAt(Response, 'status'), 'The read must succeed.');
-        Assert.IsTrue(Response.Get('items', Token), 'The response must contain items.');
-        Assert.IsTrue(Token.AsArray().Get(0, Item), 'The seeded row must be returned.');
-        exit(Item.AsObject());
-    end;
-
     local procedure TextAt(Value: JsonObject; Name: Text): Text
     var
         Token: JsonToken;
