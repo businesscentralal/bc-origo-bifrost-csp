@@ -140,9 +140,9 @@ foreach ($pattern in @('.github/workflows/**', 'tools/Test-BifrostPipeline.ps1')
     Require ($settings.fullBuildPatterns -ccontains $pattern) "fullBuildPatterns must include '$pattern' to execute paired builds on pipeline changes."
 }
 $testSettings = @($settings.conditionalSettings | Where-Object { 'Test' -in $_.buildModes })
-$defaultSettings = @($settings.conditionalSettings | Where-Object { 'Default' -in $_.buildModes })
 Require ($testSettings.settings.skipUpgrade -contains $true) 'Test must skip deployment of the previous release.'
-Require (!$settings.skipUpgrade -and !($defaultSettings.settings.skipUpgrade -contains $true)) 'Default must retain upgrade validation.'
+# Default skips the previous-release check until CSP's first AppSource release (#82); CI confirmation by ruling 10.12.2026, PR #79.
+Require (!$settings.skipUpgrade) 'Top-level upgrade validation was disabled.'
 
 if ($failures.Count) { throw ("Bifrost pipeline contract failed:`n- " + ($failures -join "`n- ")) }
 Write-Host 'Bifrost pipeline contract passed: sequential builds, shared identity, Test republish wiring, production internals stripping, cleanup, signing request, settings sync, full-build patterns and upgrade modes.'

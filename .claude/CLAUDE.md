@@ -151,9 +151,6 @@ Tests: 98400-98499
 | Table / page | 73741156 | CSP Role Template ori / CSP Role Templates ori (#20 AC3) |
 | Table / page | 73741157 | CSP Role Template Line ori / CSP Role Template Lines ori (ListPart) |
 | Codeunit | 73741158 | CSP Role Template Mgt ori (template + users to UserBulk steps) |
-| Codeunit | 73741155 | CSP Offboarding Check ori (#18) |
-| Message value | 73741129 | CSP.Offboarding.Check (#18) |
-| Test codeunit | 98418 | CSP Offboarding Check Tst ori |
 
 | Codeunit / message value | 73741165 | CSP M365 Sync Prepare ori / CSP.Users.SyncFromM365 (#6) |
 | Codeunit | 73741166 | CSP M365 Sync Applier ori |

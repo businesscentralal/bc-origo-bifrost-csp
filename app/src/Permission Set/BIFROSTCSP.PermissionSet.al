@@ -99,7 +99,6 @@ permissionset 73741101 "BIFROST CSP ori"
         table "CSP Role Template Line ori" = X,
         tabledata "CSP Role Template ori" = RIMD,
         tabledata "CSP Role Template Line ori" = RIMD,
-        codeunit "CSP Offboarding Check ori" = X,
         codeunit "CSP JobQ Hold Applier ori" = X,
         codeunit "CSP JobQ Ready Applier ori" = X,
         codeunit "CSP JobQ Restart Applier ori" = X,
