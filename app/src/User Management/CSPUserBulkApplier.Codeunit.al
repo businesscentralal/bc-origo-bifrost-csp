@@ -183,12 +183,20 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         StepObject: JsonObject;
         ChangeType: Enum "CSP Change Type ori";
         TypeName: Text;
+        TypeNames: List of [Text];
+        TypeOrdinals: List of [Integer];
+        TypeIndex: Integer;
     begin
         Steps.Get(Index - 1, Token);
         StepObject := Token.AsObject();
         TypeName := Helper.GetText(StepObject, 'changeType');
-        if not Evaluate(ChangeType, TypeName) then
+        // Use the same canonical names as the approval check; captions and ordinals must not bypass D3.
+        TypeNames := ChangeType.Names();
+        TypeIndex := TypeNames.IndexOf(TypeName);
+        if TypeIndex = 0 then
             Error(BadTypeErr, TypeName);
+        TypeOrdinals := ChangeType.Ordinals();
+        ChangeType := Enum::"CSP Change Type ori".FromInteger(TypeOrdinals.Get(TypeIndex));
         if ChangeType = ChangeType::UserBulk then
             Error(BadTypeErr, TypeName);
         StepObject.Get('payload', PayloadToken);

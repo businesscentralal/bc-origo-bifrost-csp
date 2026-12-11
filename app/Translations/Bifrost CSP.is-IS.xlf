@@ -5745,6 +5745,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst CSP upptaka</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRec ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.</source>
+          <target>Undirbýr breytingu á heimildasetti leigjanda (stofna, afrita, breyta) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbýr breytingu á heimildasetti leigjanda (stofna, afrita, breyta) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prepares a user change (enable/disable, settings, copy from template, bulk) as a change request to confirm in Business Central. Changes nothing itself.</source>
+          <target>Undirbýr notandabreytingu (virkja/óvirkja, stillingar, afritun frá fyrirmynd, magn) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbýr notandabreytingu (virkja/óvirkja, stillingar, afritun frá fyrirmynd, magn) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType DescriptionTxt</note>
+        </trans-unit>
       </group>
     </body>
   </file>

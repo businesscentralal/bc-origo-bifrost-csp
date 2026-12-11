@@ -618,6 +618,79 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsTrue(PrepareBulkFourEyes(Steps), 'Removing SECURITY in a bulk needs a second person.');
     end;
 
+    /// <summary>Alternate enum spellings cannot stage a privileged bulk step, even beside a valid ordinary step.</summary>
+    [Test]
+    procedure Scenario_Amend_Bulk_AlternateTypes_Refused()
+    var
+        TypeNames: List of [Text];
+        TypeName: Text;
+    begin
+        TypeNames.AddRange('accesscontrol', '0', 'Access control', 'usercopy', '13', 'Copy from template user');
+        foreach TypeName in TypeNames do begin
+            VerifyAlternateBulkTypeRefused(TypeName, 1033);
+            VerifyAlternateBulkTypeRefused(TypeName, 1039);
+        end;
+    end;
+
+    /// <summary>Both amended message catalogue descriptions are translated labels.</summary>
+    [Test]
+    procedure Scenario_Amend_Catalogue_Translated()
+    var
+        Implementation: Interface "Msg Interface ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+    begin
+        Initialize();
+        SavedLanguage := GlobalLanguage();
+        MessageTypes.AddRange("Message Type ori"::"CSP.Users.Prepare", "Message Type ori"::"CSP.PermissionSets.Prepare");
+        foreach MessageType in MessageTypes do begin
+            Implementation := MessageType;
+            GlobalLanguage(1033);
+            English := Implementation.GetDescription();
+            GlobalLanguage(1039);
+            Icelandic := Implementation.GetDescription();
+            Assert.AreNotEqual('', English, 'English catalogue description is required.');
+            Assert.AreNotEqual('', Icelandic, 'Icelandic catalogue description is required.');
+            Assert.AreNotEqual(English, Icelandic, 'The Icelandic catalogue must use a translated label.');
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyAlternateBulkTypeRefused(TypeName: Text; LanguageId: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        Steps: JsonArray;
+        StepPayload: JsonObject;
+        Inner: JsonObject;
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Target: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        Target := NewUser(false);
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(Target, 'X amended user')));
+        StepPayload := AccessPayload('Add', Target, 'SUPER');
+        StepPayload.Add('reason', 'CSP#76 amendment regression');
+        StepPayload.Add('approveAutoRevoke', true);
+        StepPayload.Add('validUntil', Format(CurrentDateTime() + 3600000, 0, 9));
+        Steps.Add(BulkStep(TypeName, StepPayload));
+        Inner.Add('steps', Steps);
+        Payload.Add('changeType', 'UserBulk');
+        Payload.Add('payload', Inner);
+        Before := Request.Count();
+        Response := Call(LanguageId, Payload);
+        Response.Get('code', Token);
+        Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'An alternate type must refuse the whole request before staging.');
+        Assert.IsFalse(HasRole(Target, 'SUPER'), 'No privileged grant may be applied.');
+    end;
+
     /// <summary>CSP#76 AC13: SUPER copied by UserCopy is removed by ExpireDue at its end time.</summary>
     [Test]
     procedure Scenario_AC13_Copy_Super_AutoRevoked()

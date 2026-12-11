@@ -5,6 +5,7 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 ### CSP#76: SUPER and SECURITY are time-bound on every other grant path
+- Bulk steps now require canonical enum names, rejecting caption, numeric and case variants before staging so the four-eyes check cannot be bypassed. The Users.Prepare and PermissionSets.Prepare catalogue descriptions now have Icelandic translations.
 - `CSP.Users.Prepare` UserCopy (alone or as a UserBulk step), `CSP.PermissionSets.Prepare` ApplyTemplate and Compare, and caller UserBulk AccessControl steps now grant SUPER or SECURITY only time-bound, with the #70 mechanism: 2 hours after Apply by default, at most 8 hours after the first grant (fixed values). Optional request fields `reason`, `approveAutoRevoke`, `ticketReference`, `reminderMinutes`, `validUntil` are required when SUPER or SECURITY would be added; without them the request is refused with `InvalidParameter` before anything is staged.
 - `CSPAccessControlApplier` refuses an AccessControl Add of SUPER or SECURITY that is not time-bound, at Prepare and at confirmation. `CSPUserBulkApplier.Validate` refuses the whole request when a SUPER or SECURITY step is invalid (step index in the message); ordinary invalid steps keep partial validation.
 - `CSPUserCopyApplier` validates the elevation fields, records one elevated access record per SUPER or SECURITY row it inserts and shows the "Expires" lines on the confirmation page.

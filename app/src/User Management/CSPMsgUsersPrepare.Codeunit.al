@@ -13,6 +13,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     Access = Internal;
 
     var
+        DescriptionTxt: Label 'Prepares a user change (enable/disable, settings, copy from template, bulk) as a change request to confirm in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr notandabreytingu (virkja/óvirkja, stillingar, afritun frá fyrirmynd, magn) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.';
         MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
         BadTypeErr: Label 'The change type must be one of UserState, UserSettings, UserCopy or UserBulk.', Comment = 'is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.';
         ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
@@ -41,7 +42,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     /// <returns>The description.</returns>
     procedure GetDescription(): Text[250]
     begin
-        exit('Prepares a user change (enable/disable, settings, copy from template, bulk) as a change request to confirm in Business Central. Changes nothing itself.');
+        exit(DescriptionTxt);
     end;
 
     /// <summary>The type stages a change.</summary>
