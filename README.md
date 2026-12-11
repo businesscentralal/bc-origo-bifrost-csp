@@ -39,7 +39,7 @@ The environment reads use `CSP Gate ori` and the caller's permissions. No target
 
 Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). These are observations, not a transactionally consistent snapshot.
 
-Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL cannot reference the raw Table Information table, published-but-uninstalled apps, or retention log internals. Those values are explicitly unavailable. Admin Center-only region, tenant display name, database size and license limits are outside scope. A warning about a potentially stalled job is a heuristic, not proof that its session has stopped.
+Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL cannot reference the raw Table Information table, published-but-uninstalled apps, or retention log internals. Those values are explicitly unavailable. Admin Center-only region, tenant display name, database size and license limits are outside scope.
 
 Example error: `{"status":"Error","code":"InvalidParameter"}` for `{"top":0}`. A user who does not pass the shared gate receives `PermissionDenied`. Related reads for sessions, locks and missing indexes are tracked separately and are not duplicated here.
 
