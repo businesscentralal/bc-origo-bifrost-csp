@@ -26,12 +26,17 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
         NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
+        ExpiresLbl: Label 'Access ends (auto-revoke approved with this request)', Comment = 'is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)';
+        DefaultEndLbl: Label '2 hours after Apply', Comment = 'is-IS=2 klukkustundir eftir að beiðnin er framkvæmd';
+        LatestEndAddLbl: Label '8 hours after Apply', Comment = 'is-IS=8 klukkustundir eftir að beiðnin er framkvæmd';
+        LatestEndLbl: Label 'Latest possible end', Comment = 'is-IS=Síðasti mögulegi lokatími';
         PermissionTokenTok: Label 'P|%1|%2|%3|%4', Locked = true;
         SettingTokenTok: Label 'S|%1|%2', Locked = true;
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")
     var
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Target: Guid;
         Template: Guid;
     begin
@@ -40,6 +45,8 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
             Error(SameUserErr);
         if (CountMissingPermissions(Target, Template) + CountSettingChanges(Target, Template)) = 0 then
             Error(NothingErr);
+        if GrantsPrivileged(Request) then
+            ElevationMgt.ValidatePrepare(GetElevationPayload(Request, 'SUPER'));
     end;
 
     /// <inheritdoc />
@@ -78,9 +85,11 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
     procedure Describe(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary)
     var
         Source: Record "Access Control";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Target: Guid;
         Template: Guid;
         PropertyName: Text;
+        ShownExpires: Boolean;
     begin
         GetUsers(Request, Target, Template);
         Lines.AddLine(UserLbl, Helper.GetUserName(Template), Helper.GetUserName(Target), false);
@@ -89,8 +98,17 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
             repeat
                 if not HasAssignment(Target, Source) then begin
                     Lines.AddLine(StrSubstNo(PermissionSetLbl, Source."Role ID", Source."Company Name"), NotAssignedLbl, AssignedLbl, false);
-                    if Helper.IsPrivileged(Source."Role ID") then
+                    if Helper.IsPrivileged(Source."Role ID") then begin
+                        if not ShownExpires then begin
+                            ShownExpires := true;
+                            if ElevationMgt.UsesDefaultEnd(GetElevationPayload(Request, 'SUPER')) then
+                                Lines.AddLine(ExpiresLbl, '', DefaultEndLbl, false)
+                            else
+                                Lines.AddLine(ExpiresLbl, '', Format(ElevationMgt.GetValidUntil(GetElevationPayload(Request, 'SUPER')), 0, 9), false);
+                            Lines.AddLine(LatestEndLbl, '', LatestEndAddLbl, false);
+                        end;
                         Lines.AddLine(StrSubstNo(WarningLbl, UpperCase(Source."Role ID")), '', '', true);
+                    end;
                 end;
             until Source.Next() = 0;
         foreach PropertyName in CopiedSettings() do
@@ -104,6 +122,7 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
         Source: Record "Access Control";
         NewAssignment: Record "Access Control";
         TempPropertyRequest: Record "CSP Change Request ori" temporary;
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Payload: JsonObject;
         Target: Guid;
         Template: Guid;
@@ -121,6 +140,8 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
                     NewAssignment.Scope := Source.Scope;
                     NewAssignment."App ID" := Source."App ID";
                     NewAssignment.Insert(true);
+                    if Helper.IsPrivileged(NewAssignment."Role ID") then
+                        ElevationMgt.RecordGrant(Request, GetGrantPayload(Request, NewAssignment));
                 end;
             until Source.Next() = 0;
         Payload.Add('userSecurityId', Format(Target, 0, 4));
@@ -151,6 +172,28 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
                 if Helper.IsPrivileged(Source."Role ID") and not HasAssignment(Target, Source) then
                     exit(true);
             until Source.Next() = 0;
+    end;
+
+    local procedure GetElevationPayload(var Request: Record "CSP Change Request ori"; RoleId: Text) ElevationPayload: JsonObject
+    var
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
+        Payload: JsonObject;
+    begin
+        // The request payload carries the optional elevation fields; without validUntil the 2 h default applies.
+        Payload := Request.GetPayload();
+        ElevationPayload.Add('action', 'Add');
+        ElevationPayload.Add('roleId', RoleId);
+        ElevationMgt.AddElevationFields(Payload, ElevationPayload);
+    end;
+
+    local procedure GetGrantPayload(var Request: Record "CSP Change Request ori"; Assignment: Record "Access Control") GrantPayload: JsonObject
+    begin
+        GrantPayload := GetElevationPayload(Request, Assignment."Role ID");
+        GrantPayload.Add('userSecurityId', Format(Assignment."User Security ID", 0, 4));
+        GrantPayload.Add('appId', Format(Assignment."App ID", 0, 4));
+        GrantPayload.Add('companyName', Assignment."Company Name");
+        if Assignment.Scope = Assignment.Scope::Tenant then
+            GrantPayload.Add('scope', 'Tenant');
     end;
 
     local procedure GetUsers(var Request: Record "CSP Change Request ori"; var Target: Guid; var Template: Guid)

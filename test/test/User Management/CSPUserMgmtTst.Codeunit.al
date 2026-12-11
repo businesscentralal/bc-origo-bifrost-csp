@@ -16,6 +16,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     var
         Assert: Codeunit "Library Assert";
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
@@ -511,7 +512,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Target := NewUser(false);
         AssignRole(Template, 'SECURITY');
         Payload.Add('changeType', 'UserCopy');
-        Payload.Add('payload', CopyPayload(Target, Template));
+        Payload.Add('payload', ElevatedCopyPayload(Target, Template));
         Response := Call(1033, Payload);
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
@@ -520,6 +521,315 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Response.Get('requestId', Token);
         Request.Get(Token.AsValue().AsText());
         Assert.IsTrue(Request."Require Different Confirmer", 'The request must require a different confirmer.');
+    end;
+
+    /// <summary>CSP#76 AC01: a UserCopy that grants SUPER with the elevation fields, applied at T, gives an elevated record ending at T + 2 h.</summary>
+    [Test]
+    procedure Scenario_AC01_Copy_Super_TimeBound2h()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Target: Guid;
+    begin
+        Initialize();
+        Target := CopySuperAndApply();
+        Elevated.SetRange("User Security ID", Target);
+        Assert.AreEqual(1, Elevated.Count(), 'One elevated record.');
+        Elevated.FindFirst();
+        Assert.AreEqual('SUPER', Elevated."Role ID", 'The record is for SUPER.');
+        Assert.AreEqual(Clock() + 7200000, Elevated."Expires At", 'Two hours after Apply.');
+        Assert.AreEqual(Clock(), Elevated."First Granted At", 'First grant is Apply.');
+        ElevationMgt.SetClock(0DT);
+    end;
+
+    /// <summary>CSP#76 AC02: a UserCopy that would grant SUPER without reason is refused, 1033 and 1039, with no staged request.</summary>
+    [Test]
+    procedure Scenario_AC02_Copy_Super_NoConsent_Refused()
+    begin
+        VerifyCopyRefused(1033, '', 'reason is required');
+        VerifyCopyRefused(1039, '', 'er áskilið');
+    end;
+
+    /// <summary>CSP#76 AC03: a UserCopy with validUntil over 8 h ahead is refused naming the limit, with no staged request.</summary>
+    [Test]
+    procedure Scenario_AC03_Copy_Super_Over8h_Refused()
+    begin
+        VerifyCopyRefused(1033, Format(Clock() + 9 * 3600000, 0, 9), '8 hours');
+        VerifyCopyRefused(1039, Format(Clock() + 9 * 3600000, 0, 9), '');
+    end;
+
+    /// <summary>CSP#76 AC04: a UserCopy of ordinary sets creates no elevated record.</summary>
+    [Test]
+    procedure Scenario_AC04_Copy_Plain_Permanent()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        RequestId: Guid;
+        Target: Guid;
+        Template: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'D365 BASIC');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+        Assert.IsTrue(HasRole(Target, 'D365 BASIC'), 'The set is copied.');
+        Elevated.SetRange("User Security ID", Target);
+        Assert.IsTrue(Elevated.IsEmpty(), 'An ordinary copy is permanent.');
+    end;
+
+    /// <summary>CSP#76 AC09: a bulk with a valid UserState step and a SUPER step without reason is refused as a whole.</summary>
+    [Test]
+    procedure Scenario_AC09_Bulk_Mixed_NoConsent_Refused()
+    begin
+        VerifyBulkMixedRefused(1033, 'reason is required');
+        VerifyBulkMixedRefused(1039, 'er áskilið');
+    end;
+
+    /// <summary>CSP#76 AC10: a UserBulk AccessControl step adding SUPER is prepared with four eyes.</summary>
+    [Test]
+    procedure Scenario_AC10_Bulk_SuperAdd_FourEyes()
+    var
+        Steps: JsonArray;
+        StepPayload: JsonObject;
+    begin
+        Initialize();
+        AssignCspRole();
+        StepPayload := AccessPayload('Add', NewUser(false), 'SUPER');
+        StepPayload.Add('reason', 'CSP#76 test');
+        StepPayload.Add('approveAutoRevoke', true);
+        Steps.Add(BulkStep('AccessControl', StepPayload));
+        Assert.IsTrue(PrepareBulkFourEyes(Steps), 'Adding SUPER in a bulk needs a second person.');
+    end;
+
+    /// <summary>CSP#76 AC11: a UserBulk AccessControl step removing SECURITY is prepared with four eyes.</summary>
+    [Test]
+    procedure Scenario_AC11_Bulk_SecurityRemove_FourEyes()
+    var
+        Steps: JsonArray;
+        UserSid: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        UserSid := NewUser(false);
+        AssignRole(UserSid, 'SECURITY');
+        Steps.Add(BulkStep('AccessControl', AccessPayload('Remove', UserSid, 'SECURITY')));
+        Assert.IsTrue(PrepareBulkFourEyes(Steps), 'Removing SECURITY in a bulk needs a second person.');
+    end;
+
+    /// <summary>CSP#76 AC13: SUPER copied by UserCopy is removed by ExpireDue at its end time.</summary>
+    [Test]
+    procedure Scenario_AC13_Copy_Super_AutoRevoked()
+    var
+        Target: Guid;
+    begin
+        Initialize();
+        Target := CopySuperAndApply();
+        Assert.IsTrue(HasRole(Target, 'SUPER'), 'SUPER is granted at Apply.');
+        ElevationMgt.SetClock(Clock() + 7200000 - 1000);
+        ElevationMgt.ExpireDue();
+        Assert.IsTrue(HasRole(Target, 'SUPER'), 'Not yet expired.');
+        ElevationMgt.SetClock(Clock() + 7200000);
+        ElevationMgt.ExpireDue();
+        Assert.IsFalse(HasRole(Target, 'SUPER'), 'SUPER is revoked at the end time.');
+        ElevationMgt.SetClock(0DT);
+    end;
+
+    /// <summary>CSP#76 AC14: SUPER assigned before the change has no elevated record and is not revoked.</summary>
+    [Test]
+    procedure Scenario_AC14_Existing_Super_NotMigrated()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        UserSid: Guid;
+    begin
+        Initialize();
+        UserSid := NewUser(false);
+        AssignRole(UserSid, 'SUPER');
+        ElevationMgt.SetClock(CreateDateTime(20270101D, 0T));
+        ElevationMgt.ExpireDue();
+        ElevationMgt.SetClock(0DT);
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.IsTrue(Elevated.IsEmpty(), 'No elevated record for an existing grant.');
+        Assert.IsTrue(HasRole(UserSid, 'SUPER'), 'The existing grant stays.');
+    end;
+
+    /// <summary>CSP#76 AC15: a privileged UserCopy prepared by a caller without Access Control read answers PermissionDenied and stages nothing.</summary>
+    [Test]
+    procedure Scenario_AC15_Copy_Super_NoReadPermission_Refused()
+    var
+        AccessControlProbe: Record "Access Control";
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Target: Guid;
+        Template: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'SUPER');
+        Payload.Add('changeType', 'UserCopy');
+        Payload.Add('payload', ElevatedCopyPayload(Target, Template));
+        Before := Request.Count();
+        LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('CSP Setup NoAC ori');
+        LowerPermissions.AddPermissionSet('CSP User Exec ori');
+        Assert.IsFalse(AccessControlProbe.ReadPermission(), 'The caller holds no Access Control read.');
+        Response := Call(1033, Payload);
+        PermissionsMock.Set('SUPER');
+        Response.Get('code', Token);
+        Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    /// <summary>CSP#76 AC16: a privileged UserCopy confirmed by a confirmer with only BIFROST CSPFull ori leaves no SUPER row and no elevated record.</summary>
+    [Test]
+    procedure Scenario_AC16_Copy_Super_ConfirmerWithoutPermission_Refused()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+        Target: Guid;
+        Template: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'SUPER');
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, ElevatedCopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Request."Requested By" := 'CSP OTHER USER';
+        Request.Modify();
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
+        PermissionsMock.Set('SUPER');
+        Assert.IsFalse(HasRole(Target, 'SUPER'), 'No SUPER row.');
+        Elevated.SetRange("User Security ID", Target);
+        Assert.IsTrue(Elevated.IsEmpty(), 'No elevated record.');
+    end;
+
+    local procedure Clock(): DateTime
+    begin
+        exit(CreateDateTime(20260601D, 120000T));
+    end;
+
+    local procedure ElevatedCopyPayload(Target: Guid; Template: Guid) Result: JsonObject
+    begin
+        Result := CopyPayload(Target, Template);
+        Result.Add('reason', 'CSP#76 test');
+        Result.Add('approveAutoRevoke', true);
+    end;
+
+    local procedure AccessPayload(Action: Text; UserSid: Guid; RoleId: Text) Result: JsonObject
+    begin
+        Result.Add('action', Action);
+        Result.Add('userSecurityId', Format(UserSid, 0, 4));
+        Result.Add('roleId', RoleId);
+    end;
+
+    local procedure CopySuperAndApply() Target: Guid
+    var
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+        Template: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'SUPER');
+        ElevationMgt.SetClock(Clock());
+        RequestId := Mgt.Create("CSP Change Type ori"::UserCopy, ElevatedCopyPayload(Target, Template), 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Request."Requested By" := 'CSP OTHER USER';
+        Request.Modify();
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+    end;
+
+    local procedure VerifyCopyRefused(LanguageId: Integer; ValidUntil: Text; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Target: Guid;
+        Template: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        ElevationMgt.SetClock(Clock());
+        Template := NewUser(false);
+        Target := NewUser(false);
+        AssignRole(Template, 'SUPER');
+        Inner := CopyPayload(Target, Template);
+        if ValidUntil <> '' then begin
+            Inner.Add('validUntil', ValidUntil);
+            Inner.Add('reason', 'CSP#76 test');
+            Inner.Add('approveAutoRevoke', true);
+        end;
+        Payload.Add('changeType', 'UserCopy');
+        Payload.Add('payload', Inner);
+        Before := Request.Count();
+        Response := Call(LanguageId, Payload);
+        ElevationMgt.SetClock(0DT);
+        Response.Get('code', Token);
+        Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal names the rule. ' + LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure VerifyBulkMixedRefused(LanguageId: Integer; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Steps: JsonArray;
+        Response: JsonObject;
+        Token: JsonToken;
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        Steps.Add(BulkStep('UserState', StatePayload(NewUser(false), 'Enabled')));
+        Steps.Add(BulkStep('AccessControl', AccessPayload('Add', NewUser(false), 'SUPER')));
+        Inner.Add('steps', Steps);
+        Payload.Add('changeType', 'UserBulk');
+        Payload.Add('payload', Inner);
+        Before := Request.Count();
+        Response := Call(LanguageId, Payload);
+        Response.Get('code', Token);
+        Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal names the rule. ' + LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure PrepareBulkFourEyes(Steps: JsonArray): Boolean
+    var
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Inner.Add('steps', Steps);
+        Payload.Add('changeType', 'UserBulk');
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
+        Response.Get('fourEyes', Token);
+        exit(Token.AsValue().AsBoolean());
     end;
 
     local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
@@ -577,6 +887,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         AccessControl: Record "Access Control";
     begin
         PermissionsMock.Set('SUPER');
+        ElevationMgt.SetClock(0DT);
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetRange("Role ID", CspRoleTok);
         AccessControl.DeleteAll();

@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
+using System.Security.AccessControl;
 
 /// <summary>
 /// Message type CSP.Users.Prepare: prepares a user change (enable or disable, settings, copy from a
@@ -15,6 +16,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
         BadTypeErr: Label 'The change type must be one of UserState, UserSettings, UserCopy or UserBulk.', Comment = 'is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.';
         ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
+        PermissionDeniedTxt: Label 'The caller needs read access to Access Control and User to prepare a copy that can grant SUPER or SECURITY.', Comment = 'is-IS=Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.';
+        PermissionNextStepTxt: Label 'Ask for a role with read access to users and permission sets, then repeat the call.', Comment = 'is-IS=Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
 
     /// <summary>The type is only available to Support/CSP users.</summary>
@@ -65,6 +68,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         Help.AppendLine('| UserCopy | `userSecurityId` (target), `templateUserSecurityId`. Copies the permission sets and settings the target lacks; refused when nothing would be copied. |');
         Help.AppendLine('| UserBulk | `steps`: 1 to 50 objects with `changeType` and `payload`. A step that is no longer valid at confirmation is skipped and recorded as failed; the others are applied. |');
         Help.AppendLine();
+        Help.AppendLine('For UserCopy (alone or as a UserBulk step) and UserBulk AccessControl steps, elevation fields go in the payload of that change (required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused. A caller without read access to Access Control and User gets PermissionDenied for a copy that could grant SUPER or SECURITY.');
+        Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when someone other than the requester must confirm, which applies when SUPER or SECURITY would be granted).');
         Argument.SetResponseMarkdown(Help.ToText());
     end;
@@ -73,11 +78,16 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     /// <param name="Argument">The Bifrost request and response.</param>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        AccessControl: Record "Access Control";
         Request: Record "CSP Change Request ori";
+        User: Record User;
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         Helper: Codeunit "CSP User Helper ori";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         PayloadToken: JsonToken;
+        Payload: JsonObject;
+        EmptyFields: JsonObject;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         ChangeType: Enum "CSP Change Type ori";
@@ -100,12 +110,21 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, BadTypeErr, '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        FourEyes := NeedsFourEyes(ChangeType, PayloadToken.AsObject());
-        if not TryValidate(ChangeType, PayloadToken.AsObject()) then begin
+        Payload := PayloadToken.AsObject();
+        if ChangeType = ChangeType::UserBulk then
+            ElevationMgt.AddElevationFieldsToSteps(EmptyFields, Payload);
+        if not TryNeedsFourEyes(ChangeType, Payload, FourEyes) then begin
+            if not (AccessControl.ReadPermission() and User.ReadPermission()) then
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedTxt, 'payload', '', ExpectedTxt, PermissionNextStepTxt)
+            else
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+            exit;
+        end;
+        if not TryValidate(ChangeType, Payload) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), CopyStr(Format(ChangeType), 1, 250), FourEyes, ConfirmUrl);
+        RequestId := Mgt.Create(ChangeType, Payload, CopyStr(Format(ChangeType), 1, 250), FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
         ResponseJson.Add('requestStatus', Format(Request.Status));
@@ -129,23 +148,26 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         Applier.Validate(TempProbe);
     end;
 
-    local procedure NeedsFourEyes(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject): Boolean
+    [TryFunction]
+    local procedure TryNeedsFourEyes(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject; var FourEyes: Boolean)
     var
         TempProbe: Record "CSP Change Request ori" temporary;
         CopyApplier: Codeunit "CSP User Copy Applier ori";
         Helper: Codeunit "CSP User Helper ori";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Token: JsonToken;
         StepToken: JsonToken;
         Steps: JsonArray;
         Index: Integer;
     begin
+        FourEyes := false;
         case ChangeType of
             ChangeType::UserCopy:
                 begin
                     TempProbe.Id := CreateGuid();
                     TempProbe.SetPayload(Payload);
                     TempProbe.Insert();
-                    exit(TryGrantsPrivileged(CopyApplier, TempProbe));
+                    FourEyes := CopyApplier.GrantsPrivileged(TempProbe);
                 end;
             ChangeType::UserBulk:
                 if Payload.Get('steps', Token) and Token.IsArray() then begin
@@ -153,24 +175,22 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
                     for Index := 0 to Steps.Count() - 1 do begin
                         Steps.Get(Index, StepToken);
                         if StepToken.IsObject() then
-                            if StepToken.AsObject().Get('payload', Token) and Token.IsObject() then
+                            if ElevationMgt.IsPrivilegedAccessChange(StepToken.AsObject()) then
+                                FourEyes := true
+                            else
+                                if StepToken.AsObject().Get('payload', Token) and Token.IsObject() then
                                 if Helper.GetText(StepToken.AsObject(), 'changeType', false) = Format(ChangeType::UserCopy) then begin
                                     TempProbe.Reset();
                                     TempProbe.DeleteAll();
                                     TempProbe.Id := CreateGuid();
                                     TempProbe.SetPayload(Token.AsObject());
                                     TempProbe.Insert();
-                                    if TryGrantsPrivileged(CopyApplier, TempProbe) then
-                                        exit(true);
+                                    if CopyApplier.GrantsPrivileged(TempProbe) then
+                                        FourEyes := true;
                                 end;
                     end;
                 end;
         end;
-    end;
-
-    local procedure TryGrantsPrivileged(CopyApplier: Codeunit "CSP User Copy Applier ori"; var TempProbe: Record "CSP Change Request ori" temporary): Boolean
-    begin
-        exit(CopyApplier.GrantsPrivileged(TempProbe));
     end;
 
     /// <summary>Not declared by this message type.</summary>
@@ -209,12 +229,15 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         exit(false);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Errors">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Declares the PermissionDenied error of a copy that could grant SUPER or SECURITY.</summary>
+    /// <param name="Errors">Receives the errors chapter.</param>
+    /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(false);
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'A copy that could grant SUPER or SECURITY was prepared by a caller without read access to Access Control and User (parameter payload).', 'Ask for a role with read access to users and permission sets, then repeat the call.'));
+        exit(true);
     end;
 
     /// <summary>Not declared by this message type.</summary>

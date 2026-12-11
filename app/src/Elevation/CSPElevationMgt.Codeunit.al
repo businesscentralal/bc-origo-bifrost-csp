@@ -125,6 +125,94 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         exit(Payload.Get('validUntil', Token) or UsesDefaultEnd(Payload));
     end;
 
+    /// <summary>Copies the elevation request fields (reason, approveAutoRevoke, ticketReference, reminderMinutes, validUntil) from a request payload to a step payload and marks the step for the default end when there is no validUntil.</summary>
+    /// <param name="Source">The payload that carries the fields; an empty object copies nothing.</param>
+    /// <param name="StepPayload">The AccessControl Add or UserCopy step payload that receives them.</param>
+    internal procedure AddElevationFields(Source: JsonObject; var StepPayload: JsonObject)
+    var
+        Token: JsonToken;
+        FieldName: Text;
+    begin
+        foreach FieldName in ElevationFieldNames() do
+            if Source.Get(FieldName, Token) then
+                if StepPayload.Contains(FieldName) then
+                    StepPayload.Replace(FieldName, Token)
+                else
+                    StepPayload.Add(FieldName, Token);
+        if not StepPayload.Contains('validUntil') and not UsesDefaultEnd(StepPayload) then
+            StepPayload.Add('useDefaultEnd', true);
+    end;
+
+    /// <summary>Adds the elevation fields to every AccessControl step of a bulk payload that adds SUPER or SECURITY.</summary>
+    /// <param name="Source">The payload that carries the fields; an empty object only marks the default end.</param>
+    /// <param name="BulkPayload">The bulk payload with a steps array.</param>
+    internal procedure AddElevationFieldsToSteps(Source: JsonObject; var BulkPayload: JsonObject)
+    var
+        StepToken: JsonToken;
+        PayloadToken: JsonToken;
+        Token: JsonToken;
+        Steps: JsonArray;
+        NewSteps: JsonArray;
+        Step: JsonObject;
+        StepPayload: JsonObject;
+    begin
+        if not BulkPayload.Get('steps', Token) or not Token.IsArray() then
+            exit;
+        Steps := Token.AsArray();
+        foreach StepToken in Steps do
+            if StepToken.IsObject() then begin
+                Step := StepToken.AsObject();
+                if Step.Get('payload', PayloadToken) and PayloadToken.IsObject() then begin
+                    StepPayload := PayloadToken.AsObject();
+                    if IsPrivilegedAddStep(Step) then begin
+                        AddElevationFields(Source, StepPayload);
+                        Step.Replace('payload', StepPayload);
+                    end;
+                end;
+                NewSteps.Add(Step);
+            end else
+                NewSteps.Add(StepToken);
+        BulkPayload.Replace('steps', NewSteps);
+    end;
+
+    /// <summary>True when a bulk step is an AccessControl step that adds SUPER or SECURITY.</summary>
+    /// <param name="Step">The step object with changeType and payload.</param>
+    /// <returns>True when privileged and an Add.</returns>
+    internal procedure IsPrivilegedAddStep(Step: JsonObject): Boolean
+    begin
+        exit(IsPrivilegedAccessStep(Step, true));
+    end;
+
+    /// <summary>True when a bulk step is an AccessControl step that adds or removes SUPER or SECURITY (D3: a second person).</summary>
+    /// <param name="Step">The step object with changeType and payload.</param>
+    /// <returns>True when privileged.</returns>
+    internal procedure IsPrivilegedAccessChange(Step: JsonObject): Boolean
+    begin
+        exit(IsPrivilegedAccessStep(Step, false));
+    end;
+
+    local procedure IsPrivilegedAccessStep(Step: JsonObject; AddOnly: Boolean): Boolean
+    var
+        PayloadToken: JsonToken;
+        StepPayload: JsonObject;
+    begin
+        if GetText(Step, 'changeType') <> 'AccessControl' then
+            exit(false);
+        if not Step.Get('payload', PayloadToken) or not PayloadToken.IsObject() then
+            exit(false);
+        StepPayload := PayloadToken.AsObject();
+        if not IsPrivilegedRole(GetText(StepPayload, 'roleId')) then
+            exit(false);
+        if AddOnly then
+            exit(GetText(StepPayload, 'action') = AddTok);
+        exit(GetText(StepPayload, 'action') in [AddTok, 'Remove']);
+    end;
+
+    local procedure ElevationFieldNames() Result: List of [Text]
+    begin
+        Result.AddRange('reason', 'approveAutoRevoke', 'ticketReference', 'reminderMinutes', 'validUntil');
+    end;
+
     /// <summary>Rounds an end time down to whole seconds, the value stored in the payload and the record.</summary>
     /// <param name="ValidUntil">The requested end time.</param>
     /// <returns>The end time without milliseconds.</returns>

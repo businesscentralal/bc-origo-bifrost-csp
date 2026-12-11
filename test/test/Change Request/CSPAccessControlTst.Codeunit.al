@@ -84,13 +84,36 @@ codeunit 98406 "CSP AccessControl Tst ori"
         Request: Record "CSP Change Request ori";
         TempLines: Record "CSP Change Line ori" temporary;
         RequestId: Guid;
+        ConfirmUrl: Text;
     begin
         Initialize();
-        RequestId := Prepare('Add', NewUser(), 'SUPER');
+        RequestId := Mgt.Create("CSP Change Type ori"::AccessControl, ElevatedPayload(NewUser(), 'SUPER'), 'Test', ConfirmUrl);
         Request.Get(RequestId);
         Mgt.Describe(Request, TempLines);
         TempLines.SetRange(Warning, true);
         Assert.AreEqual(1, TempLines.Count(), 'A SUPER grant must carry a warning.');
+    end;
+
+    /// <summary>CSP#76 AC12: a staged AccessControl Add of SUPER that is not time-bound is refused at confirmation and no Access Control row is written.</summary>
+    [Test]
+    procedure Scenario_AC12_Applier_NotTimeBound_Refused()
+    var
+        Request: Record "CSP Change Request ori";
+        UserSid: Guid;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        ResultText: Text;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        RequestId := Mgt.Create("CSP Change Type ori"::AccessControl, ElevatedPayload(UserSid, 'SUPER'), 'Test', ConfirmUrl);
+        Request.Get(RequestId);
+        Request.SetPayload(Payload('Add', UserSid, 'SUPER'));
+        Request."Requested By" := 'CSP OTHER USER';
+        Request.Modify();
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A permanent SUPER grant must be refused at confirmation.');
+        Assert.IsTrue(ResultText.Contains('time-bound'), 'The refusal names the rule. ' + ResultText);
+        Assert.IsFalse(HasRole(UserSid, 'SUPER'), 'No Access Control row may be written.');
     end;
 
     /// <summary>A plain role has no warning.</summary>
@@ -345,6 +368,14 @@ codeunit 98406 "CSP AccessControl Tst ori"
         ConfirmUrl: Text;
     begin
         exit(Mgt.Create("CSP Change Type ori"::AccessControl, Payload(Action, UserSid, RoleId), 'Test', ConfirmUrl));
+    end;
+
+    local procedure ElevatedPayload(UserSid: Guid; RoleId: Text) Result: JsonObject
+    begin
+        Result := Payload('Add', UserSid, RoleId);
+        Result.Add('useDefaultEnd', true);
+        Result.Add('reason', 'CSP#76 test');
+        Result.Add('approveAutoRevoke', true);
     end;
 
     local procedure Payload(Action: Text; UserSid: Guid; RoleId: Text) Result: JsonObject

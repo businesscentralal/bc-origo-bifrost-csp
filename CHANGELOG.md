@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### CSP#76: SUPER and SECURITY are time-bound on every other grant path
+- `CSP.Users.Prepare` UserCopy (alone or as a UserBulk step), `CSP.PermissionSets.Prepare` ApplyTemplate and Compare, and caller UserBulk AccessControl steps now grant SUPER or SECURITY only time-bound, with the #70 mechanism: 2 hours after Apply by default, at most 8 hours after the first grant (fixed values). Optional request fields `reason`, `approveAutoRevoke`, `ticketReference`, `reminderMinutes`, `validUntil` are required when SUPER or SECURITY would be added; without them the request is refused with `InvalidParameter` before anything is staged.
+- `CSPAccessControlApplier` refuses an AccessControl Add of SUPER or SECURITY that is not time-bound, at Prepare and at confirmation. `CSPUserBulkApplier.Validate` refuses the whole request when a SUPER or SECURITY step is invalid (step index in the message); ordinary invalid steps keep partial validation.
+- `CSPUserCopyApplier` validates the elevation fields, records one elevated access record per SUPER or SECURITY row it inserts and shows the "Expires" lines on the confirmation page.
+- D3: a UserBulk AccessControl step that adds or removes SUPER or SECURITY now requires a second person. A copy that could grant SUPER or SECURITY prepared by a caller without read access to Access Control and User answers `PermissionDenied` (parameter `payload`).
+- Help, notes, `GetErrors` and `Bifrost CSP.is-IS.xlf` updated. Existing grants are not migrated. New objects: none in the app; test permission set 98418 `CSP Setup NoAC ori`.
+
 - CSP#84: Bound CI container readiness waits to 10 minutes in Test (5 minutes without new log lines) and 20 minutes in Default (10 minutes without new log lines). Reused Test containers that answer the live app-info check skip the historical ready-log wait. Ported the Alpaca v2.11 fixture and regression tests from iceland#394. No AL, message type, page, documentation, or object ID changes.
 
 - Removed the unreleased offboarding checklist (Gunnar 09.12.2026).

@@ -88,6 +88,8 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine();
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
+        Help.AppendLine('Elevation fields (optional, required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. For ApplyTemplate and Compare, the fields go in `payload` and apply to every SUPER or SECURITY step. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.');
+        Help.AppendLine();
         Help.AppendLine('Included-set edits match roleId, appId, scope and Include type. Adding a set that is explicitly excluded is refused; remove the exclusion before preparing the include.');
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template, clean-up or compare step adds or removes SUPER or SECURITY; then someone other than the requester must confirm).');
         exit(Help.ToText());
@@ -101,6 +103,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         TemplateMgt: Codeunit "CSP Role Template Mgt ori";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         PayloadToken: JsonToken;
         Payload: JsonObject;
         BulkPayload: JsonObject;
@@ -133,6 +136,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                         exit;
                     end;
                     FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
+                    ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
                     Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
                 end;
@@ -153,6 +157,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
                         exit;
                     end;
+                    ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
                     Target := CompareTargetLbl;
                 end;
