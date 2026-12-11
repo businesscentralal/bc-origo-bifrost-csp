@@ -4,6 +4,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#88: Pass the validated baseline product-reuse run ID and SHA from Finalize to the separate Pipeline gate step, using a per-mode sidecar and `GITHUB_ENV`. Pipeline still verifies provenance and the actual package; Signed still requires its current-run product receipt. Added handoff regression coverage. No AL, message type, page, translation or object ID changes.
+
 ### CSP#76: SUPER and SECURITY are time-bound on every other grant path
 - Bulk steps now require canonical enum names, rejecting caption, numeric and case variants before staging so the four-eyes check cannot be bypassed. The Users.Prepare and PermissionSets.Prepare catalogue descriptions now have Icelandic translations.
 - `CSP.Users.Prepare` UserCopy (alone or as a UserBulk step), `CSP.PermissionSets.Prepare` ApplyTemplate and Compare, and caller UserBulk AccessControl steps now grant SUPER or SECURITY only time-bound, with the #70 mechanism: 2 hours after Apply by default, at most 8 hours after the first grant (fixed values). Optional request fields `reason`, `approveAutoRevoke`, `ticketReference`, `reminderMinutes`, `validUntil` are required when SUPER or SECURITY would be added; without them the request is refused with `InvalidParameter` before anything is staged.
