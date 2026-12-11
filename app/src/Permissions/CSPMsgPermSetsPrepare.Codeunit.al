@@ -14,6 +14,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     Permissions = tabledata "Access Control" = r;
 
     var
+        DescriptionTxt: Label 'Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr breytingu á heimildasetti leigjanda (stofna, afrita, breyta) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.';
         MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
         ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments, or action Compare with userSecurityId and sourceUserSecurityId.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.';
         ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
@@ -28,6 +29,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         NoAssignmentsErr: Label 'The payload must contain assignments with 1 to 50 objects, each with userSecurityId and roleId.', Comment = 'is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.';
         TemplateTargetLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
         TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
+        ElevationHelpTxt: Label 'Elevation fields (optional, required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. For ApplyTemplate and Compare, the fields go in `payload` and apply to every SUPER or SECURITY step. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.', Comment = 'is-IS=Hækkunarreitir (valfrjálsir, skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Fyrir ApplyTemplate og Compare fara reitirnir í `payload` og gilda um hvert SUPER- eða SECURITY-skref. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
         ResponseExampleTxt: Label '{"status":"Success","data":{"requestId":"0b7d4c1e-0000-4000-8000-000000000020","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/?page=73741114","expiresAt":"2026-12-05T18:00:00Z","fourEyes":false}}', Locked = true;
 
@@ -50,7 +52,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     /// <returns>The description.</returns>
     procedure GetDescription(): Text[250]
     begin
-        exit('Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.');
+        exit(DescriptionTxt);
     end;
 
     /// <summary>The type stages a change.</summary>
@@ -88,6 +90,8 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Help.AppendLine();
         Help.AppendLine('`addPermissions`: objects with `objectType` (for example Table Data, Page, Codeunit), `objectId`, and `read`, `insert`, `modify`, `delete`, `execute` as Yes, Indirect or empty. An existing line for the same object is replaced. `removePermissions`: objects with `objectType` and `objectId`. `addIncludedSets` and `removeIncludedSets`: objects with `roleId` and optional `appId` and `scope`.');
         Help.AppendLine();
+        Help.AppendLine(ElevationHelpTxt);
+        Help.AppendLine();
         Help.AppendLine('Included-set edits match roleId, appId, scope and Include type. Adding a set that is explicitly excluded is refused; remove the exclusion before preparing the include.');
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when the set would get SUPER or SECURITY by a clone or an included set, or a template, clean-up or compare step adds or removes SUPER or SECURITY; then someone other than the requester must confirm).');
         exit(Help.ToText());
@@ -101,6 +105,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         TemplateMgt: Codeunit "CSP Role Template Mgt ori";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         PayloadToken: JsonToken;
         Payload: JsonObject;
         BulkPayload: JsonObject;
@@ -133,6 +138,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                         exit;
                     end;
                     FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
+                    ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
                     Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
                 end;
@@ -153,6 +159,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
                         exit;
                     end;
+                    ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
                     Target := CompareTargetLbl;
                 end;

@@ -17,6 +17,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     var
         Assert: Codeunit "Library Assert";
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
         PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
@@ -601,7 +602,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         AddTemplateLine('XT20-ADMIN', 'SUPER');
         RoleTemplate.Get('XT20-ADMIN');
         Assert.AreEqual(3, RoleTemplate.Version, 'Each line change raises the version.');
-        Response := Call(1033, TemplateRequest('XT20-ADMIN', NewUser(), NewUser(), NewUser()));
+        Response := Call(1033, ElevatedTemplateRequest('XT20-ADMIN'));
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
         Response.Get('fourEyes', Token);
@@ -826,6 +827,176 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Result.Add('payload', Inner);
     end;
 
+    /// <summary>CSP#76 AC05: ApplyTemplate with a SUPER line and the elevation fields, applied at T, gives elevated records ending at T + 2 h.</summary>
+    [Test]
+    procedure Scenario_AC05_Template_Super_TimeBound()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Request: JsonObject;
+        UserSid: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        ResetTemplate('XT76-A', 'D365 BASIC');
+        AddTemplateLine('XT76-A', 'SUPER');
+        UserSid := NewUser();
+        Request := TemplateRequest('XT76-A', UserSid, NewUser(), NewUser());
+        AddElevationFields(Request);
+        ElevationMgt.SetClock(Clock());
+        ConfirmStaged(Call(1033, Request));
+        ElevationMgt.SetClock(0DT);
+        Assert.IsTrue(HasRole(UserSid, 'SUPER'), 'SUPER is granted.');
+        Assert.IsTrue(HasRole(UserSid, 'D365 BASIC'), 'The ordinary set is granted.');
+        Elevated.SetRange("User Security ID", UserSid);
+        Assert.AreEqual(1, Elevated.Count(), 'One elevated record, for SUPER only.');
+        Elevated.FindFirst();
+        Assert.AreEqual(Clock() + 7200000, Elevated."Expires At", 'Two hours after Apply.');
+    end;
+
+    /// <summary>CSP#76 AC06: a mixed ApplyTemplate (ordinary set and SUPER) without the fields is refused as a whole, 1033 and 1039, and nothing is staged.</summary>
+    [Test]
+    procedure Scenario_AC06_Template_Mixed_NoConsent_Refused()
+    begin
+        VerifyTemplateRefused(1033, 'reason is required');
+        VerifyTemplateRefused(1039, 'er áskilið');
+    end;
+
+    /// <summary>CSP#76 AC07: Compare from a SUPER source with the fields, applied at T, gives an elevated record ending at T + 2 h.</summary>
+    [Test]
+    procedure Scenario_AC07_Compare_Super_TimeBound()
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Request: JsonObject;
+        Source: Guid;
+        Target: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'SUPER');
+        Request := CompareRequest(Target, Source);
+        AddElevationFields(Request);
+        ElevationMgt.SetClock(Clock());
+        ConfirmStaged(Call(1033, Request));
+        ElevationMgt.SetClock(0DT);
+        Assert.IsTrue(HasRole(Target, 'SUPER'), 'SUPER is granted.');
+        Elevated.SetRange("User Security ID", Target);
+        Assert.AreEqual(1, Elevated.Count(), 'One elevated record.');
+        Elevated.FindFirst();
+        Assert.AreEqual(Clock() + 7200000, Elevated."Expires At", 'Two hours after Apply.');
+    end;
+
+    /// <summary>CSP#76 AC08: a mixed Compare (ordinary set and SUPER) without the fields is refused as a whole, 1033 and 1039, and nothing is staged.</summary>
+    [Test]
+    procedure Scenario_AC08_Compare_Mixed_NoConsent_Refused()
+    begin
+        VerifyCompareRefused(1033, 'reason is required');
+        VerifyCompareRefused(1039, 'er áskilið');
+    end;
+
+    local procedure VerifyTemplateRefused(LanguageId: Integer; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        ResetTemplate('XT76-B', 'D365 BASIC');
+        AddTemplateLine('XT76-B', 'SUPER');
+        Before := Request.Count();
+        VerifyRefused(Call(LanguageId, TemplateRequest('XT76-B', NewUser(), NewUser(), NewUser())), ExpectedText);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure VerifyCompareRefused(LanguageId: Integer; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Source: Guid;
+        Target: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        AssignCspRole();
+        Source := NewUser();
+        Target := NewUser();
+        AssignRole(Source, 'D365 BASIC');
+        AssignRole(Source, 'SUPER');
+        Before := Request.Count();
+        VerifyRefused(Call(LanguageId, CompareRequest(Target, Source)), ExpectedText);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure VerifyRefused(Response: JsonObject; ExpectedText: Text)
+    var
+        Token: JsonToken;
+    begin
+        Response.Get('code', Token);
+        Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal names the rule. ' + LastResponse);
+    end;
+
+    local procedure ConfirmStaged(Response: JsonObject)
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        Token: JsonToken;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The call must succeed. ' + LastResponse);
+        Response.Get('requestId', Token);
+        Evaluate(RequestId, Token.AsValue().AsText());
+        // SUPER needs a second person: another user applies the request.
+        ChangeRequest.Get(RequestId);
+        ChangeRequest."Requested By" := 'CSP OTHER USER';
+        ChangeRequest.Modify();
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
+    end;
+
+    local procedure ElevatedTemplateRequest(TemplateCode: Text) Result: JsonObject
+    begin
+        Result := TemplateRequest(TemplateCode, NewUser(), NewUser(), NewUser());
+        AddElevationFields(Result);
+    end;
+
+    local procedure AddElevationFields(var Request: JsonObject)
+    var
+        Inner: JsonObject;
+        Token: JsonToken;
+    begin
+        Request.Get('payload', Token);
+        Inner := Token.AsObject();
+        Inner.Add('reason', 'CSP#76 test');
+        Inner.Add('approveAutoRevoke', true);
+        Request.Replace('payload', Inner);
+    end;
+
+    local procedure CompareRequest(Target: Guid; Source: Guid) Result: JsonObject
+    var
+        Inner: JsonObject;
+    begin
+        Inner.Add('action', 'Compare');
+        Inner.Add('userSecurityId', Format(Target, 0, 4));
+        Inner.Add('sourceUserSecurityId', Format(Source, 0, 4));
+        Result.Add('payload', Inner);
+    end;
+
+    local procedure ResetTemplate(TemplateCode: Code[20]; RoleId: Code[20])
+    var
+        RoleTemplate: Record "CSP Role Template ori";
+    begin
+        if RoleTemplate.Get(TemplateCode) then
+            RoleTemplate.Delete(true);
+        CreateTemplate(TemplateCode, RoleId);
+    end;
+
+    local procedure Clock(): DateTime
+    begin
+        exit(CreateDateTime(20260601D, 120000T));
+    end;
+
     local procedure CreateTemplate(TemplateCode: Code[20]; RoleId: Code[20])
     var
         RoleTemplate: Record "CSP Role Template ori";
@@ -948,6 +1119,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         AccessControl: Record "Access Control";
     begin
         PermissionsMock.Set('SUPER');
+        ElevationMgt.SetClock(0DT);
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetRange("Role ID", CspRoleTok);
         AccessControl.DeleteAll();

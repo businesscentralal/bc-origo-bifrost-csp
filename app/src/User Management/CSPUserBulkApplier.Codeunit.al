@@ -30,13 +30,21 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         Steps: JsonArray;
         Index: Integer;
         ValidCount: Integer;
+        Privileged: Boolean;
+        StepError: Text;
     begin
         Steps := GetSteps(Request);
         for Index := 1 to Steps.Count() do begin
             if not TryLoadStep(Steps, Index, TempStepRequest) then
                 Error(BadStepErr, Index, GetLastErrorText());
             if TryValidateStep(TempStepRequest) then
-                ValidCount += 1;
+                ValidCount += 1
+            else begin
+                StepError := GetLastErrorText();
+                // A SUPER or SECURITY step that fails (for example without consent) refuses the whole request.
+                if TryIsPrivilegedStep(TempStepRequest, Privileged) and Privileged then
+                    Error(BadStepErr, Index, StepError);
+            end;
         end;
         if ValidCount = 0 then
             Error(NoneValidErr);
@@ -175,12 +183,20 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         StepObject: JsonObject;
         ChangeType: Enum "CSP Change Type ori";
         TypeName: Text;
+        TypeNames: List of [Text];
+        TypeOrdinals: List of [Integer];
+        TypeIndex: Integer;
     begin
         Steps.Get(Index - 1, Token);
         StepObject := Token.AsObject();
         TypeName := Helper.GetText(StepObject, 'changeType');
-        if not Evaluate(ChangeType, TypeName) then
+        // Use the same canonical names as the approval check; captions and ordinals must not bypass D3.
+        TypeNames := ChangeType.Names();
+        TypeIndex := TypeNames.IndexOf(TypeName);
+        if TypeIndex = 0 then
             Error(BadTypeErr, TypeName);
+        TypeOrdinals := ChangeType.Ordinals();
+        ChangeType := Enum::"CSP Change Type ori".FromInteger(TypeOrdinals.Get(TypeIndex));
         if ChangeType = ChangeType::UserBulk then
             Error(BadTypeErr, TypeName);
         StepObject.Get('payload', PayloadToken);
@@ -192,6 +208,32 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         TempStepRequest."Target Summary" := CopyStr(Format(ChangeType) + ' ' + Helper.GetText(PayloadToken.AsObject(), 'userSecurityId'), 1, MaxStrLen(TempStepRequest."Target Summary"));
         TempStepRequest.SetPayload(PayloadToken.AsObject());
         TempStepRequest.Insert();
+    end;
+
+    [TryFunction]
+    local procedure TryIsPrivilegedStep(var TempStepRequest: Record "CSP Change Request ori" temporary; var Privileged: Boolean)
+    var
+        CopyApplier: Codeunit "CSP User Copy Applier ori";
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
+        Payload: JsonObject;
+    begin
+        Privileged := false;
+        case TempStepRequest.Type of
+            TempStepRequest.Type::AccessControl:
+                begin
+                    Payload := TempStepRequest.GetPayload();
+                    Privileged := ElevationMgt.IsPrivilegedRole(GetPayloadText(Payload, 'roleId')) and (GetPayloadText(Payload, 'action') = 'Add');
+                end;
+            TempStepRequest.Type::UserCopy:
+                Privileged := CopyApplier.GrantsPrivileged(TempStepRequest);
+        end;
+    end;
+
+    local procedure GetPayloadText(Payload: JsonObject; PropertyName: Text): Text
+    var
+        Helper: Codeunit "CSP User Helper ori";
+    begin
+        exit(Helper.GetText(Payload, PropertyName, false));
     end;
 
     [TryFunction]

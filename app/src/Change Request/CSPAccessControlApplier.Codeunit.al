@@ -25,6 +25,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þetta heimildasett.';
         NotAssignedErr: Label 'The user does not have this permission set.', Comment = 'is-IS=Notandinn er ekki með þetta heimildasett.';
         LastSuperErr: Label 'The last enabled SUPER user cannot lose SUPER.', Comment = 'is-IS=Síðasti virki SUPER notandinn getur ekki misst SUPER.';
+        NotTimeBoundErr: Label 'SUPER and SECURITY can only be granted time-bound: send reason and approveAutoRevoke (true); the access ends 2 hours after Apply, at most 8 hours after the first grant.', Comment = 'is-IS=SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.';
         NoPermissionErr: Label 'You need permission to change user permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasettum notenda.';
         DescriptionLbl: Label 'Permission set %1 for user %2', Comment = '%1 = role id, %2 = user name, is-IS=Heimildasett %1 fyrir notandann %2';
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
@@ -68,6 +69,8 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
                 begin
                     if not AccessControl.IsEmpty() then
                         Error(AlreadyErr);
+                    if ElevationMgt.IsPrivilegedRole(RoleId) and not ElevationMgt.IsTimeBound(Payload) then
+                        Error(NotTimeBoundErr);
                     if ElevationMgt.IsTimeBound(Payload) then
                         ElevationMgt.ValidatePrepare(Payload);
                 end;
