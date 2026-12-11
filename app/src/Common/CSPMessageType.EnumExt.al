@@ -76,22 +76,6 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Contract ori" = "CSP Companies Impl ori";
     }
 
-    value(73741133; "CSP.JobQueue.List")
-    {
-        Caption = 'CSP.JobQueue.List', Locked = true;
-        Implementation = "Msg Interface ori" = "CSP Job Queue Impl ori",
-                         "Msg Discovery ori" = "CSP Job Queue Impl ori",
-                         "Msg Contract ori" = "CSP Job Queue Impl ori";
-    }
-
-    value(73741134; "CSP.JobQueueLog.Get")
-    {
-        Caption = 'CSP.JobQueueLog.Get', Locked = true;
-        Implementation = "Msg Interface ori" = "CSP Job Queue Log Impl ori",
-                         "Msg Discovery ori" = "CSP Job Queue Log Impl ori",
-                         "Msg Contract ori" = "CSP Job Queue Log Impl ori";
-    }
-
     value(73741135; "CSP.Features.List")
     {
         Caption = 'CSP.Features.List', Locked = true;
@@ -172,13 +156,6 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
         Implementation = "Msg Interface ori" = "CSP Database Locks Impl ori",
                          "Msg Discovery ori" = "CSP Database Locks Impl ori",
                          "Msg Contract ori" = "CSP Database Locks Impl ori";
-    }
-
-    /// <summary>Prepares a job queue change (hold, ready, restart, reassign) as a change request.</summary>
-    value(73741128; "CSP.JobQueue.Prepare")
-    {
-        Caption = 'CSP.JobQueue.Prepare', Locked = true;
-        Implementation = "Msg Interface ori" = "CSP Msg JobQueue Prepare ori", "Msg Contract ori" = "CSP Msg JobQueue Prepare ori";
     }
 
     /// <summary>Prepares a maintenance setup change (retention policy, feature toggle) as a change request.</summary>

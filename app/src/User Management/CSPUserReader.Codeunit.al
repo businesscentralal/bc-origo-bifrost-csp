@@ -309,7 +309,6 @@ codeunit 73741104 "CSP User Reader ori"
     local procedure ReadActivity(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)
     var
         ActiveSession: Record "Active Session";
-        JobQueueEntry: Record "Job Queue Entry";
         UserSetup: Record "User Setup";
         Approval: JsonObject;
     begin
@@ -318,11 +317,6 @@ codeunit 73741104 "CSP User Reader ori"
             Entry.Add('currentSessionsCount', ActiveSession.Count());
         end else
             AddMissing(Missing, 'currentSessionsCount', 'PermissionDenied');
-        if JobQueueEntry.ReadPermission() then begin
-            JobQueueEntry.SetRange("User ID", TargetUser."User Name");
-            Entry.Add('jobQueueEntriesOwned', JobQueueEntry.Count());
-        end else
-            AddMissing(Missing, 'jobQueueEntriesOwned', 'PermissionDenied');
         if UserSetup.ReadPermission() then begin
             if UserSetup.Get(TargetUser."User Name") then begin
                 Approval.Add('approverId', UserSetup."Approver ID");

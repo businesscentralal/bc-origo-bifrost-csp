@@ -22,7 +22,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 ## Read environment diagnostics
 
 ```json
-{"type":"CSP.JobQueue.List","data":{"top":20,"stalledAfterMinutes":30,"missedAfterMinutes":5}}
+{"type":"CSP.Apps.List","data":{"top":20}}
 ```
 
 The environment reads use `CSP Gate ori` and the caller's permissions. No target records, settings, permissions or licenses are changed. Catalogue descriptions, help labels, errors and nextStep support English (1033) and Icelandic (1039). Contract chapters follow Foundation's canonical English policy (core #777/#1239), including requests with LCID 1039, as accepted for issue #22 AC1.
@@ -32,14 +32,12 @@ The environment reads use `CSP Gate ori` and the caller's permissions. No target
 | `CSP.Environment.Get` | Hosting, tenant identifier, versions and session locale/time zone |
 | `CSP.Apps.List` | Installed apps, dependencies/dependents and deployment status |
 | `CSP.Companies.List` | Company name, display name and evaluation flag |
-| `CSP.JobQueue.List` | Jobs, owner, latest run, schedule, errors and warning heuristics |
-| `CSP.JobQueueLog.Get` | Recent job log entries and errors |
 | `CSP.Features.List` | Feature enablement and per-company data update status |
 | `CSP.RetentionPolicies.List` | Enabled policy setup and retention period codes |
 | `CSP.TableSizes.Get` | Explicit `NotExposedToCloudAL` availability result |
 | `CSP.License.Get` | Plans and assigned user counts |
 
-Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). Job reads also accept `jobId`. These are observations, not a transactionally consistent snapshot.
+Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). These are observations, not a transactionally consistent snapshot.
 
 Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL cannot reference the raw Table Information table, published-but-uninstalled apps, or retention log internals. Those values are explicitly unavailable. Admin Center-only region, tenant display name, database size and license limits are outside scope. A warning about a potentially stalled job is a heuristic, not proof that its session has stopped.
 
@@ -135,7 +133,7 @@ by the platform; this app does not substitute cumulative wait statistics for a l
 
 All three reads use the shared CSP gate and existing source permissions. Follow `nextCursor` with unchanged filters; it is an exclusive user security GUID in the server's primary-key order, not a snapshot. User names are exact matches; search and fullName are literal case-insensitive substrings. Plan filtering uses a GUID and the public local assignment API. Company filtering uses direct assignments for that company or all companies, not group-derived effective access. Session details remain in `CSP.Sessions.Get` with `userId`.
 
-The detail response includes user settings, direct permission assignments, recognized plan IDs, current session count, current-company job ownership and approval references. `partial` and `notAvailable` name sources that cannot be read. Missing data must not be treated as an empty source.
+The detail response includes user settings, direct permission assignments, recognized plan IDs, current session count, approval references. `partial` and `notAvailable` name sources that cannot be read. Missing data must not be treated as an empty source.
 
 Historical dormancy remains unfinished: the public Cloud AL login API exposes penultimate login for another user, not their latest login. The draft returns unknown history and no dormant classifications. It does not substitute penultimate login or an active-session timestamp. Application/group/device/agent and identifiable system accounts are excluded before activity reads. Full plan enumeration/names and security-group memberships are explicitly unavailable; no external identity lookups occur. The API's local contract descriptions are translated into Icelandic; Foundation controls the language policy of rendered help chapters.
 

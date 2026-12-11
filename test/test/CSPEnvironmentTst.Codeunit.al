@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.TestLibraries.Security.AccessControl;
 using System.Utilities;
 
-/// <summary>Issue 22: environment reads, access control, paging and stalled-job diagnostics through Dispatcher.</summary>
+/// <summary>Issue 22: environment reads, access control and paging through Dispatcher.</summary>
 codeunit 98423 "CSP Environment Tst ori"
 {
     Subtype = Test;
@@ -113,78 +113,6 @@ codeunit 98423 "CSP Environment Tst ori"
         VerifyInvalidInputs(1039);
     end;
 
-    /// <summary>Seeded in-process and ready jobs cross the warning thresholds in English.</summary>
-    [Test]
-    procedure Scenario_AC03_StalledMissed1033()
-    begin
-        VerifyJobWarnings(1033);
-    end;
-
-    /// <summary>Seeded in-process and ready jobs cross the warning thresholds in Icelandic.</summary>
-    [Test]
-    procedure Scenario_AC03_StalledMissed1039()
-    begin
-        VerifyJobWarnings(1039);
-    end;
-
-    /// <summary>New, held and unset-time jobs must not produce false warnings.</summary>
-    [Test]
-    procedure Scenario_AC03_JobWarningEdges()
-    var
-        Job: Record "Job Queue Entry";
-        Item: JsonObject;
-        Request: JsonObject;
-    begin
-        InitializeCsp();
-        SeedJob(Job);
-        Job.Status := Job.Status::"In Process";
-        Job."User Session Started" := CurrentDateTime();
-        Job.Modify();
-        Request.Add('jobId', Format(Job.ID, 0, 4));
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033));
-        Assert.IsFalse(BooleanAt(Item, 'possiblyStalled'), 'A new in-process job is not stalled.');
-        Job.Status := Job.Status::"On Hold";
-        Job."Earliest Start Date/Time" := CurrentDateTime() - 3600000;
-        Job.Modify();
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033));
-        Assert.IsFalse(BooleanAt(Item, 'possiblyMissed'), 'An intentionally held job is not missed.');
-        Job.Status := Job.Status::Ready;
-        Job."Earliest Start Date/Time" := 0DT;
-        Job.Modify();
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033));
-        Assert.IsFalse(BooleanAt(Item, 'possiblyMissed'), 'An unset earliest start is not overdue.');
-    end;
-
-    /// <summary>Paging returns one row, reports more rows, and applies offset.</summary>
-    [Test]
-    procedure Scenario_AC01_SeededPaging()
-    var
-        FirstJob: Record "Job Queue Entry";
-        SecondJob: Record "Job Queue Entry";
-        Request: JsonObject;
-        First: JsonObject;
-        Second: JsonObject;
-        Response: JsonObject;
-    begin
-        InitializeCsp();
-        SeedJob(FirstJob);
-        SeedJob(SecondJob);
-        FirstJob.Description := CopyStr('X-CSP22-PAGE-' + Format(CreateGuid(), 0, 4), 1, MaxStrLen(FirstJob.Description));
-        FirstJob.Modify();
-        SecondJob.Description := FirstJob.Description;
-        SecondJob.Modify();
-        Request.Add('nameFilter', FirstJob.Description);
-        Request.Add('top', 1);
-        Response := Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033);
-        Assert.IsTrue(BooleanAt(Response, 'hasMore'), 'One of two seeded rows remains.');
-        First := FirstItem(Response);
-        Request.Add('offset', 1);
-        Response := Call("Message Type ori"::"CSP.JobQueue.List", Request, 1033);
-        Second := FirstItem(Response);
-        Assert.AreNotEqual(TextAt(First, 'id'), TextAt(Second, 'id'), 'Offset must advance to another row.');
-        Assert.IsFalse(BooleanAt(Response, 'hasMore'), 'The second page ends the seeded list.');
-    end;
-
     /// <summary>Empty results are complete; the maximum supported page bounds are accepted.</summary>
     [Test]
     procedure Scenario_AC01_EmptyAndBounds()
@@ -197,9 +125,7 @@ codeunit 98423 "CSP Environment Tst ori"
         Request.Add('nameFilter', 'X-CSP22-NOT-FOUND');
         Request.Add('top', 100);
         Request.Add('offset', 100000);
-        Request.Add('stalledAfterMinutes', 1);
-        Request.Add('missedAfterMinutes', 1440);
-        Response := Call("Message Type ori"::"CSP.JobQueue.List", Request, 1039);
+        Response := Call("Message Type ori"::"CSP.Companies.List", Request, 1039);
         Assert.AreEqual('Success', TextAt(Response, 'status'), 'Exact upper bounds must be accepted.');
         Assert.IsFalse(BooleanAt(Response, 'partial'), 'A readable empty source is not partial.');
         Response.Get('items', Token);
@@ -238,8 +164,6 @@ codeunit 98423 "CSP Environment Tst ori"
         MessageTypes.Add("Message Type ori"::"CSP.Environment.Get");
         MessageTypes.Add("Message Type ori"::"CSP.Apps.List");
         MessageTypes.Add("Message Type ori"::"CSP.Companies.List");
-        MessageTypes.Add("Message Type ori"::"CSP.JobQueue.List");
-        MessageTypes.Add("Message Type ori"::"CSP.JobQueueLog.Get");
         MessageTypes.Add("Message Type ori"::"CSP.Features.List");
         MessageTypes.Add("Message Type ori"::"CSP.RetentionPolicies.List");
         MessageTypes.Add("Message Type ori"::"CSP.TableSizes.Get");
@@ -321,64 +245,13 @@ codeunit 98423 "CSP Environment Tst ori"
         Inputs.Add('{"offset":-1}');
         Inputs.Add('{"offset":100001}');
         Inputs.Add('{"company":"X-NONEXISTENT-CSP22"}');
-        Inputs.Add('{"jobId":"not-a-guid"}');
-        Inputs.Add('{"stalledAfterMinutes":0}');
-        Inputs.Add('{"missedAfterMinutes":1441}');
         foreach Input in Inputs do begin
             Clear(Request);
             Request.ReadFrom(Input);
-            Response := Call("Message Type ori"::"CSP.JobQueue.List", Request, LanguageId);
+            Response := Call("Message Type ori"::"CSP.Companies.List", Request, LanguageId);
             Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'Invalid input: ' + Input);
             Assert.IsTrue(Response.Contains('nextStep'), 'Errors must explain the next step.');
         end;
-    end;
-
-    local procedure VerifyJobWarnings(LanguageId: Integer)
-    var
-        Job: Record "Job Queue Entry";
-        LogEntry: Record "Job Queue Log Entry";
-        Request: JsonObject;
-        Item: JsonObject;
-    begin
-        InitializeCsp();
-        SeedJob(Job);
-        Job.Status := Job.Status::"In Process";
-        Job."User Session Started" := CurrentDateTime() - 3600000;
-        Job.Modify();
-        Request.Add('jobId', Format(Job.ID, 0, 4));
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, LanguageId));
-        Assert.IsTrue(BooleanAt(Item, 'possiblyStalled'), 'A job running for an hour exceeds the default threshold.');
-        Assert.IsFalse(BooleanAt(Item, 'possiblyMissed'), 'In-process jobs are not ready jobs.');
-        Assert.AreEqual(Job."User ID", TextAt(Item, 'ownerUser'), 'The real owner must be returned.');
-        Job.Status := Job.Status::Ready;
-        Job."Earliest Start Date/Time" := CurrentDateTime() - 600000;
-        Job.Modify();
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, LanguageId));
-        Assert.IsTrue(BooleanAt(Item, 'possiblyMissed'), 'A ready job overdue by ten minutes is flagged.');
-        Assert.IsFalse(BooleanAt(Item, 'possiblyStalled'), 'Ready jobs are not in-process jobs.');
-        LogEntry.Init();
-        LogEntry.ID := Job.ID;
-        LogEntry."Start Date/Time" := CurrentDateTime() - 7200000;
-        LogEntry."End Date/Time" := LogEntry."Start Date/Time" + 1000;
-        LogEntry.Status := LogEntry.Status::Error;
-        LogEntry."Error Message" := 'X-CSP22-seeded-error';
-        LogEntry.Insert(true);
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueueLog.Get", Request, LanguageId));
-        Assert.AreEqual('X-CSP22-seeded-error', TextAt(Item, 'error'), 'The seeded log error is returned.');
-        Item := FirstItem(Call("Message Type ori"::"CSP.JobQueue.List", Request, LanguageId));
-        Assert.IsTrue(Item.Contains('lastRun'), 'The latest job start must be returned when a log exists.');
-    end;
-
-    local procedure SeedJob(var Job: Record "Job Queue Entry")
-    begin
-        Job.Init();
-        Job.ID := CreateGuid();
-        Job.Description := CopyStr('X-CSP22-' + Format(Job.ID, 0, 4), 1, MaxStrLen(Job.Description));
-        Job."User ID" := 'X-CSP22-OWNER';
-        Job."Object Type to Run" := Job."Object Type to Run"::Codeunit;
-        Job."Object ID to Run" := Codeunit::"CSP Environment Tst ori";
-        Job.Status := Job.Status::"On Hold";
-        Job.Insert();
     end;
 
     local procedure InitializeCsp()
@@ -454,17 +327,6 @@ codeunit 98423 "CSP Environment Tst ori"
                 RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON.');
-    end;
-
-    local procedure FirstItem(Response: JsonObject): JsonObject
-    var
-        Token: JsonToken;
-        Item: JsonToken;
-    begin
-        Assert.AreEqual('Success', TextAt(Response, 'status'), 'The read must succeed.');
-        Assert.IsTrue(Response.Get('items', Token), 'The response must contain items.');
-        Assert.IsTrue(Token.AsArray().Get(0, Item), 'The seeded row must be returned.');
-        exit(Item.AsObject());
     end;
 
     local procedure TextAt(Value: JsonObject; Name: Text): Text

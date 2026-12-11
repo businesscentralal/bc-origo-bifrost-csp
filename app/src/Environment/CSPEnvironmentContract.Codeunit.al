@@ -2,7 +2,7 @@ namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
 
-/// <summary>Bilingual contracts shared by the nine read-only environment messages.</summary>
+/// <summary>Bilingual contracts shared by the seven read-only environment messages.</summary>
 codeunit 73741140 "CSP Environment Contract ori"
 {
     Access = Internal;
@@ -13,16 +13,13 @@ codeunit 73741140 "CSP Environment Contract ori"
         OffsetTxt: Label 'Rows to skip in each collection, 0..100000; default 0.', Comment = 'is-IS=Fjöldi færslna sem sleppt er í hverju safni, 0..100000; sjálfgefið 0.';
         CompanyTxt: Label 'Existing company name; defaults to the current company. Permissions are never elevated.', Comment = 'is-IS=Heiti fyrirtækis sem er til; sjálfgefið er núverandi fyrirtæki. Aðgangsheimildir eru aldrei auknar.';
         FilterTxt: Label 'BC text filter on name, description, feature ID or table name. Empty means all. Does not filter retention logs.', Comment = 'is-IS=BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.';
-        JobTxt: Label 'Optional job GUID, only for job queue and job log reads.', Comment = 'is-IS=Valfrjálst GUID-auðkenni verks, aðeins fyrir lestur verkraða og verkraðarskráa.';
-        StalledTxt: Label 'Minutes in process before possiblyStalled, 1..1440; default 30. This is a heuristic, not proof of a stopped session.', Comment = 'is-IS=Mínútur í vinnslu áður en possiblyStalled er satt, 1..1440; sjálfgefið 30. Þetta er vísbending, ekki sönnun um að lota hafi stöðvast.';
-        MissedTxt: Label 'Minutes after earliest start for a Ready job before possiblyMissed, 1..1440; default 5.', Comment = 'is-IS=Mínútur eftir fyrsta upphafstíma verks með stöðuna Tilbúið áður en possiblyMissed er satt, 1..1440; sjálfgefið 5.';
         NoChangesTxt: Label 'Reads only. No business records, settings, permissions or licenses are changed.', Comment = 'is-IS=Aðeins lestur. Engum viðskiptafærslum, stillingum, heimildum eða leyfum er breytt.';
         GateTxt: Label 'CSP Gate ori must admit the calling user. Source tables are read using that user''s existing permissions.', Comment = 'is-IS=CSP Gate ori verður að heimila aðgang notandans. Upprunatöflur eru lesnar með núverandi heimildum hans.';
         PartialTxt: Label 'partial is true when a source or field is unavailable. notAvailable lists paths and stable reason codes; an empty collection is not proof that no records exist when partial is true.', Comment = 'is-IS=partial er satt þegar uppruni eða reitur er óaðgengilegur. notAvailable birtir slóðir og stöðuga ástæðukóða; tómt safn sannar ekki að engar færslur séu til þegar partial er satt.';
-        NotesTxt: Label 'No Admin Center API calls. TableSizes returns an empty items collection with NotExposedToCloudAL because table-size sources are OnPrem or internal. Published but uninstalled apps and retention logs are also unavailable to this Cloud-target app. Times are UTC. Options and enum names are stable API values. Lists use primary-key order; job and retention logs use descending entry number; table sizes use descending sizeKB then tableId. Pagination is not a snapshot: source changes can move rows. hasMore applies to any returned collection. The name filter also applies to app operation descriptions. A company applies only to company-specific sources. License limits and environment fields not exposed by AL are explicitly unavailable. Retention logs cannot reliably identify a policy''s last run. Missing feature update status means no status row; missing lastRun means no job log entry. SourceReadFailed means the source could not be read; do not interpret it as an empty result.', Comment = 'is-IS=Engin köll í Admin Center API. TableSizes skilar tómu items-safni með NotExposedToCloudAL vegna þess að uppruni töflustærða er OnPrem eða innri. Útgefnar en óuppsettar viðbætur og varðveisluskrár eru einnig óaðgengilegar þessu Cloud-forriti. Tímar eru UTC. Heiti valkosta og upptalninga eru stöðug API-gildi. Listar raðast eftir aðallykli; verkraðar- og varðveisluskrár eftir lækkandi færslunúmeri; töflustærðir eftir lækkandi sizeKB og tableId. Síðuskipting er ekki stöðumynd: breytingar geta fært færslur. hasMore á við hvaða safn sem er í svarinu. Heitissían á einnig við lýsingar uppsetningaraðgerða. Fyrirtæki á aðeins við fyrirtækjasértækan uppruna. Leyfismörk og umhverfisreitir sem AL birtir ekki eru sérstaklega merkt óaðgengileg. Varðveisluskrár geta ekki ákvarðað síðustu keyrslu reglu með vissu. Vanti dataUpdateStatus er engin stöðufærsla; vanti lastRun er engin verkraðarskrá. SourceReadFailed merkir að ekki tókst að lesa uppruna; ekki túlka það sem tóma niðurstöðu.';
+        NotesTxt: Label 'No Admin Center API calls. TableSizes returns an empty items collection with NotExposedToCloudAL because table-size sources are OnPrem or internal. Published but uninstalled apps and retention logs are also unavailable to this Cloud-target app. Times are UTC. Options and enum names are stable API values. Lists use primary-key order; table sizes use descending sizeKB then tableId. Pagination is not a snapshot: source changes can move rows. hasMore applies to any returned collection. The name filter also applies to app operation descriptions. A company applies only to company-specific sources. License limits and environment fields not exposed by AL are explicitly unavailable. Retention logs cannot reliably identify a policy''s last run. Missing feature update status means no status row. SourceReadFailed means the source could not be read; do not interpret it as an empty result.', Comment = 'is-IS=Engin köll í Admin Center API. TableSizes skilar tómu items-safni með NotExposedToCloudAL vegna þess að uppruni töflustærða er OnPrem eða innri. Útgefnar en óuppsettar viðbætur og varðveisluskrár eru einnig óaðgengilegar þessu Cloud-forriti. Tímar eru UTC. Heiti valkosta og upptalninga eru stöðug API-gildi. Listar raðast eftir aðallykli; töflustærðir eftir lækkandi sizeKB og tableId. Síðuskipting er ekki stöðumynd: breytingar geta fært færslur. hasMore á við hvaða safn sem er í svarinu. Heitissían á einnig við lýsingar uppsetningaraðgerða. Fyrirtæki á aðeins við fyrirtækjasértækan uppruna. Leyfismörk og umhverfisreitir sem AL birtir ekki eru sérstaklega merkt óaðgengileg. Varðveisluskrár geta ekki ákvarðað síðustu keyrslu reglu með vissu. Vanti dataUpdateStatus er engin stöðufærsla. SourceReadFailed merkir að ekki tókst að lesa uppruna; ekki túlka það sem tóma niðurstöðu.';
         PermissionWhenTxt: Label 'The calling user does not pass the shared CSP gate.', Comment = 'is-IS=Notandinn stenst ekki sameiginlega CSP-aðgangsprófun.';
         PermissionFixTxt: Label 'Ask an administrator for the approved CSP permission set or an all-companies SUPER assignment.', Comment = 'is-IS=Biddu stjórnanda um samþykkt CSP-aðgangsmengi eða SUPER-úthlutun fyrir öll fyrirtæki.';
-        InvalidWhenTxt: Label 'A parameter has the wrong type, exceeds its bounds, or names an invalid company or job GUID.', Comment = 'is-IS=Færibreyta er af rangri gerð, utan marka eða nefnir ógilt fyrirtæki eða GUID-auðkenni verks.';
+        InvalidWhenTxt: Label 'A parameter has the wrong type, exceeds its bounds, or names an invalid company.', Comment = 'is-IS=Færibreyta er af rangri gerð, utan marka eða nefnir ógilt fyrirtæki.';
         InvalidFixTxt: Label 'Use the types and bounds in parameters and repeat the call.', Comment = 'is-IS=Notaðu gerðir og mörk sem koma fram í parameters og endurtaktu kallið.';
         ExampleTxt: Label 'Read the first page', Comment = 'is-IS=Lesa fyrstu síðu';
         WorkflowTxt: Label 'Inspect the response and its availability markers before deciding on a separate staged change.', Comment = 'is-IS=Skoðaðu svarið og merkingar um aðgengi áður en ákvörðun er tekin um sérstaka undirbúna breytingu.';
@@ -55,12 +52,6 @@ codeunit 73741140 "CSP Environment Contract ori"
         AddField(Parameters, 'offset', 'integer', OffsetTxt);
         AddField(Parameters, 'company', 'string', CompanyTxt);
         AddField(Parameters, 'nameFilter', 'string', FilterTxt);
-        if MessageType in ["Message Type ori"::"CSP.JobQueue.List", "Message Type ori"::"CSP.JobQueueLog.Get"] then
-            AddField(Parameters, 'jobId', 'string', JobTxt);
-        if MessageType = "Message Type ori"::"CSP.JobQueue.List" then begin
-            AddField(Parameters, 'stalledAfterMinutes', 'integer', StalledTxt);
-            AddField(Parameters, 'missedAfterMinutes', 'integer', MissedTxt);
-        end;
         exit(true);
     end;
 
@@ -233,10 +224,6 @@ codeunit 73741140 "CSP Environment Contract ori"
                 exit('packageId:string;id:string;name:string;publisher:string;versionMajor:integer;versionMinor:integer;versionBuild:integer;versionRevision:integer;scope:string;installed:boolean;dependencies:array;dependents:array');
             "Message Type ori"::"CSP.Companies.List":
                 exit('name:string;evaluation:boolean;displayName:string;id:string');
-            "Message Type ori"::"CSP.JobQueue.List":
-                exit('id:string;ownerUser:string;nextRun:string;objectType:string;objectId:integer;status:string;description:string;category:string;lastError:string;scheduled:boolean;possiblyStalled:boolean;possiblyMissed:boolean;lastRun:string');
-            "Message Type ori"::"CSP.JobQueueLog.Get":
-                exit('entryNo:integer;jobId:string;ownerUser:string;start:string;end:string;objectType:string;objectId:integer;status:string;description:string;error:string;category:string');
             "Message Type ori"::"CSP.Features.List":
                 exit('id:string;enabled:string;description:string;dataUpdateRequired:boolean;dataUpdateStatus:string');
             "Message Type ori"::"CSP.RetentionPolicies.List":
