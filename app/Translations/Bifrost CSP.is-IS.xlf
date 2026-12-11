@@ -1233,6 +1233,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekki úthlutað</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NotAssignedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2107458777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SUPER and SECURITY can only be granted time-bound: send reason and approveAutoRevoke (true); the access ends 2 hours after Apply, at most 8 hours after the first grant.</source>
+          <target>SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NotTimeBoundErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 207498239" size-unit="char" translate="yes" xml:space="preserve">
           <source>The user does not exist.</source>
           <target>Notandinn er ekki til.</target>
@@ -2697,6 +2703,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CompareUsersErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2414949081 - NamedType 3545812914" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Elevation fields (optional, required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. For ApplyTemplate and Compare, the fields go in `payload` and apply to every SUPER or SECURITY step. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.</source>
+          <target>Hækkunarreitir (valfrjálsir, skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Fyrir ApplyTemplate og Compare fara reitirnir í `payload` og gilda um hvert SUPER- eða SECURITY-skref. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hækkunarreitir (valfrjálsir, skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Fyrir ApplyTemplate og Compare fara reitirnir í `payload` og gilda um hvert SUPER- eða SECURITY-skref. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType ElevationHelpTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments, or action Compare with userSecurityId and sourceUserSecurityId.</source>
           <target>payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.</target>
@@ -2745,6 +2757,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType BadTypeErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 3545812914" size-unit="char" translate="yes" xml:space="preserve">
+          <source>For UserCopy (alone or as a UserBulk step) and UserBulk AccessControl steps, elevation fields go in the payload of that change (required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.</source>
+          <target>Fyrir UserCopy (eitt og sér eða sem skref í UserBulk) og AccessControl-skref í UserBulk fara hækkunarreitir í payload þeirrar breytingar (skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir UserCopy (eitt og sér eða sem skref í UserBulk) og AccessControl-skref í UserBulk fara hækkunarreitir í payload þeirrar breytingar (skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType ElevationHelpTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.</source>
           <target>changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.</target>
@@ -2762,6 +2780,24 @@
           <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 2076791031" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A caller without read access to Access Control and User gets PermissionDenied for a copy that could grant SUPER or SECURITY.</source>
+          <target>Kallari án lesaðgangs að Access Control og User fær PermissionDenied fyrir afritun sem gæti veitt SUPER eða SECURITY.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallari án lesaðgangs að Access Control og User fær PermissionDenied fyrir afritun sem gæti veitt SUPER eða SECURITY.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType PermissionDeniedHelpTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 1235918120" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller needs read access to Access Control and User to prepare a copy that can grant SUPER or SECURITY.</source>
+          <target>Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType PermissionDeniedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 42286050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask for a role with read access to users and permission sets, then repeat the call.</source>
+          <target>Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType PermissionNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2968652959 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List permission set assignments per user and company, direct or through a security group.</source>
@@ -4833,6 +4869,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Úthlutað</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType AssignedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3303995429 - NamedType 1216798994" size-unit="char" translate="yes" xml:space="preserve">
+          <source>2 hours after Apply</source>
+          <target>2 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=2 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType DefaultEndLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3303995429 - NamedType 2026564854" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Access ends (auto-revoke approved with this request)</source>
+          <target>Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType ExpiresLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3303995429 - NamedType 107337689" size-unit="char" translate="yes" xml:space="preserve">
+          <source>8 hours after Apply</source>
+          <target>8 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=8 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType LatestEndAddLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3303995429 - NamedType 1096769458" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Latest possible end</source>
+          <target>Síðasti mögulegi lokatími</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Síðasti mögulegi lokatími</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType LatestEndLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3303995429 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
           <source>You need permission to change users, permission sets and security groups.</source>
           <target>Þú þarft heimild til að breyta notendum, heimildasettum og öryggishópum.</target>
@@ -5686,49 +5746,6 @@
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST CSPRec ori - Property Caption</note>
         </trans-unit>
       </group>
-    
-        <trans-unit id="Codeunit 1985377008 - NamedType 2107458777" size-unit="char" translate="yes" xml:space="preserve">
-          <source>SUPER and SECURITY can only be granted time-bound: send reason and approveAutoRevoke (true); the access ends 2 hours after Apply, at most 8 hours after the first grant.</source>
-          <target>SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType NotTimeBoundErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3164464346 - NamedType 1235918120" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller needs read access to Access Control and User to prepare a copy that can grant SUPER or SECURITY.</source>
-          <target>Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType PermissionDeniedTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3164464346 - NamedType 42286050" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask for a role with read access to users and permission sets, then repeat the call.</source>
-          <target>Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType PermissionNextStepTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3303995429 - NamedType 1216798994" size-unit="char" translate="yes" xml:space="preserve">
-          <source>2 hours after Apply</source>
-          <target>2 klukkustundir eftir að beiðnin er framkvæmd</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=2 klukkustundir eftir að beiðnin er framkvæmd</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType DefaultEndLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3303995429 - NamedType 2026564854" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Access ends (auto-revoke approved with this request)</source>
-          <target>Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangur endar (sjálfvirk afturköllun samþykkt með þessari beiðni)</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType ExpiresLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3303995429 - NamedType 107337689" size-unit="char" translate="yes" xml:space="preserve">
-          <source>8 hours after Apply</source>
-          <target>8 klukkustundir eftir að beiðnin er framkvæmd</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=8 klukkustundir eftir að beiðnin er framkvæmd</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType LatestEndAddLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3303995429 - NamedType 1096769458" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Latest possible end</source>
-          <target>Síðasti mögulegi lokatími</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Síðasti mögulegi lokatími</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Copy Applier ori - NamedType LatestEndLbl</note>
-        </trans-unit>
-</body>
+    </body>
   </file>
 </xliff>

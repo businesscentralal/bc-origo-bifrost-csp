@@ -18,6 +18,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
         PermissionDeniedTxt: Label 'The caller needs read access to Access Control and User to prepare a copy that can grant SUPER or SECURITY.', Comment = 'is-IS=Notandinn þarf lesaðgang að Access Control og User til að undirbúa afritun sem getur veitt SUPER eða SECURITY.';
         PermissionNextStepTxt: Label 'Ask for a role with read access to users and permission sets, then repeat the call.', Comment = 'is-IS=Biddu um hlutverk með lesaðgang að notendum og heimildasettum og endurtaktu kallið.';
+        ElevationHelpTxt: Label 'For UserCopy (alone or as a UserBulk step) and UserBulk AccessControl steps, elevation fields go in the payload of that change (required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.', Comment = 'is-IS=Fyrir UserCopy (eitt og sér eða sem skref í UserBulk) og AccessControl-skref í UserBulk fara hækkunarreitir í payload þeirrar breytingar (skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.';
+        PermissionDeniedHelpTxt: Label 'A caller without read access to Access Control and User gets PermissionDenied for a copy that could grant SUPER or SECURITY.', Comment = 'is-IS=Kallari án lesaðgangs að Access Control og User fær PermissionDenied fyrir afritun sem gæti veitt SUPER eða SECURITY.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
 
     /// <summary>The type is only available to Support/CSP users.</summary>
@@ -52,6 +54,11 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     /// <summary>Returns the request and response contract as markdown.</summary>
     /// <param name="Argument">Receives the markdown help.</param>
     procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
+    begin
+        Argument.SetResponseMarkdown(this.HelpText());
+    end;
+
+    local procedure HelpText(): Text
     var
         Help: TextBuilder;
     begin
@@ -68,10 +75,11 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         Help.AppendLine('| UserCopy | `userSecurityId` (target), `templateUserSecurityId`. Copies the permission sets and settings the target lacks; refused when nothing would be copied. |');
         Help.AppendLine('| UserBulk | `steps`: 1 to 50 objects with `changeType` and `payload`. A step that is no longer valid at confirmation is skipped and recorded as failed; the others are applied. |');
         Help.AppendLine();
-        Help.AppendLine('For UserCopy (alone or as a UserBulk step) and UserBulk AccessControl steps, elevation fields go in the payload of that change (required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused. A caller without read access to Access Control and User gets PermissionDenied for a copy that could grant SUPER or SECURITY.');
+        Help.AppendLine(ElevationHelpTxt);
+        Help.AppendLine(PermissionDeniedHelpTxt);
         Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when someone other than the requester must confirm, which applies when SUPER or SECURITY would be granted).');
-        Argument.SetResponseMarkdown(Help.ToText());
+        exit(Help.ToText());
     end;
 
     /// <summary>Prepares the change request.</summary>
@@ -293,11 +301,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has help.</returns>
     procedure GetNotes(var Notes: Text): Boolean
-    var
-        TempArgument: Record "Message Argument ori" temporary;
     begin
-        this.GetMessageHelpAsMarkdownDocument(TempArgument);
-        Notes := TempArgument.GetResponseText();
+        Notes := this.HelpText();
         exit(Notes <> '');
     end;
 }
