@@ -49,6 +49,17 @@ PROFILES = {
         pin='db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331',
         testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
         buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757'),
+    # Released Foundation 28.0.24, approved for CSP#107 by Architect CI confirmation.
+    # Release asset archives match CI/CD run 48878632536 (#922), attempt 1.
+    'candidate922': dict(source='19d3bfc1c7e25133bdf12ae57bc8cb47ff76cf4b', run=48878632536, attempt=1,
+        artifacts={
+            'Apps': (16572400774, 'f808e48ec6184c6b52a038823e4c9554ecc5a6ca16a7bab284d0f98949c66c7a'),
+            'TestApps': (16573424322, '25204dc26f3b979123bffff50250cc0a3a8efff47adc7b812e17d9fae8ffba33'),
+        },
+        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.24.922'),
+        pin='6289f5a438534f50dd9b0a3b2477b7520625b1a06a42f8ce67e29f329487d994',
+        testPin='0f25921ffcc11a3d9428618b8194a1e97558c4adfdb8e562267fb49c5d9982ff',
+        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/48878632536'),
 }
 
 
@@ -161,7 +172,7 @@ def validate(receipt_path, context, install_apps, install_tests, symbols=None):
 
 def stage(request, destination):
     """Use immutable archives and a fresh directory. Never delete another input."""
-    profile = request.get('profile', 'candidate896')
+    profile = request.get('profile', 'candidate922')
     profile_config(profile)
     context = request['context']
     context_check(context)
@@ -197,7 +208,7 @@ def _foundation_filename(identity):
     return f"{identity['publisher']}_{identity['name']}_{identity['version']}.app"
 
 
-def restore_overwritten_foundation(root, fetch_archive, profile="candidate896", symbols=None):
+def restore_overwritten_foundation(root, fetch_archive, profile="candidate922", symbols=None):
     """Restore the approved Apps bytes after a known TestApps or release-probe input.
 
     A profile may name a separate release probe (probeIdentity). Recognize only
@@ -383,7 +394,7 @@ def _download_url(url, token, destination):
         time.sleep(attempt + 1)
 
 
-def download_apps_archive(destination, profile="candidate896"):
+def download_apps_archive(destination, profile="candidate922"):
     config = profile_config(profile)
     artifact_id = config["artifacts"]["Apps"][0]
     url = ("https://api.github.com/repos/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/artifacts/"
