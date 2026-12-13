@@ -21,6 +21,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         LastResponse: Text;
+        BorrowedSeatUser: Guid;
 
     /// <summary>Disabling an enabled user applies after the confirmation, not before.</summary>
     [Test]
@@ -36,6 +37,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsTrue(IsEnabled(UserSid), 'Nothing applies before the confirmation.');
         Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Assert.IsFalse(IsEnabled(UserSid), 'The user must be disabled.');
+        RestoreBorrowedSeat();
     end;
 
     /// <summary>Enabling a disabled user applies.</summary>
@@ -48,9 +50,35 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     begin
         Initialize();
         UserSid := NewUser(false);
+        FreeFullUserSeat(UserSid);
         RequestId := PrepareState(UserSid, 'Enabled');
         Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Assert.IsTrue(IsEnabled(UserSid), 'The user must be enabled.');
+        ReleaseEnabledUser(UserSid);
+    end;
+
+    /// <summary>Enabling still applies after every remaining full-user seat has been taken.</summary>
+    [Test]
+    procedure Scenario_AC01_State_Enable_WhenSeatsAreFull()
+    var
+        DonorSid: Guid;
+        UserSid: Guid;
+        FreedSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize();
+        DisableOwnEnabledUsers();
+        DonorSid := NewUser(true);
+        UserSid := NewUser(false);
+        FreedSid := FreeFullUserSeat(UserSid);
+        Assert.AreEqual(DonorSid, FreedSid, 'The fixture user must give up the full-user seat.');
+        Assert.IsFalse(IsEnabled(DonorSid), 'The donor must be disabled before the new user is enabled.');
+        RequestId := PrepareState(UserSid, 'Enabled');
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply when a seat is freed: ' + ResultText);
+        Assert.IsTrue(IsEnabled(UserSid), 'The user must be enabled.');
+        DisableUser(UserSid);
+        RestoreBorrowedSeat();
     end;
 
     /// <summary>The preview shows the state before and after.</summary>
@@ -59,15 +87,18 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     var
         Request: Record "CSP Change Request ori";
         TempLines: Record "CSP Change Line ori" temporary;
+        UserSid: Guid;
         RequestId: Guid;
     begin
         Initialize();
-        RequestId := PrepareState(NewUser(true), 'Disabled');
+        UserSid := NewUser(true);
+        RequestId := PrepareState(UserSid, 'Disabled');
         Request.Get(RequestId);
         Mgt.Describe(Request, TempLines);
         TempLines.SetRange(Before, 'Enabled');
         TempLines.SetRange(After, 'Disabled');
         Assert.AreEqual(1, TempLines.Count(), 'The preview must show Enabled to Disabled once.');
+        ReleaseEnabledUser(UserSid);
     end;
 
     /// <summary>A change of state after the request was prepared makes the confirmation fail.</summary>
@@ -88,6 +119,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A stale request must be refused.');
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Failed, Request.Status, 'Status after a stale request.');
+        ReleaseEnabledUser(UserSid);
     end;
 
     /// <summary>A confirmer without permission to change users is refused and nothing is applied.</summary>
@@ -106,6 +138,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A confirmer without permission must be refused.');
         PermissionsMock.Set('SUPER');
         Assert.IsTrue(IsEnabled(UserSid), 'Nothing may be applied.');
+        ReleaseEnabledUser(UserSid);
     end;
 
     /// <summary>The last enabled SUPER user cannot be disabled.</summary>
@@ -126,25 +159,25 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     /// <summary>Disabling the calling user's own account needs an explicit acknowledgement and shows a warning.</summary>
     [Test]
     procedure Scenario_AC02_State_SelfDisable_NeedsAcknowledgement()
-    var
-        Request: Record "CSP Change Request ori";
-        TempLines: Record "CSP Change Line ori" temporary;
-        Payload: JsonObject;
-        ConfirmUrl: Text;
-        RequestId: Guid;
     begin
         Initialize();
-        DeleteSupers();
-        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSecurityId(), 'Disabled'), 'x', ConfirmUrl);
-        Assert.ExpectedError('You are disabling your own account.');
-        Payload := StatePayload(UserSecurityId(), 'Disabled');
-        Payload.Add('acknowledgeSelf', true);
-        RequestId := Mgt.Create("CSP Change Type ori"::UserState, Payload, 'x', ConfirmUrl);
-        Request.Get(RequestId);
-        Mgt.Describe(Request, TempLines);
-        TempLines.SetRange(Warning, true);
-        TempLines.SetFilter(Description, '*own account*');
-        Assert.AreEqual(1, TempLines.Count(), 'The own-account warning must be shown.');
+        AssertSelfDisableNeedsAcknowledgement();
+    end;
+
+    /// <summary>Own-account acknowledgement still applies when the caller starts as the only enabled SUPER user.</summary>
+    [Test]
+    procedure Scenario_AC02_State_SelfDisable_WhenCallerIsOnlySuper()
+    var
+        Helper: Codeunit "CSP User Helper ori";
+        DisabledSupers: List of [Guid];
+    begin
+        Initialize();
+        if not Helper.IsSuperUser(UserSecurityId()) then
+            AssignRole(UserSecurityId(), 'SUPER');
+        DisableOtherEnabledSupers(DisabledSupers);
+        AssertSelfDisableNeedsAcknowledgement();
+        ReenableUsers(DisabledSupers);
+        RestoreBorrowedSeat();
     end;
 
     /// <summary>An invalid state is refused.</summary>
@@ -154,7 +187,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         ConfirmUrl: Text;
     begin
         Initialize();
-        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(NewUser(true), 'Sleeping'), 'x', ConfirmUrl);
+        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(NewUser(false), 'Sleeping'), 'x', ConfirmUrl);
         Assert.ExpectedError('The state must be Enabled or Disabled.');
     end;
 
@@ -960,6 +993,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         AccessControl: Record "Access Control";
     begin
         PermissionsMock.Set('SUPER');
+        RestoreBorrowedSeat();
         ElevationMgt.SetClock(0DT);
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetRange("Role ID", CspRoleTok);
@@ -1035,11 +1069,207 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         User: Record User;
     begin
         User.Get(UserSid);
-        if Enabled then
-            User.Validate(State, User.State::Enabled)
-        else
-            User.Validate(State, User.State::Disabled);
+        if Enabled then begin
+            if User.State = User.State::Enabled then
+                exit;
+            FreeFullUserSeat(UserSid);
+            EnableUser(UserSid);
+        end else
+            DisableUser(UserSid);
+    end;
+
+    local procedure EnableUser(UserSid: Guid)
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        if User.State = User.State::Enabled then
+            exit;
+        User.Validate(State, User.State::Enabled);
         User.Modify(true);
+    end;
+
+    local procedure DisableUser(UserSid: Guid)
+    var
+        User: Record User;
+    begin
+        User.Get(UserSid);
+        if User.State = User.State::Disabled then
+            exit;
+        User.Validate(State, User.State::Disabled);
+        User.Modify(true);
+    end;
+
+    local procedure AssertSelfDisableNeedsAcknowledgement()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Payload: JsonObject;
+        ConfirmUrl: Text;
+        RequestId: Guid;
+        ExtraSid: Guid;
+    begin
+        ExtraSid := EnsureCallerIsNotTheLastSuper();
+        asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSecurityId(), 'Disabled'), 'x', ConfirmUrl);
+        if GlobalLanguage() = 1039 then
+            Assert.ExpectedError('þinn eigin aðgang')
+        else
+            Assert.ExpectedError('You are disabling your own account.');
+        // asserterror rolls this test's writes back, so the SUPER seeded for the refusal is gone.
+        if not CallerHasAnotherEnabledSuper() then begin
+            Clear(BorrowedSeatUser);
+            ExtraSid := EnsureCallerIsNotTheLastSuper();
+        end;
+        Payload := StatePayload(UserSecurityId(), 'Disabled');
+        Payload.Add('acknowledgeSelf', true);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserState, Payload, 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(Warning, true);
+        if GlobalLanguage() = 1039 then
+            TempLines.SetFilter(Description, '*eigin aðgang*')
+        else
+            TempLines.SetFilter(Description, '*own account*');
+        Assert.AreEqual(1, TempLines.Count(), 'The own-account warning must be shown.');
+        if not IsNullGuid(ExtraSid) then
+            ReleaseEnabledUser(ExtraSid)
+        else
+            RestoreBorrowedSeat();
+    end;
+
+    local procedure EnsureCallerIsNotTheLastSuper(): Guid
+    var
+        Helper: Codeunit "CSP User Helper ori";
+        OtherSid: Guid;
+    begin
+        if not Helper.IsSuperUser(UserSecurityId()) then
+            exit;
+        if Helper.CountOtherEnabledSupers(UserSecurityId()) > 0 then
+            exit;
+        OtherSid := NewUser(false);
+        SetState(OtherSid, true);
+        AssignRole(OtherSid, 'SUPER');
+        exit(OtherSid);
+    end;
+
+    local procedure CallerHasAnotherEnabledSuper(): Boolean
+    var
+        Helper: Codeunit "CSP User Helper ori";
+    begin
+        exit(Helper.CountOtherEnabledSupers(UserSecurityId()) > 0);
+    end;
+
+    local procedure DisableOtherEnabledSupers(var Disabled: List of [Guid])
+    var
+        AccessControl: Record "Access Control";
+        Helper: Codeunit "CSP User Helper ori";
+        Seen: List of [Guid];
+        UserSid: Guid;
+        Guard: Integer;
+    begin
+        Guard := 0;
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        if AccessControl.FindSet() then
+            repeat
+                UserSid := AccessControl."User Security ID";
+                if (UserSid <> UserSecurityId()) and (not Seen.Contains(UserSid)) and Helper.IsEnabled(UserSid) then begin
+                    Seen.Add(UserSid);
+                    DisableUser(UserSid);
+                    Disabled.Add(UserSid);
+                    Guard += 1;
+                end;
+            until (AccessControl.Next() = 0) or (Guard >= 100);
+    end;
+
+    local procedure ReenableUsers(Disabled: List of [Guid])
+    var
+        UserSid: Guid;
+    begin
+        foreach UserSid in Disabled do
+            EnableUser(UserSid);
+    end;
+
+    local procedure ReleaseEnabledUser(UserSid: Guid)
+    var
+        User: Record User;
+    begin
+        if not IsNullGuid(UserSid) then
+            if User.Get(UserSid) then
+                DisableUser(UserSid);
+        RestoreBorrowedSeat();
+    end;
+
+    local procedure RestoreBorrowedSeat()
+    var
+        User: Record User;
+        Donor: Guid;
+    begin
+        if IsNullGuid(BorrowedSeatUser) then
+            exit;
+        Donor := BorrowedSeatUser;
+        Clear(BorrowedSeatUser);
+        if not User.Get(Donor) then
+            exit;
+        if CopyStr(User."User Name", 1, 6) = 'CSPTST' then
+            exit;
+        EnableUser(Donor);
+    end;
+
+    local procedure FreeFullUserSeat(KeepUserSid: Guid): Guid
+    var
+        FreedSid: Guid;
+    begin
+        FreedSid := TryFreeSeat(KeepUserSid, true);
+        if not IsNullGuid(FreedSid) then
+            exit(FreedSid);
+        exit(TryFreeSeat(KeepUserSid, false));
+    end;
+
+    local procedure TryFreeSeat(KeepUserSid: Guid; OwnUsersOnly: Boolean): Guid
+    var
+        User: Record User;
+        Helper: Codeunit "CSP User Helper ori";
+        UserSid: Guid;
+    begin
+        User.SetRange(State, User.State::Enabled);
+        if OwnUsersOnly then
+            User.SetFilter("User Name", 'CSPTST*');
+        if User.FindSet() then
+            repeat
+                UserSid := User."User Security ID";
+                if CanDonateSeat(Helper, UserSid, KeepUserSid) then begin
+                    DisableUser(UserSid);
+                    if CopyStr(User."User Name", 1, 6) <> 'CSPTST' then
+                        BorrowedSeatUser := UserSid;
+                    exit(UserSid);
+                end;
+            until User.Next() = 0;
+    end;
+
+    local procedure CanDonateSeat(var Helper: Codeunit "CSP User Helper ori"; UserSid: Guid; KeepUserSid: Guid): Boolean
+    begin
+        if (UserSid = UserSecurityId()) or (UserSid = KeepUserSid) or (UserSid = BorrowedSeatUser) then
+            exit(false);
+        // A SUPER donor would change the enabled-SUPER count that the state fingerprint contains.
+        exit(not Helper.IsSuperUser(UserSid));
+    end;
+
+    local procedure DisableOwnEnabledUsers()
+    var
+        User: Record User;
+        Ids: List of [Guid];
+        UserSid: Guid;
+    begin
+        User.SetRange(State, User.State::Enabled);
+        User.SetFilter("User Name", 'CSPTST*');
+        if User.FindSet() then
+            repeat
+                Ids.Add(User."User Security ID");
+            until User.Next() = 0;
+        foreach UserSid in Ids do
+            if UserSid <> UserSecurityId() then
+                DisableUser(UserSid);
     end;
 
     local procedure IsEnabled(UserSid: Guid): Boolean
