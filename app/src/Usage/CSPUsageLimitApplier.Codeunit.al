@@ -138,14 +138,14 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         foreach KeyName in RequestJson.Keys() do
             if not (KeyName in [CompanyKeyTok, InitialKeyTok, UserKeyTok, UserQuotaKeyTok]) then
                 Error(UnknownKeyErr, KeyName);
-        ReadOptionalQuota(RequestJson, CompanyKeyTok, HasCompany, CompanyQuota);
-        ReadOptionalQuota(RequestJson, InitialKeyTok, HasInitial, InitialQuota);
-        ReadOptionalQuota(RequestJson, UserQuotaKeyTok, HasUser, UserQuota);
+        ReadOptionalQuota(RequestJson, 'companyQuota', HasCompany, CompanyQuota);
+        ReadOptionalQuota(RequestJson, 'initialUserQuota', HasInitial, InitialQuota);
+        ReadOptionalQuota(RequestJson, 'userQuota', HasUser, UserQuota);
         if HasCompany then
             Payload.Add(CompanyKeyTok, CompanyQuota);
         if HasInitial then
             Payload.Add(InitialKeyTok, InitialQuota);
-        if RequestJson.Contains(UserKeyTok) or HasUser then begin
+        if RequestJson.Contains('userSecurityId') or HasUser then begin
             UserSid := ReadUserSid(RequestJson);
             Payload.Add(UserKeyTok, Format(UserSid, 0, 4));
             if not HasUser then
