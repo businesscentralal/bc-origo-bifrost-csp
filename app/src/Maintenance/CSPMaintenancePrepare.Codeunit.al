@@ -71,6 +71,9 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         Help.AppendLine();
         Help.AppendLine('Apply checks that the current setup is still the one the request was prepared on, and that the approver may change retention policies or Feature Management. Every apply writes an audit row with the value before and after and whether the change can be reversed. Notification and telemetry setup are not change types: Business Central has no plain company setup for them in AL. Admin Center settings are out of scope.');
         Help.AppendLine();
+        Help.AppendLine('Feature window example: substitute validFrom with a UTC ISO timestamp one hour from execution, before the 24-hour expiry. Do not copy a fixed calendar time. featureId stands for a reversible feature (not one-way, and no data update) and enabled must be the opposite of its current value.');
+        Help.AppendLine('Retention example: tableId must already have a retention policy and retentionPeriod must be a Retention Period code. Dates, ids and counts in the example answer are illustrative. Do not run retention or Apply.');
+        Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `requestStatus` (Pending), `confirmUrl`, `expiresAt`, `highRisk`, `reversible`, `expectedCount` (records a retention change would let the next policy run delete; 0 otherwise, -1 when they cannot be counted), `validFrom` when given, `preview` (the before and after lines) and `nextStep`.');
         Argument.SetResponseMarkdown(Help.ToText());
     end;
@@ -289,12 +292,12 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Examples);
-        Examples.Add(ContractMgt.Example('Prepare enabling a retention policy',
+        Examples.Add(ContractMgt.Example('Prepare enabling a retention policy. Pass this object as data to CSP.Maintenance.Prepare, version 1.0. Prerequisites: an existing retention policy for tableId and a Retention Period code for retentionPeriod. Dates, ids and counts in the answer are illustrative. Do not run retention or Apply.',
             '{"changeType":"RetentionPolicy","payload":{"tableId":405,"enabled":true,"retentionPeriod":"1 YEAR"}}',
-            '{"status":"Success","data":{"requestId":"6f1c...","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/...","expiresAt":"2026-12-04T12:00:00Z","highRisk":true,"reversible":false,"expectedCount":1200,"preview":[],"nextStep":"Open confirmUrl ..."}}'));
-        Examples.Add(ContractMgt.Example('Prepare a feature toggle for a maintenance window',
-            '{"changeType":"FeatureToggle","payload":{"featureId":"AdvancedTellMe","enabled":false,"validFrom":"2026-12-03T22:00:00Z"}}',
-            '{"status":"Success","data":{"requestId":"7a2d...","requestStatus":"Pending","highRisk":false,"reversible":true,"expectedCount":0,"validFrom":"2026-12-03T22:00:00Z"}}'));
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","highRisk":true,"reversible":false,"expectedCount":1200,"preview":[],"nextStep":"Open confirmUrl. Do not run retention or Apply."}'));
+        Examples.Add(ContractMgt.Example('Prepare a reversible feature toggle for a maintenance window. Pass this object as data to CSP.Maintenance.Prepare, version 1.0. Substitute payload.featureId with a Feature Management id that is not one-way and does not need a data update. Set payload.enabled to the opposite of that feature''s current value; the sample false is only a starting point. Substitute payload.validFrom with a UTC ISO timestamp one hour from execution, before the 24-hour expiry. Do not Apply.',
+            '{"changeType":"FeatureToggle","payload":{"featureId":"<reversible-feature-id>","enabled":false,"validFrom":"<utc-now-plus-1-hour>"}}',
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","highRisk":false,"reversible":true,"expectedCount":0,"validFrom":"<utc-now-plus-1-hour>","nextStep":"Open confirmUrl. Do not Apply."}'));
         exit(true);
     end;
 

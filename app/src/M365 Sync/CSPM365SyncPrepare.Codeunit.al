@@ -184,9 +184,14 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
         Item: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
     begin
+        Item.Add('title', 'Stage a Microsoft 365 user update. Pass this empty object as data to CSP.Users.SyncFromM365, version 1.0. Online, the answer is Pending and preparation does not open the wizard. On-premises, the answer is PreconditionFailed and no change request is created.');
         Item.Add('description', 'Stage a Microsoft 365 user update for customer-side application.');
-        Item.Add('request', '{}');
+        Item.Add('request', Request);
+        Response.ReadFrom('{"status":"Success","requestStatus":"Pending","confirmUrl":"<review link>","nextStep":"Online only. On-premises answers PreconditionFailed and writes nothing. Preparation does not open the wizard."}');
+        Item.Add('response', Response);
         Examples.Add(Item);
         exit(true);
     end;
@@ -218,6 +223,8 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
         Help.AppendLine('After the wizard closes, total and enabled User counts are recorded before and after, with the applying user and time. Applied requires a successful wizard return and changed readable counts. Names-only or plan-only changes cannot be detected by counts and leave Pending. Equal counts, wizard errors and unavailable counts leave Pending for retry or Cancel. Changes made in the wizard are not rolled back. A count of -1 means unavailable.');
         Help.AppendLine();
         Help.AppendLine('Support/CSP gate required. Business Central online only. No licence assignment or Entra ID writes are made by this message type.');
+        Help.AppendLine();
+        Help.AppendLine('Pass an empty JSON object as data, version 1.0. Online, the answer is Pending and this call does not open the wizard. On-premises, the answer is PreconditionFailed and no change request is created.');
         Help.AppendLine();
         exit(Help.ToText());
     end;

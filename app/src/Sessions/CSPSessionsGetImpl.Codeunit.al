@@ -202,8 +202,8 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
-            'All active sessions',
-            '{"data":{}}',
+            'All active sessions. Pass this empty object as data to CSP.Sessions.Get, version 1.0. Do not wrap it in a data key: a data key inside data is UnknownParameter for data.',
+            '{}',
             '{"status":"Success","count":1,"callerCompany":"CRONUS International Ltd.","platform":{"companyOnOtherSessions":false,"sqlStatementExposed":false},"sessions":[{"sessionId":100,"sessionUniqueId":"00000000-0000-0000-0000-000000000001","userSid":"00000000-0000-0000-0000-000000000002","userId":"ADMIN","clientType":"Web Client","clientComputerName":"","loginDatetime":"2026-12-02T10:00:00Z","serverInstanceId":1,"serverInstanceName":"BC","serverComputerName":"BC","databaseName":"BC","companyName":"CRONUS International Ltd.","activity":{"exposed":false,"source":"none","sqlStatement":null}}]}'));
         exit(true);
     end;

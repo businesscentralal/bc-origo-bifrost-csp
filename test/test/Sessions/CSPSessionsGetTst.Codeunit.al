@@ -124,6 +124,46 @@ codeunit 98411 "CSP Sessions Get Tst ori"
         EndSessionTest();
     end;
 
+    /// <summary>CSP#104 AC07. The published example is an empty data object and replaying it returns Success. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC07_Sessions1033()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyEmptyExample(1033);
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#104 AC07. The published example is an empty data object and replaying it returns Success. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC07_Sessions1039()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyEmptyExample(1039);
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#104 AC12. A data key inside data is still UnknownParameter for data. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC12_SessionsInvalid1033()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyWrappedDataRefused(1033);
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#104 AC12. A data key inside data is still UnknownParameter for data. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC12_SessionsInvalid1039()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyWrappedDataRefused(1039);
+        EndSessionTest();
+    end;
+
     [Test]
     procedure Scenario_AC02_NonCspUser_Refused()
     begin
@@ -378,5 +418,78 @@ codeunit 98411 "CSP Sessions Get Tst ori"
         Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
         AccessControl.Scope := AccessControl.Scope::System;
         AccessControl.Insert();
+    end;
+
+    local procedure VerifyEmptyExample(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        RequestText: Text;
+    begin
+        Request := PublishedExampleRequest(LanguageId);
+        Assert.AreEqual(0, Request.Keys().Count(), 'CSP.Sessions.Get example data is an empty object.');
+        Request.WriteTo(RequestText);
+        Response := Call(LanguageId, RequestText);
+        AssertStatus(Response, 'Success');
+    end;
+
+    local procedure VerifyWrappedDataRefused(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Response := Call(LanguageId, '{"data":{}}');
+        AssertStatus(Response, 'Error');
+        Assert.IsTrue(Response.Get('code', Token), LastResponse);
+        Assert.AreEqual('UnknownParameter', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('parameter', Token), LastResponse);
+        Assert.AreEqual('data', Token.AsValue().AsText(), LastResponse);
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+        HelpText: Text;
+    begin
+        Types.Add('CSP.Sessions.Get');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        HelpRequest.WriteTo(HelpText);
+        Response := CallType("Message Type ori"::"Help.Implementation.Get", LanguageId, HelpText);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+        Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+        Request := RequestToken.AsObject();
+    end;
+
+    local procedure CallType(MessageType: Enum "Message Type ori"; LanguageId: Integer; RequestText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseText: Text;
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+    begin
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', '', 'application/json',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'The answer is JSON.');
+        LastResponse := CopyStr(ResponseText, 1, 800);
     end;
 }

@@ -528,6 +528,38 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         VerifyPrepare(1039, 'verður að vera');
     end;
 
+    /// <summary>CSP#104 AC01. The published Users.Prepare example is a UserSettings data object. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_UsersHelp1033()
+    begin
+        Initialize();
+        VerifyUsersHelp(1033);
+    end;
+
+    /// <summary>CSP#104 AC01. The published Users.Prepare example is a UserSettings data object. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_UsersHelp1039()
+    begin
+        Initialize();
+        VerifyUsersHelp(1039);
+    end;
+
+    /// <summary>CSP#104 AC02. Replaying the example with a demo user and a different name stages Pending and changes nothing. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_UsersPending1033()
+    begin
+        Initialize();
+        VerifyUsersPending(1033);
+    end;
+
+    /// <summary>CSP#104 AC02. Replaying the example with a demo user and a different name stages Pending and changes nothing. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_UsersPending1039()
+    begin
+        Initialize();
+        VerifyUsersPending(1039);
+    end;
+
     /// <summary>Granting SUPER by copy turns four eyes on in the response.</summary>
     [Test]
     procedure Scenario_AC05_Prepare_CopyWithSuper_RequiresFourEyes()
@@ -965,6 +997,136 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'An unknown change type must be an error.');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The error must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure VerifyUsersHelp(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Payload: JsonToken;
+        ChangeType: JsonToken;
+    begin
+        Request := PublishedExampleRequest('CSP.Users.Prepare', LanguageId, '<existing-demo-user-security-id>');
+        Assert.IsTrue(Request.Get('changeType', ChangeType), LastResponse);
+        Assert.AreEqual('UserSettings', ChangeType.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Request.Get('payload', Payload), LastResponse);
+        Assert.IsTrue(Payload.AsObject().Contains('userSecurityId'), LastResponse);
+        Assert.IsTrue(Payload.AsObject().Contains('fullName'), LastResponse);
+        Assert.IsFalse(Request.Contains('subject'), 'The example data must not depend on subject.');
+    end;
+
+    local procedure VerifyUsersPending(LanguageId: Integer)
+    var
+        User: Record User;
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        UserSid: Guid;
+        Before: Integer;
+        Outcome: Text;
+    begin
+        AssignCspRole();
+        UserSid := NewUser(false);
+        Before := Request.Count();
+        Payload := PublishedExampleRequest('CSP.Users.Prepare', LanguageId, '<existing-demo-user-security-id>');
+        Substitute(Payload, '<existing-demo-user-security-id>', Format(UserSid, 0, 4));
+        Substitute(Payload, '<different-demo-name>', 'CSP Help Example');
+        Response := CallSubject(LanguageId, Payload, '');
+        Assert.IsTrue(Response.Get('status', Token), LastResponse);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
+        if LanguageId = 1033 then
+            Assert.AreEqual('Pending', Token.AsValue().AsText(), LastResponse);
+        Assert.AreEqual('', GetFullName(UserSid), 'Preparing must not change the user.');
+        Assert.AreEqual(Before + 1, Request.Count(), 'One Pending request is staged.');
+        Assert.IsTrue(Response.Get('requestId', Token), LastResponse);
+        Request.Get(Token.AsValue().AsText());
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The staged request is Pending.');
+        Mgt.Cancel(Request.Id, Outcome);
+        Audit.SetRange("Request Id", Request.Id);
+        Audit.DeleteAll();
+        Request.Get(Request.Id);
+        Request.Delete();
+        User.Get(UserSid);
+        User.Delete(true);
+    end;
+
+    local procedure PublishedExampleRequest(MessageTypeName: Text; LanguageId: Integer; Marker: Text) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+        Example: JsonObject;
+        ExampleText: Text;
+    begin
+        Types.Add(MessageTypeName);
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        Response := CallType("Message Type ori"::"Help.Implementation.Get", LanguageId, HelpRequest, '');
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), 'Examples chapter must be published. ' + LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Count() > 0, 'Examples chapter must not be empty.');
+        foreach ExampleToken in ExamplesToken.AsArray() do begin
+            Example := ExampleToken.AsObject();
+            Assert.IsTrue(Example.Get('request', RequestToken), LastResponse);
+            Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+            RequestToken.WriteTo(ExampleText);
+            if (Marker = '') or (StrPos(ExampleText, Marker) > 0) then begin
+                Request := RequestToken.AsObject();
+                exit;
+            end;
+        end;
+        Error('No published example contained %1', Marker);
+    end;
+
+    local procedure Substitute(var Request: JsonObject; Placeholder: Text; Value: Text)
+    var
+        RequestText: Text;
+        Position: Integer;
+        Updated: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Position := StrPos(RequestText, Placeholder);
+        Assert.AreNotEqual(0, Position, 'The example must document ' + Placeholder + '. ' + RequestText);
+        Updated := CopyStr(RequestText, 1, Position - 1) + Value + CopyStr(RequestText, Position + StrLen(Placeholder));
+        Assert.AreEqual(0, StrPos(Updated, Placeholder), 'Substitute ' + Placeholder + ' once.');
+        Clear(Request);
+        Assert.IsTrue(Request.ReadFrom(Updated), Updated);
+    end;
+
+    local procedure CallSubject(LanguageId: Integer; Payload: JsonObject; Subject: Text) Response: JsonObject
+    begin
+        Response := CallType("Message Type ori"::"CSP.Users.Prepare", LanguageId, Payload, Subject);
+    end;
+
+    local procedure CallType(MessageType: Enum "Message Type ori"; LanguageId: Integer; Payload: JsonObject; Subject: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Payload.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'The answer is JSON.');
+        LastResponse := CopyStr(ResponseText, 1, 1000);
     end;
 
     local procedure Call(LanguageId: Integer; Payload: JsonObject) Response: JsonObject
