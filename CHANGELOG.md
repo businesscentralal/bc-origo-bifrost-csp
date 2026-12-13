@@ -4,6 +4,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#92: User-management tests isolate licence seats and the last enabled SUPER user. Enabling a fixture user frees one other seat when the licence refuses another full user, and self-disable seeds another enabled SUPER when the caller would otherwise be the last one. No product object, message type, page, translation or object ID change.
+
 - CSP#88: Pass the validated baseline product-reuse run ID and SHA from Finalize to the separate Pipeline gate step, using a per-mode sidecar and `GITHUB_ENV`. Pipeline still verifies provenance and the actual package; Signed still requires its current-run product receipt. Added handoff regression coverage. No AL, message type, page, translation or object ID changes.
 
 ### CSP#76: SUPER and SECURITY are time-bound on every other grant path
