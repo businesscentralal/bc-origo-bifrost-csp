@@ -183,6 +183,22 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         VerifyContract(1039);
     end;
 
+    /// <summary>CSP#104 AC06. The published data object, with the documented user substitution and no subject, returns Success. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC06_EffectivePermissions1033()
+    begin
+        Initialize();
+        VerifyPublishedCheck(1033);
+    end;
+
+    /// <summary>CSP#104 AC06. The published data object, with the documented user substitution and no subject, returns Success. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_EffectivePermissions1039()
+    begin
+        Initialize();
+        VerifyPublishedCheck(1039);
+    end;
+
     local procedure VerifyMissingSet(LanguageId: Integer)
     var
         Changes: Record "CSP Change Request ori";
@@ -572,5 +588,72 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
     begin
         Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
         exit(Token.AsValue().AsText());
+    end;
+
+    local procedure VerifyPublishedCheck(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Allowed: JsonToken;
+    begin
+        Request := PublishedExampleRequest(LanguageId);
+        Assert.IsTrue(Request.Contains('userName'), LastResponse);
+        Assert.AreEqual(18, NumberValue(Request, 'objectId'), LastResponse);
+        Assert.AreEqual('insert', TextValue(Request, 'permission'), LastResponse);
+        Assert.IsFalse(Request.Contains('subject'), 'The example must not hide the user in subject.');
+        Substitute(Request, 'CSP-DEMO', TargetUser."User Name");
+        Response := Call(Request, LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(Response.Get('allowed', Allowed), 'Success may report allowed false. ' + LastResponse);
+        Assert.IsTrue(Allowed.IsValue(), LastResponse);
+    end;
+
+    local procedure NumberValue(Value: JsonObject; Property: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), LastResponse);
+        exit(Token.AsValue().AsInteger());
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+    begin
+        Types.Add('CSP.EffectivePermissions.Check');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", HelpRequest, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+        Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+        Request := RequestToken.AsObject();
+    end;
+
+    local procedure Substitute(var Request: JsonObject; Placeholder: Text; Value: Text)
+    var
+        RequestText: Text;
+        Position: Integer;
+        Updated: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Position := StrPos(RequestText, Placeholder);
+        Assert.AreNotEqual(0, Position, RequestText);
+        Updated := CopyStr(RequestText, 1, Position - 1) + Value + CopyStr(RequestText, Position + StrLen(Placeholder));
+        Clear(Request);
+        Assert.IsTrue(Request.ReadFrom(Updated), Updated);
     end;
 }

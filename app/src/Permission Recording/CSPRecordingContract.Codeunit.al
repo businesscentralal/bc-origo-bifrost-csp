@@ -144,11 +144,17 @@ codeunit 73741185 "CSP Recording Contract ori"
     procedure GetExamples(MessageType: Enum "Message Type ori"; var Examples: JsonArray): Boolean
     var
         Item: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
     begin
         Item.Add('description', OverviewTxt);
-        if MessageType = MessageType::"CSP.PermissionRecording.Prepare" then
-            Item.Add('request', '{"userName":"DEMO","task":"Open the customer list"}')
-        else
+        if MessageType = MessageType::"CSP.PermissionRecording.Prepare" then begin
+            Item.Add('title', 'Prepare a recording. Pass this object as data to CSP.PermissionRecording.Prepare, version 1.0. Substitute userName with an existing demo user. The answer includes recordingUrl for that user to open. Preparing does not grant permissions.');
+            Request.ReadFrom('{"userName":"<existing-demo-user-name>","task":"Open the customer list"}');
+            Item.Add('request', Request);
+            Response.ReadFrom('{"status":"Success","state":"requested","recordingUrl":"<recording page for the demo user>","nextStep":"The requested user opens recordingUrl. This call grants nothing."}');
+            Item.Add('response', Response);
+        end else
             Item.Add('request', '{"recordingId":"11111111-1111-4111-8111-111111111111"}');
         Examples.Add(Item);
         exit(true);

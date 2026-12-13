@@ -79,6 +79,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         Help.AppendLine(ElevationHelpTxt);
         Help.AppendLine(PermissionDeniedHelpTxt);
         Help.AppendLine();
+        Help.AppendLine('Example: pass one JSON object as data to this type, version 1.0. For UserSettings, substitute payload.userSecurityId with an existing demo user''s security ID and payload.fullName with a different demo name. The published placeholders are <existing-demo-user-security-id> and <different-demo-name>. Preparing returns Pending and does not change that user.');
+        Help.AppendLine();
         Help.AppendLine('Response: `requestId`, `confirmUrl`, `expiresAt`, `requestStatus` (Pending) and `fourEyes` (true when someone other than the requester must confirm, which applies when SUPER or SECURITY would be granted).');
         exit(Help.ToText());
     end;
@@ -281,12 +283,19 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         exit(false);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Examples">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Returns a UserSettings example whose data object is replayed after the documented substitutions.</summary>
+    /// <param name="Examples">Receives the example.</param>
+    /// <returns>True.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(false);
+        Clear(Examples);
+        Examples.Add(ContractMgt.Example(
+            'Prepare a UserSettings change. Pass this object as data to CSP.Users.Prepare, version 1.0. Substitute payload.userSecurityId with an existing demo user''s security ID and payload.fullName with a different demo name. The call stages a Pending request and does not change the user. Open confirmUrl to confirm.',
+            '{"changeType":"UserSettings","payload":{"userSecurityId":"<existing-demo-user-security-id>","fullName":"<different-demo-name>"}}',
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","fourEyes":false,"nextStep":"Open confirmUrl. This call does not change the user."}'));
+        exit(true);
     end;
 
     /// <summary>Returns a one-sentence overview.</summary>
