@@ -20,6 +20,8 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
+        EnglishDescriptionTxt: Label 'Prepares a maintenance setup change (retention policy, feature toggle) as a change request to apply in Business Central. Changes nothing itself.', Locked = true;
+        IcelandicDescriptionTxt: Label 'Undirbýr breytingu á viðhaldsuppsetningu (varðveislustefna, eiginleikarofi) sem breytingarbeiðni til framkvæmdar í Business Central. Breytir engu sjálft.', Locked = true;
         LastResponse: Text;
 
     /// <summary>Through the Dispatcher in English: a CSP user prepares a feature toggle and gets the preview.</summary>
@@ -52,6 +54,48 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         CallType("Message Type ori"::"Help.Implementation.Get", 1033, Payload).WriteTo(ResponseText);
         Assert.IsTrue(ResponseText.Contains('RetentionPolicy') and ResponseText.Contains('FeatureToggle'), 'Help must describe the change types. ' + CopyStr(ResponseText, 1, 300));
         Assert.IsTrue(ResponseText.Contains('validFrom'), 'Help must describe the apply window.');
+    end;
+
+    /// <summary>With session language 1039 the catalogue description is the Icelandic wording.</summary>
+    [Test]
+    procedure Scenario_AC01_Description_1039()
+    begin
+        Assert.AreEqual(IcelandicDescriptionTxt, DescriptionIn(1039), 'The 1039 description must be Icelandic.');
+    end;
+
+    /// <summary>With session language 1033 the catalogue description is the English wording.</summary>
+    [Test]
+    procedure Scenario_AC02_Description_1033()
+    begin
+        Assert.AreEqual(EnglishDescriptionTxt, DescriptionIn(1033), 'The 1033 description must be English.');
+    end;
+
+    /// <summary>Edge: 1033, then 1039, then 1033 again: no stale language is served.</summary>
+    [Test]
+    procedure Scenario_AC02_Description_ReturnToEnglish()
+    var
+        First: Text;
+        Second: Text;
+        Third: Text;
+    begin
+        First := DescriptionIn(1033);
+        Second := DescriptionIn(1039);
+        Third := DescriptionIn(1033);
+        Assert.AreEqual(EnglishDescriptionTxt, First, 'First 1033 description.');
+        Assert.AreEqual(IcelandicDescriptionTxt, Second, '1039 description.');
+        Assert.AreEqual(EnglishDescriptionTxt, Third, 'Second 1033 description.');
+        Assert.AreNotEqual(First, Second, 'The 1039 text must differ from the 1033 text.');
+    end;
+
+    local procedure DescriptionIn(LanguageId: Integer) Result: Text
+    var
+        MaintenancePrepare: Codeunit "CSP Maintenance Prepare ori";
+        PriorLanguage: Integer;
+    begin
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Result := MaintenancePrepare.GetDescription();
+        GlobalLanguage(PriorLanguage);
     end;
 
     local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
