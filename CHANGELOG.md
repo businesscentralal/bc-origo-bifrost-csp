@@ -5,6 +5,12 @@ All notable changes to Bifrost CSP are documented here.
 ## [Unreleased]
 
 - CSP#50: `CSP.UsageLimit.Get` (codeunit 73741190) reads the company quota, the initial-user quota, the company's chargeable count this month, and, when `userSecurityId` is sent, that user's quota and count. `CSP.UsageLimit.Prepare` (codeunit 73741191) stages a change request for one or more of those quotas; applying it (change type UsageLimit, value 22, codeunit 73741192 `CSP Usage Limit Applier ori`) writes through Foundation `Message Quota ori`. 0 means unlimited. Negative values are refused. Both types are chargeable, sit behind `CSP Gate ori`, and are granted by the CSP permission sets (`CSP.UsageLimit.Get` also on `BIFROST CSPRead ori`). New objects: 73741190, 73741191, 73741192. Test codeunit 98471. Foundation dependency floor is 28.0.24.0 in the app, the test app and AGENTS.md.
+### Fixed — CSP#102: confirm bulk requests across client languages
+
+- UserBulk requests prepared in English can be confirmed in Icelandic. Fingerprints use ordered canonical change-type names and user security IDs; localized previews and result text remain localized.
+- Requests staged before this fix can fail the fingerprint check and must be prepared again. CSP is unreleased, so no migration or bypass is provided.
+- Repair 28 language-dependent test scenarios and add fingerprint identity, cross-language confirmation/application and restrictive-permission regressions. Existing Template/Cleanup/Compare confirmation assertions stay strict.
+- Changed object: codeunit 73741141 `CSP User Bulk Applier ori`; tests in existing codeunits 98406, 98412, 98424, 98431, 98440 and 98450. New object IDs: none. No docs impact: existing message contracts are restored.
 
 - CSP#104: Help examples for `CSP.Users.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UserPermissions.Get`, `CSP.EffectivePermissions.Check`, `CSP.Sessions.Get`, `CSP.PermissionRecording.Prepare` and `CSP.Users.SyncFromM365` are JSON data objects passed as data at version 1.0. Placeholders name the demo user, reversible feature and UTC time one hour ahead. `CSP.Sessions.Get` no longer shows a `data` wrapper. Runtime validation is unchanged. No new object, message type, page or translation.
 

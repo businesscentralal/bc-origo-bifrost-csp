@@ -147,13 +147,18 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     var
         UserSid: Guid;
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         DeleteSupers();
         UserSid := NewUser(true);
         AssignRole(UserSid, 'SUPER');
         asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(UserSid, 'Disabled'), 'x', ConfirmUrl);
         Assert.ExpectedError('The last enabled SUPER user cannot be disabled.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Disabling the calling user's own account needs an explicit acknowledgement and shows a warning.</summary>
@@ -185,10 +190,15 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     procedure Scenario_AC01_State_InvalidState_Refused()
     var
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         asserterror Mgt.Create("CSP Change Type ori"::UserState, StatePayload(NewUser(false), 'Sleeping'), 'x', ConfirmUrl);
         Assert.ExpectedError('The state must be Enabled or Disabled.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A settings change applies after the confirmation and the preview shows before and after.</summary>
@@ -222,12 +232,17 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Payload: JsonObject;
         ConfirmUrl: Text;
         UserSid: Guid;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         UserSid := NewUser(false);
         Payload.Add('userSecurityId', Format(UserSid, 0, 4));
         asserterror Mgt.Create("CSP Change Type ori"::UserSettings, Payload, 'x', ConfirmUrl);
         Assert.ExpectedError('The payload must contain at least one setting to change.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A settings request is stale when the setting changed after the preparation.</summary>
@@ -279,7 +294,11 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         RequestId: Guid;
         ConfirmUrl: Text;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         Template := NewUser(false);
         Target := NewUser(false);
@@ -298,6 +317,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'Applying twice must be refused.');
         asserterror Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(Target, Template), 'x', ConfirmUrl);
         Assert.ExpectedError('Nothing would be copied.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>The same user as template and target is refused.</summary>
@@ -306,11 +326,16 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     var
         UserSid: Guid;
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         UserSid := NewUser(false);
         asserterror Mgt.Create("CSP Change Type ori"::UserCopy, CopyPayload(UserSid, UserSid), 'x', ConfirmUrl);
         Assert.ExpectedError('must be different');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A copy request is stale when the target changed after the preparation.</summary>
@@ -433,7 +458,11 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         RequestId: Guid;
         ConfirmUrl: Text;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         User1 := NewUser(false);
         User2 := NewUser(false);
@@ -456,6 +485,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.AreEqual(3, Step."Step No.", 'Step 3 is the failed one.');
         Request.Get(RequestId);
         Assert.IsTrue(Request."Result Text".StartsWith('2 of 3'), 'The request summarises the steps: ' + Request."Result Text");
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A bulk request where no step can be applied is refused when preparing.</summary>
@@ -465,12 +495,17 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Payload: JsonObject;
         Steps: JsonArray;
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         Steps.Add(BulkStep('UserState', StatePayload(NewUser(false), 'Disabled')));
         Payload.Add('steps', Steps);
         asserterror Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
         Assert.ExpectedError('None of the steps can be applied.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A bulk request cannot contain a bulk request.</summary>
@@ -480,17 +515,22 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Payload: JsonObject;
         Steps: JsonArray;
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         Steps.Add(BulkStep('UserBulk', SettingsPayload(NewUser(false), 'x')));
         Payload.Add('steps', Steps);
         asserterror Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
         Assert.ExpectedError('cannot be used in a bulk request');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A bulk of user settings is refused when the confirmer cannot change users, even if permission sets can be changed.</summary>
     [Test]
-    procedure Scenario_AC04_Bulk_ConfirmerWithoutUserPermission_Refused()
+    procedure Scenario_AC09_BulkDenied_NoWrite()
     var
         Payload: JsonObject;
         Steps: JsonArray;
@@ -498,9 +538,15 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         RequestId: Guid;
         ConfirmUrl: Text;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
+        // CSP#102 AC09 | Time: no date dependency | Risk: retain restrictive permission denial.
         UserSid := NewUser(false);
+        SetFullName(UserSid, 'Original Name');
         Steps.Add(BulkStep('UserSettings', SettingsPayload(UserSid, 'Blocked Name')));
         Payload.Add('steps', Steps);
         RequestId := Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl);
@@ -509,7 +555,8 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A bulk confirmer without user permission must be refused.');
         Assert.IsTrue(ResultText.Contains('permission to change users'), 'The refusal must be the step permission check. ' + ResultText);
         PermissionsMock.Set('SUPER');
-        Assert.AreEqual('', GetFullName(UserSid), 'Nothing may be applied.');
+        Assert.AreEqual('Original Name', GetFullName(UserSid), 'Nothing may be applied.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Through the Dispatcher in English: a CSP user prepares a user change and gets a link.</summary>
@@ -852,6 +899,132 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsFalse(HasRole(Target, 'SUPER'), 'No SUPER row.');
         Elevated.SetRange("User Security ID", Target);
         Assert.IsTrue(Elevated.IsEmpty(), 'No elevated record.');
+    end;
+
+    /// <summary>CSP#102 AC03: unchanged ordered step identities survive client-language changes.</summary>
+    [Test]
+    procedure Scenario_AC03_BulkHash_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP User Bulk Applier ori";
+        SavedLanguage: Integer;
+        EnglishHash: Text;
+    begin
+        // CSP#102 AC03 | Time: no date dependency | Risk: caption-dependent fingerprints.
+        Initialize();
+        SetBulkHashPayload(TempRequest, 'UserSettings', CreateGuid());
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        EnglishHash := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Assert.AreEqual(EnglishHash, Applier.Fingerprint(TempRequest), 'Icelandic must preserve the fingerprint.');
+        GlobalLanguage(1033);
+        Assert.AreEqual(EnglishHash, Applier.Fingerprint(TempRequest), 'Returning to English must preserve the fingerprint.');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    /// <summary>CSP#102 AC04: changing only the target changes the fingerprint.</summary>
+    [Test]
+    procedure Scenario_AC04_BulkHash_TargetChanges()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP User Bulk Applier ori";
+        BeforeHash: Text;
+    begin
+        // CSP#102 AC04 | Time: no date dependency | Risk: target identity omitted from hash.
+        Initialize();
+        SetBulkHashPayload(TempRequest, 'UserSettings', CreateGuid());
+        BeforeHash := Applier.Fingerprint(TempRequest);
+        SetBulkHashPayload(TempRequest, 'UserSettings', CreateGuid());
+        Assert.AreNotEqual(BeforeHash, Applier.Fingerprint(TempRequest), 'A different user must change the hash.');
+    end;
+
+    /// <summary>CSP#102 AC05: changing only the canonical change type changes the fingerprint.</summary>
+    [Test]
+    procedure Scenario_AC05_BulkHash_TypeChanges()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP User Bulk Applier ori";
+        UserSid: Guid;
+        BeforeHash: Text;
+    begin
+        // CSP#102 AC05 | Time: no date dependency | Risk: change type omitted from hash.
+        Initialize();
+        UserSid := CreateGuid();
+        SetBulkHashPayload(TempRequest, 'UserSettings', UserSid);
+        BeforeHash := Applier.Fingerprint(TempRequest);
+        SetBulkHashPayload(TempRequest, 'UserState', UserSid);
+        Assert.AreNotEqual(BeforeHash, Applier.Fingerprint(TempRequest), 'A different type must change the hash.');
+    end;
+
+    /// <summary>CSP#102 AC06: a Dispatcher request prepared in English confirms in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC06_BulkConfirm_1033To1039()
+    begin
+        // CSP#102 AC06 | Time: immediate confirmation within expiry | Risk: cross-language mismatch.
+        Initialize();
+        VerifyCrossLanguageBulk('CSP102 Confirm');
+    end;
+
+    /// <summary>CSP#102 AC07: cross-language confirmation persists the requested setting.</summary>
+    [Test]
+    procedure Scenario_AC07_BulkApply_1033To1039()
+    begin
+        // CSP#102 AC07 | Time: immediate confirmation within expiry | Risk: success without application.
+        Initialize();
+        VerifyCrossLanguageBulk('CSP102 Applied');
+    end;
+
+    // These fingerprint tests call the pure hash directly; Dispatcher/confirmation is covered above.
+    local procedure SetBulkHashPayload(var TempRequest: Record "CSP Change Request ori" temporary; TypeName: Text; UserSid: Guid)
+    var
+        Payload: JsonObject;
+        Steps: JsonArray;
+    begin
+        Steps.Add(BulkStep(TypeName, SettingsPayload(UserSid, 'Hash fixture')));
+        Payload.Add('steps', Steps);
+        TempRequest.Reset();
+        TempRequest.DeleteAll();
+        TempRequest.Init();
+        TempRequest.Id := CreateGuid();
+        TempRequest.Type := TempRequest.Type::UserBulk;
+        TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
+    end;
+
+    local procedure VerifyCrossLanguageBulk(NewFullName: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Steps: JsonArray;
+        UserSid: Guid;
+        SavedLanguage: Integer;
+        ResultText: Text;
+    begin
+        UserSid := NewUser(false);
+        SetFullName(UserSid, 'CSP102 Original');
+        Steps.Add(BulkStep('UserSettings', SettingsPayload(UserSid, NewFullName)));
+        Inner.Add('steps', Steps);
+        Payload.Add('changeType', 'UserBulk');
+        Payload.Add('payload', Inner);
+        Response := Call(1033, Payload);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
+        Response.Get('requestId', Token);
+        Request.Get(Token.AsValue().AsText());
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'Preparation must stage a pending request.');
+        Assert.AreEqual('CSP102 Original', GetFullName(UserSid), 'Preparation must not apply the setting.');
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Assert.IsTrue(Mgt.Confirm(Request.Id, ResultText), 'English preparation must confirm in Icelandic: ' + ResultText);
+        Request.Get(Request.Id);
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be applied.');
+        Assert.AreEqual(NewFullName, GetFullName(UserSid), 'The requested setting must persist.');
+        GlobalLanguage(SavedLanguage);
+        SetFullName(UserSid, 'CSP102 Original');
     end;
 
     local procedure Clock(): DateTime

@@ -126,12 +126,17 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     procedure Scenario_AC02_Edit_SystemSet_Refused()
     var
         Payload: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         Payload := SetPayload('Edit', CspRoleTok);
         Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Yes', '', '', '', ''));
         asserterror Prepare(Payload);
         Assert.ExpectedError('is a system or extension permission set and cannot be edited');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Create with an id that is taken by any permission set is refused.</summary>
@@ -139,7 +144,11 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     procedure Scenario_AC02_Create_ExistingId_Refused()
     var
         Payload: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         asserterror Prepare(SetPayload('Create', 'SUPER'));
         Assert.ExpectedError('already exists');
@@ -147,6 +156,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Payload.Add('addPermissions', PermissionArray('Table Data', 18, 'Always', '', '', '', ''));
         asserterror Prepare(Payload);
         Assert.ExpectedError('read');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Edit of a tenant set that changed after the request was prepared is refused.</summary>
@@ -330,7 +340,11 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     var
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         Payload: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
         Initialize();
         // [GIVEN] An existing exclusion.
@@ -342,6 +356,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         asserterror Prepare(Payload);
         // [THEN] The conflict is explicit, and the exclusion remains intact.
         Assert.ExpectedError('excludes');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Removing an include never removes an exclusion.</summary>
@@ -350,7 +365,11 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     var
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         Payload: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
         Initialize();
         CreateTenantSet('XCSP20-EXCLREM', 18);
@@ -359,6 +378,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'System', true));
         asserterror Prepare(Payload);
         Assert.ExpectedError('does not include');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>The same role and app in two scopes remain separate when adding and removing includes.</summary>
@@ -399,7 +419,11 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     var
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         Payload: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
         Initialize();
         CreateTenantSet('XCSP20-SCOPEMISS', 18);
@@ -409,6 +433,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Payload.Add('removeIncludedSets', RelationshipArray('D365 BASIC', 'System', false));
         asserterror Prepare(Payload);
         Assert.ExpectedError('does not include');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A previous explicit app filter cannot leak into a later include with an omitted app.</summary>

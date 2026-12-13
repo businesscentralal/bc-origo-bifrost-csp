@@ -71,14 +71,29 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
     var
         TempStepRequest: Record "CSP Change Request ori" temporary;
         CryptographyManagement: Codeunit "Cryptography Management";
+        Helper: Codeunit "CSP User Helper ori";
         Steps: JsonArray;
+        Identities: JsonArray;
+        Identity: JsonObject;
+        Payload: JsonObject;
+        TypeNames: List of [Text];
+        TypeOrdinals: List of [Integer];
         Index: Integer;
         Combined: Text;
     begin
         Steps := GetSteps(Request);
+        TypeNames := Enum::"CSP Change Type ori".Names();
+        TypeOrdinals := Enum::"CSP Change Type ori".Ordinals();
         for Index := 1 to Steps.Count() do
-            if TryLoadStep(Steps, Index, TempStepRequest) then
-                Combined += TempStepRequest."Target Summary" + '|';
+            if TryLoadStep(Steps, Index, TempStepRequest) then begin
+                // Preserve step order and boundaries without localized display text.
+                Clear(Identity);
+                Identity.Add('changeType', TypeNames.Get(TypeOrdinals.IndexOf(TempStepRequest.Type.AsInteger())));
+                Payload := TempStepRequest.GetPayload();
+                Identity.Add('userSecurityId', Helper.GetText(Payload, 'userSecurityId'));
+                Identities.Add(Identity);
+            end;
+        Identities.WriteTo(Combined);
         exit(CopyStr(CryptographyManagement.GenerateHash(Combined, 2), 1, 250));
     end;
 

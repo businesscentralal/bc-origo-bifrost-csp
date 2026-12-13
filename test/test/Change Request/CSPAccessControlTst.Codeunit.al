@@ -103,7 +103,11 @@ codeunit 98406 "CSP AccessControl Tst ori"
         RequestId: Guid;
         ConfirmUrl: Text;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         UserSid := NewUser();
         RequestId := Mgt.Create("CSP Change Type ori"::AccessControl, ElevatedPayload(UserSid, 'SUPER'), 'Test', ConfirmUrl);
@@ -114,6 +118,7 @@ codeunit 98406 "CSP AccessControl Tst ori"
         Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A permanent SUPER grant must be refused at confirmation.');
         Assert.IsTrue(ResultText.Contains('time-bound'), 'The refusal names the rule. ' + ResultText);
         Assert.IsFalse(HasRole(UserSid, 'SUPER'), 'No Access Control row may be written.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A plain role has no warning.</summary>
@@ -138,13 +143,18 @@ codeunit 98406 "CSP AccessControl Tst ori"
     var
         ConfirmUrl: Text;
         UserSid: Guid;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         DisableOtherSupers();
         UserSid := NewUser();
         AssignRole(UserSid, 'SUPER');
         asserterror Mgt.Create("CSP Change Type ori"::AccessControl, Payload('Remove', UserSid, 'SUPER'), 'x', ConfirmUrl);
         Assert.ExpectedError('The last enabled SUPER user cannot lose SUPER.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>When another SUPER exists, one SUPER can be removed.</summary>
@@ -191,10 +201,15 @@ codeunit 98406 "CSP AccessControl Tst ori"
     procedure Scenario_AC03_InvalidAction_Refused()
     var
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         asserterror Mgt.Create("CSP Change Type ori"::AccessControl, Payload('Delete', NewUser(), 'D365 BASIC'), 'x', ConfirmUrl);
         Assert.ExpectedError('The action must be Add, Remove or Extend.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Removing a permission set the user does not have is refused.</summary>
@@ -202,10 +217,15 @@ codeunit 98406 "CSP AccessControl Tst ori"
     procedure Scenario_AC03_RemoveNotAssigned_Refused()
     var
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         asserterror Mgt.Create("CSP Change Type ori"::AccessControl, Payload('Remove', NewUser(), 'D365 BASIC'), 'x', ConfirmUrl);
         Assert.ExpectedError('The user does not have this permission set.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Adding a permission set the user already has is refused.</summary>
@@ -214,12 +234,17 @@ codeunit 98406 "CSP AccessControl Tst ori"
     var
         ConfirmUrl: Text;
         UserSid: Guid;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         UserSid := NewUser();
         AssignRole(UserSid, 'D365 BASIC');
         asserterror Mgt.Create("CSP Change Type ori"::AccessControl, Payload('Add', UserSid, 'D365 BASIC'), 'x', ConfirmUrl);
         Assert.ExpectedError('The user already has this permission set.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A confirmer without permission to change user permission sets is refused.</summary>

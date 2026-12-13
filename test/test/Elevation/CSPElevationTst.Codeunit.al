@@ -98,8 +98,14 @@ codeunit 98424 "CSP Elevation Tst ori"
     /// <summary>Expiry never removes the last enabled SUPER user: it raises one finding instead, English.</summary>
     [Test]
     procedure Scenario_AC02_LastSuper1033()
+    var
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         VerifyLastSuper();
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Without a stored approval the access is not revoked and a finding is raised.</summary>
@@ -109,7 +115,11 @@ codeunit 98424 "CSP Elevation Tst ori"
         Elevated: Record "CSP Elevated Access ori";
         UserSid: Guid;
         Data: JsonObject;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         UserSid := Arrange(1033, Data);
         Elevated.SetRange("User Security ID", UserSid);
@@ -124,6 +134,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         asserterror ElevationMgt.CheckApproval(Elevated);
         Assert.ExpectedError('no approval of the auto-revoke');
         Cleanup();
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Invalid input is refused before anything is written, English.</summary>
