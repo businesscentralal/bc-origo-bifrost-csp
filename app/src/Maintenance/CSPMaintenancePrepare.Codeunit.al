@@ -12,6 +12,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
     Access = Internal;
 
     var
+        DescriptionTxt: Label 'Prepares a maintenance setup change (retention policy, feature toggle) as a change request to apply in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr breytingu á viðhaldsuppsetningu (varðveislustefna, eiginleikarofi) sem breytingarbeiðni til framkvæmdar í Business Central. Breytir engu sjálft.';
         MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
         BadTypeErr: Label 'The change type must be RetentionPolicy or FeatureToggle.', Comment = 'is-IS=Breytingartegundin verður að vera RetentionPolicy eða FeatureToggle.';
         ExpectedTxt: Label 'changeType (RetentionPolicy or FeatureToggle) and payload.', Comment = 'is-IS=changeType (RetentionPolicy eða FeatureToggle) og payload.';
@@ -39,7 +40,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
     /// <returns>The description.</returns>
     procedure GetDescription(): Text[250]
     begin
-        exit('Prepares a maintenance setup change (retention policy, feature toggle) as a change request to apply in Business Central. Changes nothing itself.');
+        exit(DescriptionTxt);
     end;
 
     /// <summary>The type stages a change.</summary>
