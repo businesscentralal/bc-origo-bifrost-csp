@@ -50,8 +50,8 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     begin
         Initialize();
         UserSid := NewUser(false);
-        RequestId := PrepareState(UserSid, 'Enabled');
         FreeFullUserSeat(UserSid);
+        RequestId := PrepareState(UserSid, 'Enabled');
         Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Assert.IsTrue(IsEnabled(UserSid), 'The user must be enabled.');
         ReleaseEnabledUser(UserSid);
@@ -1191,9 +1191,12 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     end;
 
     local procedure ReleaseEnabledUser(UserSid: Guid)
+    var
+        User: Record User;
     begin
         if not IsNullGuid(UserSid) then
-            DisableUser(UserSid);
+            if User.Get(UserSid) then
+                DisableUser(UserSid);
         RestoreBorrowedSeat();
     end;
 
@@ -1248,7 +1251,8 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     begin
         if (UserSid = UserSecurityId()) or (UserSid = KeepUserSid) or (UserSid = BorrowedSeatUser) then
             exit(false);
-        exit(not (Helper.IsSuperUser(UserSid) and (Helper.CountOtherEnabledSupers(UserSid) = 0)));
+        // A SUPER donor would change the enabled-SUPER count that the state fingerprint contains.
+        exit(not Helper.IsSuperUser(UserSid));
     end;
 
     local procedure DisableOwnEnabledUsers()
