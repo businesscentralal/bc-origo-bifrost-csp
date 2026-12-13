@@ -983,8 +983,13 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     begin
         Steps.Add(BulkStep(TypeName, SettingsPayload(UserSid, 'Hash fixture')));
         Payload.Add('steps', Steps);
+        TempRequest.Reset();
+        TempRequest.DeleteAll();
+        TempRequest.Init();
+        TempRequest.Id := CreateGuid();
         TempRequest.Type := TempRequest.Type::UserBulk;
         TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
     end;
 
     local procedure VerifyCrossLanguageBulk(NewFullName: Text)
