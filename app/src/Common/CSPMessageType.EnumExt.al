@@ -285,6 +285,24 @@ enumextension 73741106 "CSP Message Type ori" extends "Message Type ori"
                          "Msg Discovery ori" = "CSP Audit Get Impl ori",
                          "Msg Contract ori" = "CSP Audit Get Impl ori";
     }
+    /// <summary>Reads the Foundation monthly quotas and this month's chargeable counts.</summary>
+    value(73741190; "CSP.UsageLimit.Get")
+    {
+        Caption = 'CSP.UsageLimit.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Usage Limit Get ori",
+                         "Msg Discovery ori" = "CSP Usage Limit Get ori",
+                         "Msg Contract ori" = "CSP Usage Limit Get ori";
+    }
+
+    /// <summary>Stages a change to the Foundation monthly quotas. Applying writes through the Foundation facade.</summary>
+    value(73741191; "CSP.UsageLimit.Prepare")
+    {
+        Caption = 'CSP.UsageLimit.Prepare', Locked = true;
+        Implementation = "Msg Interface ori" = "CSP Usage Limit Prepare ori",
+                         "Msg Discovery ori" = "CSP Usage Limit Prepare ori",
+                         "Msg Contract ori" = "CSP Usage Limit Prepare ori";
+    }
+
     /// <summary>Stages the approved customer-side Microsoft 365 user update.</summary>
     value(73741165; "CSP.Users.SyncFromM365")
     {

@@ -4677,6 +4677,156 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Table Sizes Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 2911749216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property %1 must be an integer of 0 or more.</source>
+          <target>Eigindin %1 verður að vera heiltala sem er 0 eða hærri.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Eigindin %1 verður að vera heiltala sem er 0 eða hærri.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType BadIntegerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 1032248133" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property userSecurityId must be the security id of a user.</source>
+          <target>Eigindin userSecurityId verður að vera öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin userSecurityId verður að vera öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType BadUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 1383920759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Company monthly quota</source>
+          <target>Mánaðarlegur kvóti fyrirtækis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur kvóti fyrirtækis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType CompanyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 3427224368" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Initial user monthly quota</source>
+          <target>Upphaflegur mánaðarlegur kvóti notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Upphaflegur mánaðarlegur kvóti notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType InitialLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 1222039610" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The monthly message quota cannot be negative. Use 0 for unlimited.</source>
+          <target>Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType NegativeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 69696777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name at least one of companyQuota, initialUserQuota or userQuota.</source>
+          <target>Nefndu að minnsta kosti eitt af companyQuota, initialUserQuota eða userQuota.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nefndu að minnsta kosti eitt af companyQuota, initialUserQuota eða userQuota.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType NoneErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 3944348737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>userSecurityId and userQuota must be sent together.</source>
+          <target>userSecurityId og userQuota verða að fylgjast að.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=userSecurityId og userQuota verða að fylgjast að.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType PairErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 3337375434" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Usage limits</source>
+          <target>Notkunarmörk</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notkunarmörk</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType SummaryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property %1 is not a parameter of this change.</source>
+          <target>Eigindin %1 er ekki færibreyta þessarar breytingar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Eigindin %1 er ekki færibreyta þessarar breytingar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 3630380024" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user %1 does not exist.</source>
+          <target>Notandinn %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user security id, is-IS=Notandinn %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UnknownUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 4063578511" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 (unlimited)</source>
+          <target>%1 (ótakmarkað)</target>
+          <note from="Developer" annotates="general" priority="2">%1 = zero, is-IS=%1 (ótakmarkað)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UnlimitedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 3628299709" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User monthly quota</source>
+          <target>Mánaðarlegur kvóti notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur kvóti notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UserLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 1032248133" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property userSecurityId must be the security id of a user.</source>
+          <target>Eigindin userSecurityId verður að vera öryggisauðkenni notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin userSecurityId verður að vera öryggisauðkenni notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType BadUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads the company quota, the initial-user quota, this month's chargeable count, and one user's quota and count when a user is named.</source>
+          <target>Les kvóta fyrirtækis, upphafskvóta notanda, gjaldskyldan fjölda þessa mánaðar og kvóta og fjölda eins notanda þegar notandi er nefndur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les kvóta fyrirtækis, upphafskvóta notanda, gjaldskyldan fjölda þessa mánaðar og kvóta og fjölda eins notanda þegar notandi er nefndur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No properties, or userSecurityId of an existing user.</source>
+          <target>Engar eigindir, eða userSecurityId notanda sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engar eigindir, eða userSecurityId notanda sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>support, usage, quota</source>
+          <target>stoðþjónusta, notkun, kvóti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, notkun, kvóti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown property, or send the security id of a user, and repeat the call.</source>
+          <target>Fjarlægðu óþekktu eigindina, eða sendu öryggisauðkenni notanda, og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekktu eigindina, eða sendu öryggisauðkenni notanda, og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 1340493656" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The usage limits could not be read. %1</source>
+          <target>Ekki tókst að lesa notkunarmörkin. %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the reason, is-IS=Ekki tókst að lesa notkunarmörkin. %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType ReadFailedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The property %1 is not a parameter of this message type.</source>
+          <target>Eigindin %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Eigindin %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3047372174 - NamedType 3630380024" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user %1 does not exist.</source>
+          <target>Notandinn %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user security id, is-IS=Notandinn %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType UnknownUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 3479245355" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open confirmUrl and choose Apply within 60 minutes. Nothing changes until then.</source>
+          <target>Opnaðu confirmUrl og veldu Apply innan 60 mínútna. Ekkert breytist fyrr en þá.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu confirmUrl og veldu Apply innan 60 mínútna. Ekkert breytist fyrr en þá.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType ApplyNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stages a change to the company quota, the initial-user quota or one user's quota. Nothing changes until the request is applied in Business Central.</source>
+          <target>Undirbýr breytingu á kvóta fyrirtækis, upphafskvóta notanda eða kvóta eins notanda. Ekkert breytist fyrr en beiðnin er framkvæmd í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbýr breytingu á kvóta fyrirtækis, upphafskvóta notanda eða kvóta eins notanda. Ekkert breytist fyrr en beiðnin er framkvæmd í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType DescriptionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>One or more of companyQuota, initialUserQuota, and userSecurityId together with userQuota. Each quota is an integer of 0 or more.</source>
+          <target>Eitt eða fleiri af companyQuota, initialUserQuota, og userSecurityId ásamt userQuota. Hver kvóti er heiltala sem er 0 eða hærri.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eitt eða fleiri af companyQuota, initialUserQuota, og userSecurityId ásamt userQuota. Hver kvóti er heiltala sem er 0 eða hærri.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 1255087830" size-unit="char" translate="yes" xml:space="preserve">
+          <source>support, usage, quota</source>
+          <target>stoðþjónusta, notkun, kvóti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, notkun, kvóti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType KeywordsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send 0 for unlimited, or a positive integer, and repeat the call.</source>
+          <target>Sendu 0 fyrir ótakmarkað, eða jákvæða heiltölu, og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu 0 fyrir ótakmarkað, eða jákvæða heiltölu, og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 3428542116" size-unit="char" translate="yes" xml:space="preserve">
           <source>Step %1 is not valid: %2</source>
           <target>Skref %1 er ekki gilt: %2</target>
@@ -5606,6 +5756,12 @@
           <target>Heimildasett leigjanda</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett leigjanda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue TenantPermissionSet - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2838912342 - EnumValue 1187955260 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Usage limit</source>
+          <target>Notkunarmark</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notkunarmark</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum CSP Change Type ori - EnumValue UsageLimit - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 2838912342 - EnumValue 538020379 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>User bulk change</source>

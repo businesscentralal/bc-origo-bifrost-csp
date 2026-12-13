@@ -7,9 +7,9 @@
   `BIFROST CSPRead ori` is read-only and does not include `BIFROST CSP ori`. `BIFROST CSPFull ori` includes Read and
   `BIFROST CSP ori`. These sets are not included in Foundation's `BIFROST Read ori` or `BIFROST Full ori`. Do not grant
   or read Foundation's `Setup ori` table directly.
-- Product and test app Foundation floor is 28.0.20.0. CI probes and the AppSource gate approves the released Foundation
-  28.0.22.896 (release `28.0.22`, build `896`, tag commit `9c79c86`); `application` floor 28.0.0.0. CodeCop, UICop and
-  AppSourceCop run on app and test app with `failOn: warning`.
+- Product and test app Foundation floor is 28.0.24.0 (release `28.0.24`, package 28.0.24.922, the quota facade for CSP#50).
+  CI probes and the AppSource gate still approve Foundation 28.0.22.896 until an Architect CI confirmation updates those pins.
+  `application` floor 28.0.0.0. CodeCop, UICop and AppSourceCop run on app and test app with `failOn: warning`.
 - App ID range: `73741100-73741199` (100 IDs; grows upward, ODBC holds 73741260-73741299); test ID range: `98400-98499`.
 
 ## Product scope

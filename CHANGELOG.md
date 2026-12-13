@@ -4,6 +4,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#50: `CSP.UsageLimit.Get` (codeunit 73741190) reads the company quota, the initial-user quota, the company's chargeable count this month, and, when `userSecurityId` is sent, that user's quota and count. `CSP.UsageLimit.Prepare` (codeunit 73741191) stages a change request for one or more of those quotas; applying it (change type UsageLimit, value 22, codeunit 73741192 `CSP Usage Limit Applier ori`) writes through Foundation `Message Quota ori`. 0 means unlimited. Negative values are refused. Both types are chargeable, sit behind `CSP Gate ori`, and are granted by the CSP permission sets (`CSP.UsageLimit.Get` also on `BIFROST CSPRead ori`). New objects: 73741190, 73741191, 73741192. Test codeunit 98471. Foundation dependency floor is 28.0.24.0 in the app, the test app and AGENTS.md.
+
 - CSP#101: `CSP.Maintenance.Prepare` catalogue description (discovery and help `catalogue.description` / `selectionDescription`) is now a Label with an Icelandic translation, so it is no longer English in 1039. The help `overview` chapter stays English by design. Tests `Scenario_AC01_Description_1039`, `Scenario_AC02_Description_1033`, `Scenario_AC02_Description_ReturnToEnglish` in codeunit 98441. New objects: none.
 
 - CSP#92: User-management tests isolate licence seats and the last enabled SUPER user. Enabling a fixture user frees one other seat when the licence refuses another full user, and self-disable seeds another enabled SUPER when the caller would otherwise be the last one. No product object, message type, page, translation or object ID change.

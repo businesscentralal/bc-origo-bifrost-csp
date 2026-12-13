@@ -45,6 +45,7 @@ permissionset 73741103 "BIFROST CSPRead ori"
         codeunit "CSP Retention Impl ori" = X,
         codeunit "CSP Table Sizes Impl ori" = X,
         codeunit "CSP License Impl ori" = X,
+        codeunit "CSP Usage Limit Get ori" = X,
         codeunit "CSP Environment Reader ori" = X,
         codeunit "CSP Environment Contract ori" = X,
         codeunit "CSP Elevation Mgt ori" = X,

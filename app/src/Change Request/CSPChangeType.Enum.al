@@ -71,6 +71,13 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
         Caption = 'Tenant permission set', Comment = 'is-IS=Heimildasett leigjanda';
         Implementation = "CSP Change Applier ori" = "CSP PermSet Applier ori";
     }
+    /// <summary>Sets the company quota, the initial-user quota or one user's quota through the Foundation facade.</summary>
+    value(22; UsageLimit)
+    {
+        Caption = 'Usage limit', Comment = 'is-IS=Notkunarmark';
+        Implementation = "CSP Change Applier ori" = "CSP Usage Limit Applier ori";
+    }
+
     /// <summary>Customer-side Microsoft 365 wizard, with count observations.</summary>
     value(15; UserSyncM365)
     {

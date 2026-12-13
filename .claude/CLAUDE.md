@@ -154,6 +154,10 @@ Tests: 98400-98499
 | Test mock codeunit | 98447 | CSP M365 Sync Mock ori |
 | Test UI runner codeunit | 98448 | CSP M365 UI Runner ori (Codeunit.Run error boundary) |
 | Test page | 98448 | CSP M365 Sync UI ori (same-session safe UI launcher) |
+| Codeunit / message value | 73741190 | CSP Usage Limit Get ori / CSP.UsageLimit.Get (#50) |
+| Codeunit / message value | 73741191 | CSP Usage Limit Prepare ori / CSP.UsageLimit.Prepare (#50) |
+| Codeunit | 73741192 | CSP Usage Limit Applier ori (change type UsageLimit, value 22, #50) |
+| Test codeunit | 98471 | CSP Usage Limit Tst ori (#50) |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
@@ -197,7 +201,7 @@ Repository: bc-origo-bifrost-csp
 Default branch: main
 
 ## Dependencies
-- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.20.0)
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.24.0)
 
 App ID `8f42bceb-ae75-4611-b786-3775d870a86c`, test app ID `70caae4d-a6b2-4d94-9145-1440168ae2c0`.
 
