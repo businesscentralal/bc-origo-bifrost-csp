@@ -54,6 +54,39 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         CallType("Message Type ori"::"Help.Implementation.Get", 1033, Payload).WriteTo(ResponseText);
         Assert.IsTrue(ResponseText.Contains('RetentionPolicy') and ResponseText.Contains('FeatureToggle'), 'Help must describe the change types. ' + CopyStr(ResponseText, 1, 300));
         Assert.IsTrue(ResponseText.Contains('validFrom'), 'Help must describe the apply window.');
+        Assert.IsTrue(ResponseText.Contains('one hour from execution'), 'Help must tell the caller to substitute a UTC time one hour ahead.');
+    end;
+
+    /// <summary>CSP#104 AC03. The feature-window example names a UTC substitution and has no fixed calendar timestamp. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_MaintenanceNoFixedDate1033()
+    begin
+        Initialize();
+        VerifyFeatureExampleText(1033);
+    end;
+
+    /// <summary>CSP#104 AC03. The feature-window example names a UTC substitution and has no fixed calendar timestamp. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03_MaintenanceNoFixedDate1039()
+    begin
+        Initialize();
+        VerifyFeatureExampleText(1039);
+    end;
+
+    /// <summary>CSP#104 AC04. Replaying the feature example with a reversible feature and a relative validFrom stages Pending. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_MaintenancePending1033()
+    begin
+        Initialize();
+        VerifyFeatureExamplePending(1033);
+    end;
+
+    /// <summary>CSP#104 AC04. Replaying the feature example with a reversible feature and a relative validFrom stages Pending. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_MaintenancePending1039()
+    begin
+        Initialize();
+        VerifyFeatureExamplePending(1039);
     end;
 
     /// <summary>With session language 1039 the catalogue description is the Icelandic wording.</summary>
@@ -190,5 +223,113 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
     begin
         Result.Add('featureId', FeatureId);
         Result.Add('enabled', Enabled);
+    end;
+
+    local procedure VerifyFeatureExampleText(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        RequestText: Text;
+    begin
+        Request := PublishedExampleRequest(LanguageId, '<utc-now-plus-1-hour>');
+        Request.WriteTo(RequestText);
+        Assert.IsTrue(StrPos(RequestText, '<reversible-feature-id>') > 0, RequestText);
+        Assert.IsTrue(StrPos(RequestText, '2026-12-03') = 0, 'The feature example must not keep a fixed calendar timestamp. ' + RequestText);
+        Assert.IsTrue(StrPos(LastResponse, 'one hour from execution') > 0, 'The example must instruct the UTC substitution. ' + LastResponse);
+    end;
+
+    local procedure VerifyFeatureExamplePending(LanguageId: Integer)
+    var
+        FeatureKey: Record "Feature Key";
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        Payload: JsonObject;
+        Inner: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        WasOn: Boolean;
+        Before: Integer;
+        Outcome: Text;
+        ValidFrom: Text;
+    begin
+        AssignCspRole();
+        FeatureKey.SetRange("Data Update Required", false);
+        FeatureKey.SetRange("Is One Way", false);
+        FeatureKey.FindFirst();
+        WasOn := FeatureKey.Enabled = FeatureKey.Enabled::"All Users";
+        Before := Request.Count();
+        Payload := PublishedExampleRequest(LanguageId, '<utc-now-plus-1-hour>');
+        Substitute(Payload, '<reversible-feature-id>', FeatureKey.ID);
+        ValidFrom := Format(CurrentDateTime() + 3600000, 0, 9);
+        Substitute(Payload, '<utc-now-plus-1-hour>', ValidFrom);
+        Assert.IsTrue(Payload.Get('payload', Token), LastResponse);
+        Inner := Token.AsObject();
+        Inner.Replace('enabled', not WasOn);
+        Payload.Replace('payload', Inner);
+        Response := Call(LanguageId, Payload);
+        Assert.IsTrue(Response.Get('status', Token), LastResponse);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
+        if LanguageId = 1033 then
+            Assert.AreEqual('Pending', Token.AsValue().AsText(), LastResponse);
+        FeatureKey.Get(FeatureKey.ID);
+        Assert.AreEqual(WasOn, FeatureKey.Enabled = FeatureKey.Enabled::"All Users", 'Preparing must not toggle the feature.');
+        Assert.AreEqual(Before + 1, Request.Count(), 'One request is staged.');
+        Assert.IsTrue(Response.Get('requestId', Token), LastResponse);
+        Request.Get(Token.AsValue().AsText());
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'The staged request is Pending.');
+        Mgt.Cancel(Request.Id, Outcome);
+        Audit.SetRange("Request Id", Request.Id);
+        Audit.DeleteAll();
+        Request.Get(Request.Id);
+        Request.Delete();
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer; Marker: Text) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+        ExampleText: Text;
+    begin
+        Types.Add('CSP.Maintenance.Prepare');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        Response := CallType("Message Type ori"::"Help.Implementation.Get", LanguageId, HelpRequest);
+        Response.WriteTo(LastResponse);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        foreach ExampleToken in ExamplesToken.AsArray() do begin
+            Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+            Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object.');
+            RequestToken.WriteTo(ExampleText);
+            if StrPos(ExampleText, Marker) > 0 then begin
+                Request := RequestToken.AsObject();
+                exit;
+            end;
+        end;
+        Error('No feature-window example was published.');
+    end;
+
+    local procedure Substitute(var Request: JsonObject; Placeholder: Text; Value: Text)
+    var
+        RequestText: Text;
+        Position: Integer;
+        Updated: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Position := StrPos(RequestText, Placeholder);
+        Assert.AreNotEqual(0, Position, 'The example must document ' + Placeholder + '. ' + RequestText);
+        Updated := CopyStr(RequestText, 1, Position - 1) + Value + CopyStr(RequestText, Position + StrLen(Placeholder));
+        Clear(Request);
+        Assert.IsTrue(Request.ReadFrom(Updated), Updated);
     end;
 }

@@ -4,6 +4,8 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#104: Help examples for `CSP.Users.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UserPermissions.Get`, `CSP.EffectivePermissions.Check`, `CSP.Sessions.Get`, `CSP.PermissionRecording.Prepare` and `CSP.Users.SyncFromM365` are JSON data objects passed as data at version 1.0. Placeholders name the demo user, reversible feature and UTC time one hour ahead. `CSP.Sessions.Get` no longer shows a `data` wrapper. Runtime validation is unchanged. No new object, message type, page or translation.
+
 - CSP#101: `CSP.Maintenance.Prepare` catalogue description (discovery and help `catalogue.description` / `selectionDescription`) is now a Label with an Icelandic translation, so it is no longer English in 1039. The help `overview` chapter stays English by design. Tests `Scenario_AC01_Description_1039`, `Scenario_AC02_Description_1033`, `Scenario_AC02_Description_ReturnToEnglish` in codeunit 98441. New objects: none.
 
 - CSP#92: User-management tests isolate licence seats and the last enabled SUPER user. Enabling a fixture user frees one other seat when the licence refuses another full user, and self-disable seeds another enabled SUPER when the caller would otherwise be the last one. No product object, message type, page, translation or object ID change.

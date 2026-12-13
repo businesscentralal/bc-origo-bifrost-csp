@@ -600,6 +600,48 @@ codeunit 98446 "CSP M365 Sync Tst ori"
         Verify(45, 1039);
     end;
 
+    /// <summary>CSP#104 AC09. Replaying the empty example in the mocked online context stages Pending and opens no wizard. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC09_M365Online1033()
+    begin
+        VerifyPublishedM365(1033, true);
+    end;
+
+    /// <summary>CSP#104 AC09. Replaying the empty example in the mocked online context stages Pending and opens no wizard. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC09_M365Online1039()
+    begin
+        VerifyPublishedM365(1039, true);
+    end;
+
+    /// <summary>CSP#104 AC10. Replaying the empty example on-premises returns PreconditionFailed. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC10_M365OnPrem1033()
+    begin
+        VerifyPublishedM365(1033, false);
+    end;
+
+    /// <summary>CSP#104 AC10. Replaying the empty example on-premises returns PreconditionFailed. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC10_M365OnPrem1039()
+    begin
+        VerifyPublishedM365(1039, false);
+    end;
+
+    /// <summary>CSP#104 AC11. The on-premises example does not create a change request. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC11_M365NoWrite1033()
+    begin
+        VerifyPublishedM365(1033, false);
+    end;
+
+    /// <summary>CSP#104 AC11. The on-premises example does not create a change request. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC11_M365NoWrite1039()
+    begin
+        VerifyPublishedM365(1039, false);
+    end;
+
     local procedure Verify(Scenario: Integer; LanguageId: Integer)
     var
         Request: Record "CSP Change Request ori";
@@ -749,6 +791,128 @@ codeunit 98446 "CSP M365 Sync Tst ori"
         Assert.AreEqual(BeforeEnabled, Request."Users Before Enabled", 'Before enabled.');
         Assert.AreEqual(AfterTotal, Request."Users After Total", 'After total.');
         Assert.AreEqual(AfterEnabled, Request."Users After Enabled", 'After enabled.');
+    end;
+
+    local procedure VerifyPublishedM365(LanguageId: Integer; Online: Boolean)
+    var
+        Request: Record "CSP Change Request ori";
+        Example: JsonObject;
+        Response: JsonObject;
+        PreviousLanguage: Integer;
+        Before: Integer;
+        ExampleText: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        GateSession.UseSignedInUser();
+        AssignCspRole();
+        Session.Reset();
+        Mock.Configure(Online, false, false, false, false);
+        Session.Set(Mock);
+        Request.SetRange(Type, Request.Type::UserSyncM365);
+        Before := Request.Count();
+        Example := PublishedExampleRequest(LanguageId);
+        Assert.AreEqual(0, Example.Keys().Count(), 'The M365 example data is an empty object.');
+        Example.WriteTo(ExampleText);
+        Response := DispatchText("Message Type ori"::"CSP.Users.SyncFromM365", LanguageId, ExampleText);
+        if Online then begin
+            Assert.AreEqual('Success', Value(Response, 'status'), LastResponse);
+            Assert.AreEqual('Pending', Value(Response, 'requestStatus'), LastResponse);
+            Assert.AreEqual(0, Mock.WizardRuns(), 'Preparation must not open the wizard.');
+            Assert.AreEqual(Before + 1, Request.Count(), 'Online preparation stages one request inside the test transaction.');
+            RemoveStagedRequest(Value(Response, 'requestId'));
+        end else begin
+            Assert.AreEqual('PreconditionFailed', Value(Response, 'code'), LastResponse);
+            Assert.AreEqual('', Value(Response, 'parameter'), LastResponse);
+            Assert.AreEqual(Before, Request.Count(), 'On-premises preparation writes no change request.');
+        end;
+        Session.Reset();
+        GateSession.UseSignedInUser();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+        HelpText: Text;
+    begin
+        Types.Add('CSP.Users.SyncFromM365');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        HelpRequest.WriteTo(HelpText);
+        Response := DispatchText("Message Type ori"::"Help.Implementation.Get", LanguageId, HelpText);
+        Assert.AreEqual('Success', Value(Response, 'status'), LastResponse);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+        Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+        Request := RequestToken.AsObject();
+    end;
+
+    local procedure RemoveStagedRequest(RequestIdText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RequestId: Guid;
+        Outcome: Text;
+    begin
+        if not Evaluate(RequestId, RequestIdText) then
+            exit;
+        Mgt.Cancel(RequestId, Outcome);
+        Audit.SetRange("Request Id", RequestId);
+        Audit.DeleteAll();
+        if Request.Get(RequestId) then
+            Request.Delete();
+    end;
+
+    local procedure AssignCspRole()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", UserSecurityId());
+        AccessControl.SetRange("Role ID", 'BIFROST CSP ori');
+        if not AccessControl.IsEmpty() then
+            exit;
+        AccessControl.Init();
+        AccessControl."User Security ID" := UserSecurityId();
+        AccessControl."Role ID" := 'BIFROST CSP ori';
+        Evaluate(AccessControl."App ID", '{8f42bceb-ae75-4611-b786-3775d870a86c}');
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
+    end;
+
+    local procedure DispatchText(MessageType: Enum "Message Type ori"; LanguageId: Integer; RequestText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseStream: InStream;
+        ContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+    begin
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', '', '', RequestContent, TaskId, LanguageId, MessageId, ResponseBlob, ContentType, ResponseTime, true);
+        ResponseBlob.CreateInStream(ResponseStream, TextEncoding::UTF8);
+        ResponseContent.Read(ResponseStream);
+        ResponseContent.GetSubText(LastResponse, 1);
+        Assert.IsTrue(Response.ReadFrom(LastResponse), 'JSON response.');
     end;
 
     local procedure Dispatch(LanguageId: Integer) Response: JsonObject

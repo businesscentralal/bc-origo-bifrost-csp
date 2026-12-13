@@ -288,6 +288,24 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>CSP#104 AC08. Replaying the Prepare example with a demo user returns recordingUrl. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC08_Recording1033()
+    begin
+        Initialize();
+        VerifyPublishedRecording(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#104 AC08. Replaying the Prepare example with a demo user returns recordingUrl. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC08_Recording1039()
+    begin
+        Initialize();
+        VerifyPublishedRecording(1039);
+        Cleanup();
+    end;
+
     /// <summary>TaskBounds in language 1033.</summary>
     [Test]
     procedure Scenario_TaskBounds1033()
@@ -838,6 +856,63 @@ codeunit 98464 "CSP Recording Tst ori"
     begin
         Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
         Request.Add('task', TaskDescription);
+    end;
+
+    local procedure VerifyPublishedRecording(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        RecordingId: Guid;
+    begin
+        Request := PublishedExampleRequest(LanguageId);
+        Assert.IsTrue(Request.Contains('userName'), LastResponse);
+        Assert.IsTrue(Request.Contains('task'), LastResponse);
+        Substitute(Request, '<existing-demo-user-name>', TargetUser."User Name");
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Assert.IsTrue(Response.GetText('recordingUrl').Contains('page=73741180'), 'The example replay returns recordingUrl. ' + LastResponse);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+    begin
+        Types.Add('CSP.PermissionRecording.Prepare');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", HelpRequest, LanguageId);
+        Assert.IsFalse(Response.Contains('code'), LastResponse);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+        Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+        Request := RequestToken.AsObject();
+    end;
+
+    local procedure Substitute(var Request: JsonObject; Placeholder: Text; Value: Text)
+    var
+        RequestText: Text;
+        Position: Integer;
+        Updated: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Position := StrPos(RequestText, Placeholder);
+        Assert.AreNotEqual(0, Position, RequestText);
+        Updated := CopyStr(RequestText, 1, Position - 1) + Value + CopyStr(RequestText, Position + StrLen(Placeholder));
+        Clear(Request);
+        Assert.IsTrue(Request.ReadFrom(Updated), Updated);
     end;
 
     local procedure Analyse(Recording: Record "CSP Recording ori"; LanguageId: Integer): JsonObject

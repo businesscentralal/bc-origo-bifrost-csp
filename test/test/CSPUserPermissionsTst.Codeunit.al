@@ -255,6 +255,22 @@ codeunit 98430 "CSP User Permissions Tst ori"
         Assert.IsTrue(GetLastErrorText().Contains('SUPER'), 'The Microsoft admin restriction must be preserved. ' + GetLastErrorText());
     end;
 
+    /// <summary>CSP#104 AC05. The published data object, with the documented user substitution and no subject, returns Success. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_UserPermissions1033()
+    begin
+        Initialize();
+        VerifyPublishedPermissions(1033);
+    end;
+
+    /// <summary>CSP#104 AC05. The published data object, with the documented user substitution and no subject, returns Success. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_UserPermissions1039()
+    begin
+        Initialize();
+        VerifyPublishedPermissions(1039);
+    end;
+
     local procedure VerifySingleObject(LanguageId: Integer)
     var
         AccessControl: Record "Access Control";
@@ -696,5 +712,71 @@ codeunit 98430 "CSP User Permissions Tst ori"
     begin
         Assert.IsTrue(Value.Get(Property, Token), 'Missing ' + Property + '. ' + LastResponse);
         exit(Token.AsValue().AsText());
+    end;
+
+    local procedure VerifyPublishedPermissions(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := PublishedExampleRequest(LanguageId);
+        Assert.IsTrue(Request.Contains('userName'), LastResponse);
+        Assert.AreEqual(0, NumberValue(Request, 'objectType'), LastResponse);
+        Assert.AreEqual(18, NumberValue(Request, 'objectId'), LastResponse);
+        Assert.IsFalse(Request.Contains('subject'), 'The example must not hide the user in subject.');
+        Assert.IsFalse(Request.Contains('type'), 'The example must be the data object, not an envelope.');
+        Substitute(Request, 'CSP-DEMO', TargetUser."User Name");
+        Response := Call(Request, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.AreEqual(TargetUser."User Name", TextValue(Response, 'userName'), LastResponse);
+    end;
+
+    local procedure NumberValue(Value: JsonObject; Property: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(Property, Token), LastResponse);
+        exit(Token.AsValue().AsInteger());
+    end;
+
+    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    var
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Chapters: JsonArray;
+        Response: JsonObject;
+        ResultToken: JsonToken;
+        RowToken: JsonToken;
+        ExamplesToken: JsonToken;
+        ExampleToken: JsonToken;
+        RequestToken: JsonToken;
+    begin
+        Types.Add('CSP.UserPermissions.Get');
+        Chapters.Add('examples');
+        HelpRequest.Add('messageTypes', Types);
+        HelpRequest.Add('chapters', Chapters);
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", HelpRequest, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
+        Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
+        Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
+        Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
+        Request := RequestToken.AsObject();
+    end;
+
+    local procedure Substitute(var Request: JsonObject; Placeholder: Text; Value: Text)
+    var
+        RequestText: Text;
+        Position: Integer;
+        Updated: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Position := StrPos(RequestText, Placeholder);
+        Assert.AreNotEqual(0, Position, 'The example must document ' + Placeholder + '. ' + RequestText);
+        Updated := CopyStr(RequestText, 1, Position - 1) + Value + CopyStr(RequestText, Position + StrLen(Placeholder));
+        Clear(Request);
+        Assert.IsTrue(Request.ReadFrom(Updated), Updated);
     end;
 }
