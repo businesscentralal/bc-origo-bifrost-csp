@@ -4,6 +4,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+- CSP#50: `CSP.UsageLimit.Get` (codeunit 73741190) reads the company quota, the initial-user quota, the company's chargeable count this month, and, when `userSecurityId` is sent, that user's quota and count. `CSP.UsageLimit.Prepare` (codeunit 73741191) stages a change request for one or more of those quotas; applying it (change type UsageLimit, value 22, codeunit 73741192 `CSP Usage Limit Applier ori`) writes through Foundation `Message Quota ori`. 0 means unlimited. Negative values are refused. Both types are chargeable, sit behind `CSP Gate ori`, and are granted by the CSP permission sets (`CSP.UsageLimit.Get` also on `BIFROST CSPRead ori`). New objects: 73741190, 73741191, 73741192. Test codeunit 98471. Foundation dependency floor is 28.0.24.0 in the app, the test app and AGENTS.md.
 ### Fixed — CSP#102: confirm bulk requests across client languages
 
 - UserBulk requests prepared in English can be confirmed in Icelandic. Fingerprints use ordered canonical change-type names and user security IDs; localized previews and result text remain localized.

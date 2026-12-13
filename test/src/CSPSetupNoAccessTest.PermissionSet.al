@@ -44,6 +44,7 @@ permissionset 98418 "CSP Setup NoAC ori"
         codeunit "CSP Test Gate User ori" = X,
         codeunit "CSP Gate Session ori" = X,
         codeunit "CSP Missing Indexes Tst ori" = X,
+        codeunit "CSP Usage Limit Tst ori" = X,
         table * = X,
         codeunit "Library Assert" = X,
         codeunit "Library - Lower Permissions" = X,
