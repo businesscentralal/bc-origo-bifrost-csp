@@ -63,7 +63,11 @@ codeunit 98440 "CSP Maintenance Tst ori"
         RequestId: Guid;
         Expected: Integer;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         InitializePolicy();
         SeedExpiredRecords(2);
@@ -80,6 +84,7 @@ codeunit 98440 "CSP Maintenance Tst ori"
         Assert.AreEqual(StrSubstNo('Enabled=Yes;Period=%1', YearPeriod()), Audit."After Value", 'After value.');
         Assert.IsFalse(Audit.Reversible, 'Enabling a policy cannot be reversed.');
         Assert.AreEqual(Expected, Audit."Expected Count", 'The audit row carries the expected count.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Disabling an enabled policy is reversible and deletes nothing.</summary>
@@ -173,13 +178,18 @@ codeunit 98440 "CSP Maintenance Tst ori"
     procedure Scenario_AC01_Retention_InvalidInput_Refused()
     var
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         InitializePolicy();
         asserterror Mgt.Create("CSP Change Type ori"::RetentionPolicy, RetentionPayload(false, ''), 'x', ConfirmUrl);
         Assert.ExpectedError('Nothing would change');
         asserterror Mgt.Create("CSP Change Type ori"::RetentionPolicy, RetentionPayload(true, 'NO SUCH PERIOD'), 'x', ConfirmUrl);
         Assert.ExpectedError('NO SUCH PERIOD');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A supported feature is toggled, audited as reversible, and switched back.</summary>
@@ -215,7 +225,11 @@ codeunit 98440 "CSP Maintenance Tst ori"
     var
         FeatureKey: Record "Feature Key";
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         FeatureKey.SetRange("Data Update Required", true);
         FeatureKey.SetRange(Enabled, FeatureKey.Enabled::None);
@@ -224,6 +238,7 @@ codeunit 98440 "CSP Maintenance Tst ori"
         Assert.ExpectedError('needs a data update');
         asserterror Mgt.Create("CSP Change Type ori"::FeatureToggle, FeaturePayload('NOSUCHFEATURE', true), 'x', ConfirmUrl);
         Assert.ExpectedError('does not exist');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>An applier without permission to change Feature Management is refused.</summary>

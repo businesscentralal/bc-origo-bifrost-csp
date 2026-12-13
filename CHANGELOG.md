@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#102: confirm bulk requests across client languages
+
+- UserBulk requests prepared in English can be confirmed in Icelandic. Fingerprints use ordered canonical change-type names and user security IDs; localized previews and result text remain localized.
+- Requests staged before this fix can fail the fingerprint check and must be prepared again. CSP is unreleased, so no migration or bypass is provided.
+- Repair 28 language-dependent test scenarios and add fingerprint identity, cross-language confirmation/application and restrictive-permission regressions. Existing Template/Cleanup/Compare confirmation assertions stay strict.
+- Changed object: codeunit 73741141 `CSP User Bulk Applier ori`; tests in existing codeunits 98406, 98412, 98424, 98431, 98440 and 98450. New object IDs: none. No docs impact: existing message contracts are restored.
+
 - CSP#104: Help examples for `CSP.Users.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UserPermissions.Get`, `CSP.EffectivePermissions.Check`, `CSP.Sessions.Get`, `CSP.PermissionRecording.Prepare` and `CSP.Users.SyncFromM365` are JSON data objects passed as data at version 1.0. Placeholders name the demo user, reversible feature and UTC time one hour ahead. `CSP.Sessions.Get` no longer shows a `data` wrapper. Runtime validation is unchanged. No new object, message type, page or translation.
 
 - CSP#101: `CSP.Maintenance.Prepare` catalogue description (discovery and help `catalogue.description` / `selectionDescription`) is now a Label with an Icelandic translation, so it is no longer English in 1039. The help `overview` chapter stays English by design. Tests `Scenario_AC01_Description_1039`, `Scenario_AC02_Description_1033`, `Scenario_AC02_Description_ReturnToEnglish` in codeunit 98441. New objects: none.

@@ -178,7 +178,11 @@ codeunit 98412 "CSP Staging Tst ori"
         TempLines: Record "CSP Change Line ori" temporary;
         RequestId: Guid;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         RequestId := NewBundle(false);
         Assert.IsTrue(Mgt.Validate(RequestId, TempLines, ResultText), 'The bundle dry-run passes.');
@@ -190,6 +194,7 @@ codeunit 98412 "CSP Staging Tst ori"
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Applied, Request.Status, 'Status after apply.');
         Assert.AreEqual(3, CountTargetRows(), 'Every step wrote its target row.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>
@@ -202,7 +207,11 @@ codeunit 98412 "CSP Staging Tst ori"
         StepTracker: Codeunit "CSP Bundle Step Tracker ori";
         RequestId: Guid;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         RequestId := NewBundle(true);
         asserterror Mgt.Confirm(RequestId, ResultText);
@@ -210,6 +219,7 @@ codeunit 98412 "CSP Staging Tst ori"
         Assert.AreEqual(0, CountTargetRows(), 'Step 1 must be rolled back with step 2.');
         Assert.IsTrue(StepTracker.GetStepText().StartsWith('Step 2 of 3'), 'The tracker names the failed step: ' + StepTracker.GetStepText());
         StepTracker.Clear();
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A failed bundle step is recorded as Failed with the step named, and audited once.</summary>
@@ -221,7 +231,11 @@ codeunit 98412 "CSP Staging Tst ori"
         StepTracker: Codeunit "CSP Bundle Step Tracker ori";
         RequestId: Guid;
         ResultText: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         RequestId := NewBundle(true);
         StepTracker.SetStep(2, 3, "CSP Change Type ori"::TestChange);
@@ -236,6 +250,7 @@ codeunit 98412 "CSP Staging Tst ori"
         Audit.FindFirst();
         Assert.IsTrue(Audit.Detail.Contains('Test apply failed.'), 'The audit row holds the error.');
         Assert.AreEqual(0, CountTargetRows(), 'Nothing was applied.');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>A bundle with an invalid step is refused when it is prepared.</summary>
@@ -263,7 +278,11 @@ codeunit 98412 "CSP Staging Tst ori"
         Steps: JsonArray;
         Nested: JsonObject;
         ConfirmUrl: Text;
+        SavedLanguage: Integer;
     begin
+        // CSP#102: English expectations belong to this scenario only.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Initialize();
         State.Reset();
         asserterror Mgt.CreateBundle(Steps, 'Bundle', false, ConfirmUrl);
@@ -273,6 +292,7 @@ codeunit 98412 "CSP Staging Tst ori"
         Steps.Add(Nested);
         asserterror Mgt.CreateBundle(Steps, 'Bundle', false, ConfirmUrl);
         Assert.ExpectedError('Step 1 needs a "type"');
+        GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>The read role can open the list but cannot write requests; the CSP role can decide. Audit rows are append-only in every CSP role.</summary>
