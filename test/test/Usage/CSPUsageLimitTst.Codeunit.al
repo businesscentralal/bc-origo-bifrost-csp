@@ -19,6 +19,7 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     var
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
+        RunnerSetupCreated: Boolean;
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         CompanyKeyTok: Label 'csp50-company', Locked = true;
         InitialKeyTok: Label 'csp50-initial', Locked = true;
@@ -321,12 +322,27 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         AccessControl: Record "Access Control";
     begin
         PermissionsMock.Set('SUPER');
+        EnsureRunnerSetup();
         RememberBaseline();
         RestoreBaseline();
         AccessControl.SetRange("User Security ID", UserSecurityId());
         AccessControl.SetRange("Role ID", CspRoleTok);
         AccessControl.DeleteAll();
         AssignCspRole();
+    end;
+
+    local procedure EnsureRunnerSetup()
+    var
+        UserSetup: Record "User Setup ori";
+    begin
+        RunnerSetupCreated := false;
+        if UserSetup.Get(UserSecurityId()) then
+            exit;
+        // A fresh CI runner has no Foundation setup; this record belongs to the test.
+        UserSetup.Init();
+        UserSetup."User Security ID" := UserSecurityId();
+        UserSetup.Insert(false);
+        RunnerSetupCreated := true;
     end;
 
     local procedure AssignCspRole()
@@ -479,9 +495,15 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     end;
 
     local procedure Finish()
+    var
+        UserSetup: Record "User Setup ori";
     begin
         RestoreBaseline();
         DeleteBaseline();
+        if RunnerSetupCreated then
+            if UserSetup.Get(UserSecurityId()) then
+                UserSetup.Delete(false);
+        RunnerSetupCreated := false;
     end;
 
     local procedure DeleteBaseline()
