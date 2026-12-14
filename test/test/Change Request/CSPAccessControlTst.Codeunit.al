@@ -406,6 +406,7 @@ codeunit 98406 "CSP AccessControl Tst ori"
         Assert.AreEqual(User.State::Enabled, User.State, 'Fixture user must be enabled.');
         Assert.IsTrue(HasRole(UserSid, 'D365 READ'), 'Fixture assignment must exist.');
         TempRequest.SetPayload(Payload('Remove', UserSid, 'D365 READ'));
+        TempRequest.Insert();
         // [WHEN] The same populated state is fingerprinted in both languages.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);

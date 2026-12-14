@@ -1171,6 +1171,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Sum := TenantPermission."Object ID" + TenantPermission."Object Type" * 7 + TenantPermission."Read Permission" * 11;
         Assert.IsTrue(Sum > 0, 'The seeded permission must produce a nonzero BigInteger sum.');
         TempRequest.SetPayload(SetPayload('Edit', RoleId));
+        TempRequest.Insert();
         // [WHEN] Fingerprinting the same populated Edit target in both languages.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);

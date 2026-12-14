@@ -1342,6 +1342,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsTrue(IsEnabled(UserSid), 'Fixture user must be enabled.');
         Assert.IsTrue(HasRole(UserSid, 'D365 READ'), 'Fixture assignment must exist.');
         TempRequest.SetPayload(StatePayload(UserSid, 'Disabled'));
+        TempRequest.Insert();
         // [WHEN] Fingerprinting the same state in both languages.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);
@@ -1381,6 +1382,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Payload.Add('languageId', '1039');
         Payload.Add('localeId', '1039');
         TempRequest.SetPayload(Payload);
+        TempRequest.Insert();
         // [WHEN] Fingerprinting the same state in both languages.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);
@@ -1421,6 +1423,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.AreNotEqual(SettingsApplier.GetCurrent(Target, 'languageId'), SettingsApplier.GetCurrent(Template, 'languageId'), 'Template language must differ.');
         Assert.AreNotEqual(SettingsApplier.GetCurrent(Target, 'localeId'), SettingsApplier.GetCurrent(Template, 'localeId'), 'Template locale must differ.');
         TempRequest.SetPayload(CopyPayload(Target, Template));
+        TempRequest.Insert();
         // [WHEN] Fingerprinting the same copy in both languages.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);
