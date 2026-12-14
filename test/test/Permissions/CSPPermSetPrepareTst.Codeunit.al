@@ -454,13 +454,16 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     procedure Scenario_AC02_EnsureTenantSet_ExistingRow_SingleRow()
     var
         TenantPermissionSet: Record "Tenant Permission Set";
+        EmptyGuid: Guid;
     begin
         // Story #112, AC02 | Time: no date dependence | Risk: own fixture only.
         Initialize();
         SeedTenantRow('XCSP112-EXIST', 'XCSP112-EXIST');
-        EnsureTenantSet('XCSP112-EXIST', 18);
+        TenantPermissionSet.SetRange("App ID", EmptyGuid);
         TenantPermissionSet.SetRange("Role ID", 'XCSP112-EXIST');
-        Assert.AreEqual(1, TenantPermissionSet.Count(), 'Exactly one tenant row must exist for the role.');
+        Assert.AreEqual(1, TenantPermissionSet.Count(), 'The fixture must start with exactly one empty-App-ID row for the role.');
+        EnsureTenantSet('XCSP112-EXIST', 18);
+        Assert.AreEqual(1, TenantPermissionSet.Count(), 'Exactly one empty-App-ID tenant row must exist for the role.');
     end;
 
     /// <summary>EnsureTenantSet keeps the Name of an existing role (CSP#112 AC03).</summary>
@@ -582,6 +585,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         Payload: JsonObject;
         SavedLanguage: Integer;
+        SeededBasic: Boolean;
     begin
         // Story #112, AC09 | Time: no date dependence | Risk: own fixture only.
         // Code inspection: Prepare calls Applier.Validate before Mgt.Create; Validate calls CheckRemovals, which raises
@@ -589,17 +593,24 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Initialize();
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);
+        CleanupScopeMissFixture(false);
         CreateTenantSet('XCSP112-SCOPEMISS', 18);
+        SeededBasic := not TenantSetExists('D365 BASIC');
         SeedTenantRow('D365 BASIC', 'D365 BASIC');
         AddRelationship('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
         AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
         AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 0);
         Payload := SetPayload('Edit', 'XCSP112-SCOPEMISS');
         Payload.Add('removeIncludedSets', RelationshipArray('D365 BASIC', 'System', false));
+        // asserterror rolls back every uncommitted write of the test, so the starting fixture is committed first and removed again below.
+        Commit();
         asserterror Prepare(Payload);
         Assert.ExpectedError('does not include');
-        // asserterror rolls the failed Prepare back, so a readback here cannot prove the source unchanged; the refusal is raised by Validate before any write.
         GlobalLanguage(SavedLanguage);
+        // The refusal leaves the test-owned source relationships as seeded (Tenant include kept, no System include added).
+        AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 0);
+        CleanupScopeMissFixture(SeededBasic);
     end;
 
     /// <summary>A previous explicit app filter cannot leak into a later include with an omitted app.</summary>
@@ -1427,6 +1438,33 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
     end;
 
     /// <summary>Test-only guard for fixtures that use a system role ID: never writes to an existing row.</summary>
+    /// <summary>Removes the committed AC09 fixture: the test-owned role and, only when this test created it, the D365 BASIC tenant row.</summary>
+    local procedure CleanupScopeMissFixture(RemoveBasicRow: Boolean)
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        EmptyGuid: Guid;
+    begin
+        TenantPermissionSetRel.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        TenantPermissionSetRel.DeleteAll();
+        TenantPermission.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        TenantPermission.DeleteAll();
+        TenantPermissionSet.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        TenantPermissionSet.DeleteAll();
+        if RemoveBasicRow then begin
+            TenantPermission.Reset();
+            TenantPermission.SetRange("Role ID", 'D365 BASIC');
+            TenantPermission.SetRange("App ID", EmptyGuid);
+            TenantPermission.DeleteAll();
+            TenantPermissionSet.Reset();
+            TenantPermissionSet.SetRange("Role ID", 'D365 BASIC');
+            TenantPermissionSet.SetRange("App ID", EmptyGuid);
+            TenantPermissionSet.DeleteAll();
+        end;
+        Commit();
+    end;
+
     local procedure EnsureTenantSet(RoleId: Code[20]; TableNo: Integer)
     begin
         if TenantSetExists(RoleId) then
