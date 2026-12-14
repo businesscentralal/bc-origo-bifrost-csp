@@ -395,7 +395,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Initialize();
         // [GIVEN] A tenant role with the same identity as a system role, included only in tenant scope.
         CreateTenantSet('XCSP20-SCOPES', 18);
-        CreateTenantSet('D365 READ', 18);
+        EnsureTenantSet('D365 READ', 18);
         AddRelationship('XCSP20-SCOPES', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
         Payload := SetPayload('Edit', 'XCSP20-SCOPES');
         Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
@@ -428,12 +428,177 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         // Story #20, AC02 | Time: no date dependence | Risk: own fixture only.
         Initialize();
         CreateTenantSet('XCSP20-SCOPEMISS', 18);
-        CreateTenantSet('D365 BASIC', 18);
+        EnsureTenantSet('D365 BASIC', 18);
         AddRelationship('XCSP20-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
         Payload := SetPayload('Edit', 'XCSP20-SCOPEMISS');
         Payload.Add('removeIncludedSets', RelationshipArray('D365 BASIC', 'System', false));
         asserterror Prepare(Payload);
         Assert.ExpectedError('does not include');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    /// <summary>EnsureTenantSet leaves an existing empty-App-ID row alone and raises no error (CSP#112 AC01).</summary>
+    [Test]
+    procedure Scenario_AC01_EnsureTenantSet_ExistingRow_NoError()
+    begin
+        // Story #112, AC01 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        SeedTenantRow('XCSP112-EXIST', 'XCSP112-EXIST');
+        Assert.IsTrue(TenantSetExists('XCSP112-EXIST'), 'The fixture row must exist before the helper call.');
+        EnsureTenantSet('XCSP112-EXIST', 18);
+        Assert.IsTrue(TenantSetExists('XCSP112-EXIST'), 'The row must still exist.');
+    end;
+
+    /// <summary>EnsureTenantSet leaves exactly one row for an existing role (CSP#112 AC02).</summary>
+    [Test]
+    procedure Scenario_AC02_EnsureTenantSet_ExistingRow_SingleRow()
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+    begin
+        // Story #112, AC02 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        SeedTenantRow('XCSP112-EXIST', 'XCSP112-EXIST');
+        EnsureTenantSet('XCSP112-EXIST', 18);
+        TenantPermissionSet.SetRange("Role ID", 'XCSP112-EXIST');
+        Assert.AreEqual(1, TenantPermissionSet.Count(), 'Exactly one tenant row must exist for the role.');
+    end;
+
+    /// <summary>EnsureTenantSet keeps the Name of an existing role (CSP#112 AC03).</summary>
+    [Test]
+    procedure Scenario_AC03_EnsureTenantSet_ExistingName_Kept()
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        EmptyGuid: Guid;
+    begin
+        // Story #112, AC03 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        SeedTenantRow('XCSP112-NAME', 'XCSP112 other name');
+        TenantPermissionSet.Get(EmptyGuid, 'XCSP112-NAME');
+        Assert.AreEqual('XCSP112 other name', TenantPermissionSet.Name, 'The fixture must start with a Name different from its Role ID.');
+        EnsureTenantSet('XCSP112-NAME', 18);
+        TenantPermissionSet.Get(EmptyGuid, 'XCSP112-NAME');
+        Assert.AreEqual('XCSP112 other name', TenantPermissionSet.Name, 'The Name of the existing role must be unchanged.');
+    end;
+
+    /// <summary>EnsureTenantSet adds no line to an existing role (CSP#112 AC04).</summary>
+    [Test]
+    procedure Scenario_AC04_EnsureTenantSet_ExistingLines_Untouched()
+    begin
+        // Story #112, AC04 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        SeedTenantRow('XCSP112-LINES', 'XCSP112-LINES');
+        SeedLine('XCSP112-LINES', 27);
+        Assert.AreEqual(1, CountLines('XCSP112-LINES'), 'The fixture must start with exactly one line.');
+        Assert.IsTrue(HasLine('XCSP112-LINES', 27), 'The fixture line must be Table Data 27.');
+        EnsureTenantSet('XCSP112-LINES', 18);
+        Assert.AreEqual(1, CountLines('XCSP112-LINES'), 'The line count must be unchanged.');
+        Assert.IsFalse(HasLine('XCSP112-LINES', 18), 'No table 18 line may be added.');
+        Assert.IsTrue(HasLine('XCSP112-LINES', 27), 'The table 27 line must remain.');
+    end;
+
+    /// <summary>EnsureTenantSet creates the row of a missing role (CSP#112 AC05).</summary>
+    [Test]
+    procedure Scenario_AC05_EnsureTenantSet_Missing_RowCreated()
+    begin
+        // Story #112, AC05 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        Assert.IsFalse(TenantSetExists('XCSP112-NEW1'), 'The role must be absent before the helper call.');
+        Assert.AreEqual(0, CountLines('XCSP112-NEW1'), 'No lines may exist before the helper call.');
+        EnsureTenantSet('XCSP112-NEW1', 18);
+        Assert.IsTrue(TenantSetExists('XCSP112-NEW1'), 'The empty-App-ID tenant row must be created.');
+    end;
+
+    /// <summary>EnsureTenantSet creates one Read line for a missing role (CSP#112 AC06).</summary>
+    [Test]
+    procedure Scenario_AC06_EnsureTenantSet_Missing_ReadLineCreated()
+    var
+        TenantPermission: Record "Tenant Permission";
+        EmptyGuid: Guid;
+    begin
+        // Story #112, AC06 | Time: no date dependence | Risk: own fixture only.
+        Initialize();
+        Assert.IsFalse(TenantSetExists('XCSP112-NEW2'), 'The role must be absent before the helper call.');
+        Assert.AreEqual(0, CountLines('XCSP112-NEW2'), 'No lines may exist before the helper call.');
+        EnsureTenantSet('XCSP112-NEW2', 18);
+        Assert.AreEqual(1, CountLines('XCSP112-NEW2'), 'Exactly one line must be created.');
+        TenantPermission.Get(EmptyGuid, 'XCSP112-NEW2', TenantPermission."Object Type"::"Table Data", 18);
+        Assert.AreEqual(TenantPermission."Read Permission"::Yes, TenantPermission."Read Permission", 'Read must be Yes.');
+    end;
+
+    /// <summary>With a pre-existing tenant D365 READ row the System include is kept (CSP#112 AC07).</summary>
+    [Test]
+    procedure Scenario_AC07_Scopes_Preexisting_SystemIncludeKept()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #112, AC07 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP112-SCOPESYS', 18);
+        SeedTenantRow('D365 READ', 'D365 READ');
+        AddRelationship('XCSP112-SCOPESYS', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP112-SCOPESYS');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The system include must be applied: ' + ResultText);
+        Payload := SetPayload('Edit', 'XCSP112-SCOPESYS');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'Tenant', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The tenant include must be removed: ' + ResultText);
+        AssertRelationshipCount('XCSP112-SCOPESYS', 'D365 READ', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 1);
+    end;
+
+    /// <summary>With a pre-existing tenant D365 READ row the Tenant include is removed (CSP#112 AC08).</summary>
+    [Test]
+    procedure Scenario_AC08_Scopes_Preexisting_TenantIncludeRemoved()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        // Story #112, AC08 | Time: immediate confirmation, WorkDate ignored | Risk: own fixture only.
+        Initialize();
+        CreateTenantSet('XCSP112-SCOPETEN', 18);
+        SeedTenantRow('D365 READ', 'D365 READ');
+        AddRelationship('XCSP112-SCOPETEN', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        Payload := SetPayload('Edit', 'XCSP112-SCOPETEN');
+        Payload.Add('addIncludedSets', RelationshipArray('D365 READ', 'System', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The system include must be applied: ' + ResultText);
+        Payload := SetPayload('Edit', 'XCSP112-SCOPETEN');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 READ', 'Tenant', true));
+        RequestId := Prepare(Payload);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'The tenant include must be removed: ' + ResultText);
+        AssertRelationshipCount('XCSP112-SCOPETEN', 'D365 READ', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 0);
+    end;
+
+    /// <summary>With a pre-existing tenant D365 BASIC row a wrong-scope remove is refused before any write (CSP#112 AC09).</summary>
+    [Test]
+    procedure Scenario_AC09_RemoveInclude_WrongScope_Preexisting()
+    var
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+        Payload: JsonObject;
+        SavedLanguage: Integer;
+    begin
+        // Story #112, AC09 | Time: no date dependence | Risk: own fixture only.
+        // Code inspection: Prepare calls Applier.Validate before Mgt.Create; Validate calls CheckRemovals, which raises
+        // NotIncludedErr on the missing System relationship before the persistent create/apply path.
+        Initialize();
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        CreateTenantSet('XCSP112-SCOPEMISS', 18);
+        SeedTenantRow('D365 BASIC', 'D365 BASIC');
+        AddRelationship('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include);
+        AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::Tenant, TenantPermissionSetRel.Type::Include, 1);
+        AssertRelationshipCount('XCSP112-SCOPEMISS', 'D365 BASIC', TenantPermissionSetRel."Related Scope"::System, TenantPermissionSetRel.Type::Include, 0);
+        Payload := SetPayload('Edit', 'XCSP112-SCOPEMISS');
+        Payload.Add('removeIncludedSets', RelationshipArray('D365 BASIC', 'System', false));
+        asserterror Prepare(Payload);
+        Assert.ExpectedError('does not include');
+        // asserterror rolls the failed Prepare back, so a readback here cannot prove the source unchanged; the refusal is raised by Validate before any write.
         GlobalLanguage(SavedLanguage);
     end;
 
@@ -1259,6 +1424,33 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         TenantPermissionSet.Name := RoleId;
         TenantPermissionSet.Insert();
         AddLine(RoleId, TableNo);
+    end;
+
+    /// <summary>Test-only guard for fixtures that use a system role ID: never writes to an existing row.</summary>
+    local procedure EnsureTenantSet(RoleId: Code[20]; TableNo: Integer)
+    begin
+        if TenantSetExists(RoleId) then
+            exit;
+        CreateTenantSet(RoleId, TableNo);
+    end;
+
+    local procedure SeedTenantRow(RoleId: Code[20]; RoleName: Text[30])
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        EmptyGuid: Guid;
+    begin
+        if not TenantPermissionSet.Get(EmptyGuid, RoleId) then begin
+            TenantPermissionSet."App ID" := EmptyGuid;
+            TenantPermissionSet."Role ID" := RoleId;
+            TenantPermissionSet.Name := RoleName;
+            TenantPermissionSet.Insert();
+        end;
+    end;
+
+    local procedure SeedLine(RoleId: Code[20]; TableNo: Integer)
+    begin
+        if not HasLine(RoleId, TableNo) then
+            AddLine(RoleId, TableNo);
     end;
 
     local procedure AddLine(RoleId: Code[20]; TableNo: Integer)

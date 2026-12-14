@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#112: test fixture tolerates pre-existing system-role tenant rows
+
+- CSP#112: the two system-role-ID tenant fixtures in 98450 tolerate a pre-existing empty-App-ID row (test app only). New object IDs: none. No docs impact.
+
 ### Fixed — CSP#109: language-invariant change-request fingerprints
 
 - Retention and Feature requests can be prepared, previewed and confirmed across English and Icelandic sessions. Real intervening changes still fail before any target write.
