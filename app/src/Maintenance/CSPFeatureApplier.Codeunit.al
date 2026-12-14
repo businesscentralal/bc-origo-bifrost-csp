@@ -65,7 +65,7 @@ codeunit 73741126 "CSP Feature Applier ori" implements "CSP Change Applier ori"
         FeatureKey: Record "Feature Key";
     begin
         GetFeature(Request, FeatureKey);
-        exit(StrSubstNo(FingerprintTok, FeatureKey.Enabled, FeatureKey."Data Update Required", FeatureKey."Is One Way"));
+        exit(StrSubstNo(FingerprintTok, Format(FeatureKey.Enabled, 0, 9), Format(FeatureKey."Data Update Required", 0, 9), Format(FeatureKey."Is One Way", 0, 9)));
     end;
 
     /// <inheritdoc />

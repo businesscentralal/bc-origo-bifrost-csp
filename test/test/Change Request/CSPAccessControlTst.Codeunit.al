@@ -383,6 +383,46 @@ codeunit 98406 "CSP AccessControl Tst ori"
         exit(not AccessControl.IsEmpty());
     end;
 
+    /// <summary>CSP#109: An enabled user's populated assignment has the same fingerprint in English and Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC07_AccessControl_Fingerprint_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        User: Record User;
+        AccessControl: Record "Access Control";
+        Applier: Codeunit "CSP AccessControl Applier ori";
+        UserSid: Guid;
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #109, AC07 | Time: None | Risk: None
+        // [GIVEN] An enabled synthetic user with an assignment.
+        Initialize();
+        UserSid := NewUser();
+        EnableUser(UserSid);
+        AssignRole(UserSid, 'D365 READ');
+        User.Get(UserSid);
+        Assert.AreEqual(User.State::Enabled, User.State, 'Fixture user must be enabled.');
+        Assert.IsTrue(HasRole(UserSid, 'D365 READ'), 'Fixture assignment must exist.');
+        TempRequest.SetPayload(Payload('Remove', UserSid, 'D365 READ'));
+        TempRequest.Insert();
+        // [WHEN] The same populated state is fingerprinted in both languages.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Icelandic := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] Both populated values contribute to identical text.
+        Assert.IsTrue(English.Contains('Assigned=1;'), 'The assigned value must contribute.');
+        Assert.IsTrue(English.Contains('UserEnabled=1'), 'The enabled value must contribute.');
+        Assert.AreEqual(English, Icelandic, 'AccessControl fingerprints must be language invariant.');
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.DeleteAll();
+        User.Delete(true);
+    end;
+
     local procedure Initialize()
     begin
         PermissionsMock.Set('SUPER');

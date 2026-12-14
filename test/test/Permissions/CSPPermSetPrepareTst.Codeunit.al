@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.CSP.Test;
 
+using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
 using System.Security.AccessControl;
@@ -1137,6 +1138,57 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         ResponseInStream.ReadText(ResponseText);
         Response.ReadFrom(ResponseText);
         LastResponse := CopyStr(ResponseText, 1, 500);
+    end;
+
+    /// <summary>CSP#109: A populated tenant permission set has the same Edit fingerprint in both languages.</summary>
+    [Test]
+    procedure Scenario_AC09_PermSet_Fingerprint_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        TenantPermissionSet: Record "Tenant Permission Set";
+        TenantPermission: Record "Tenant Permission";
+        Relation: Record "Tenant Permission Set Rel.";
+        Applier: Codeunit "CSP PermSet Applier ori";
+        RoleId: Code[20];
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+        Sum: BigInteger;
+        EmptyGuid: Guid;
+    begin
+        // Story #109, AC09 | Time: None | Risk: None
+        // [GIVEN] An existing target with permission rows and an included-set relationship.
+        Initialize();
+        RoleId := CopyStr('X' + Format(CreateGuid(), 0, 4), 1, MaxStrLen(RoleId));
+        CreateTenantSet(RoleId, Database::Customer);
+        AddRelationship(RoleId, 'D365 READ', Relation."Related Scope"::System, Relation.Type::Include);
+        Assert.IsTrue(TenantSetExists(RoleId), 'The target set must exist.');
+        Assert.AreEqual(1, CountLines(RoleId), 'The target permission count must be nonzero.');
+        AssertRelationshipCount(RoleId, 'D365 READ', Relation."Related Scope"::System, Relation.Type::Include, 1);
+        TenantPermission.SetRange("App ID", EmptyGuid);
+        TenantPermission.SetRange("Role ID", RoleId);
+        TenantPermission.FindFirst();
+        Sum := TenantPermission."Object ID" + TenantPermission."Object Type" * 7 + TenantPermission."Read Permission" * 11;
+        Assert.IsTrue(Sum > 0, 'The seeded permission must produce a nonzero BigInteger sum.');
+        TempRequest.SetPayload(SetPayload('Edit', RoleId));
+        TempRequest.Insert();
+        // [WHEN] Fingerprinting the same populated Edit target in both languages.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Icelandic := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] Existing state, counts and nonzero sum all contribute invariant text.
+        Assert.IsTrue(English.Contains('Exists=1;Lines=1;Included=1;'), 'Populated target counts must contribute.');
+        Assert.IsTrue(English.Contains('Sum=' + Format(Sum, 0, 9) + ';'), 'The nonzero sum must contribute.');
+        Assert.AreEqual(English, Icelandic, 'PermSet fingerprints must be language invariant.');
+        Relation.SetRange("App ID", EmptyGuid);
+        Relation.SetRange("Role ID", RoleId);
+        Relation.DeleteAll();
+        TenantPermission.DeleteAll();
+        TenantPermissionSet.Get(EmptyGuid, RoleId);
+        TenantPermissionSet.Delete();
     end;
 
     local procedure Initialize()

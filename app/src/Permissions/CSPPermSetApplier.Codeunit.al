@@ -120,7 +120,7 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         SourceFingerprint := '0';
         if GetAction(Payload) = CloneTok then
             SourceFingerprint := GetSourceFingerprint(Payload);
-        exit(StrSubstNo(FingerprintTok, Exists, TenantPermission.Count(), TenantPermissionSetRel.Count(), Sum, SourceFingerprint));
+        exit(StrSubstNo(FingerprintTok, Format(Exists, 0, 9), Format(TenantPermission.Count(), 0, 9), Format(TenantPermissionSetRel.Count(), 0, 9), Format(Sum, 0, 9), SourceFingerprint));
     end;
 
     /// <inheritdoc />

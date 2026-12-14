@@ -110,7 +110,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
             Assigned := 1;
         if IsEnabled(UserSid) then
             UserEnabled := 1;
-        exit(StrSubstNo(StateFingerprintTok, Assigned, CountOtherEnabledSupers(CreateGuid()), UserEnabled));
+        exit(StrSubstNo(StateFingerprintTok, Format(Assigned, 0, 9), Format(CountOtherEnabledSupers(CreateGuid()), 0, 9), Format(UserEnabled, 0, 9)));
     end;
 
     /// <inheritdoc />
