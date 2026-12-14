@@ -65,7 +65,7 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
         Setup: Record "Retention Policy Setup";
     begin
         GetSetup(Request, Setup);
-        exit(StrSubstNo(FingerprintTok, Setup.Enabled, Setup."Retention Period", Setup."Apply to all records", Setup."Date Field No.", Setup.Manual));
+        exit(StrSubstNo(FingerprintTok, Format(Setup.Enabled, 0, 9), Setup."Retention Period", Format(Setup."Apply to all records", 0, 9), Format(Setup."Date Field No.", 0, 9), Format(Setup.Manual, 0, 9)));
     end;
 
     /// <inheritdoc />

@@ -145,9 +145,9 @@ codeunit 73741137 "CSP User Settings Applier ori" implements "CSP Change Applier
             exit('');
         case PropertyName of
             'languageId':
-                exit(Format(UserPersonalization."Language ID"));
+                exit(Format(UserPersonalization."Language ID", 0, 9));
             'localeId':
-                exit(Format(UserPersonalization."Locale ID"));
+                exit(Format(UserPersonalization."Locale ID", 0, 9));
             'timeZone':
                 exit(UserPersonalization."Time Zone");
             'profileId':

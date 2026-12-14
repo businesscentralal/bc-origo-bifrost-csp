@@ -250,7 +250,7 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
         if Source.FindSet() then
             repeat
                 if not HasAssignment(Target, Source) then
-                    Tokens.Add(StrSubstNo(PermissionTokenTok, Source."Role ID", Source."Company Name", Format(Source.Scope), Format(Source."App ID", 0, 4)));
+                    Tokens.Add(StrSubstNo(PermissionTokenTok, Source."Role ID", Source."Company Name", Format(Source.Scope, 0, 9), Format(Source."App ID", 0, 4)));
             until Source.Next() = 0;
     end;
 

@@ -1323,6 +1323,148 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         LastResponse := CopyStr(ResponseText, 1, 500);
     end;
 
+    /// <summary>CSP#109: An enabled user's state fingerprint is independent of language.</summary>
+    [Test]
+    procedure Scenario_AC08_UserState_Fingerprint_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP User State Applier ori";
+        UserSid: Guid;
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #109, AC08 | Time: None | Risk: Seat restored by existing helper
+        // [GIVEN] An enabled synthetic user with an access-control assignment.
+        Initialize();
+        UserSid := NewUser(true);
+        AssignRole(UserSid, 'D365 READ');
+        Assert.IsTrue(IsEnabled(UserSid), 'Fixture user must be enabled.');
+        Assert.IsTrue(HasRole(UserSid, 'D365 READ'), 'Fixture assignment must exist.');
+        TempRequest.SetPayload(StatePayload(UserSid, 'Disabled'));
+        // [WHEN] Fingerprinting the same state in both languages.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Icelandic := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] The populated enabled state is identical.
+        Assert.IsTrue(English.Contains('State=1;'), 'The enabled state must contribute.');
+        Assert.AreEqual(English, Icelandic, 'UserState fingerprints must be language invariant.');
+        DeleteFingerprintUser(UserSid);
+        RestoreBorrowedSeat();
+    end;
+
+    /// <summary>CSP#109: Populated personalization language and locale IDs produce invariant fingerprints.</summary>
+    [Test]
+    procedure Scenario_AC10_UserSettings_Fingerprint_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Personalization: Record "User Personalization";
+        Applier: Codeunit "CSP User Settings Applier ori";
+        Payload: JsonObject;
+        UserSid: Guid;
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #109, AC10 | Time: None | Risk: None
+        // [GIVEN] Both numeric personalization properties exist and are selected by the payload.
+        Initialize();
+        UserSid := NewUser(false);
+        SeedFingerprintPersonalization(UserSid, 1033, 1033);
+        Personalization.Get(UserSid);
+        Assert.AreEqual(1033, Personalization."Language ID", 'Fixture language must be populated.');
+        Assert.AreEqual(1033, Personalization."Locale ID", 'Fixture locale must be populated.');
+        Payload := SettingsPayload(UserSid, 'X Fingerprint');
+        Payload.Add('languageId', '1039');
+        Payload.Add('localeId', '1039');
+        TempRequest.SetPayload(Payload);
+        // [WHEN] Fingerprinting the same state in both languages.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Icelandic := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] Both IDs remain plain invariant text.
+        Assert.IsTrue(English.Contains('languageId=1033;'), 'Language ID must contribute.');
+        Assert.IsTrue(English.Contains('localeId=1033;'), 'Locale ID must contribute.');
+        Assert.AreEqual(English, Icelandic, 'UserSettings fingerprints must be language invariant.');
+        DeleteFingerprintUser(UserSid);
+    end;
+
+    /// <summary>CSP#109: Missing template permissions and differing language/locale settings contribute invariant copy tokens.</summary>
+    [Test]
+    procedure Scenario_AC11_UserCopy_Fingerprint_LanguageStable()
+    var
+        TempRequest: Record "CSP Change Request ori" temporary;
+        Applier: Codeunit "CSP User Copy Applier ori";
+        SettingsApplier: Codeunit "CSP User Settings Applier ori";
+        Target: Guid;
+        Template: Guid;
+        English: Text;
+        Icelandic: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #109, AC11 | Time: None | Risk: None
+        // [GIVEN] A template assignment absent on the target and differing personalization IDs.
+        Initialize();
+        Target := NewUser(false);
+        Template := NewUser(false);
+        AssignRole(Template, 'D365 READ');
+        SeedFingerprintPersonalization(Target, 1033, 1033);
+        SeedFingerprintPersonalization(Template, 1039, 1039);
+        Assert.IsTrue(HasRole(Template, 'D365 READ'), 'Template assignment must exist.');
+        Assert.IsFalse(HasRole(Target, 'D365 READ'), 'Target must lack the template assignment.');
+        Assert.AreNotEqual(SettingsApplier.GetCurrent(Target, 'languageId'), SettingsApplier.GetCurrent(Template, 'languageId'), 'Template language must differ.');
+        Assert.AreNotEqual(SettingsApplier.GetCurrent(Target, 'localeId'), SettingsApplier.GetCurrent(Template, 'localeId'), 'Template locale must differ.');
+        TempRequest.SetPayload(CopyPayload(Target, Template));
+        // [WHEN] Fingerprinting the same copy in both languages.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(1039);
+        Icelandic := Applier.Fingerprint(TempRequest);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] Both missing permission and setting tokens remain identical.
+        Assert.IsTrue(English.Contains('D365 READ'), 'The missing permission must contribute.');
+        Assert.IsTrue(English.Contains('languageId'), 'The differing language must contribute.');
+        Assert.IsTrue(English.Contains('localeId'), 'The differing locale must contribute.');
+        Assert.AreEqual(English, Icelandic, 'UserCopy fingerprints must be language invariant.');
+        DeleteFingerprintUser(Target);
+        DeleteFingerprintUser(Template);
+    end;
+
+    local procedure SeedFingerprintPersonalization(UserSid: Guid; LanguageId: Integer; LocaleId: Integer)
+    var
+        Personalization: Record "User Personalization";
+    begin
+        if not Personalization.Get(UserSid) then begin
+            Personalization.Init();
+            Personalization."User SID" := UserSid;
+            Personalization.Insert();
+        end;
+        Personalization."Language ID" := LanguageId;
+        Personalization."Locale ID" := LocaleId;
+        Personalization.Modify();
+    end;
+
+    local procedure DeleteFingerprintUser(UserSid: Guid)
+    var
+        User: Record User;
+        AccessControl: Record "Access Control";
+        Personalization: Record "User Personalization";
+    begin
+        AccessControl.SetRange("User Security ID", UserSid);
+        AccessControl.DeleteAll();
+        if Personalization.Get(UserSid) then
+            Personalization.Delete();
+        User.Get(UserSid);
+        User.Delete(true);
+    end;
+
     local procedure Initialize()
     var
         AccessControl: Record "Access Control";

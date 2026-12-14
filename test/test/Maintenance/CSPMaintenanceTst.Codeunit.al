@@ -264,6 +264,145 @@ codeunit 98440 "CSP Maintenance Tst ori"
         Assert.AreEqual(WasOn, FeatureKey.Enabled = FeatureKey.Enabled::"All Users", 'Nothing may be applied.');
     end;
 
+    /// <summary>CSP#109: Icelandic retention requests preview and apply in English without a target change.</summary>
+    [Test]
+    procedure Scenario_AC01_Retention_Prepare1039_Apply1033()
+    begin
+        // Story #109, AC01 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyRetentionAcrossLanguages(1039, 1033);
+    end;
+
+    /// <summary>CSP#109: English retention requests preview and apply in Icelandic without a target change.</summary>
+    [Test]
+    procedure Scenario_AC02_Retention_Prepare1033_Apply1039()
+    begin
+        // Story #109, AC02 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyRetentionAcrossLanguages(1033, 1039);
+    end;
+
+    /// <summary>CSP#109: Icelandic feature requests apply in English.</summary>
+    [Test]
+    procedure Scenario_AC03_Feature_Prepare1039_Apply1033()
+    begin
+        // Story #109, AC03 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyFeatureAcrossLanguages(1039, 1033);
+    end;
+
+    /// <summary>CSP#109: English feature requests apply in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC04_Feature_Prepare1033_Apply1039()
+    begin
+        // Story #109, AC04 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyFeatureAcrossLanguages(1033, 1039);
+    end;
+
+    /// <summary>CSP#109: A real policy change still fails confirmation after switching languages.</summary>
+    [Test]
+    procedure Scenario_AC05_Retention_CrossLanguage_Changed_Failed()
+    begin
+        // Story #109, AC05 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyChangedRetentionAcrossLanguages();
+    end;
+
+    /// <summary>CSP#109: A stale cross-language request cannot overwrite the changed policy.</summary>
+    [Test]
+    procedure Scenario_AC06_Retention_CrossLanguage_Changed_NoWrite()
+    begin
+        // Story #109, AC06 | Time: CurrentDateTime request expiry | Risk: None
+        VerifyChangedRetentionAcrossLanguages();
+    end;
+
+    local procedure VerifyRetentionAcrossLanguages(PrepareLanguage: Integer; ApplyLanguage: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        RequestId: Guid;
+        ResultText: Text;
+        Period: Code[20];
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] An unchanged policy prepared in the first language. The runner rolls back the fixture.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(PrepareLanguage);
+        Initialize();
+        InitializePolicy();
+        Period := YearPeriod();
+        RequestId := PrepareRetention(true, Period);
+        // [WHEN] Preview runs in the other language.
+        GlobalLanguage(ApplyLanguage);
+        Assert.IsTrue(Mgt.Validate(RequestId, TempLines, ResultText), 'Preview must validate. ' + ResultText);
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Validated, Request.Status, 'Preview persists Validated.');
+        Assert.IsFalse(IsPolicyEnabled(), 'Preview must not enable the policy.');
+        Assert.AreEqual('', GetPolicyPeriod(), 'Preview must not change the period.');
+        // [THEN] The same request applies, including its requested values.
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Cross-language confirmation must apply. ' + ResultText);
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be Applied.');
+        Assert.IsTrue(IsPolicyEnabled(), 'The requested enabled value must be applied.');
+        Assert.AreEqual(Period, GetPolicyPeriod(), 'The requested period must be applied.');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyFeatureAcrossLanguages(PrepareLanguage: Integer; ApplyLanguage: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        FeatureKey: Record "Feature Key";
+        RequestId: Guid;
+        WasOn: Boolean;
+        ResultText: Text;
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] A reversible feature, prepared in the first language.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(PrepareLanguage);
+        Initialize();
+        FeatureKey.SetRange("Data Update Required", false);
+        FeatureKey.SetRange("Is One Way", false);
+        Assert.IsTrue(FeatureKey.FindFirst(), 'A toggleable feature is expected.');
+        WasOn := FeatureKey.Enabled = FeatureKey.Enabled::"All Users";
+        RequestId := PrepareFeature(FeatureKey.ID, not WasOn);
+        // [WHEN] Confirm runs in the other language.
+        GlobalLanguage(ApplyLanguage);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Cross-language feature confirmation must apply. ' + ResultText);
+        // [THEN] The request is Applied and the value changed as requested.
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be Applied.');
+        FeatureKey.Get(FeatureKey.ID);
+        Assert.AreEqual(not WasOn, FeatureKey.Enabled = FeatureKey.Enabled::"All Users", 'The feature must be switched.');
+        RestoreFeature(FeatureKey.ID, WasOn);
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyChangedRetentionAcrossLanguages()
+    var
+        Request: Record "CSP Change Request ori";
+        RequestId: Guid;
+        ResultText: Text;
+        ChangedPeriod: Code[20];
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] A policy changes after preparation in Icelandic. The runner rolls back the fixture.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Initialize();
+        InitializePolicy();
+        RequestId := PrepareRetention(true, YearPeriod());
+        ChangedPeriod := MonthPeriod();
+        SetPolicy(false, ChangedPeriod);
+        // [WHEN] Confirmation runs in English.
+        GlobalLanguage(1033);
+        Assert.IsFalse(Mgt.Confirm(RequestId, ResultText), 'A real state change must be refused.');
+        // [THEN] The stale failure retains the intervening values.
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Failed, Request.Status, 'A stale request must be Failed.');
+        Assert.AreEqual('The state changed after the request was prepared. Prepare a new request.', Request."Result Text", 'The refusal must be ChangedTxt.');
+        Assert.AreEqual(Request."Result Text", ResultText, 'The stored and returned refusal must agree.');
+        Assert.IsFalse(IsPolicyEnabled(), 'The requested enabled value must not be written.');
+        Assert.AreEqual(ChangedPeriod, GetPolicyPeriod(), 'The intervening period must be retained.');
+        GlobalLanguage(SavedLanguage);
+    end;
+
     local procedure Initialize()
     var
         AccessControl: Record "Access Control";

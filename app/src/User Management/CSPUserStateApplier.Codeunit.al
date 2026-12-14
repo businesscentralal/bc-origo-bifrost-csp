@@ -63,7 +63,7 @@ codeunit 73741136 "CSP User State Applier ori" implements "CSP Change Applier or
         UserSid := Helper.GetUserSid(Request.GetPayload(), 'userSecurityId');
         if Helper.IsEnabled(UserSid) then
             StateValue := 1;
-        exit(StrSubstNo(FingerprintTok, StateValue, Helper.CountOtherEnabledSupers(CreateGuid())));
+        exit(StrSubstNo(FingerprintTok, Format(StateValue, 0, 9), Format(Helper.CountOtherEnabledSupers(CreateGuid()), 0, 9)));
     end;
 
     /// <inheritdoc />
