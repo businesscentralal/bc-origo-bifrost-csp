@@ -14,6 +14,7 @@ permissionset 73741103 "BIFROST CSPRead ori"
     Access = Public;
     Caption = 'Bifrost CSP Read', MaxLength = 30, Comment = 'is-IS=Bifröst - CSP (lestur)';
     Permissions =
+        codeunit "CSP Target Text ori" = X,
         codeunit "CSP Recording Get ori" = X,
         codeunit "CSP Recording Analyse ori" = X,
         codeunit "CSP Recording API ori" = X,

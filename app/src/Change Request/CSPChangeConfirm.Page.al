@@ -43,8 +43,11 @@ page 73741114 "CSP Change Confirm ori"
                 field(Type; Rec.Type)
                 {
                 }
-                field("Target Summary"; Rec."Target Summary")
+                field("Target Summary"; TargetText)
                 {
+                    Caption = 'Target', Comment = 'is-IS=Viðfang';
+                    ToolTip = 'Specifies what the change is applied to.', Comment = 'is-IS=Tilgreinir hverju breytingin er beitt á.';
+                    Editable = false;
                 }
                 field("Requested By"; Rec."Requested By")
                 {
@@ -179,11 +182,13 @@ page 73741114 "CSP Change Confirm ori"
 
     var
         WarningText: Text;
+        TargetText: Text;
         HasWarning: Boolean;
         IsOpenRequest: Boolean;
 
     trigger OnAfterGetCurrRecord()
     begin
+        TargetText := Rec.GetTargetText();
         Refresh();
     end;
 

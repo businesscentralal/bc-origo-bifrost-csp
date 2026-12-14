@@ -102,6 +102,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         ChangeType: Enum "CSP Change Type ori";
+        TargetKind: Enum "CSP Target Kind ori";
+        NoArgs: List of [Text];
         RequestId: Guid;
         TypeName: Text;
         ConfirmUrl: Text;
@@ -135,7 +137,17 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        RequestId := Mgt.Create(ChangeType, Payload, CopyStr(Format(ChangeType), 1, 250), FourEyes, ConfirmUrl);
+        case ChangeType of
+            ChangeType::UserState:
+                TargetKind := TargetKind::UserState;
+            ChangeType::UserSettings:
+                TargetKind := TargetKind::UserSettings;
+            ChangeType::UserCopy:
+                TargetKind := TargetKind::UserCopy;
+            ChangeType::UserBulk:
+                TargetKind := TargetKind::UserBulk;
+        end;
+        RequestId := Mgt.Create(ChangeType, Payload, TargetKind, NoArgs, FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
         ResponseJson.Add('requestStatus', Format(Request.Status));

@@ -20,15 +20,11 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
         CleanupTok: Label 'Cleanup', Locked = true;
         CompareTok: Label 'Compare', Locked = true;
-        CompareTargetLbl: Label 'Permission sets aligned with another user', Comment = 'is-IS=Heimildasett samræmd við annan notanda';
         NoDiffErr: Label 'The users already have the same permission sets.', Comment = 'is-IS=Notendurnir eru þegar með sömu heimildasett.';
         CompareUsersErr: Label 'The payload must contain two different users: userSecurityId (the user to change) and sourceUserSecurityId.', Comment = 'is-IS=Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.';
         SuperTok: Label 'SUPER', Locked = true;
         SecurityTok: Label 'SECURITY', Locked = true;
-        CleanupTargetLbl: Label 'Permission clean-up', Comment = 'is-IS=Hreinsun heimilda';
         NoAssignmentsErr: Label 'The payload must contain assignments with 1 to 50 objects, each with userSecurityId and roleId.', Comment = 'is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.';
-        TemplateTargetLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
-        TargetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
         ElevationHelpTxt: Label 'Elevation fields (optional, required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. For ApplyTemplate and Compare, the fields go in `payload` and apply to every SUPER or SECURITY step. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.', Comment = 'is-IS=Hækkunarreitir (valfrjálsir, skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Fyrir ApplyTemplate og Compare fara reitirnir í `payload` og gilda um hvert SUPER- eða SECURITY-skref. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
         ResponseExampleTxt: Label '{"status":"Success","data":{"requestId":"0b7d4c1e-0000-4000-8000-000000000020","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/?page=73741114","expiresAt":"2026-12-05T18:00:00Z","fourEyes":false}}', Locked = true;
@@ -115,7 +111,8 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         RequestId: Guid;
         ConfirmUrl: Text;
         TemplateCode: Text;
-        Target: Text;
+        TargetKind: Enum "CSP Target Kind ori";
+        TargetArgs: List of [Text];
         FourEyes: Boolean;
     begin
         Argument.AssertIsLicensed();
@@ -140,7 +137,8 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                     FourEyes := TemplateMgt.GrantsPrivileged(TemplateCode);
                     ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
-                    Target := StrSubstNo(TemplateTargetLbl, TemplateCode);
+                    TargetKind := TargetKind::RoleTemplate;
+                    TargetArgs.Add(TemplateCode);
                 end;
             CleanupTok:
                 begin
@@ -150,7 +148,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                         exit;
                     end;
                     Payload := BulkPayload;
-                    Target := CleanupTargetLbl;
+                    TargetKind := TargetKind::PermissionCleanup;
                 end;
             CompareTok:
                 begin
@@ -161,19 +159,20 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
                     end;
                     ElevationMgt.AddElevationFieldsToSteps(Payload, BulkPayload);
                     Payload := BulkPayload;
-                    Target := CompareTargetLbl;
+                    TargetKind := TargetKind::PermissionCompare;
                 end;
             else begin
                 ChangeType := ChangeType::TenantPermissionSet;
                 FourEyes := NeedsFourEyes(ChangeType, Payload);
-                Target := StrSubstNo(TargetLbl, GetValue(Payload, 'roleId'));
+                TargetKind := TargetKind::TenantPermissionSet;
+                TargetArgs.Add(GetValue(Payload, 'roleId'));
             end;
         end;
         if not TryValidate(ChangeType, Payload) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        RequestId := Mgt.Create(ChangeType, Payload, CopyStr(Target, 1, 250), FourEyes, ConfirmUrl);
+        RequestId := Mgt.Create(ChangeType, Payload, TargetKind, TargetArgs, FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
         ResponseJson.Add('requestStatus', Format(Request.Status));

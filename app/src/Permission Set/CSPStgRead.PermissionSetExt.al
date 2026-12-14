@@ -10,6 +10,7 @@ using Origo.Bifrost;
 permissionsetextension 73741174 "CSP Stg Read ori" extends "BIFROST Read ori"
 {
     Permissions =
+        codeunit "CSP Target Text ori" = X,
         codeunit "CSP Requests List Impl ori" = X,
         codeunit "CSP Audit Get Impl ori" = X,
         codeunit "CSP Request Get Impl ori" = X,
