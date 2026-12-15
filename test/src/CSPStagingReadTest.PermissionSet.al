@@ -20,6 +20,7 @@ permissionset 98410 "CSP Read Test ori"
         tabledata "NAV App Setting" = r,
         tabledata "Setup ori" = R,
         codeunit "CSP Staging Tst ori" = X,
+        codeunit "CSP Target Text Tst ori" = X,
         codeunit "CSP Test State Tst ori" = X,
         codeunit "Library Assert" = X,
         codeunit "Library - Lower Permissions" = X,

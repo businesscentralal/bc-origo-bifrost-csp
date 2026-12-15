@@ -62,6 +62,7 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
         Seam: Interface "CSP M365 Sync Seam ori";
         Payload: JsonObject;
         Response: JsonObject;
+        NoArgs: List of [Text];
         RequestId: Guid;
         ConfirmUrl: Text;
     begin
@@ -74,7 +75,7 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, SaaSErr, '', '', '', NextTxt);
             exit;
         end;
-        RequestId := Mgt.Create("CSP Change Type ori"::UserSyncM365, Payload, DescriptionTxt, ConfirmUrl);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserSyncM365, Payload, "CSP Target Kind ori"::M365Sync, NoArgs, false, ConfirmUrl);
         Request.Get(RequestId);
         Response.Add('requestId', Format(RequestId, 0, 4));
         Response.Add('requestStatus', Request.Status.Names().Get(Request.Status.Ordinals().IndexOf(Request.Status.AsInteger())));

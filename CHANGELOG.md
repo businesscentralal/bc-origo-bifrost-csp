@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#114: the change-request Target follows the viewer's language
+
+- The Target on CSP Change Confirmation (page 73741114) and CSP Change Requests (page 73741120) is rendered in the viewer's session language from a language-neutral kind and string arguments, for all 17 prepare variants of the six prepare codeunits (Maintenance, Access Control, Permission Sets, Usage Limit, M365 Sync, Users).
+- New objects: enum 73741110 `CSP Target Kind ori` (not extensible), codeunit 73741155 `CSP Target Text ori`, table 73741109 fields 14 `Target Kind` and 15 `Target Args` (Blob, UTF-8 JSON array of strings), public overload `Create(ChangeType; Payload; TargetKind; TargetArgs; RequireDifferentConfirmer; var ConfirmUrl)` and public `GetTargetText()`. Tests: codeunit 98449 `CSP Target Text Tst ori`.
+- Unchanged: stored Target Summary, the Created audit text, Get/List `targetSummary`, Prepare `summary`, apply payload and fingerprint (access validUntil in the Target uses the normalized payload text). Requests prepared before this version have no kind and keep their stored (prepare-language) text; there is no backfill. Missing, empty, unreadable or invalid display data falls back to the stored text without a write.
+- Permissions: execute on codeunit 73741155 in BIFROST CSP, BIFROST CSPRead, CSP Stg Read and CSP Stg Full. is-IS translations regenerated. No docs impact: no message type or contract change.
+
 ### Fixed — CSP#109: language-invariant change-request fingerprints
 
 - Retention and Feature requests can be prepared, previewed and confirmed across English and Icelandic sessions. Real intervening changes still fail before any target write.

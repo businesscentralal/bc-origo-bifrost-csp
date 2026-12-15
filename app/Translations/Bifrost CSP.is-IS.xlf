@@ -315,6 +315,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Staða</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Status - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 129536394 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target Arguments</source>
+          <target>Viðfangsbreytur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangsbreytur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Target Args - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3448550389 - Field 3753557091 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target Kind</source>
+          <target>Viðfangstegund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangstegund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Change Request ori - Field Target Kind - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3448550389 - Field 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies what the change is applied to.</source>
           <target>Tilgreinir hverju breytingin er beitt á.</target>
@@ -1413,36 +1425,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=System eða Tenant</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType ScopeValuesLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3281812948 - NamedType 748979496" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add permission set %1 to user %2 for 2 hours after Apply</source>
-          <target>Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddDefaultLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281812948 - NamedType 2883297649" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add permission set %1 to user %2</source>
-          <target>Bæta heimildasettinu %1 við notandann %2</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281812948 - NamedType 4011001295" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add permission set %1 to user %2 until %3</source>
-          <target>Bæta heimildasettinu %1 við notandann %2 til %3</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryAddUntilLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281812948 - NamedType 4223635172" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Extend permission set %1 for user %2 until %3</source>
-          <target>Framlengja heimildasettið %1 fyrir notandann %2 til %3</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryExtendLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281812948 - NamedType 3842359092" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove permission set %1 from user %2</source>
-          <target>Fjarlægja heimildasettið %1 af notandanum %2</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasettið %1 af notandanum %2</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType SummaryRemoveLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2440490544" size-unit="char" translate="yes" xml:space="preserve">
           <source>userSecurityId or userName</source>
           <target>userSecurityId eða userName</target>
@@ -1772,6 +1754,12 @@
           <target>Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType FourEyesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 4127742964" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The display metadata for target kind %1 is invalid.</source>
+          <target>Birtingarlýsigögn fyrir viðfangstegund %1 eru ógild.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the target kind, is-IS=Birtingarlýsigögn fyrir viðfangstegund %1 eru ógild.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType InvalidTargetMetadataErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1856995631 - NamedType 3380739834" size-unit="char" translate="yes" xml:space="preserve">
           <source>Apply this request from the CSP Change Requests page.</source>
@@ -2433,12 +2421,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=changeType (RetentionPolicy eða FeatureToggle) og payload.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType ExpectedTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 884561516 - NamedType 1240727086" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Feature %1</source>
-          <target>Eiginleiki %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = the feature id, is-IS=Eiginleiki %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType FeatureSummaryLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 884561516 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>The request must contain changeType and payload.</source>
           <target>Beiðnin verður að innihalda changeType og payload.</target>
@@ -2450,12 +2432,6 @@
           <target>Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá payload hverrar breytingartegundar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá payload hverrar breytingartegundar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType NextStepTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 884561516 - NamedType 2044225006" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Retention policy for table %1</source>
-          <target>Varðveislustefna fyrir töflu %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = the table number, is-IS=Varðveislustefna fyrir töflu %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Maintenance Prepare ori - NamedType RetentionSummaryLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3522475938 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the SQL missing-index suggestions from the Database Missing Indexes page, sorted by estimated benefit. Support/CSP users only.</source>
@@ -2691,18 +2667,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Heiltala</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg ElevAccess List ori - NamedType WholeNumberLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2414949081 - NamedType 3799871037" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Permission clean-up</source>
-          <target>Hreinsun heimilda</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hreinsun heimilda</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CleanupTargetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2414949081 - NamedType 733294496" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Permission sets aligned with another user</source>
-          <target>Heimildasett samræmd við annan notanda</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett samræmd við annan notanda</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType CompareTargetLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2414949081 - NamedType 1104559484" size-unit="char" translate="yes" xml:space="preserve">
           <source>The payload must contain two different users: userSecurityId (the user to change) and sourceUserSecurityId.</source>
           <target>Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.</target>
@@ -2750,18 +2714,6 @@
           <target>Notendurnir eru þegar með sömu heimildasett.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notendurnir eru þegar með sömu heimildasett.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType NoDiffErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2414949081 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Tenant permission set %1</source>
-          <target>Heimildasett leigjanda %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett leigjanda %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType TargetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2414949081 - NamedType 2588255309" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Role template %1</source>
-          <target>Hlutverkasniðmát %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Hlutverkasniðmát %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg PermSets Prepare ori - NamedType TemplateTargetLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 2472049550" size-unit="char" translate="yes" xml:space="preserve">
           <source>The change type must be one of UserState, UserSettings, UserCopy or UserBulk.</source>
@@ -4677,6 +4629,108 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, umhverfi, lesa stærstu töflur fyrirtækis eftir stærð og færslufjölda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Table Sizes Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 3020010688" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add permission set %1 to user %2 for 2 hours after Apply</source>
+          <target>Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType AccessAddDefaultLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 2586910777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add permission set %1 to user %2</source>
+          <target>Bæta heimildasettinu %1 við notandann %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType AccessAddLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1186570727" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add permission set %1 to user %2 until %3</source>
+          <target>Bæta heimildasettinu %1 við notandann %2 til %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType AccessAddUntilLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1334763468" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Extend permission set %1 for user %2 until %3</source>
+          <target>Framlengja heimildasettið %1 fyrir notandann %2 til %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType AccessExtendLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 566429980" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove permission set %1 from user %2</source>
+          <target>Fjarlægja heimildasettið %1 af notandanum %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasettið %1 af notandanum %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType AccessRemoveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1677908422" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission clean-up</source>
+          <target>Hreinsun heimilda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hreinsun heimilda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType CleanupLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 270145927" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission sets aligned with another user</source>
+          <target>Heimildasett samræmd við annan notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heimildasett samræmd við annan notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType CompareLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1570006970" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Feature %1</source>
+          <target>Eiginleiki %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the feature id, is-IS=Eiginleiki %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType FeatureLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1397141124" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stage a Microsoft 365 user update for review and application in Business Central.</source>
+          <target>Undirbúa uppfærslu Microsoft 365 notenda til yfirferðar og framkvæmdar í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirbúa uppfærslu Microsoft 365 notenda til yfirferðar og framkvæmdar í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType M365SyncLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1925939450" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Retention policy for table %1</source>
+          <target>Varðveislustefna fyrir töflu %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the table number, is-IS=Varðveislustefna fyrir töflu %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType RetentionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 3125811906" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Role template %1</source>
+          <target>Hlutverkasniðmát %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Hlutverkasniðmát %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType RoleTemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1372484993" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tenant permission set %1</source>
+          <target>Heimildasett leigjanda %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = role id, is-IS=Heimildasett leigjanda %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType TenantPermissionSetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 3728301547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Usage limits</source>
+          <target>Notkunarmörk</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notkunarmörk</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType UsageLimitsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1113186006" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User bulk change</source>
+          <target>Magnbreyting notenda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Magnbreyting notenda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType UserBulkTargetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 3872510153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Copy from template user</source>
+          <target>Afrita frá fyrirmyndarnotanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afrita frá fyrirmyndarnotanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType UserCopyTargetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 2171528345" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User settings</source>
+          <target>Stillingar notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stillingar notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType UserSettingsTargetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2767901212 - NamedType 1309199" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User state</source>
+          <target>Staða notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Target Text ori - NamedType UserStateTargetLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1755753345 - NamedType 2911749216" size-unit="char" translate="yes" xml:space="preserve">
           <source>The property %1 must be an integer of 0 or more.</source>
           <target>Eigindin %1 verður að vera heiltala sem er 0 eða hærri.</target>
@@ -5331,6 +5385,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Almennt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control General - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the change is applied to.</source>
+          <target>Tilgreinir hverju breytingin er beitt á.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hverju breytingin er beitt á.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Target Summary - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 903080439 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target</source>
+          <target>Viðfang</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfang</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Target Summary - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1153644764 - Control 3471137671 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Change</source>
           <target>Breyting</target>
@@ -5426,6 +5492,18 @@
           <target>CSP breytingarbeiðnir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarbeiðnir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the change is applied to.</source>
+          <target>Tilgreinir hverju breytingin er beitt á.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hverju breytingin er beitt á.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control Target Summary - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 903080439 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target</source>
+          <target>Viðfang</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfang</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control Target Summary - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 3471137671 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Preview</source>

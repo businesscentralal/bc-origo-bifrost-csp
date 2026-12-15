@@ -36,8 +36,11 @@ page 73741120 "CSP Change Requests ori"
                 field(Type; Rec.Type)
                 {
                 }
-                field("Target Summary"; Rec."Target Summary")
+                field("Target Summary"; TargetText)
                 {
+                    Caption = 'Target', Comment = 'is-IS=Viðfang';
+                    ToolTip = 'Specifies what the change is applied to.', Comment = 'is-IS=Tilgreinir hverju breytingin er beitt á.';
+                    Editable = false;
                 }
                 field("Requested By"; Rec."Requested By")
                 {
@@ -228,6 +231,7 @@ page 73741120 "CSP Change Requests ori"
     var
         Mgt: Codeunit "CSP Change Request Mgt ori";
         StatusStyle: Text;
+        TargetText: Text;
         CanDecide: Boolean;
         IsOpenRequest: Boolean;
 
@@ -239,6 +243,7 @@ page 73741120 "CSP Change Requests ori"
 
     trigger OnAfterGetRecord()
     begin
+        TargetText := Rec.GetTargetText();
         case Rec.Status of
             Rec.Status::Applied:
                 StatusStyle := 'Favorable';
