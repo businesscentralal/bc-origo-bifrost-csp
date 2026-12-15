@@ -38,8 +38,6 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         RoleAmbiguousErr: Label 'More than one permission set has the id %1. Send appId and scope to choose one.', Comment = '%1 = the role id, is-IS=Fleiri en eitt heimildasett hefur auðkennið %1. Sendu appId og scope til að velja eitt.';
         CompanyNotFoundErr: Label 'The company %1 does not exist.', Comment = '%1 = the company name, is-IS=Fyrirtækið %1 er ekki til.';
         NotPossibleErr: Label 'The change cannot be prepared: %1', Comment = '%1 = the reason, is-IS=Ekki er hægt að undirbúa breytinguna: %1';
-        SummaryAddLbl: Label 'Add permission set %1 to user %2', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2';
-        SummaryRemoveLbl: Label 'Remove permission set %1 from user %2', Comment = '%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasettið %1 af notandanum %2';
         NextStepLbl: Label 'Open confirmUrl in Business Central and choose Apply before expiresAt. Nothing changes until then.', Comment = 'is-IS=Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Engu er breytt fyrr en þá.';
         ActionValuesLbl: Label 'Add, Remove or Extend', Comment = 'is-IS=Add, Remove eða Extend';
         ScopeValuesLbl: Label 'System or Tenant', Comment = 'is-IS=System eða Tenant';
@@ -56,10 +54,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         BadIntegerErr: Label 'The parameter %1 must be a whole number.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.';
         DateTimeValuesLbl: Label 'An ISO 8601 date and time, for example 2026-12-05T16:00:00Z', Comment = 'is-IS=Dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z';
         WholeNumberLbl: Label 'A whole number from 0 to 10080', Comment = 'is-IS=Heiltala frá 0 til 10080';
-        SummaryExtendLbl: Label 'Extend permission set %1 for user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3';
-        SummaryAddDefaultLbl: Label 'Add permission set %1 to user %2 for 2 hours after Apply', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd';
         DefaultEndLbl: Label '2 hours after Apply', Comment = 'is-IS=2 klukkustundir eftir að beiðnin er framkvæmd';
-        SummaryAddUntilLbl: Label 'Add permission set %1 to user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3';
         PendingTok: Label 'Pending', Locked = true;
 
     /// <summary>Visible only to Support/CSP users who may prepare change requests.</summary>
@@ -600,22 +595,27 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Data: JsonObject;
         Token: JsonToken;
         ConfirmUrl: Text;
-        Summary: Text;
+        TargetKind: Enum "CSP Target Kind ori";
+        TargetArgs: List of [Text];
         RequestId: Guid;
     begin
         case true of
             Action = ExtendTok:
-                Summary := StrSubstNo(SummaryExtendLbl, RoleId, UserName, TimeText(Payload));
+                TargetKind := TargetKind::AccessExtend;
             (Action = AddTok) and Payload.Contains('validUntil'):
-                Summary := StrSubstNo(SummaryAddUntilLbl, RoleId, UserName, TimeText(Payload));
+                TargetKind := TargetKind::AccessAddUntil;
             (Action = AddTok) and Payload.Contains('useDefaultEnd'):
-                Summary := StrSubstNo(SummaryAddDefaultLbl, RoleId, UserName);
+                TargetKind := TargetKind::AccessAddDefault;
             Action = AddTok:
-                Summary := StrSubstNo(SummaryAddLbl, RoleId, UserName);
+                TargetKind := TargetKind::AccessAdd;
             else
-                Summary := StrSubstNo(SummaryRemoveLbl, RoleId, UserName);
+                TargetKind := TargetKind::AccessRemove;
         end;
-        RequestId := ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, Summary, RequireDifferentConfirmer, ConfirmUrl);
+        TargetArgs.Add(RoleId);
+        TargetArgs.Add(UserName);
+        if TargetKind in [TargetKind::AccessExtend, TargetKind::AccessAddUntil] then
+            TargetArgs.Add(TimeText(Payload));
+        RequestId := ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, TargetKind, TargetArgs, RequireDifferentConfirmer, ConfirmUrl);
         Request.Get(RequestId);
 
         Data.Add('requestId', LowerCase(Format(RequestId, 0, 4)));

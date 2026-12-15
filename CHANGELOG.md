@@ -7,6 +7,12 @@ All notable changes to Bifrost CSP are documented here.
 ### Fixed — CSP#112: test fixture tolerates pre-existing system-role tenant rows
 
 - CSP#112: the two system-role-ID tenant fixtures in 98450 tolerate a pre-existing empty-App-ID row (test app only).  Review amend: AC02 asserts its exact starting row; AC09 commits its test-owned fixture, reads the source relationships back after the refusal and removes only its own empty-App-ID fixture (AC09 refuses to start on unexpected pre-existing XCSP112-SCOPEMISS rows instead of deleting them). New object IDs: none. No docs impact.
+### Fixed — CSP#114: the change-request Target follows the viewer's language
+
+- The Target on CSP Change Confirmation (page 73741114) and CSP Change Requests (page 73741120) is rendered in the viewer's session language from a language-neutral kind and string arguments, for all 17 prepare variants of the six prepare codeunits (Maintenance, Access Control, Permission Sets, Usage Limit, M365 Sync, Users).
+- New objects: enum 73741110 `CSP Target Kind ori` (not extensible), codeunit 73741155 `CSP Target Text ori`, table 73741109 fields 14 `Target Kind` and 15 `Target Args` (Blob, UTF-8 JSON array of strings), public overload `Create(ChangeType; Payload; TargetKind; TargetArgs; RequireDifferentConfirmer; var ConfirmUrl)` and public `GetTargetText()`. Tests: codeunit 98449 `CSP Target Text Tst ori`.
+- Unchanged: stored Target Summary, the Created audit text, Get/List `targetSummary`, Prepare `summary`, apply payload and fingerprint (access validUntil in the Target uses the normalized payload text). Requests prepared before this version have no kind and keep their stored (prepare-language) text; there is no backfill. Missing, empty, unreadable or invalid display data falls back to the stored text without a write.
+- Permissions: execute on codeunit 73741155 in BIFROST CSP, BIFROST CSPRead, CSP Stg Read and CSP Stg Full. is-IS translations regenerated. No docs impact: no message type or contract change.
 
 ### Fixed — CSP#109: language-invariant change-request fingerprints
 

@@ -84,6 +84,17 @@ table 73741109 "CSP Change Request ori"
             ToolTip = 'Specifies that the person who prepared the change cannot confirm it (four eyes). Off by default.', Comment = 'is-IS=Tilgreinir að sá sem undirbjó breytinguna geti ekki staðfest hana (fjögur augu). Slökkt sjálfgefið.';
             Editable = false;
         }
+        field(14; "Target Kind"; Enum "CSP Target Kind ori")
+        {
+            Caption = 'Target Kind', Comment = 'is-IS=Viðfangstegund';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+        field(15; "Target Args"; Blob)
+        {
+            Caption = 'Target Arguments', Comment = 'is-IS=Viðfangsbreytur';
+            DataClassification = CustomerContent;
+        }
         field(20; "Users Before Total"; Integer)
         {
             Caption = 'Users Before Total', Comment = 'is-IS=Notendur alls fyrir';
@@ -166,5 +177,56 @@ table 73741109 "CSP Change Request ori"
         if Text <> '' then
             Result.ReadFrom(Text);
         exit(Result);
+    end;
+
+    /// <summary>Stores the target display arguments as a UTF-8 JSON array of strings.</summary>
+    /// <param name="Values">The arguments, in the order of the target kind.</param>
+    procedure SetTargetArgs(Values: List of [Text])
+    var
+        Args: JsonArray;
+        OutStr: OutStream;
+        Value: Text;
+        Text: Text;
+    begin
+        foreach Value in Values do
+            Args.Add(Value);
+        Args.WriteTo(Text);
+        Clear("Target Args");
+        "Target Args".CreateOutStream(OutStr, TextEncoding::UTF8);
+        OutStr.WriteText(Text);
+    end;
+
+    /// <summary>
+    /// The Target text in the language of this session. Legacy and free-text requests, and requests whose stored
+    /// display data is missing or invalid, show the stored Target Summary. Writes nothing and never errors.
+    /// </summary>
+    /// <returns>The Target text.</returns>
+    procedure GetTargetText(): Text
+    var
+        Rendered: Text;
+    begin
+        if "Target Kind" = "Target Kind"::" " then
+            exit("Target Summary");
+        if TryRenderTarget(Rendered) then
+            exit(Rendered);
+        exit("Target Summary");
+    end;
+
+    [TryFunction]
+    local procedure TryRenderTarget(var Result: Text)
+    var
+        TargetText: Codeunit "CSP Target Text ori";
+        InStr: InStream;
+        Text: Text;
+        Rendered: Text;
+    begin
+        CalcFields("Target Args");
+        if not "Target Args".HasValue() then
+            Error('');
+        "Target Args".CreateInStream(InStr, TextEncoding::UTF8);
+        InStr.ReadText(Text);
+        if not TargetText.TryRender("Target Kind", Text, Rendered) then
+            Error('');
+        Result := Rendered;
     end;
 }

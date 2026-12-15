@@ -25,6 +25,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         NotRequesterTxt: Label 'Only %1, who prepared the request, can cancel it.', Comment = '%1 = the user who prepared the request, is-IS=Aðeins %1, sem undirbjó beiðnina, getur afturkallað hana.';
         CancelledTxt: Label 'The request was cancelled. Nothing was applied.', Comment = 'is-IS=Beiðnin var afturkölluð. Engu var beitt.';
         ValidatedTxt: Label 'The dry-run passed with %1 lines and %2 warnings. Nothing was applied.', Comment = '%1 = the number of lines, %2 = the number of warnings, is-IS=Prufukeyrslan tókst með %1 línum og %2 viðvörunum. Engu var beitt.';
+        InvalidTargetMetadataErr: Label 'The display metadata for target kind %1 is invalid.', Comment = '%1 = the target kind, is-IS=Birtingarlýsigögn fyrir viðfangstegund %1 eru ógild.';
         StepFailedTxt: Label '%1: %2', Comment = '%1 = the step, for example Step 2 of 3 (Access control), %2 = the error, is-IS=%1: %2';
 
     /// <summary>
@@ -51,6 +52,45 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     /// <returns>The id of the new request.</returns>
     procedure Create(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject; TargetSummary: Text; RequireDifferentConfirmer: Boolean; var ConfirmUrl: Text): Guid
     var
+        NoArgs: List of [Text];
+    begin
+        exit(CreateRequest(ChangeType, Payload, TargetSummary, "CSP Target Kind ori"::" ", NoArgs, RequireDifferentConfirmer, ConfirmUrl));
+    end;
+
+    /// <summary>
+    /// Prepares a change whose Target text is shown in the viewer's language. The kind and its arguments are stored with
+    /// the request; the Target Summary is the text in the calling session's language, as for the other overloads.
+    /// </summary>
+    /// <param name="ChangeType">The kind of change.</param>
+    /// <param name="Payload">The change parameters, as the applier expects them.</param>
+    /// <param name="TargetKind">What the Target text says. Not blank.</param>
+    /// <param name="TargetArgs">The values the text names, in the order of the kind (as prepared, never re-read).</param>
+    /// <param name="RequireDifferentConfirmer">Four-eyes option.</param>
+    /// <param name="ConfirmUrl">Returns the deep link that opens the confirmation page for this request.</param>
+    /// <returns>The id of the new request.</returns>
+    procedure Create(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject; TargetKind: Enum "CSP Target Kind ori"; TargetArgs: List of [Text]; RequireDifferentConfirmer: Boolean; var ConfirmUrl: Text): Guid
+    var
+        TargetText: Codeunit "CSP Target Text ori";
+        Args: JsonArray;
+        Value: Text;
+        ArgsJson: Text;
+        Summary: Text;
+        ExpectedCount: Integer;
+    begin
+        if not TargetText.TryGetArgumentCount(TargetKind, ExpectedCount) then
+            Error(InvalidTargetMetadataErr, Format(TargetKind, 0, 2));
+        if TargetArgs.Count() <> ExpectedCount then
+            Error(InvalidTargetMetadataErr, Format(TargetKind, 0, 2));
+        foreach Value in TargetArgs do
+            Args.Add(Value);
+        Args.WriteTo(ArgsJson);
+        if not TargetText.TryRender(TargetKind, ArgsJson, Summary) then
+            Error(InvalidTargetMetadataErr, Format(TargetKind, 0, 2));
+        exit(CreateRequest(ChangeType, Payload, Summary, TargetKind, TargetArgs, RequireDifferentConfirmer, ConfirmUrl));
+    end;
+
+    local procedure CreateRequest(ChangeType: Enum "CSP Change Type ori"; Payload: JsonObject; TargetSummary: Text; TargetKind: Enum "CSP Target Kind ori"; TargetArgs: List of [Text]; RequireDifferentConfirmer: Boolean; var ConfirmUrl: Text): Guid
+    var
         Request: Record "CSP Change Request ori";
         Applier: Interface "CSP Change Applier ori";
     begin
@@ -58,6 +98,10 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Request.Id := CreateGuid();
         Request.Type := ChangeType;
         Request."Target Summary" := CopyStr(TargetSummary, 1, MaxStrLen(Request."Target Summary"));
+        if TargetKind <> TargetKind::" " then begin
+            Request."Target Kind" := TargetKind;
+            Request.SetTargetArgs(TargetArgs);
+        end;
         Request.SetPayload(Payload);
         Request."Requested By" := CopyStr(UserId(), 1, MaxStrLen(Request."Requested By"));
         Request."Requested At" := CurrentDateTime();

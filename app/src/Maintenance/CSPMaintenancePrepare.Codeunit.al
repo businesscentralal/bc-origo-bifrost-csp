@@ -18,8 +18,6 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         ExpectedTxt: Label 'changeType (RetentionPolicy or FeatureToggle) and payload.', Comment = 'is-IS=changeType (RetentionPolicy eða FeatureToggle) og payload.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá payload hverrar breytingartegundar.';
         ApplyNextStepTxt: Label 'Open confirmUrl in Business Central and choose Apply before expiresAt. Nothing changes until then.', Comment = 'is-IS=Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Ekkert breytist fyrr en þá.';
-        RetentionSummaryLbl: Label 'Retention policy for table %1', Comment = '%1 = the table number, is-IS=Varðveislustefna fyrir töflu %1';
-        FeatureSummaryLbl: Label 'Feature %1', Comment = '%1 = the feature id, is-IS=Eiginleiki %1';
 
     /// <summary>The type is only available to Support/CSP users.</summary>
     /// <returns>True for a Support/CSP user.</returns>
@@ -98,7 +96,8 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         RequestId: Guid;
         TypeName: Text;
         ConfirmUrl: Text;
-        Summary: Text;
+        TargetKind: Enum "CSP Target Kind ori";
+        TargetArgs: List of [Text];
         HighRisk: Boolean;
         Reversible: Boolean;
         ExpectedCount: Integer;
@@ -121,11 +120,14 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        if ChangeType = ChangeType::RetentionPolicy then
-            Summary := StrSubstNo(RetentionSummaryLbl, Helper.GetText(PayloadToken.AsObject(), 'tableId', false))
-        else
-            Summary := StrSubstNo(FeatureSummaryLbl, Helper.GetText(PayloadToken.AsObject(), 'featureId', false));
-        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), Summary, false, ConfirmUrl);
+        if ChangeType = ChangeType::RetentionPolicy then begin
+            TargetKind := TargetKind::RetentionPolicy;
+            TargetArgs.Add(Helper.GetText(PayloadToken.AsObject(), 'tableId', false));
+        end else begin
+            TargetKind := TargetKind::Feature;
+            TargetArgs.Add(Helper.GetText(PayloadToken.AsObject(), 'featureId', false));
+        end;
+        RequestId := Mgt.Create(ChangeType, PayloadToken.AsObject(), TargetKind, TargetArgs, false, ConfirmUrl);
         Request.Get(RequestId);
         Reversible := true;
         if ChangeType = ChangeType::RetentionPolicy then begin

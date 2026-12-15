@@ -68,12 +68,12 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         TempLines: Record "CSP Change Line ori" temporary;
         Gate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
-        Applier: Codeunit "CSP Usage Limit Applier ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         ResponseJson: JsonObject;
         Line: JsonObject;
         Preview: JsonArray;
+        NoArgs: List of [Text];
         RequestId: Guid;
         ConfirmUrl: Text;
     begin
@@ -86,7 +86,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
             exit;
         end;
-        RequestId := Mgt.Create("CSP Change Type ori"::UsageLimit, Payload, Applier.GetSummary(), false, ConfirmUrl);
+        RequestId := Mgt.Create("CSP Change Type ori"::UsageLimit, Payload, "CSP Target Kind ori"::UsageLimits, NoArgs, false, ConfirmUrl);
         Request.Get(RequestId);
         Mgt.Describe(Request, TempLines);
         if TempLines.FindSet() then
