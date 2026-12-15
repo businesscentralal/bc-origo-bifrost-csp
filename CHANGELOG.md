@@ -6,7 +6,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ### Fixed — CSP#112: test fixture tolerates pre-existing system-role tenant rows
 
-- CSP#112: the two system-role-ID tenant fixtures in 98450 tolerate a pre-existing empty-App-ID row (test app only).  Review amend: AC02 asserts its exact starting row; AC09 commits its test-owned fixture, reads the source relationships back after the refusal and removes the fixture. New object IDs: none. No docs impact.
+- CSP#112: the two system-role-ID tenant fixtures in 98450 tolerate a pre-existing empty-App-ID row (test app only).  Review amend: AC02 asserts its exact starting row; AC09 commits its test-owned fixture, reads the source relationships back after the refusal and removes only its own empty-App-ID fixture (AC09 refuses to start on unexpected pre-existing XCSP112-SCOPEMISS rows instead of deleting them). New object IDs: none. No docs impact.
 
 ### Fixed — CSP#109: language-invariant change-request fingerprints
 

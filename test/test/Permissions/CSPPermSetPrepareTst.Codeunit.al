@@ -593,7 +593,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Initialize();
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1033);
-        CleanupScopeMissFixture(false);
+        AssertScopeMissFixtureAbsent();
         CreateTenantSet('XCSP112-SCOPEMISS', 18);
         SeededBasic := not TenantSetExists('D365 BASIC');
         SeedTenantRow('D365 BASIC', 'D365 BASIC');
@@ -1437,7 +1437,21 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         AddLine(RoleId, TableNo);
     end;
 
-    /// <summary>Test-only guard for fixtures that use a system role ID: never writes to an existing row.</summary>
+    /// <summary>Refuses to start when any row of the AC09 role exists (any App ID): unexpected starting data is reported, never deleted.</summary>
+    local procedure AssertScopeMissFixtureAbsent()
+    var
+        TenantPermissionSet: Record "Tenant Permission Set";
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
+    begin
+        TenantPermissionSet.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        Assert.IsTrue(TenantPermissionSet.IsEmpty(), 'Unexpected pre-existing XCSP112-SCOPEMISS tenant permission set; the test does not delete data it did not create.');
+        TenantPermission.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        Assert.IsTrue(TenantPermission.IsEmpty(), 'Unexpected pre-existing XCSP112-SCOPEMISS tenant permission lines.');
+        TenantPermissionSetRel.SetRange("Role ID", 'XCSP112-SCOPEMISS');
+        Assert.IsTrue(TenantPermissionSetRel.IsEmpty(), 'Unexpected pre-existing XCSP112-SCOPEMISS relationships.');
+    end;
+
     /// <summary>Removes the committed AC09 fixture: the test-owned role and, only when this test created it, the D365 BASIC tenant row.</summary>
     local procedure CleanupScopeMissFixture(RemoveBasicRow: Boolean)
     var
@@ -1446,10 +1460,13 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         TenantPermissionSetRel: Record "Tenant Permission Set Rel.";
         EmptyGuid: Guid;
     begin
+        TenantPermissionSetRel.SetRange("App ID", EmptyGuid);
         TenantPermissionSetRel.SetRange("Role ID", 'XCSP112-SCOPEMISS');
         TenantPermissionSetRel.DeleteAll();
+        TenantPermission.SetRange("App ID", EmptyGuid);
         TenantPermission.SetRange("Role ID", 'XCSP112-SCOPEMISS');
         TenantPermission.DeleteAll();
+        TenantPermissionSet.SetRange("App ID", EmptyGuid);
         TenantPermissionSet.SetRange("Role ID", 'XCSP112-SCOPEMISS');
         TenantPermissionSet.DeleteAll();
         if RemoveBasicRow then begin
@@ -1465,6 +1482,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Commit();
     end;
 
+    /// <summary>Test-only guard for fixtures that use a system role ID: never writes to an existing row.</summary>
     local procedure EnsureTenantSet(RoleId: Code[20]; TableNo: Integer)
     begin
         if TenantSetExists(RoleId) then
