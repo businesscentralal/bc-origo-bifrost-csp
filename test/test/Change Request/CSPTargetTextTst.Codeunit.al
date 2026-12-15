@@ -440,7 +440,7 @@ codeunit 98449 "CSP Target Text Tst ori"
     var
         Request: Record "CSP Change Request ori";
         Audit: Record "CSP Change Audit ori";
-        UserRequest: JsonObject;
+        Body: JsonObject;
         Response: JsonObject;
         Data: JsonObject;
         Token: JsonToken;
@@ -448,15 +448,14 @@ codeunit 98449 "CSP Target Text Tst ori"
         UserSid: Guid;
         RequestId: Guid;
         ValidUntil: Text;
-        ArgsText: Text;
     begin
         Initialize();
         UserSid := NewUser();
-        UserRequest := AccessRequest('Add', UserSid);
-        UserRequest.Add('validUntil', Format(Clock() + 3600000, 0, 9).Replace('Z', '') + '.567Z');
-        UserRequest.Add('reason', 'Fix posting setup');
-        UserRequest.Add('approveAutoRevoke', true);
-        Response := Call("Message Type ori"::"CSP.AccessControl.Prepare", UserRequest, 1033);
+        Body := AccessRequest('Add', UserSid);
+        Body.Add('validUntil', Format(Clock() + 3600000, 0, 9).Replace('Z', '') + '.567Z');
+        Body.Add('reason', 'Fix posting setup');
+        Body.Add('approveAutoRevoke', true);
+        Response := Call("Message Type ori"::"CSP.AccessControl.Prepare", Body, 1033);
         Response.Get('data', Token);
         Data := Token.AsObject();
         Data.Get('validUntil', Token);
@@ -465,7 +464,6 @@ codeunit 98449 "CSP Target Text Tst ori"
         Data.Get('requestId', Token);
         Evaluate(RequestId, Token.AsValue().AsText());
         Request.Get(RequestId);
-        Assert.AreEqual(UserNameOf(UserSid), UserNameOf(UserSid), '');
         Assert.AreEqual(StrSubstNo('Add permission set D365 BASIC to user %1 until %2', UserNameOf(UserSid), ValidUntil), Request."Target Summary", 'The stored summary as on main.');
         Data.Get('summary', Token);
         Assert.AreEqual(Request."Target Summary", Token.AsValue().AsText(), 'The Prepare summary.');
@@ -476,7 +474,6 @@ codeunit 98449 "CSP Target Text Tst ori"
         Args.ReadFrom(ReadArgs(Request));
         Args.Get(2, Token);
         Assert.AreEqual(ValidUntil, Token.AsValue().AsText(), 'Blob argument 3 is the normalized value.');
-        ArgsText := '';
     end;
 
     /// <summary>AC26: the fingerprint is unchanged by the display metadata and a cross-language Apply passes it.</summary>
@@ -632,10 +629,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         Steps: JsonArray;
         UserSid: Guid;
         OtherSid: Guid;
-        NewEnd: DateTime;
-        ValidUntil: Text;
         RequestId: Guid;
-        Token: JsonToken;
         ResultText: Text;
         UserName: Text;
     begin
@@ -647,9 +641,7 @@ codeunit 98449 "CSP Target Text Tst ori"
                     Args.Add(Format(Database::"Registered Whse. Activity Hdr."));
                 end;
             Kind::Feature:
-                begin
-                    Response := Call("Message Type ori"::"CSP.Maintenance.Prepare", FeatureRequest(Args), Language);
-                end;
+                Response := Call("Message Type ori"::"CSP.Maintenance.Prepare", FeatureRequest(Args), Language);
             Kind::AccessAdd, Kind::AccessRemove:
                 begin
                     UserSid := NewUser();
@@ -766,7 +758,6 @@ codeunit 98449 "CSP Target Text Tst ori"
             Kind::UserState, Kind::UserSettings, Kind::UserCopy, Kind::UserBulk:
                 Response := Call("Message Type ori"::"CSP.Users.Prepare", UserRequest(Kind), Language);
         end;
-        Token.ReadFrom('{}');
         exit(RequestIdOf(Response));
     end;
 
@@ -1153,7 +1144,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         GlobalLanguage(1033);
     end;
 
-    local procedure Call(MessageType: Enum "Message Type ori"; RequestText: Text; LanguageId: Integer) Response: JsonObject
+    local procedure Call(MessageType: Enum "Message Type ori"; RequestText: Text; LanguageId: Integer): JsonObject
     var
         Request: JsonObject;
     begin

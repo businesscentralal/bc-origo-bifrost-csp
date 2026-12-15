@@ -68,7 +68,6 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         TempLines: Record "CSP Change Line ori" temporary;
         Gate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
-        Applier: Codeunit "CSP Usage Limit Applier ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         ResponseJson: JsonObject;
