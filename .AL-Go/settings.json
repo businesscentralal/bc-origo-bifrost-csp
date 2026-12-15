@@ -72,7 +72,7 @@
     "tools/**"
   ],
   "deliverToAppSource": {
-    "productId": "",
+    "productId": "d27e055d-759f-4a41-a86b-092150ecdf2f",
     "mainAppFolder": "app",
     "branches": [
       "main"
