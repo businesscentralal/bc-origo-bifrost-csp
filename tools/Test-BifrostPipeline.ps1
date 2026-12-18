@@ -145,7 +145,8 @@ foreach ($pattern in @('.github/workflows/**', 'tools/Test-BifrostPipeline.ps1')
 }
 $testSettings = @($settings.conditionalSettings | Where-Object { 'Test' -in $_.buildModes })
 Require ($testSettings.settings.skipUpgrade -contains $true) 'Test must skip deployment of the previous release.'
-# Default skips the previous-release check until CSP's first AppSource release (#82); CI confirmation by ruling 10.12.2026, PR #79.
+$defaultSettings = @($settings.conditionalSettings | Where-Object { 'Default' -in $_.buildModes })
+Require ($defaultSettings.settings.skipUpgrade -notcontains $true) 'Default must validate upgrades against the previous release.'
 Require (!$settings.skipUpgrade) 'Top-level upgrade validation was disabled.'
 
 if ($failures.Count) { throw ("Bifrost pipeline contract failed:`n- " + ($failures -join "`n- ")) }

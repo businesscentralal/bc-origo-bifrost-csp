@@ -15,7 +15,7 @@ try {
     $testSettings = @($settings.conditionalSettings | Where-Object { 'Test' -in $_.buildModes })
     $defaultSettings = @($settings.conditionalSettings | Where-Object { 'Default' -in $_.buildModes })
     Assert ($testSettings.settings.skipUpgrade -contains $true) 'Test must skip previous-release upgrade validation.'
-    # Default skips the previous-release check until CSP's first AppSource release (#82); Architect CI confirmation 10.12.2026, PR #79.
+    Assert ($defaultSettings.settings.skipUpgrade -notcontains $true) 'Default must validate upgrades against the previous release.'
     Assert (!$settings.skipUpgrade) 'Top-level upgrade validation was disabled.'
     foreach ($hookPath in @('tools/Get-SharedAlpacaBuildOrder.ps1','tools/SharedAlpacaContainer.ps1','tools/Test-SharedAlpacaContainer.ps1','tools/fixtures/alpaca-v2.11/Wait-AlpacaContainerReady.psm1')) {
         Assert (@($settings.fullBuildPatterns | Where-Object { $hookPath -like ($_ -replace '\\','/') }).Count -gt 0) "Changes to $hookPath must trigger a full build."
