@@ -85,7 +85,7 @@ class Parameters(unittest.TestCase):
         self.assertEqual(1, len(foundation_probing))
         self.assertEqual("https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core", foundation_probing[0]["repo"])
         self.assertEqual("release", foundation_probing[0]["release_status"])
-        self.assertEqual("28.0.24", foundation_probing[0]["version"])
+        self.assertEqual("28.0.26", foundation_probing[0]["version"])
         for key in ("enableCodeCop", "enableUICop", "enableCodeAnalyzersOnTestApps"):
             self.assertIs(True, settings[key])
         self.assertEqual("warning", settings["failOn"])

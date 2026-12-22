@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#119: register that no outbound HTTP is needed
+
+- Bifrost CSP registers with `HttpRequired` = false, so the Bifrost Setup Wizard shows it as Not needed and does not ask for Allow HttpClient Requests. Evidence: no `HttpClient` in `app/src`.
+- Foundation floor raised to 28.0.26.0. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.
