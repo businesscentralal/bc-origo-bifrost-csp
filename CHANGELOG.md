@@ -8,6 +8,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
 - Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
+
+### Fixed — CSP#123: user reads name the refused parameter
+
+- `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` return the first refused key in `parameter`, the sent value in `received` and that key's own rule in `expected` (range, boolean or maximum length) instead of `parameter` = `data`. The code `InvalidParameter`, the bounds, the validation order and unknown-key handling are unchanged. Changed objects: codeunit 73741104 `CSP User Reader ori`, test codeunit 98416. New object IDs: none.
+
 ### Fixed — CSP#125: a refused access request names the parameter to correct
 
 - `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
