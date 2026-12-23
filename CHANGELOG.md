@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#134: access explanations follow the call language
+
+- `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
