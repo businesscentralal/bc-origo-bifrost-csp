@@ -191,7 +191,8 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Ask a user administrator to assign BIFROST CSP ori or BIFROST CSPFull ori, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'No quota is named, a quota is negative or not an integer, the user id is missing or unknown, or a property is not part of this type.', 'Send 0 or a positive integer for at least one quota and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'No quota is named, a quota is negative or not an integer, or the user id is missing or unknown.', 'Send 0 or a positive integer for at least one quota and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
 

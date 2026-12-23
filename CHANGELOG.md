@@ -20,7 +20,7 @@ All notable changes to Bifrost CSP are documented here.
 
 ### Fixed — CSP#124: a refused quota names the parameter
 
-- `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. Only the first failure is reported. An empty request names no key. The Foundation dispatcher still refuses an undeclared key first, with its own code `UnknownParameter`.
+- `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. The CSP check reports only the first failure. An empty request names no key. Foundation refuses undeclared keys before the CSP check, with its own code `UnknownParameter`, and lists every unknown key in `errors[]` ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/138#issuecomment-7984435781)). The errors chapter of the help now has a row for `UnknownParameter`.
 - Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
 
 ### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
