@@ -8,9 +8,18 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.ChangeRequest.Get` help: `confirmedBy` and `confirmedAt` describe the action that closed the request (applied, rejected, cancelled, expired or failed). Response, workflow, notes and keywords list all seven statuses. The notes are now English-only (Locked). Response fields and values are unchanged. Existing codeunit 73741118 and test codeunit 98409 updated; new object IDs: none. No docs impact: help text only.
 
+### Fixed — CSP#126: requestStatus is the contract name in every language
+
+- `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
+- Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#134: access explanations follow the call language
 
 - `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
+
+- Retention cutoff dates use ISO `YYYY-MM-DD`; maintenance `validFrom` values use ISO 8601 UTC with `Z`. English and Icelandic preview labels remain localized across Prepare, Preview and confirmation.
+- Updated codeunits 73741125, 73741127 and tests in 98440. New object IDs: none. No docs impact: existing contracts and labels remain unchanged.
 
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
