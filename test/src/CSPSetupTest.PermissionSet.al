@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Apps;
 using System.Security.AccessControl;
 using System.Diagnostics;
 using System.Environment.Configuration;
@@ -20,6 +21,7 @@ permissionset 98401 "CSP Setup Test ori"
     Permissions =
         codeunit "CSP User Reads Tst ori" = X,
         tabledata "NAV App Setting" = r,
+        tabledata "NAV App Installed App" = r,
         tabledata "Setup ori" = R,
         tabledata "CSP Change Request ori" = RIMD,
         tabledata "CSP Change Audit ori" = RIMD,
