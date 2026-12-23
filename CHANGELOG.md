@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Added — CSP#135: display names beside the requester, confirmer and audit user
+
+- `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List` return `requestedByDisplayName` and `confirmedByDisplayName`; each `CSP.ChangeAudit.Get` entry returns `userDisplayName`. CSP Change Requests and CSP Change Confirmation show the same names.
+- The value is the user's full name, read when the answer or page is built and never stored. It is empty when there is no name, no user record or no read access to users. No `User` permission is added. The names are personal data. Stored identifiers, cancel and the second-person check are unchanged. New object IDs: none.
+
 ### Fixed — CSP#134: access explanations follow the call language
 
 - `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.

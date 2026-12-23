@@ -52,6 +52,12 @@ page 73741114 "CSP Change Confirm ori"
                 field("Requested By"; Rec."Requested By")
                 {
                 }
+                field("Requested By Display Name"; RequestedByDisplayName)
+                {
+                    Caption = 'Requested By Display Name', Comment = 'is-IS=Birtingarnafn beiðanda';
+                    ToolTip = 'Specifies the full name of the user in Requested By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.';
+                    Editable = false;
+                }
                 field("Requested At"; Rec."Requested At")
                 {
                 }
@@ -63,6 +69,12 @@ page 73741114 "CSP Change Confirm ori"
                 }
                 field("Confirmed By"; Rec."Confirmed By")
                 {
+                }
+                field("Confirmed By Display Name"; ConfirmedByDisplayName)
+                {
+                    Caption = 'Confirmed By Display Name', Comment = 'is-IS=Birtingarnafn staðfestanda';
+                    ToolTip = 'Specifies the full name of the user in Confirmed By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.';
+                    Editable = false;
                 }
                 field("Confirmed At"; Rec."Confirmed At")
                 {
@@ -183,6 +195,8 @@ page 73741114 "CSP Change Confirm ori"
     var
         WarningText: Text;
         TargetText: Text;
+        RequestedByDisplayName: Text;
+        ConfirmedByDisplayName: Text;
         HasWarning: Boolean;
         IsOpenRequest: Boolean;
 
@@ -196,10 +210,13 @@ page 73741114 "CSP Change Confirm ori"
     var
         TempLines: Record "CSP Change Line ori" temporary;
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
     begin
         if IsNullGuid(Rec.Id) then
             exit;
         Rec.Get(Rec.Id);
+        RequestedByDisplayName := RequestGet.UserDisplayName(Rec."Requested By");
+        ConfirmedByDisplayName := RequestGet.UserDisplayName(Rec."Confirmed By");
         Clear(WarningText);
         HasWarning := false;
         IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];
