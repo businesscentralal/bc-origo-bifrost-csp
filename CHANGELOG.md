@@ -25,6 +25,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List` return `requestedByDisplayName` and `confirmedByDisplayName`; each `CSP.ChangeAudit.Get` entry returns `userDisplayName`. CSP Change Requests and CSP Change Confirmation show the same names.
 - The value is the user's full name, read when the answer or page is built and never stored. It is empty when there is no name, no user record or no read access to users. No `User` permission is added. The names are personal data. Stored identifiers, cancel and the second-person check are unchanged. New object IDs: none.
+### Fixed — CSP#128: the change request shows which company a permission set covers
+
+- `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.
+- The fingerprint is unchanged, so requests prepared before this version still validate and apply.
+- Changed object: codeunit 73741113 `CSP AccessControl Applier ori`; tests in existing codeunits 98406, 98412, 98414 and 98431. New object IDs: none. No docs impact: the response format is unchanged.
 
 ### Fixed — CSP#134: access explanations follow the call language
 
@@ -38,6 +43,10 @@ All notable changes to Bifrost CSP are documented here.
 ### Fixed — CSP#122: environment reads name the refused parameter
 
 - The seven environment reads (`CSP.Environment.Get`, `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get`, `CSP.License.Get`) now return the first refused key in `parameter` and the sent value in `received` when they answer `InvalidParameter`. The code, texts, limits and validation order are unchanged. Changed object: codeunit 73741148 `CSP Environment Reader ori`; tests in codeunit 98423. New object IDs: none. No docs impact.
+### Fixed — CSP#124: a refused quota names the parameter
+
+- `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. The CSP check reports only the first failure. An empty request names no key. Foundation refuses undeclared keys before the CSP check, with its own code `UnknownParameter`, and lists every unknown key in `errors[]` ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/138#issuecomment-7984435781)). The errors chapter of the help now has a row for `UnknownParameter`.
+- Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
 
 ### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
 

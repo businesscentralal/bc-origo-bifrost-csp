@@ -1167,6 +1167,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Útgáfa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Role Template ori - Field Version - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 2333402822" size-unit="char" translate="yes" xml:space="preserve">
+          <source>All companies</source>
+          <target>Öll fyrirtæki</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öll fyrirtæki</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType AllCompaniesLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 3525439093" size-unit="char" translate="yes" xml:space="preserve">
           <source>The user already has this permission set.</source>
           <target>Notandinn er þegar með þetta heimildasett.</target>
@@ -1184,6 +1190,12 @@
           <target>Aðgerðin verður að vera Add, Remove eða Extend.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgerðin verður að vera Add, Remove eða Extend.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType BadActionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1985377008 - NamedType 1383920759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Company</source>
+          <target>Fyrirtæki</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirtæki</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessControl Applier ori - NamedType CompanyLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1985377008 - NamedType 1216798994" size-unit="char" translate="yes" xml:space="preserve">
           <source>2 hours after Apply</source>
@@ -4798,9 +4810,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType InitialLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1755753345 - NamedType 1222039610" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The monthly message quota cannot be negative. Use 0 for unlimited.</source>
-          <target>Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</note>
+          <source>The monthly message quota %1 cannot be negative. Use 0 for unlimited.</source>
+          <target>Mánaðarlegur skilaboðakvóti %1 má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Mánaðarlegur skilaboðakvóti %1 má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType NegativeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1755753345 - NamedType 69696777" size-unit="char" translate="yes" xml:space="preserve">

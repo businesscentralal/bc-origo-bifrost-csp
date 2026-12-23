@@ -14,7 +14,7 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
     Permissions = tabledata User = r;
 
     var
-        NegativeErr: Label 'The monthly message quota cannot be negative. Use 0 for unlimited.', Comment = 'is-IS=Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.';
+        NegativeErr: Label 'The monthly message quota %1 cannot be negative. Use 0 for unlimited.', Comment = '%1 = property name, is-IS=Mánaðarlegur skilaboðakvóti %1 má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.';
         NoneErr: Label 'Name at least one of companyQuota, initialUserQuota or userQuota.', Comment = 'is-IS=Nefndu að minnsta kosti eitt af companyQuota, initialUserQuota eða userQuota.';
         PairErr: Label 'userSecurityId and userQuota must be sent together.', Comment = 'is-IS=userSecurityId og userQuota verða að fylgjast að.';
         BadIntegerErr: Label 'The property %1 must be an integer of 0 or more.', Comment = '%1 = property name, is-IS=Eigindin %1 verður að vera heiltala sem er 0 eða hærri.';
@@ -125,6 +125,22 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
     /// <param name="Payload">Receives companyQuota, initialUserQuota and or userSecurityId plus userQuota.</param>
     procedure BuildPayload(RequestJson: JsonObject; var Payload: JsonObject)
     var
+        RefusedKey: Text;
+        ReceivedValue: Text;
+    begin
+        BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
+    end;
+
+    /// <summary>
+    /// Checks a request object like BuildPayload and also names the property that is refused. RefusedKey and
+    /// ReceivedValue are set before each check, so they hold the refused property when the check raises its error.
+    /// </summary>
+    /// <param name="RequestJson">The message data.</param>
+    /// <param name="Payload">Receives companyQuota, initialUserQuota and or userSecurityId plus userQuota.</param>
+    /// <param name="RefusedKey">Receives the refused property; empty when no single property is wrong.</param>
+    /// <param name="ReceivedValue">Receives the sent value of the refused property; empty when it is missing, null or not a known property.</param>
+    internal procedure BuildPayload(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
+    var
         UserSid: Guid;
         HasCompany: Boolean;
         HasInitial: Boolean;
@@ -135,24 +151,39 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         KeyName: Text;
     begin
         Clear(Payload);
+        RefusedKey := '';
+        ReceivedValue := '';
         foreach KeyName in RequestJson.Keys() do
-            if not (KeyName in [CompanyKeyTok, InitialKeyTok, UserKeyTok, UserQuotaKeyTok]) then
+            if not (KeyName in [CompanyKeyTok, InitialKeyTok, UserKeyTok, UserQuotaKeyTok]) then begin
+                RefusedKey := KeyName;
                 Error(UnknownKeyErr, KeyName);
+            end;
+        SetChecked(RequestJson, CompanyKeyTok, RefusedKey, ReceivedValue);
         ReadOptionalQuota(RequestJson, 'companyQuota', HasCompany, CompanyQuota);
+        SetChecked(RequestJson, InitialKeyTok, RefusedKey, ReceivedValue);
         ReadOptionalQuota(RequestJson, 'initialUserQuota', HasInitial, InitialQuota);
+        SetChecked(RequestJson, UserQuotaKeyTok, RefusedKey, ReceivedValue);
         ReadOptionalQuota(RequestJson, 'userQuota', HasUser, UserQuota);
+        RefusedKey := '';
+        ReceivedValue := '';
         if HasCompany then
             Payload.Add(CompanyKeyTok, CompanyQuota);
         if HasInitial then
             Payload.Add(InitialKeyTok, InitialQuota);
         if RequestJson.Contains('userSecurityId') or HasUser then begin
+            SetChecked(RequestJson, UserKeyTok, RefusedKey, ReceivedValue);
             UserSid := ReadUserSid(RequestJson);
             Payload.Add(UserKeyTok, Format(UserSid, 0, 4));
-            if not HasUser then
+            if not HasUser then begin
+                SetChecked(RequestJson, UserQuotaKeyTok, RefusedKey, ReceivedValue);
                 Error(PairErr);
+            end;
             Payload.Add(UserQuotaKeyTok, UserQuota);
         end;
+        // Every quota is checked above. What is left is an unknown user, or a request that names no quota.
         CheckPayload(Payload);
+        RefusedKey := '';
+        ReceivedValue := '';
     end;
 
     /// <summary>Short text for the change-request list.</summary>
@@ -176,11 +207,11 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         if not (HasCompany or HasInitial or HasUser) then
             Error(NoneErr);
         if HasCompany and (CompanyQuota < 0) then
-            Error(NegativeErr);
+            Error(NegativeErr, CompanyKeyTok);
         if HasInitial and (InitialQuota < 0) then
-            Error(NegativeErr);
+            Error(NegativeErr, InitialKeyTok);
         if HasUser and (UserQuota < 0) then
-            Error(NegativeErr);
+            Error(NegativeErr, UserQuotaKeyTok);
         if HasUser and not UserExists(UserSid) then
             Error(UnknownUserErr, Format(UserSid, 0, 4));
     end;
@@ -197,6 +228,23 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         end;
     end;
 
+    local procedure SetChecked(RequestJson: JsonObject; Name: Text; var CheckedKey: Text; var SentValue: Text)
+    var
+        Token: JsonToken;
+    begin
+        CheckedKey := Name;
+        SentValue := '';
+        if not RequestJson.Get(Name, Token) then
+            exit;
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit;
+        Token.WriteTo(SentValue);
+        // A JSON text is returned without its quotes; every other value keeps its language-neutral JSON form.
+        if SentValue.StartsWith('"') then
+            SentValue := Token.AsValue().AsText();
+    end;
+
     local procedure ReadOptionalQuota(Payload: JsonObject; Name: Text; var Present: Boolean; var QuotaValue: Integer)
     var
         Token: JsonToken;
@@ -208,7 +256,7 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         if not TryReadQuota(Token, QuotaValue) then
             Error(BadIntegerErr, Name);
         if QuotaValue < 0 then
-            Error(NegativeErr);
+            Error(NegativeErr, Name);
         Present := true;
     end;
 
@@ -230,7 +278,11 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         UserSid: Guid;
         UserText: Text;
     begin
-        if not Payload.Get(UserKeyTok, Token) or not Token.IsValue() or Token.AsValue().IsNull() then
+        if not Payload.Get(UserKeyTok, Token) then
+            Error(PairErr);
+        if not Token.IsValue() then
+            Error(PairErr);
+        if Token.AsValue().IsNull() then
             Error(PairErr);
         UserText := Token.AsValue().AsText();
         if not Evaluate(UserSid, UserText) or IsNullGuid(UserSid) then

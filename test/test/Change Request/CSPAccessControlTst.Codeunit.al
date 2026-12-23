@@ -423,6 +423,205 @@ codeunit 98406 "CSP AccessControl Tst ori"
         User.Delete(true);
     end;
 
+    /// <summary>CSP#128 AC1-AC3: Add, Remove and Extend of a normal and a privileged set show the company line, in English.</summary>
+    [Test]
+    procedure Scenario_CSP128_Describe_CompanyLine_1033()
+    begin
+        VerifyCompanyLines(1033);
+    end;
+
+    /// <summary>CSP#128 AC1-AC3: Add, Remove and Extend of a normal and a privileged set show the company line, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_CSP128_Describe_CompanyLine_1039()
+    begin
+        VerifyCompanyLines(1039);
+    end;
+
+    /// <summary>CSP#128 AC2: an empty or null companyName covers all companies, and an unknown company name is shown as sent.</summary>
+    [Test]
+    procedure Scenario_CSP128_Describe_CompanyBoundary()
+    var
+        UserSid: Guid;
+        NullPayload: JsonObject;
+        NullValue: JsonValue;
+        LongName: Text;
+    begin
+        // Story #128, AC1, AC2 | Time: None | Risk: None
+        Initialize();
+        UserSid := NewUser();
+        LongName := PadStr('CSP128', 30, 'X');
+        NullValue.SetValueToNull();
+        NullPayload := Payload('Add', UserSid, 'D365 BASIC');
+        NullPayload.Add('companyName', NullValue);
+        CheckCompanyLine(CreateRequest(NullPayload), 1033, 'Company', 'All companies', 3, 0);
+        CheckCompanyLine(CreateRequest(CompanyPayload('Add', UserSid, 'D365 BASIC', '')), 1039, 'Fyrirtæki', 'Öll fyrirtæki', 3, 0);
+        CheckCompanyLine(CreateRequest(CompanyPayload('Add', UserSid, 'D365 BASIC', LongName)), 1033, 'Company', LongName, 3, 0);
+    end;
+
+    /// <summary>CSP#128 AC6: the fingerprint keeps the stored format, so a request prepared before the company line still validates and applies.</summary>
+    [Test]
+    procedure Scenario_CSP128_Fingerprint_Pinned_OldRequestApplies()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Applier: Codeunit "CSP AccessControl Applier ori";
+        UserSid: Guid;
+        RequestId: Guid;
+        ResultText: Text;
+        StoredFingerprint: Text[250];
+    begin
+        // Story #128, AC6 | Time: None | Risk: None
+        // [GIVEN] A disabled user with a company assignment.
+        Initialize();
+        UserSid := NewUser();
+        AssignRoleIn(UserSid, 'D365 BASIC', CompanyName());
+        RequestId := PrepareInCompany('Remove', UserSid, 'D365 BASIC', CompanyName());
+        Request.Get(RequestId);
+        // [THEN] The fingerprint is the literal text that earlier versions stored.
+        StoredFingerprint := CopyStr('Assigned=1;Supers=' + Format(CountEnabledSupers(), 0, 9) + ';UserEnabled=0', 1, MaxStrLen(StoredFingerprint));
+        Assert.AreEqual(StoredFingerprint, Applier.Fingerprint(Request), 'The fingerprint format must not change.');
+        // [WHEN] The request carries that literal text, it validates and applies.
+        Request.Fingerprint := StoredFingerprint;
+        Request.Modify();
+        Assert.IsTrue(Mgt.Validate(RequestId, TempLines, ResultText), 'Validate: ' + ResultText);
+        Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm: ' + ResultText);
+        Assert.IsFalse(HasRoleIn(UserSid, 'D365 BASIC', CompanyName()), 'The company assignment must be removed.');
+    end;
+
+    local procedure VerifyCompanyLines(LanguageId: Integer)
+    var
+        Company: Text;
+        AllCompanies: Text;
+        CompanyCaption: Text;
+        Scope: Text;
+        Expected: Text;
+    begin
+        // Story #128, AC1, AC2, AC3 | Time: None | Risk: None
+        Initialize();
+        CompanyCaption := 'Company';
+        AllCompanies := 'All companies';
+        if LanguageId = 1039 then begin
+            CompanyCaption := 'Fyrirtæki';
+            AllCompanies := 'Öll fyrirtæki';
+        end;
+        Company := CompanyName();
+        foreach Scope in Scopes(Company) do begin
+            Expected := Scope;
+            if Scope = '' then
+                Expected := AllCompanies;
+            // Normal set: user, permission set, company; Extend adds the end time.
+            VerifyCompanyActions(LanguageId, 'D365 BASIC', Scope, CompanyCaption, Expected, 3, 4, 0);
+            // Privileged set: also the warning; Add and Extend show the end and the latest end.
+            VerifyCompanyActions(LanguageId, 'SECURITY', Scope, CompanyCaption, Expected, 4, 6, 1);
+        end;
+    end;
+
+    local procedure VerifyCompanyActions(LanguageId: Integer; RoleId: Text; Company: Text; CompanyCaption: Text; Expected: Text; PlainCount: Integer; TimeBoundCount: Integer; WarningCount: Integer)
+    var
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
+        UserSid: Guid;
+        AddPayload: JsonObject;
+        ExtendPayload: JsonObject;
+        AddCount: Integer;
+    begin
+        UserSid := NewUser();
+        AddCount := PlainCount;
+        AddPayload := CompanyPayload('Add', UserSid, RoleId, Company);
+        if WarningCount > 0 then begin
+            AddElevation(AddPayload);
+            AddPayload.Add('useDefaultEnd', true);
+            AddCount := TimeBoundCount;
+        end;
+        CheckCompanyLine(CreateRequest(AddPayload), LanguageId, CompanyCaption, Expected, AddCount, WarningCount);
+
+        // An active elevation through a time-bound grant, so that Extend is valid.
+        AddPayload := CompanyPayload('Add', UserSid, RoleId, Company);
+        AddElevation(AddPayload);
+        AddPayload.Add('useDefaultEnd', true);
+        ConfirmAsOtherUser(CreateRequest(AddPayload));
+        Assert.IsTrue(HasRoleIn(UserSid, RoleId, Company), 'The time-bound grant must be applied.');
+
+        CheckCompanyLine(CreateRequest(CompanyPayload('Remove', UserSid, RoleId, Company)), LanguageId, CompanyCaption, Expected, PlainCount, WarningCount);
+
+        ExtendPayload := CompanyPayload('Extend', UserSid, RoleId, Company);
+        AddElevation(ExtendPayload);
+        ExtendPayload.Add('validUntil', Format(ElevationMgt.NormalizeValidUntil(CurrentDateTime() + 3 * 3600000), 0, 9));
+        CheckCompanyLine(CreateRequest(ExtendPayload), LanguageId, CompanyCaption, Expected, TimeBoundCount, WarningCount);
+    end;
+
+    local procedure CheckCompanyLine(Request: Record "CSP Change Request ori"; LanguageId: Integer; CompanyCaption: Text; Expected: Text; ExpectedCount: Integer; ExpectedWarnings: Integer)
+    var
+        TempLines: Record "CSP Change Line ori" temporary;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Mgt.Describe(Request, TempLines);
+        GlobalLanguage(SavedLanguage);
+        TempLines.Reset();
+        Assert.AreEqual(ExpectedCount, TempLines.Count(), 'The number of lines.');
+        TempLines.SetRange(Warning, true);
+        Assert.AreEqual(ExpectedWarnings, TempLines.Count(), 'The company line adds no warning.');
+        TempLines.Reset();
+        TempLines.SetRange(Description, CompanyCaption);
+        Assert.AreEqual(1, TempLines.Count(), 'One company line.');
+        TempLines.FindFirst();
+        Assert.AreEqual(3, TempLines."Line No.", 'The company line follows the permission set line.');
+        Assert.AreEqual(Expected, TempLines.Before, 'Before shows the scope.');
+        Assert.AreEqual(Expected, TempLines.After, 'After shows the scope.');
+        Assert.IsFalse(TempLines.Warning, 'The company line is not a warning.');
+    end;
+
+    local procedure CountEnabledSupers() Result: Integer
+    var
+        AccessControl: Record "Access Control";
+        User: Record User;
+    begin
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        if AccessControl.FindSet() then
+            repeat
+                if User.Get(AccessControl."User Security ID") then
+                    if User.State = User.State::Enabled then
+                        Result += 1;
+            until AccessControl.Next() = 0;
+    end;
+
+    local procedure Scopes(Company: Text) Result: List of [Text]
+    begin
+        Result.Add(Company);
+        Result.Add('');
+    end;
+
+    local procedure CreateRequest(RequestPayload: JsonObject) Request: Record "CSP Change Request ori"
+    var
+        ConfirmUrl: Text;
+    begin
+        Request.Get(Mgt.Create("CSP Change Type ori"::AccessControl, RequestPayload, 'Test', ConfirmUrl));
+    end;
+
+    local procedure ConfirmAsOtherUser(Request: Record "CSP Change Request ori")
+    var
+        ResultText: Text;
+    begin
+        // SECURITY needs a second person: another user prepared the request.
+        Request."Requested By" := 'CSP OTHER USER';
+        Request.Modify();
+        Assert.IsTrue(Mgt.Confirm(Request.Id, ResultText), 'Confirm should apply: ' + ResultText);
+    end;
+
+    local procedure CompanyPayload(Action: Text; UserSid: Guid; RoleId: Text; Company: Text) Result: JsonObject
+    begin
+        Result := Payload(Action, UserSid, RoleId);
+        Result.Add('companyName', Company);
+    end;
+
+    local procedure AddElevation(var RequestPayload: JsonObject)
+    begin
+        RequestPayload.Add('reason', 'CSP#128 test');
+        RequestPayload.Add('approveAutoRevoke', true);
+    end;
+
     local procedure Initialize()
     begin
         PermissionsMock.Set('SUPER');
