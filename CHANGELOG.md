@@ -8,6 +8,10 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
 - Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
+### Fixed — CSP#125: a refused access request names the parameter to correct
+
+- `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
+- Codeunits 73741114 and 73741121, tests in 98424. New object IDs: none. No docs impact.
 ### Fixed — CSP#128: the change request shows which company a permission set covers
 
 - `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.
@@ -17,6 +21,12 @@ All notable changes to Bifrost CSP are documented here.
 ### Fixed — CSP#134: access explanations follow the call language
 
 - `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+### Changed — CSP#132: every CSP read type refuses an unknown parameter
+
+- 27 read types, plus ChangeRequest.Preview, a write type that Foundation refuses ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/143#issuecomment-7979241877)). All 28 answer a `data` key they do not declare with `UnknownParameter` (`parameter` = the first unknown key, `expected` = the allowed names, `nextStep`; ChangeRequest.Preview is refused by Foundation as a write type, whose `expected` does not list the names), before anything is read: Environment.Get, Apps.List, Companies.List, Features.List, RetentionPolicies.List, TableSizes.Get, License.Get, Users.List, Users.Get, DormantUsers.Get, UsageLimit.Get, PermissionSets.Find, PermissionSets.List, PermissionSetAssignments.List, UserPermissions.Get, EffectivePermissions.Check, SuperUsers.Get, PermissionDiff.Get, ElevatedAccess.List, PermissionRecording.Get, PermissionRecording.Analyse, ChangeRequests.List, ChangeRequest.Get, ChangeRequest.Preview, ChangeAudit.Get, Sessions.Get, MissingIndexes.Get, DatabaseLocks.Get.
+- Callers that sent extra keys (for example `status` to ElevatedAccess.List) were answered before and are now refused. With root `strict: true` Foundation still refuses first. Write types are unchanged.
+- Errors chapters name the refusal. New object IDs: test codeunit 98472 only. No docs repository change: the refusal is in the message type help.
+
 ### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
 
 - Retention cutoff dates use ISO `YYYY-MM-DD`; maintenance `validFrom` values use ISO 8601 UTC with `Z`. English and Icelandic preview labels remain localized across Prepare, Preview and confirmation.

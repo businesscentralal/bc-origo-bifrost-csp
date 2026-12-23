@@ -29,13 +29,18 @@ codeunit 73741148 "CSP Environment Reader ori"
     /// <summary>Validates a request after the shared gate, then reads through the caller's permissions.</summary>
     procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
     var
+        Contract: Codeunit "CSP Environment Contract ori";
         Gate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        Contract.GetParameters(MessageType, DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Clear(Unavailable);
         HasMore := false;

@@ -1551,12 +1551,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu skrá breytingarbeiðni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType ExampleTitleTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1082697577 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The key requestId.</source>
-          <target>Lykillinn requestId.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lykillinn requestId.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType ExpectedKeysTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 1514589264" size-unit="char" translate="yes" xml:space="preserve">
           <source>requestId is not a GUID.</source>
           <target>requestId er ekki GUID.</target>
@@ -2312,6 +2306,18 @@
           <target>Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType NotCspUserErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1767542269 - NamedType 4252642215" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown parameter and repeat the call. expected lists the declared parameters.</source>
+          <target>Fjarlægðu óþekktu færibreytuna og endurtaktu kallið. expected telur upp skilgreindu færibreyturnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekktu færibreytuna og endurtaktu kallið. expected telur upp skilgreindu færibreyturnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType UnknownNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1767542269 - NamedType 3788215960" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter '%1' is not declared by this message type. Nothing was read.</source>
+          <target>Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðategund. Ekkert var lesið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' er ekki skilgreind fyrir þessa skilaboðategund. Ekkert var lesið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Gate ori - NamedType UnknownParameterErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 798650473 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>List plans and user counts without changing licenses.</source>
@@ -4155,12 +4161,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Listaðu breytingarbeiðnir í bið</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExampleTitleTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 377783984 - NamedType 891633590" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The keys status, requestedBy and limit.</source>
-          <target>Lyklarnir status, requestedBy og limit.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lyklarnir status, requestedBy og limit.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType ExpectedKeysTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 2887204973" size-unit="char" translate="yes" xml:space="preserve">
           <source>A whole number from 1 to 500.</source>
           <target>Heiltala frá 1 til 500.</target>
@@ -4888,9 +4888,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType KeywordsTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3047372174 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove the unknown property, or send the security id of a user, and repeat the call.</source>
-          <target>Fjarlægðu óþekktu eigindina, eða sendu öryggisauðkenni notanda, og endurtaktu kallið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekktu eigindina, eða sendu öryggisauðkenni notanda, og endurtaktu kallið.</note>
+          <source>Send the security id of a user, or leave it out, and repeat the call.</source>
+          <target>Sendu öryggisauðkenni notanda, eða slepptu því, og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu öryggisauðkenni notanda, eða slepptu því, og endurtaktu kallið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType NextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3047372174 - NamedType 1340493656" size-unit="char" translate="yes" xml:space="preserve">
@@ -4898,12 +4898,6 @@
           <target>Ekki tókst að lesa notkunarmörkin. %1</target>
           <note from="Developer" annotates="general" priority="2">%1 = the reason, is-IS=Ekki tókst að lesa notkunarmörkin. %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType ReadFailedErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3047372174 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The property %1 is not a parameter of this message type.</source>
-          <target>Eigindin %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Eigindin %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Get ori - NamedType UnknownKeyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3047372174 - NamedType 3630380024" size-unit="char" translate="yes" xml:space="preserve">
           <source>The user %1 does not exist.</source>
@@ -5044,9 +5038,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType InvalidFixTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 722032087" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A parameter name, type, value or bound is invalid.</source>
-          <target>Heiti, gerð, gildi eða mörk færibreytu eru ógild.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Heiti, gerð, gildi eða mörk færibreytu eru ógild.</note>
+          <source>A parameter type, value or bound is invalid.</source>
+          <target>Gerð, gildi eða mörk færibreytu eru ógild.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gerð, gildi eða mörk færibreytu eru ógild.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Contract ori - NamedType InvalidWhenTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2116303489 - NamedType 4237099757" size-unit="char" translate="yes" xml:space="preserve">
