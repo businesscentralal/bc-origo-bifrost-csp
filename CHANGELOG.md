@@ -27,6 +27,10 @@ All notable changes to Bifrost CSP are documented here.
 - Callers that sent extra keys (for example `status` to ElevatedAccess.List) were answered before and are now refused. With root `strict: true` Foundation still refuses first. Write types are unchanged.
 - Errors chapters name the refusal. New object IDs: test codeunit 98472 only. No docs repository change: the refusal is in the message type help.
 
+### Fixed — CSP#122: environment reads name the refused parameter
+
+- The seven environment reads (`CSP.Environment.Get`, `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get`, `CSP.License.Get`) now return the first refused key in `parameter` and the sent value in `received` when they answer `InvalidParameter`. The code, texts, limits and validation order are unchanged. Changed object: codeunit 73741148 `CSP Environment Reader ori`; tests in codeunit 98423. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
 
 - `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.
