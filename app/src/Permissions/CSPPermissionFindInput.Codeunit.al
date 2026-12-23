@@ -194,7 +194,8 @@ codeunit 73741150 "CSP Permission Find Input ori"
         exit(Found and (ObjectId > 0));
     end;
 
-    local procedure TypeNumber(Value: Text): Integer
+    /// <summary>Maps the shared object type names and aliases to their numeric contract value, or -1 for an unknown name.</summary>
+    internal procedure TypeNumber(Value: Text): Integer
     begin
         case LowerCase(Value.Trim()) of
             'tabledata', 'table data', 'töflugögn': exit(0);

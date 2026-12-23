@@ -1905,6 +1905,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, notendur, virkni, óvirkir notendur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Dormant Users Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 3819742269" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An object type number (0, 1, 3, 5, 6, 7, 8, 9, 10) or name (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).</source>
+          <target>Númer hlutategundar (0, 1, 3, 5, 6, 7, 8, 9, 10) eða heiti (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer hlutategundar (0, 1, 3, 5, 6, 7, 8, 9, 10) eða heiti (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType ExpectedObjectTypeTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 361910407 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>A valid user, company, object type, object ID and permission, as described in the message contract.</source>
           <target>Gildur notandi, fyrirtæki, hlutategund, auðkenni hlutar og heimild eins og lýst er í skilaboðasamningnum.</target>
