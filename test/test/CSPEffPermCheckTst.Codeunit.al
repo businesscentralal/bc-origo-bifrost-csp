@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Reflection;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -268,6 +269,161 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.Fail('Missing reason ' + Reason + '. ' + LastResponse);
     end;
 
+    /// <summary>CSP#133: every shared name and alias matches the numeric check in English.</summary>
+    [Test]
+    procedure Scenario_133_NamesMatchNumbers1033()
+    begin
+        Initialize();
+        VerifyObjectTypeNames(1033);
+    end;
+
+    /// <summary>CSP#133: every shared name and alias matches the numeric check in Icelandic.</summary>
+    [Test]
+    procedure Scenario_133_NamesMatchNumbers1039()
+    begin
+        Initialize();
+        VerifyObjectTypeNames(1039);
+    end;
+
+    /// <summary>CSP#133: bad names, numbers and JSON shapes have objectType guidance in English.</summary>
+    [Test]
+    procedure Scenario_133_InvalidObjectTypes1033()
+    begin
+        Initialize();
+        VerifyInvalidObjectTypes(1033);
+    end;
+
+    /// <summary>CSP#133: bad names, numbers and JSON shapes have objectType guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_133_InvalidObjectTypes1039()
+    begin
+        Initialize();
+        VerifyInvalidObjectTypes(1039);
+    end;
+
+    local procedure VerifyObjectTypeNames(LanguageId: Integer)
+    var
+        Names: List of [Text];
+        Name: Text;
+        ObjectType: Integer;
+    begin
+        // [GIVEN] The same demo user and object are checked through the public dispatcher.
+        Names := 'TableData,Table,Report,Codeunit,XMLport,Page,Query,System,table data,töflugögn,tafla,skýrsla,kóðaeining,síða,fyrirspurn,kerfi'.Split(',');
+        foreach Name in Names do begin
+            case Name of
+                'TableData', 'table data', 'töflugögn': ObjectType := 0;
+                'Table', 'tafla': ObjectType := 1;
+                'Report', 'skýrsla': ObjectType := 3;
+                'Codeunit', 'kóðaeining': ObjectType := 5;
+                'XMLport': ObjectType := 6;
+                'Page', 'síða': ObjectType := 8;
+                'Query', 'fyrirspurn': ObjectType := 9;
+                'System', 'kerfi': ObjectType := 10;
+            end;
+            VerifyObjectTypePair(ObjectType, Name, LanguageId);
+        end;
+        VerifyObjectTypePair(0, '  tAbLeDaTa  ', LanguageId);
+        VerifyObjectTypePair(8, 'pAgE', LanguageId);
+        VerifyObjectTypePair(8, ' SÍÐA ', LanguageId);
+    end;
+
+    local procedure VerifyObjectTypePair(ObjectType: Integer; Name: Text; LanguageId: Integer)
+    var
+        Object: Record AllObj;
+        Request: JsonObject;
+        NumericResponse: JsonObject;
+        NamedResponse: JsonObject;
+        NumericValue: JsonToken;
+        NamedValue: JsonToken;
+        NumericText: Text;
+        NamedText: Text;
+        FieldName: Text;
+        Fields: List of [Text];
+        ObjectId: Integer;
+    begin
+        Object.SetRange("Object Type", ObjectType);
+        Object.SetFilter("Object ID", '>0');
+        if Object.FindFirst() then
+            ObjectId := Object."Object ID"
+        else
+            ObjectId := 2147483647;
+        Request := CheckRequest(ObjectId, 'execute');
+        Request.Replace('objectType', ObjectType);
+        NumericResponse := Call(Request, LanguageId);
+        // [WHEN] Only objectType is changed from its number to its shared name.
+        Request.Replace('objectType', Name);
+        NamedResponse := Call(Request, LanguageId);
+        // [THEN] Both calls reach the same object lookup or return the same numeric verdict and diagnosis.
+        if Object.IsEmpty() then begin
+            AssertFailure(NumericResponse, 'RecordNotFound');
+            AssertFailure(NamedResponse, 'RecordNotFound');
+            Assert.AreEqual('objectId', TextValue(NamedResponse, 'parameter'), LastResponse);
+            exit;
+        end;
+        AssertSuccess(NumericResponse);
+        AssertSuccess(NamedResponse);
+        Assert.AreEqual(ObjectType, NumberValue(NamedResponse, 'objectType'), LastResponse);
+        NamedResponse.Get('objectType', NamedValue);
+        NamedValue.WriteTo(NamedText);
+        Assert.AreEqual(Format(ObjectType, 0, 9), NamedText, 'The response must contain a JSON number.');
+        Fields := 'objectId,objectName,permission,effectiveRight,allowed,indirectOnly,grantingSources,reasons,partial'.Split(',');
+        foreach FieldName in Fields do begin
+            Assert.IsTrue(NumericResponse.Get(FieldName, NumericValue), FieldName);
+            Assert.IsTrue(NamedResponse.Get(FieldName, NamedValue), FieldName);
+            NumericValue.WriteTo(NumericText);
+            NamedValue.WriteTo(NamedText);
+            Assert.AreEqual(NumericText, NamedText, Name + ': ' + FieldName);
+        end;
+    end;
+
+    local procedure VerifyInvalidObjectTypes(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Values: JsonArray;
+        Value: JsonToken;
+        Expected: Text;
+        CanonicalName: Text;
+        Names: List of [Text];
+    begin
+        // [GIVEN] A valid request except for objectType.
+        Values.ReadFrom('["Unknown","MenuSuite","","   ","0",2,-2,11,2147483647,1.5,true,null,{},[]]');
+        foreach Value in Values do begin
+            Request := CheckRequest(18, 'read');
+            Request.Replace('objectType', Value);
+            // [WHEN] An unsupported value is sent through the public dispatcher.
+            Response := Call(Request, LanguageId);
+            // [THEN] Every refusal keeps the code/parameter and lists all canonical names and numbers.
+            AssertFailure(Response, 'InvalidParameterFormat');
+            Assert.AreEqual('objectType', TextValue(Response, 'parameter'), LastResponse);
+            Expected := TextValue(Response, 'expected');
+            Assert.IsTrue(Expected.Contains('0, 1, 3, 5, 6, 7, 8, 9, 10'), LastResponse);
+            Names := 'TableData,Table,Report,Codeunit,XMLport,Page,Query,System'.Split(',');
+            foreach CanonicalName in Names do
+                Assert.IsTrue(Expected.Contains(CanonicalName), LastResponse);
+            if LanguageId = 1039 then
+                Assert.IsTrue(Expected.StartsWith('Númer hlutategundar'), LastResponse)
+            else
+                Assert.IsTrue(Expected.StartsWith('An object type number'), LastResponse);
+        end;
+        // Other parameters retain their original guidance, including combined named-type/invalid-permission input.
+        Request := CheckRequest(18, 'approve');
+        Request.Replace('objectType', 'TableData');
+        Response := Call(Request, LanguageId);
+        AssertFailure(Response, 'InvalidParameterFormat');
+        Assert.AreEqual('permission', TextValue(Response, 'parameter'), LastResponse);
+        Assert.IsFalse(TextValue(Response, 'expected').Contains('TableData'), LastResponse);
+        // The existing missing-input behavior and number-only MenuSuite route remain unchanged.
+        Request := CheckRequest(18, 'read');
+        Request.Remove('objectType');
+        AssertFailure(Call(Request, LanguageId), 'MissingParameter');
+        Request.Add('objectType', 7);
+        Request.Replace('objectId', 2147483647);
+        Response := Call(Request, LanguageId);
+        AssertFailure(Response, 'RecordNotFound');
+        Assert.AreEqual('objectId', TextValue(Response, 'parameter'), LastResponse);
+    end;
+
     local procedure VerifyMissingSet(LanguageId: Integer)
     var
         Changes: Record "CSP Change Request ori";
@@ -399,6 +555,7 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         PermissionSetRelation: Codeunit "Permission Set Relation";
         NullGuid: Guid;
         ExcludeRoleId: Code[20];
+        Request: JsonObject;
         Response: JsonObject;
     begin
         // [GIVEN] The demo user's only set excludes Customer modify.
@@ -417,7 +574,9 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         // Microsoft's other-user admin check (kept by this type) and its effective-permission reads need SECURITY.
         PermissionsMock.Assign('SECURITY');
         // [WHEN] Modify on Customer is checked in the caller's session (no commit).
-        Response := Dispatch("Message Type ori"::"CSP.EffectivePermissions.Check", CheckRequest(18, 'modify'), '', LanguageId, true);
+        Request := CheckRequest(18, 'modify');
+        Request.Replace('objectType', 'TableData');
+        Response := Dispatch("Message Type ori"::"CSP.EffectivePermissions.Check", Request, '', LanguageId, true);
         // [THEN] The check completes with the Exclude entry named and every source read.
         AssertSuccess(Response);
         Assert.IsTrue(HasReason(Response, 'ExcludeEntry', ExcludeRoleId), LastResponse);
@@ -507,6 +666,8 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.IsTrue(LastResponse.Contains('permission'), 'Help must publish the permission parameter.');
         Assert.IsTrue(LastResponse.Contains('ExcludeEntry'), 'Help must publish the reasons.');
         Assert.IsTrue(LastResponse.Contains('BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)'), 'Help must name every accepted gate assignment.');
+        Assert.IsTrue(LastResponse.Contains('MenuSuite (7) is number-only'), 'Help must explain numeric-only MenuSuite.');
+        Assert.IsTrue(LastResponse.Contains('TableData, Table, Report, Codeunit, XMLport, Page, Query, System'), 'Help must list canonical names in English in both languages.');
     end;
 
     local procedure Initialize()
@@ -680,7 +841,8 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Response: JsonObject;
         Allowed: JsonToken;
     begin
-        Request := PublishedExampleRequest(LanguageId);
+        Request := PublishedExampleRequest(LanguageId, 0);
+        Assert.AreEqual(0, NumberValue(Request, 'objectType'), 'Keep the original numeric example first.');
         Assert.IsTrue(Request.Contains('userName'), LastResponse);
         Assert.AreEqual(18, NumberValue(Request, 'objectId'), LastResponse);
         Assert.AreEqual('insert', TextValue(Request, 'permission'), LastResponse);
@@ -690,6 +852,12 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         AssertSuccess(Response);
         Assert.IsTrue(Response.Get('allowed', Allowed), 'Success may report allowed false. ' + LastResponse);
         Assert.IsTrue(Allowed.IsValue(), LastResponse);
+        Request := PublishedExampleRequest(LanguageId, 1);
+        Assert.AreEqual('TableData', TextValue(Request, 'objectType'), 'The second example must use the shared name.');
+        Substitute(Request, 'CSP-DEMO', TargetUser."User Name");
+        Response := Call(Request, LanguageId);
+        AssertSuccess(Response);
+        Assert.AreEqual(0, NumberValue(Response, 'objectType'), LastResponse);
     end;
 
     local procedure NumberValue(Value: JsonObject; Property: Text): Integer
@@ -700,7 +868,7 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         exit(Token.AsValue().AsInteger());
     end;
 
-    local procedure PublishedExampleRequest(LanguageId: Integer) Request: JsonObject
+    local procedure PublishedExampleRequest(LanguageId: Integer; ExampleIndex: Integer) Request: JsonObject
     var
         HelpRequest: JsonObject;
         Types: JsonArray;
@@ -721,7 +889,7 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.IsTrue(Response.Get('result', ResultToken), LastResponse);
         Assert.IsTrue(ResultToken.AsArray().Get(0, RowToken), LastResponse);
         Assert.IsTrue(RowToken.AsObject().Get('examples', ExamplesToken), LastResponse);
-        Assert.IsTrue(ExamplesToken.AsArray().Get(0, ExampleToken), LastResponse);
+        Assert.IsTrue(ExamplesToken.AsArray().Get(ExampleIndex, ExampleToken), LastResponse);
         Assert.IsTrue(ExampleToken.AsObject().Get('request', RequestToken), LastResponse);
         Assert.IsTrue(RequestToken.IsObject(), 'The published request must be a JSON object. ' + LastResponse);
         Request := RequestToken.AsObject();
