@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#129: the change-request read describes who closed a request
+
+- `CSP.ChangeRequest.Get` help: `confirmedBy` and `confirmedAt` describe the action that closed the request (applied, rejected, cancelled, expired or failed). Response, workflow, notes and keywords list all seven statuses. The notes are now English-only (Locked). Response fields and values are unchanged. Existing codeunit 73741118 and test codeunit 98409 updated; new object IDs: none. No docs impact: help text only.
+
 ### Fixed — CSP#126: requestStatus is the contract name in every language
 
 - `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
