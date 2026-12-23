@@ -18,11 +18,13 @@ codeunit 73741188 "CSP Recording API ori"
     internal procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
     var
         Recording: Record "CSP Recording ori";
+        Contract: Codeunit "CSP Recording Contract ori";
         Gate: Codeunit "CSP Gate ori";
         GateSession: Codeunit "CSP Gate Session ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
         Mgt: Codeunit "CSP Recording Mgt ori";
         Analyzer: Codeunit "CSP Recording Analysis ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Recordings: JsonArray;
@@ -36,13 +38,18 @@ codeunit 73741188 "CSP Recording API ori"
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument, GateSession.Get()) then
             exit;
-        Request := Argument.GetRequestJson();
-        foreach ParameterName in Request.Keys() do
-            if not AllowedParameter(MessageType, ParameterName) then begin
-                Helper.Invalid(ParameterName, Argument);
+        if MessageType <> MessageType::"CSP.PermissionRecording.Prepare" then begin
+            Contract.GetParameters(MessageType, DeclaredParameters);
+            if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
                 exit;
-            end;
+        end;
+        Request := Argument.GetRequestJson();
         if MessageType = MessageType::"CSP.PermissionRecording.Prepare" then begin
+            foreach ParameterName in Request.Keys() do
+                if not AllowedPrepareParameter(ParameterName) then begin
+                    Helper.Invalid(ParameterName, Argument);
+                    exit;
+                end;
             Prepare(Request, Argument);
             exit;
         end;
@@ -121,15 +128,8 @@ codeunit 73741188 "CSP Recording API ori"
         Argument.SetResponseJson(Mgt.Describe(Recording, false));
     end;
 
-    local procedure AllowedParameter(MessageType: Enum "Message Type ori"; ParameterName: Text): Boolean
+    local procedure AllowedPrepareParameter(ParameterName: Text): Boolean
     begin
-        case MessageType of
-            MessageType::"CSP.PermissionRecording.Prepare":
-                exit(ParameterName in ['userSecurityId', 'userName', 'companyName', 'task']);
-            MessageType::"CSP.PermissionRecording.Get":
-                exit(ParameterName in ['recordingId', 'limit', 'offset']);
-            MessageType::"CSP.PermissionRecording.Analyse":
-                exit(ParameterName = 'recordingId');
-        end;
+        exit(ParameterName in ['userSecurityId', 'userName', 'companyName', 'task']);
     end;
 }
