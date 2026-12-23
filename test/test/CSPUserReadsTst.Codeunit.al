@@ -1017,11 +1017,27 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyRefusedKey(MessageType, '{"state":"missing"}', LanguageId, 'state', 'missing', '', '');
         VerifyRefusedKey(MessageType, '{"licenseType":"made-up"}', LanguageId, 'licenseType', 'made-up', '', '');
         VerifyRefusedKey(MessageType, '{"company":"X-CSP16-MISSING"}', LanguageId, 'company', 'X-CSP16-MISSING', '', '');
-        VerifyRefusedKey(MessageType, '{"cursor":"not-a-guid"}', LanguageId, 'cursor', 'not-a-guid', '', '');
+        VerifyRefusedId(MessageType, 'plan', LanguageId);
+        VerifyRefusedId(MessageType, 'cursor', LanguageId);
+        VerifyRefusedId(MessageType, 'userSecurityId', LanguageId);
         // Only the first refused key is reported, in the fixed validation order.
         VerifyRefusedKey(MessageType, '{"isSuper":1,"days":0,"top":0}', LanguageId, 'top', '0', '1', '200');
         VerifyRefusedKey(MessageType, '{"top":0,"search":5}', LanguageId, 'search', '5', '250', '');
         VerifyRefusedKey(MessageType, '{"state":"missing","days":0}', LanguageId, 'days', '0', '1', '36500');
+    end;
+
+    local procedure VerifyRefusedId(MessageType: Enum "Message Type ori"; KeyName: Text; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Foundation's shared ID check owns this refusal and its code.
+        Request.Add(KeyName, 'not-a-guid');
+        Response := Call(MessageType, Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'A malformed ID must fail: ' + KeyName);
+        Assert.AreEqual('InvalidParameterFormat', TextAt(Response, 'code'), 'The code is unchanged: ' + KeyName);
+        Assert.AreEqual(KeyName, TextAt(Response, 'parameter'), 'The refused key must be named: ' + KeyName);
+        Assert.AreEqual('not-a-guid', TextAt(Response, 'received'), 'The sent value must be returned: ' + KeyName);
     end;
 
     local procedure VerifyTooLong(MessageType: Enum "Message Type ori"; LanguageId: Integer; KeyName: Text; MaxLength: Integer)
