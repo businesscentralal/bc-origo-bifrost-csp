@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#134: access explanations follow the call language
+
+- `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.
