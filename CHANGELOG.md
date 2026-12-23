@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
+
+- `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
+- Help retains the numeric example first and adds a named example. Existing codeunits 73741129, 73741150 and test codeunit 98443 updated; new object IDs: none.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.

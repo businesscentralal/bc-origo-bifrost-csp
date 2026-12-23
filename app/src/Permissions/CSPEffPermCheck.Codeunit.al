@@ -20,6 +20,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     var
         InvalidInputErr: Label 'The value of %1 is invalid.', Comment = '%1 = request parameter; is-IS=Gildi %1 er ógilt.';
         ExpectedTxt: Label 'A valid user, company, object type, object ID and permission, as described in the message contract.', Comment = 'is-IS=Gildur notandi, fyrirtæki, hlutategund, auðkenni hlutar og heimild eins og lýst er í skilaboðasamningnum.';
+        ExpectedObjectTypeTxt: Label 'An object type number (0, 1, 3, 5, 6, 7, 8, 9, 10) or name (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).', Comment = 'is-IS=Númer hlutategundar (0, 1, 3, 5, 6, 7, 8, 9, 10) eða heiti (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).';
         NextStepTxt: Label 'Correct the named parameter and repeat the check. Use Help.Implementation.Get for CSP.EffectivePermissions.Check.', Comment = 'is-IS=Leiðréttu tilgreinda færibreytu og endurtaktu athugunina. Notaðu Help.Implementation.Get fyrir CSP.EffectivePermissions.Check.';
         NotFoundErr: Label 'The requested user, company or object does not exist.', Comment = 'is-IS=Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.';
         MissingUserErr: Label 'Specify a user name or user security ID.', Comment = 'is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.';
@@ -100,7 +101,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         if not ValidateCompany(RequestedCompany, Argument) then
             exit;
         ObjectType := -1;
-        if not ReadInteger(Request, 'objectType', ObjectType, Argument) then
+        if not ReadObjectType(Request, ObjectType, Argument) then
             exit;
         if not ReadInteger(Request, 'objectId', ObjectId, Argument) then
             exit;
@@ -429,9 +430,31 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         exit(true);
     end;
 
-    local procedure Invalid(ParameterName: Text; var Argument: Record "Message Argument ori"): Boolean
+    local procedure ReadObjectType(Request: JsonObject; var Value: Integer; var Argument: Record "Message Argument ori"): Boolean
+    var
+        PermissionFindInput: Codeunit "CSP Permission Find Input ori";
+        Token: JsonToken;
+        Serialized: Text;
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidInputErr, ParameterName), ParameterName, '', ExpectedTxt, NextStepTxt);
+        if not Request.Get('objectType', Token) then
+            exit(true);
+        Token.WriteTo(Serialized);
+        if not Serialized.StartsWith('"') then
+            exit(ReadInteger(Request, 'objectType', Value, Argument));
+        Value := PermissionFindInput.TypeNumber(Token.AsValue().AsText());
+        if Value < 0 then
+            exit(Invalid('objectType', Argument));
+        exit(true);
+    end;
+
+    local procedure Invalid(ParameterName: Text; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Expected: Text;
+    begin
+        Expected := ExpectedTxt;
+        if ParameterName = 'objectType' then
+            Expected := ExpectedObjectTypeTxt;
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidInputErr, ParameterName), ParameterName, '', Expected, NextStepTxt);
         exit(false);
     end;
 
@@ -463,7 +486,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Parameter := ContractMgt.Parameter('companyName', 'string', false, 'Exact existing company name; nonempty, at most 50 characters.');
         Parameter.Add('default', 'current company');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('objectType', 'integer', true, '0 TableData, 1 Table, 3 Report, 5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query, 10 System.');
+        Parameter := ContractMgt.Parameter('objectType', 'integer', true, 'Number: 0 TableData, 1 Table, 3 Report, 5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query, 10 System. Also accepts the case-insensitive names TableData, Table, Report, Codeunit, XMLport, Page, Query, System, using the same names and aliases as CSP.PermissionSets.Find in every call language. MenuSuite (7) is number-only. The response always uses the number.');
         Allowed.ReadFrom('[0, 1, 3, 5, 6, 7, 8, 9, 10]');
         Parameter.Add('allowed', Allowed);
         Parameters.Add(Parameter);
@@ -486,7 +509,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
-        Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or check your own permissions."},{"code":"MissingParameter","when":"No user identifier, or no objectType and objectId, is supplied.","fix":"Supply the user and the object."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type, object type or permission is invalid.","fix":"Follow the parameter contract."},{"code":"RecordNotFound","when":"The selected user, company or object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
+        Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or check your own permissions."},{"code":"MissingParameter","when":"No user identifier, or no objectType and objectId, is supplied.","fix":"Supply the user and the object."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type, object type or permission is invalid.","fix":"Follow the parameter contract. objectType accepts 0, 1, 3, 5, 6, 7, 8, 9, 10 or TableData, Table, Report, Codeunit, XMLport, Page, Query, System (case-insensitive names in every call language)."},{"code":"RecordNotFound","when":"The selected user, company or object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
         exit(true);
     end;
 
@@ -520,7 +543,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Shows a refused check with its reason and fix.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     begin
-        Examples.ReadFrom('[{"title":"Check insert on Customer table data. Pass this object as data to CSP.EffectivePermissions.Check, version 1.0. Substitute userName with an existing demo user. CSP-DEMO is only a placeholder. Subject stays supported and is not required when data names the user. Success may report allowed false.","request":{"userName":"CSP-DEMO","objectType":0,"objectId":18,"permission":"insert"},"response":{"status":"Success","userName":"CSP-DEMO","companyName":"CRONUS International Ltd.","objectType":0,"objectId":18,"objectName":"Customer","permission":"insert","effectiveRight":"None","allowed":false,"indirectOnly":false,"grantingSources":[],"reasons":[{"reason":"MissingPermission","permissionSet":"","detail":"No permission set, security group or entitlement assigned to the user in this company grants this right."}],"suggestedFix":{"action":"AssignPermissionSet","messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000001","companyName":"CRONUS International Ltd.","roleId":""}},"partial":false}}]');
+        Examples.ReadFrom('[{"title":"Check insert on Customer table data. Pass this object as data to CSP.EffectivePermissions.Check, version 1.0. Substitute userName with an existing demo user. CSP-DEMO is only a placeholder. Subject stays supported and is not required when data names the user. Success may report allowed false.","request":{"userName":"CSP-DEMO","objectType":0,"objectId":18,"permission":"insert"},"response":{"status":"Success","userName":"CSP-DEMO","companyName":"CRONUS International Ltd.","objectType":0,"objectId":18,"objectName":"Customer","permission":"insert","effectiveRight":"None","allowed":false,"indirectOnly":false,"grantingSources":[],"reasons":[{"reason":"MissingPermission","permissionSet":"","detail":"No permission set, security group or entitlement assigned to the user in this company grants this right."}],"suggestedFix":{"action":"AssignPermissionSet","messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000001","companyName":"CRONUS International Ltd.","roleId":""}},"partial":false}},{"title":"Check Customer table data using a name. Pass this object as data, version 1.0, and substitute an existing demo user. Names are case-insensitive in every call language; the response objectType stays numeric.","request":{"userName":"CSP-DEMO","objectType":"TableData","objectId":18,"permission":"insert"},"response":{"status":"Success","objectType":0,"objectId":18,"permission":"insert"}}]');
         exit(true);
     end;
 
