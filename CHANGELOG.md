@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#132: every CSP read type refuses an unknown parameter
+
+- All 28 CSP read types answer a `data` key they do not declare with `UnknownParameter` (`parameter` = the first unknown key, `expected` = the allowed names, `nextStep`; ChangeRequest.Preview is refused by Foundation as a write type, whose `expected` does not list the names), before anything is read: Environment.Get, Apps.List, Companies.List, Features.List, RetentionPolicies.List, TableSizes.Get, License.Get, Users.List, Users.Get, DormantUsers.Get, UsageLimit.Get, PermissionSets.Find, PermissionSets.List, PermissionSetAssignments.List, UserPermissions.Get, EffectivePermissions.Check, SuperUsers.Get, PermissionDiff.Get, ElevatedAccess.List, PermissionRecording.Get, PermissionRecording.Analyse, ChangeRequests.List, ChangeRequest.Get, ChangeRequest.Preview, ChangeAudit.Get, Sessions.Get, MissingIndexes.Get, DatabaseLocks.Get.
+- Callers that sent extra keys (for example `status` to ElevatedAccess.List) were answered before and are now refused. With root `strict: true` Foundation still refuses first. Write types are unchanged.
+- Errors chapters name the refusal. New object IDs: test codeunit 98472 only. No docs repository change: the refusal is in the message type help.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.

@@ -75,6 +75,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Object: Record AllObj;
         Gate: Codeunit "CSP Gate ori";
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Diagnosis: JsonObject;
@@ -89,6 +90,9 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not ResolveUser(Request, Argument, TargetUser) then
@@ -485,8 +489,11 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or check your own permissions."},{"code":"MissingParameter","when":"No user identifier, or no objectType and objectId, is supplied.","fix":"Supply the user and the object."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type, object type or permission is invalid.","fix":"Follow the parameter contract."},{"code":"RecordNotFound","when":"The selected user, company or object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

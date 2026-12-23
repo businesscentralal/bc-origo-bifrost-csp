@@ -29,7 +29,7 @@ codeunit 73741105 "CSP User Contract ori"
         NotesTailTxt: Label 'Security-group membership would require an external identity lookup and is unavailable. Plans use the local read-only API and list recognized Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator and Microsoft 365 plan IDs. Plan names and enumeration of other plans are explicitly unavailable. The plan filter can check any supplied plan GUID. Company filtering uses direct assignments, not effective access through groups. Activity counts and approval setup refer to the current company. A missing settings or approval row yields an empty object. No price estimate is made. Application, group, device, agent, blank-name, SYSTEM and NT AUTHORITY accounts are excluded from dormant candidates. Other service accounts cannot reliably be distinguished from human accounts by local license type.', Comment = 'is-IS=Aðild að öryggishópum krefst ytri auðkennisfyrirspurnar og er óaðgengileg. Áskriftir nota staðbundið les-API og birta þekkt auðkenni Essentials, Premium, Team Member, Device, External Accountant, Delegated Administrator, BC Administrator, Global Administrator og Microsoft 365. Áskriftarheiti og upptalning annarra áskrifta eru sérstaklega merkt óaðgengileg. Áskriftarsían getur athugað hvaða gefna GUID-auðkenni sem er. Fyrirtækjasía notar beinar úthlutanir, ekki virkan aðgang gegnum hópa. Virknifjöldi og samþykktaruppsetning eiga við núverandi fyrirtæki. Vanti stillinga- eða samþykktarfærslu er skilað tómum hlut. Ekkert verð er áætlað. Application-, hópa-, tækja-, agent-, nafnlausir, SYSTEM- og NT AUTHORITY-reikningar eru undanskildir óvirknimati. Aðra þjónustureikninga er ekki hægt að greina örugglega frá mannlegum notendum með staðbundnum leyfisflokki.';
         PermissionWhenTxt: Label 'The caller does not pass the shared CSP gate.', Comment = 'is-IS=Notandinn stenst ekki sameiginlega CSP-aðgangsprófun.';
         PermissionFixTxt: Label 'Use an approved CSP role or all-companies SUPER.', Comment = 'is-IS=Notaðu samþykkt CSP-hlutverk eða SUPER í öllum fyrirtækjum.';
-        InvalidWhenTxt: Label 'A parameter name, type, value or bound is invalid.', Comment = 'is-IS=Heiti, gerð, gildi eða mörk færibreytu eru ógild.';
+        InvalidWhenTxt: Label 'A parameter type, value or bound is invalid.', Comment = 'is-IS=Gerð, gildi eða mörk færibreytu eru ógild.';
         InvalidFixTxt: Label 'Correct the request using the parameter contract.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt færibreytulýsingu.';
         ExampleTxt: Label 'Read users', Comment = 'is-IS=Lesa notendur';
         WorkflowTxt: Label 'Inspect availability first. Use CSP.Sessions.Get with userId for sessions and CSP.UserPermissions.Get for effective permission details.', Comment = 'is-IS=Skoðaðu aðgengi fyrst. Notaðu CSP.Sessions.Get með userId fyrir lotur og CSP.UserPermissions.Get fyrir nákvæmar virkar heimildir.';
@@ -101,6 +101,7 @@ codeunit 73741105 "CSP User Contract ori"
     /// <summary>Describes input and access errors.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
+        Gate: Codeunit "CSP Gate ori";
         Entry: JsonObject;
     begin
         Entry.Add('code', 'PermissionDenied');
@@ -112,6 +113,7 @@ codeunit 73741105 "CSP User Contract ori"
         Entry.Add('when', InvalidWhenTxt);
         Entry.Add('fix', InvalidFixTxt);
         Errors.Add(Entry);
+        Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);
     end;
 

@@ -63,6 +63,7 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
         Aggregate: Record "Aggregate Permission Set";
         Gate: Codeunit "CSP Gate ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Sets: JsonArray;
@@ -79,6 +80,9 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not Helper.ParseScope(Request, ScopeIndex, Argument) then
@@ -293,8 +297,11 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"InvalidParameterFormat","when":"A parameter has the wrong type or is outside its bounds.","fix":"Correct the named parameter."},{"code":"MissingParameter","when":"A required parameter is missing.","fix":"Send the named parameter."},{"code":"RecordNotFound","when":"A named user or company does not exist.","fix":"Use an existing user or company."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
