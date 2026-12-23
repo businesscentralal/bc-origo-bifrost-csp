@@ -4,6 +4,9 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#134: access explanations follow the call language
+
+- `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
 ### Changed — CSP#132: every CSP read type refuses an unknown parameter
 
 - All 28 CSP read types answer a `data` key they do not declare with `UnknownParameter` (`parameter` = the first unknown key, `expected` = the allowed names, `nextStep`; ChangeRequest.Preview is refused by Foundation as a write type, whose `expected` does not list the names), before anything is read: Environment.Get, Apps.List, Companies.List, Features.List, RetentionPolicies.List, TableSizes.Get, License.Get, Users.List, Users.Get, DormantUsers.Get, UsageLimit.Get, PermissionSets.Find, PermissionSets.List, PermissionSetAssignments.List, UserPermissions.Get, EffectivePermissions.Check, SuperUsers.Get, PermissionDiff.Get, ElevatedAccess.List, PermissionRecording.Get, PermissionRecording.Analyse, ChangeRequests.List, ChangeRequest.Get, ChangeRequest.Preview, ChangeAudit.Get, Sessions.Get, MissingIndexes.Get, DatabaseLocks.Get.
@@ -14,6 +17,10 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
 - Help retains the numeric example first and adds a named example. Existing codeunits 73741129, 73741150 and test codeunit 98443 updated; new object IDs: none.
+
+### Fixed — CSP#130: the retention example no longer names a fixed period code
+
+- The `CSP.Maintenance.Prepare` retention example uses `<retention-period-code>`, and the help says that codes are company data and how to find them. Validation is unchanged. New object IDs: none.
 
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 

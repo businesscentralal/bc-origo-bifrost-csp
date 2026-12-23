@@ -1905,6 +1905,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, notendur, virkni, óvirkir notendur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Dormant Users Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 679104146" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.</source>
+          <target>Settu í roleId aðgangsmengi sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu í roleId aðgangsmengi sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType AssignFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 1326961499" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.</source>
+          <target>Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreinda aðgangsmenginu á síðu aðgangsmengisins. Ef allt mengið er fjarlægt falla aðrar heimildir þess líka niður.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreinda aðgangsmenginu á síðu aðgangsmengisins. Ef allt mengið er fjarlægt falla aðrar heimildir þess líka niður.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType EditSetFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 296411402" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the licence of the user; a permission set cannot grant more than the entitlement allows.</source>
+          <target>Athugaðu leyfi notandans; aðgangsmengi getur ekki veitt meira en réttindin leyfa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu leyfi notandans; aðgangsmengi getur ekki veitt meira en réttindin leyfa.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType EntitlementFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 2275321971" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A permission set grants more than the effective right; the licence or entitlement of the user limits it.</source>
+          <target>Aðgangsmengi veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsmengi veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType EntitlementTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 3629915606" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The permission set has an Exclude entry for this object that removes the right (%1).</source>
+          <target>Aðgangsmengið er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = removed right, Yes or Indirect (not translated); is-IS=Aðgangsmengið er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType ExcludeEntryTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 361910407 - NamedType 3819742269" size-unit="char" translate="yes" xml:space="preserve">
           <source>An object type number (0, 1, 3, 5, 6, 7, 8, 9, 10) or name (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).</source>
           <target>Númer hlutategundar (0, 1, 3, 5, 6, 7, 8, 9, 10) eða heiti (TableData, Table, Report, Codeunit, XMLport, Page, Query, System).</target>
@@ -1929,6 +1959,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu hlutategund og jákvætt auðkenni hlutar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType MissingObjectErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 977800441" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No permission set, security group or entitlement assigned to the user in this company grants this right.</source>
+          <target>Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType MissingPermissionTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 361910407 - NamedType 3235125436" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specify a user name or user security ID.</source>
           <target>Tilgreindu notandanafn eða öryggisauðkenni notanda.</target>
@@ -1946,6 +1982,12 @@
           <target>Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi, fyrirtæki eða hlutur er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 361910407 - NamedType 4172362106" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.</source>
+          <target>Aðgangsmengi sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu aðgangsmengið til að lesa það.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangsmengi sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu aðgangsmengið til að lesa það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Eff Perm Check ori - NamedType SecurityFilterTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 361910407 - Method 4077369804 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>Explain why a user can or cannot use one object: the effective right, the granting permission sets and the entry that blocks it.</source>
