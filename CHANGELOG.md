@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#126: requestStatus is the contract name in every language
+
+- `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
+- Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
 ### Fixed — CSP#123: user reads name the refused parameter
 
 - `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` return the first refused key in `parameter`, the sent value in `received` and that key's own rule in `expected` (range, boolean or maximum length) instead of `parameter` = `data`. The code `InvalidParameter`, the bounds, the validation order and unknown-key handling are unchanged. Changed objects: codeunit 73741104 `CSP User Reader ori`, test codeunit 98416. New object IDs: none.
@@ -11,11 +15,19 @@ All notable changes to Bifrost CSP are documented here.
 ### Fixed — CSP#134: access explanations follow the call language
 
 - `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
+
+- Retention cutoff dates use ISO `YYYY-MM-DD`; maintenance `validFrom` values use ISO 8601 UTC with `Z`. English and Icelandic preview labels remain localized across Prepare, Preview and confirmation.
+- Updated codeunits 73741125, 73741127 and tests in 98440. New object IDs: none. No docs impact: existing contracts and labels remain unchanged.
 
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
 - Help retains the numeric example first and adds a named example. Existing codeunits 73741129, 73741150 and test codeunit 98443 updated; new object IDs: none.
+
+### Fixed — CSP#130: the retention example no longer names a fixed period code
+
+- The `CSP.Maintenance.Prepare` retention example uses `<retention-period-code>`, and the help says that codes are company data and how to find them. Validation is unchanged. New object IDs: none.
 
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 

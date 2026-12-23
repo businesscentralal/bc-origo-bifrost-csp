@@ -94,6 +94,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         User: Record User;
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
         Helper: Codeunit "CSP User Helper ori";
         ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         PayloadToken: JsonToken;
@@ -150,7 +151,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         RequestId := Mgt.Create(ChangeType, Payload, TargetKind, NoArgs, FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
-        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('requestStatus', RequestGet.StatusName(Request.Status));
         ResponseJson.Add('confirmUrl', ConfirmUrl);
         ResponseJson.Add('expiresAt', Request."Expires At");
         ResponseJson.Add('fourEyes', FourEyes);
