@@ -52,7 +52,8 @@ Example error: `{"status":"Error","code":"InvalidParameter"}` for `{"top":0}`. A
 Finds permission sets for an object and required operations. Supply a positive `objectId` or an exact, unambiguous
 `objectName` with `objectType`; alternatively supply an English or Icelandic `errorText`, such as
 `You do not have the following permissions on TableData 18 Customer: Read` or
-`Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`.
+`Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`. The Icelandic insert right is
+`Setja inn`; several rights are separated by commas, for example `Lesa, Setja inn`.
 Unrecognized text or invalid parameter types return `InvalidParameter`.
 
 `permissionSets` contains direct candidates; `indirectPermissionSets` separates grants that require authorized code.

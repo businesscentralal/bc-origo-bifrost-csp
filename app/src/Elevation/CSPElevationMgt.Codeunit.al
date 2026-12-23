@@ -20,6 +20,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
 
     var
         TestClock: DateTime;
+        CheckedParameter: Text;
         SuperTok: Label 'SUPER', Locked = true;
         SecurityTok: Label 'SECURITY', Locked = true;
         AddTok: Label 'Add', Locked = true;
@@ -228,6 +229,8 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         ValidUntil: DateTime;
         Reminder: Integer;
     begin
+        // CheckedParameter names the payload key under check, so a refusal can report it; empty when no key is checked.
+        CheckedParameter := 'validUntil';
         ValidUntil := GetValidUntil(Payload);
         if not UsesDefaultEnd(Payload) then begin
             if ValidUntil <= Now() then
@@ -236,13 +239,30 @@ codeunit 73741114 "CSP Elevation Mgt ori"
                 if ValidUntil > Now() + MaxMinutes() * 60000 then
                     Error(TooLongErr, Format(Now() + MaxMinutes() * 60000, 0, 9));
         end;
+        CheckedParameter := 'reason';
         if GetText(Payload, 'reason') = '' then
             Error(ReasonErr);
+        CheckedParameter := 'approveAutoRevoke';
         if not GetBoolean(Payload, 'approveAutoRevoke') then
             Error(ConsentErr);
+        CheckedParameter := 'reminderMinutes';
         Reminder := GetReminder(Payload);
         if (Reminder < 0) or (Reminder > 10080) then
             Error(ReminderErr);
+        CheckedParameter := '';
+    end;
+
+    /// <summary>Forgets the key of an earlier refusal. Call before a validation whose refused key is read afterwards.</summary>
+    internal procedure ClearRefusedParameter()
+    begin
+        CheckedParameter := '';
+    end;
+
+    /// <summary>The payload key that the last failed validation refused.</summary>
+    /// <returns>The key; empty when the refusal concerns the assignment itself.</returns>
+    internal procedure GetRefusedParameter(): Text
+    begin
+        exit(CheckedParameter);
     end;
 
     /// <summary>The check at expiry: only that the stored approval of the auto-revoke is there. No future check.</summary>
@@ -285,11 +305,13 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         ValidatePrepare(Payload);
         if not FindActive(Elevated, Payload) then
             Error(NoActiveErr);
+        CheckedParameter := 'validUntil';
         if GetValidUntil(Payload) <= Elevated."Expires At" then
             Error(NotLaterErr, Elevated."Expires At");
         if IsPrivilegedRole(GetText(Payload, 'roleId')) then
             if GetValidUntil(Payload) > GetLatestEnd(GetFirstGrantedAt(Elevated)) then
                 Error(ExtendTooLongErr, Format(GetLatestEnd(GetFirstGrantedAt(Elevated)), 0, 9));
+        CheckedParameter := '';
     end;
 
     /// <summary>Closes the active record as Extended and records the new one.</summary>

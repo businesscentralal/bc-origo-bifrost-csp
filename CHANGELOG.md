@@ -9,6 +9,15 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
 - Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
 
+### Fixed — CSP#123: user reads name the refused parameter
+
+- `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` return the first refused key in `parameter`, the sent value in `received` and that key's own rule in `expected` (range, boolean or maximum length) instead of `parameter` = `data`. The code `InvalidParameter`, the bounds, the validation order and unknown-key handling are unchanged. Changed objects: codeunit 73741104 `CSP User Reader ori`, test codeunit 98416. New object IDs: none.
+
+### Fixed — CSP#125: a refused access request names the parameter to correct
+
+- `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
+- Codeunits 73741114 and 73741121, tests in 98424. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#134: access explanations follow the call language
 
 - `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
@@ -22,6 +31,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. The CSP check reports only the first failure. An empty request names no key. Foundation refuses undeclared keys before the CSP check, with its own code `UnknownParameter`, and lists every unknown key in `errors[]` ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/138#issuecomment-7984435781)). The errors chapter of the help now has a row for `UnknownParameter`.
 - Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
+
+### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
+
+- `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.
+- Changed codeunits 73741150 and 73741152; tests in codeunit 98413. New object IDs: none.
 
 ### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
 
