@@ -214,7 +214,7 @@ codeunit 73741150 "CSP Permission Find Input ori"
     begin
         case LowerCase(Value) of
             'read', 'lesa', 'lestur': exit(1);
-            'insert', 'bæta við', 'innsetning': exit(2);
+            'insert', 'setja inn', 'bæta við', 'innsetning': exit(2);
             'modify', 'breyta', 'breyting': exit(3);
             'delete', 'eyða', 'eyðing': exit(4);
             'execute', 'keyra', 'framkvæma', 'keyrsla': exit(5);

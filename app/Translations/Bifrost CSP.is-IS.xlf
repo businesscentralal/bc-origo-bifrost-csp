@@ -2908,9 +2908,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType EffectTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1636163951" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
-          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
+          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. For insert: TableData 18 Customer: Insert, or TableData 18 Viðskiptamaður: Setja inn. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
+          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType ErrorTextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3624064204" size-unit="char" translate="yes" xml:space="preserve">
@@ -5258,6 +5258,24 @@
           <target>virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3862679198" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A boolean, true or false.</source>
+          <target>Rökgildi, true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rökgildi, true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedBooleanTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3685390668" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An integer from %1 to %2.</source>
+          <target>Heiltala frá %1 til %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lowest allowed value, %2 = highest allowed value. is-IS=Heiltala frá %1 til %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedIntegerTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3106839486" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Text of at most %1 characters.</source>
+          <target>Texti sem er mest %1 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum number of characters. is-IS=Texti sem er mest %1 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedLengthTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use the documented parameter names, JSON types and bounds.</source>
