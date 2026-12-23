@@ -5223,6 +5223,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3862679198" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A boolean, true or false.</source>
+          <target>Rökgildi, true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rökgildi, true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedBooleanTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3685390668" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An integer from %1 to %2.</source>
+          <target>Heiltala frá %1 til %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lowest allowed value, %2 = highest allowed value. is-IS=Heiltala frá %1 til %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedIntegerTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3106839486" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Text of at most %1 characters.</source>
+          <target>Texti sem er mest %1 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum number of characters. is-IS=Texti sem er mest %1 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedLengthTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use the documented parameter names, JSON types and bounds.</source>
           <target>Notaðu skráð færibreytuheiti, JSON-gerðir og mörk.</target>

@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#123: user reads name the refused parameter
+
+- `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` return the first refused key in `parameter`, the sent value in `received` and that key's own rule in `expected` (range, boolean or maximum length) instead of `parameter` = `data`. The code `InvalidParameter`, the bounds, the validation order and unknown-key handling are unchanged. Changed objects: codeunit 73741104 `CSP User Reader ori`, test codeunit 98416. New object IDs: none.
+
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.

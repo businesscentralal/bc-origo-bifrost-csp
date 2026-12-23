@@ -16,6 +16,9 @@ codeunit 73741104 "CSP User Reader ori"
     var
         InvalidTxt: Label 'A user query parameter is invalid.', Comment = 'is-IS=Færibreyta í notandafyrirspurn er ógild.';
         ExpectedTxt: Label 'Use the documented parameter names, JSON types and bounds.', Comment = 'is-IS=Notaðu skráð færibreytuheiti, JSON-gerðir og mörk.';
+        ExpectedIntegerTxt: Label 'An integer from %1 to %2.', Comment = '%1 = lowest allowed value, %2 = highest allowed value. is-IS=Heiltala frá %1 til %2.';
+        ExpectedBooleanTxt: Label 'A boolean, true or false.', Comment = 'is-IS=Rökgildi, true eða false.';
+        ExpectedLengthTxt: Label 'Text of at most %1 characters.', Comment = '%1 = maximum number of characters. is-IS=Texti sem er mest %1 stafir.';
         NextTxt: Label 'Correct the parameter and repeat the read.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu lesturinn.';
         NotFoundTxt: Label 'The requested user does not exist.', Comment = 'is-IS=Umbeðinn notandi er ekki til.';
 
@@ -60,26 +63,42 @@ codeunit 73741104 "CSP User Reader ori"
         Names := Request.Keys();
         foreach KeyName in Names do
             if not (KeyName in ['search', 'userName', 'fullName', 'authenticationEmail', 'state', 'licenseType', 'plan', 'company', 'cursor', 'top', 'days', 'isSuper', 'userSecurityId']) then begin
-                Invalid(KeyName, Argument);
+                Invalid(KeyName, '', ExpectedTxt, Argument);
                 exit;
             end;
         PageSize := 50;
         Days := 90;
-        if not (ReadText(Request, 'search', Search, 250) and ReadText(Request, 'userName', UserName, 50) and
-            ReadText(Request, 'fullName', FullName, 80) and ReadText(Request, 'authenticationEmail', AuthEmail, 250) and
-            ReadText(Request, 'state', State, 10) and ReadText(Request, 'licenseType', LicenseType, 30) and
-            ReadText(Request, 'plan', Plan, 50) and ReadText(Request, 'company', CompanyFilter, 30) and
-            ReadText(Request, 'cursor', Cursor, 36) and ReadInteger(Request, 'top', PageSize, 1, 200) and
-            ReadInteger(Request, 'days', Days, 1, 36500) and ReadBoolean(Request, 'isSuper', SuperFilter)) then begin
-            Invalid('data', Argument);
+        // One check per key: the first refused key is reported, in this fixed order.
+        if not ReadText(Request, 'search', Search, 250, Argument) then
             exit;
-        end;
+        if not ReadText(Request, 'userName', UserName, 50, Argument) then
+            exit;
+        if not ReadText(Request, 'fullName', FullName, 80, Argument) then
+            exit;
+        if not ReadText(Request, 'authenticationEmail', AuthEmail, 250, Argument) then
+            exit;
+        if not ReadText(Request, 'state', State, 10, Argument) then
+            exit;
+        if not ReadText(Request, 'licenseType', LicenseType, 30, Argument) then
+            exit;
+        if not ReadText(Request, 'plan', Plan, 50, Argument) then
+            exit;
+        if not ReadText(Request, 'company', CompanyFilter, 30, Argument) then
+            exit;
+        if not ReadText(Request, 'cursor', Cursor, 36, Argument) then
+            exit;
+        if not ReadInteger(Request, 'top', PageSize, 1, 200, Argument) then
+            exit;
+        if not ReadInteger(Request, 'days', Days, 1, 36500, Argument) then
+            exit;
+        if not ReadBoolean(Request, 'isSuper', SuperFilter, Argument) then
+            exit;
         if not (State in ['', 'Enabled', 'Disabled']) then begin
-            Invalid('state', Argument);
+            Invalid('state', State, ExpectedTxt, Argument);
             exit;
         end;
         if (LicenseType <> '') and not ValidLicenseType(LicenseType) then begin
-            Invalid('licenseType', Argument);
+            Invalid('licenseType', LicenseType, ExpectedTxt, Argument);
             exit;
         end;
         if CompanyFilter <> '' then
@@ -87,7 +106,7 @@ codeunit 73741104 "CSP User Reader ori"
                 AddMissing(Missing, 'company', 'PermissionDenied')
             else
                 if not Company.Get(CompanyFilter) then begin
-                    Invalid('company', Argument);
+                    Invalid('company', CompanyFilter, ExpectedTxt, Argument);
                     exit;
                 end;
         if Plan <> '' then
@@ -101,7 +120,7 @@ codeunit 73741104 "CSP User Reader ori"
                 exit;
         if MessageType = "Message Type ori"::"CSP.Users.Get" then
             if (UserName = '') and IsNullGuid(UserSid) then begin
-                Invalid('userName', Argument);
+                Invalid('userName', '', ExpectedTxt, Argument);
                 exit;
             end;
         if not TargetUser.ReadPermission() then
@@ -399,47 +418,68 @@ codeunit 73741104 "CSP User Reader ori"
         exit('Full User,Limited User,Device Only User,Windows Group,External User,External Administrator,External Accountant,Application,AAD Group,Agent'.Split(',').Contains(Value));
     end;
 
-    local procedure ReadText(Request: JsonObject; KeyName: Text; var Value: Text; MaxLength: Integer): Boolean
+    local procedure ReadText(Request: JsonObject; KeyName: Text; var Value: Text; MaxLength: Integer; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(true);
+        if IsJsonString(Token) then begin
+            Value := Token.AsValue().AsText();
+            if StrLen(Value) <= MaxLength then
+                exit(true);
+        end;
+        Invalid(KeyName, ReceivedText(Token), StrSubstNo(ExpectedLengthTxt, Format(MaxLength, 0, 9)), Argument);
+        exit(false);
+    end;
+
+    local procedure ReadInteger(Request: JsonObject; KeyName: Text; var Value: Integer; Minimum: Integer; Maximum: Integer; var Argument: Record "Message Argument ori"): Boolean
     var
         Token: JsonToken;
         Encoded: Text;
     begin
         if not Request.Get(KeyName, Token) then
             exit(true);
+        Token.WriteTo(Encoded);
+        if Evaluate(Value, Encoded, 9) then
+            if (Value >= Minimum) and (Value <= Maximum) then
+                exit(true);
+        Invalid(KeyName, ReceivedText(Token), StrSubstNo(ExpectedIntegerTxt, Format(Minimum, 0, 9), Format(Maximum, 0, 9)), Argument);
+        exit(false);
+    end;
+
+    local procedure ReadBoolean(Request: JsonObject; KeyName: Text; var Value: Boolean; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Token: JsonToken;
+        Encoded: Text;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(true);
+        Token.WriteTo(Encoded);
+        if not (Encoded in ['true', 'false']) then begin
+            Invalid(KeyName, ReceivedText(Token), ExpectedBooleanTxt, Argument);
+            exit(false);
+        end;
+        Value := Encoded = 'true';
+        exit(true);
+    end;
+
+    local procedure IsJsonString(Token: JsonToken): Boolean
+    var
+        Encoded: Text;
+    begin
         if not Token.IsValue() then
             exit(false);
         Token.WriteTo(Encoded);
-        if not Encoded.StartsWith('"') then
-            exit(false);
-        Value := Token.AsValue().AsText();
-        exit(StrLen(Value) <= MaxLength);
+        exit(Encoded.StartsWith('"'));
     end;
 
-    local procedure ReadInteger(Request: JsonObject; KeyName: Text; var Value: Integer; Minimum: Integer; Maximum: Integer): Boolean
-    var
-        Token: JsonToken;
-        Encoded: Text;
+    local procedure ReceivedText(Token: JsonToken) Received: Text
     begin
-        if not Request.Get(KeyName, Token) then
-            exit(true);
-        Token.WriteTo(Encoded);
-        if not Evaluate(Value, Encoded, 9) then
-            exit(false);
-        exit((Value >= Minimum) and (Value <= Maximum));
-    end;
-
-    local procedure ReadBoolean(Request: JsonObject; KeyName: Text; var Value: Boolean): Boolean
-    var
-        Token: JsonToken;
-        Encoded: Text;
-    begin
-        if not Request.Get(KeyName, Token) then
-            exit(true);
-        Token.WriteTo(Encoded);
-        if not (Encoded in ['true', 'false']) then
-            exit(false);
-        Value := Encoded = 'true';
-        exit(true);
+        // A JSON string is reported without its quotes; every other value is reported as its JSON text.
+        if IsJsonString(Token) then
+            exit(Token.AsValue().AsText());
+        Token.WriteTo(Received);
     end;
 
     local procedure AddMissing(var Missing: JsonArray; SourceArea: Text; Reason: Text)
@@ -458,8 +498,8 @@ codeunit 73741104 "CSP User Reader ori"
         Missing.Add(Entry);
     end;
 
-    local procedure Invalid(KeyName: Text; var Argument: Record "Message Argument ori")
+    local procedure Invalid(KeyName: Text; Received: Text; Expected: Text; var Argument: Record "Message Argument ori")
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidTxt, KeyName, '', ExpectedTxt, NextTxt);
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidTxt, KeyName, Received, Expected, NextTxt);
     end;
 }
