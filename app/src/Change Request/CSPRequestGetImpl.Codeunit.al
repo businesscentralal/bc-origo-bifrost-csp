@@ -57,7 +57,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns search terms for the change-request status read.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'change request, status, pending, applied, rejected, expired, failed', Comment = 'is-IS=breytingarbeiðni, staða, í bið, framkvæmd, hafnað, útrunnin, mistókst';
+        KeywordsLbl: Label 'change request, status, pending, validated, applied, rejected, expired, failed, cancelled', Comment = 'is-IS=breytingarbeiðni, staða, í bið, sannreynd, framkvæmd, hafnað, útrunnin, mistókst, afturkölluð';
     begin
         exit(KeywordsLbl);
     end;
@@ -105,16 +105,16 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     begin
         AddField(Fields, 'status', 'string', 'Success when the request was read.');
         AddField(Fields, 'requestId', 'string', 'Id of the change request, lowercase, without braces.');
-        AddField(Fields, 'requestStatus', 'string', 'Lifecycle status: Pending, Applied, Rejected, Expired or Failed. A pending request past its expiry is reported as Expired. This is not the call status.');
+        AddField(Fields, 'requestStatus', 'string', 'Lifecycle status: Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled. Only a pending request past its expiry is reported as Expired; a validated request stays Validated. This is not the call status.');
         AddField(Fields, 'type', 'string', 'Change type name, for example AccessControl.');
         AddField(Fields, 'targetSummary', 'string', 'What the change is applied to.');
         AddField(Fields, 'requestedBy', 'string', 'User who prepared the change.');
         AddField(Fields, 'requestedByDisplayName', 'string', 'Full name of the user in requestedBy, or empty when none can be read. Contains personal data.');
         AddField(Fields, 'requestedAt', 'string', 'When the change was prepared, XML date-time.');
         AddField(Fields, 'expiresAt', 'string', 'When the request can no longer be confirmed, XML date-time.');
-        AddField(Fields, 'confirmedBy', 'string', 'User who confirmed the request. Empty while it is still pending.');
+        AddField(Fields, 'confirmedBy', 'string', 'User whose action closed the request: applied, rejected or cancelled it, or made the attempt that ended as Expired or Failed. Read it together with requestStatus. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
         AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user in confirmedBy, or empty when none can be read. Contains personal data.');
-        AddField(Fields, 'confirmedAt', 'string', 'When the decision was recorded. Empty while it is still pending.');
+        AddField(Fields, 'confirmedAt', 'string', 'Time of the action that closed the request, XML date-time. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
         AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending.');
         AddField(Fields, 'confirmUrl', 'string', 'Link that opens the confirmation page for this request. Opening it does not apply the change.');
         Response.Add('contentType', 'text/json');
@@ -163,7 +163,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         WorkflowStep: JsonObject;
     begin
         WorkflowStep.Add('messageType', 'CSP.ChangeRequest.Get');
-        WorkflowStep.Add('purpose', 'Read whether a prepared change request is pending, applied, rejected, expired or failed.');
+        WorkflowStep.Add('purpose', 'Read whether a prepared change request is pending, validated, applied, rejected, expired, failed or cancelled.');
         Steps.Add(WorkflowStep);
         Workflow.Add('steps', Steps);
         exit(true);
@@ -213,7 +213,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Documents the status values and that expiry is reported without a write.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Status values are Pending, Applied, Rejected, Expired and Failed, returned in requestStatus. The call status is Success or Error. A pending request past its expiry is reported as Expired and the stored row stays pending until someone opens the confirmation page and Apply records the expiry. Nothing in this call changes the request, its audit, Access Control or any other business data.', Comment = 'is-IS=Stöðugildin eru Pending, Applied, Rejected, Expired og Failed og koma í requestStatus. Staða kallsins er Success eða Error. Beiðni í bið þar sem gildistíminn er liðinn er skilað sem Expired og geymda röðin helst í bið þar til einhver opnar staðfestingarsíðuna og Apply skráir að hún sé útrunnin. Kallið breytir hvorki beiðninni, skránni, Access Control né öðrum viðskiptagögnum.';
+        NotesLbl: Label 'Status values are Pending, Validated, Applied, Rejected, Expired, Failed and Cancelled, returned in requestStatus. The call status is Success or Error. Only a pending request past its expiry is reported as Expired, and the stored row stays pending until someone opens the confirmation page and Apply records the expiry. A validated request stays Validated. Nothing in this call changes the request, its audit, Access Control or any other business data.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

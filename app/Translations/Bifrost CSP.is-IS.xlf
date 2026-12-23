@@ -2908,9 +2908,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType EffectTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1636163951" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
-          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
+          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. For insert: TableData 18 Customer: Insert, or TableData 18 Viðskiptamaður: Setja inn. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
+          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType ErrorTextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3624064204" size-unit="char" translate="yes" xml:space="preserve">
@@ -3838,16 +3838,10 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - NamedType UnknownKeyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 637537213 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>change request, status, pending, applied, rejected, expired, failed</source>
-          <target>breytingarbeiðni, staða, í bið, framkvæmd, hafnað, útrunnin, mistókst</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=breytingarbeiðni, staða, í bið, framkvæmd, hafnað, útrunnin, mistókst</note>
+          <source>change request, status, pending, validated, applied, rejected, expired, failed, cancelled</source>
+          <target>breytingarbeiðni, staða, í bið, sannreynd, framkvæmd, hafnað, útrunnin, mistókst, afturkölluð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=breytingarbeiðni, staða, í bið, sannreynd, framkvæmd, hafnað, útrunnin, mistókst, afturkölluð</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 637537213 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Status values are Pending, Applied, Rejected, Expired and Failed, returned in requestStatus. The call status is Success or Error. A pending request past its expiry is reported as Expired and the stored row stays pending until someone opens the confirmation page and Apply records the expiry. Nothing in this call changes the request, its audit, Access Control or any other business data.</source>
-          <target>Stöðugildin eru Pending, Applied, Rejected, Expired og Failed og koma í requestStatus. Staða kallsins er Success eða Error. Beiðni í bið þar sem gildistíminn er liðinn er skilað sem Expired og geymda röðin helst í bið þar til einhver opnar staðfestingarsíðuna og Apply skráir að hún sé útrunnin. Kallið breytir hvorki beiðninni, skránni, Access Control né öðrum viðskiptagögnum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stöðugildin eru Pending, Applied, Rejected, Expired og Failed og koma í requestStatus. Staða kallsins er Success eða Error. Beiðni í bið þar sem gildistíminn er liðinn er skilað sem Expired og geymda röðin helst í bið þar til einhver opnar staðfestingarsíðuna og Apply skráir að hún sé útrunnin. Kallið breytir hvorki beiðninni, skránni, Access Control né öðrum viðskiptagögnum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 637537213 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns the lifecycle status of one prepared CSP change request. The call writes nothing. Apply and Reject stay on the confirmation page in Business Central.</source>
@@ -5258,6 +5252,24 @@
           <target>virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Permissions Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3862679198" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A boolean, true or false.</source>
+          <target>Rökgildi, true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rökgildi, true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedBooleanTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3685390668" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An integer from %1 to %2.</source>
+          <target>Heiltala frá %1 til %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lowest allowed value, %2 = highest allowed value. is-IS=Heiltala frá %1 til %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedIntegerTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 3106839486" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Text of at most %1 characters.</source>
+          <target>Texti sem er mest %1 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum number of characters. is-IS=Texti sem er mest %1 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedLengthTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use the documented parameter names, JSON types and bounds.</source>

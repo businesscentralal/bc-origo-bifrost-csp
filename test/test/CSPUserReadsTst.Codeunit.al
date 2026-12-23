@@ -103,6 +103,17 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyInvalid(1039);
     end;
 
+    /// <summary>Issue 123: the refusal texts follow the call language while the refused key and value do not change.</summary>
+    [Test]
+    procedure Scenario_123_AC05_RefusalFollowsCallLanguage()
+    begin
+        Initialize();
+        VerifyTranslatedRefusal('{"top":201}');
+        VerifyTranslatedRefusal('{"isSuper":"true"}');
+        VerifyTranslatedRefusal('{"search":null}');
+        VerifyTranslatedRefusal('{"state":"missing"}');
+    end;
+
     /// <summary>UnknownHistory through the real Dispatcher in LCID 1033.</summary>
     [Test]
     procedure Scenario_AC03_UnknownHistory1033()
@@ -944,35 +955,22 @@ codeunit 98416 "CSP User Reads Tst ori"
     local procedure VerifyInvalid(LanguageId: Integer)
     var
         EdgeUser: Record User;
-        Inputs: List of [Text];
-        Input: Text;
         Request: JsonObject;
         Response: JsonObject;
     begin
         Initialize();
-        Inputs.Add('{"top":0}');
-        Inputs.Add('{"top":201}');
-        Inputs.Add('{"top":1.5}');
-        Inputs.Add('{"top":"2"}');
-        Inputs.Add('{"days":0}');
-        Inputs.Add('{"days":36501}');
-        Inputs.Add('{"isSuper":"true"}');
-        Inputs.Add('{"search":null}');
-        Inputs.Add('{"search":[]}');
-        Inputs.Add('{"state":"missing"}');
-        Inputs.Add('{"licenseType":"made-up"}');
-        Inputs.Add('{"company":"X-CSP16-MISSING"}');
-        Inputs.Add('{"cursor":"not-a-guid"}');
-        Inputs.Add('{"unknown":true}');
-        foreach Input in Inputs do begin
-            Clear(Request);
-            Request.ReadFrom(Input);
-            Response := Call("Message Type ori"::"CSP.Users.List", Request, LanguageId);
-            Assert.AreEqual('Error', TextAt(Response, 'status'), 'Invalid input must fail: ' + Input);
-        end;
+        VerifyInvalidKeys("Message Type ori"::"CSP.Users.List", LanguageId);
+        VerifyInvalidKeys("Message Type ori"::"CSP.Users.Get", LanguageId);
+        VerifyInvalidKeys("Message Type ori"::"CSP.DormantUsers.Get", LanguageId);
+        // Unknown keys are only asserted to fail; their error code is not part of issue 123.
+        Request.ReadFrom('{"unknown":true}');
+        Response := Call("Message Type ori"::"CSP.Users.List", Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'An unknown key must fail.');
         Clear(Request);
         Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
         Assert.AreEqual('Error', TextAt(Response, 'status'), 'Get requires a selector.');
+        Assert.AreEqual('userName', TextAt(Response, 'parameter'), 'The missing selector is named.');
+        Assert.IsFalse(Response.Contains('received'), 'Nothing was sent, so received is omitted.');
         Request.Add('userSecurityId', Format(CreateGuid(), 0, 4));
         Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
         Assert.AreEqual('RecordNotFound', TextAt(Response, 'code'), 'An unknown user is not found.');
@@ -991,6 +989,106 @@ codeunit 98416 "CSP User Reads Tst ori"
         Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
         Assert.AreEqual(1, IntegerAt(Response, 'count'), 'days 36500 returns a never-signed-in user.');
         EdgeUser.Delete(true);
+    end;
+
+    local procedure VerifyInvalidKeys(MessageType: Enum "Message Type ori"; LanguageId: Integer)
+    begin
+        VerifyRefusedKey(MessageType, '{"top":0}', LanguageId, 'top', '0', '1', '200');
+        VerifyRefusedKey(MessageType, '{"top":201}', LanguageId, 'top', '201', '1', '200');
+        VerifyRefusedKey(MessageType, '{"top":1.5}', LanguageId, 'top', '1.5', '1', '200');
+        VerifyRefusedKey(MessageType, '{"top":"2"}', LanguageId, 'top', '2', '1', '200');
+        VerifyRefusedKey(MessageType, '{"top":null}', LanguageId, 'top', 'null', '1', '200');
+        VerifyRefusedKey(MessageType, '{"days":0}', LanguageId, 'days', '0', '1', '36500');
+        VerifyRefusedKey(MessageType, '{"days":36501}', LanguageId, 'days', '36501', '1', '36500');
+        VerifyRefusedKey(MessageType, '{"isSuper":"true"}', LanguageId, 'isSuper', 'true', 'true', 'false');
+        VerifyRefusedKey(MessageType, '{"isSuper":1}', LanguageId, 'isSuper', '1', 'true', 'false');
+        VerifyRefusedKey(MessageType, '{"search":null}', LanguageId, 'search', 'null', '250', '');
+        VerifyRefusedKey(MessageType, '{"search":[]}', LanguageId, 'search', '[]', '250', '');
+        VerifyRefusedKey(MessageType, '{"search":{}}', LanguageId, 'search', '{}', '250', '');
+        VerifyTooLong(MessageType, LanguageId, 'search', 250);
+        VerifyTooLong(MessageType, LanguageId, 'userName', 50);
+        VerifyTooLong(MessageType, LanguageId, 'fullName', 80);
+        VerifyTooLong(MessageType, LanguageId, 'authenticationEmail', 250);
+        VerifyTooLong(MessageType, LanguageId, 'state', 10);
+        VerifyTooLong(MessageType, LanguageId, 'licenseType', 30);
+        VerifyTooLong(MessageType, LanguageId, 'plan', 50);
+        VerifyTooLong(MessageType, LanguageId, 'company', 30);
+        VerifyTooLong(MessageType, LanguageId, 'cursor', 36);
+        VerifyRefusedKey(MessageType, '{"state":"missing"}', LanguageId, 'state', 'missing', '', '');
+        VerifyRefusedKey(MessageType, '{"licenseType":"made-up"}', LanguageId, 'licenseType', 'made-up', '', '');
+        VerifyRefusedKey(MessageType, '{"company":"X-CSP16-MISSING"}', LanguageId, 'company', 'X-CSP16-MISSING', '', '');
+        VerifyRefusedId(MessageType, 'plan', LanguageId);
+        VerifyRefusedId(MessageType, 'cursor', LanguageId);
+        VerifyRefusedId(MessageType, 'userSecurityId', LanguageId);
+        // Only the first refused key is reported, in the fixed validation order.
+        VerifyRefusedKey(MessageType, '{"isSuper":1,"days":0,"top":0}', LanguageId, 'top', '0', '1', '200');
+        VerifyRefusedKey(MessageType, '{"top":0,"search":5}', LanguageId, 'search', '5', '250', '');
+        VerifyRefusedKey(MessageType, '{"state":"missing","days":0}', LanguageId, 'days', '0', '1', '36500');
+    end;
+
+    local procedure VerifyRefusedId(MessageType: Enum "Message Type ori"; KeyName: Text; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Foundation's shared ID check owns this refusal and its code.
+        Request.Add(KeyName, 'not-a-guid');
+        Response := Call(MessageType, Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'A malformed ID must fail: ' + KeyName);
+        Assert.AreEqual('InvalidParameterFormat', TextAt(Response, 'code'), 'The code is unchanged: ' + KeyName);
+        Assert.AreEqual(KeyName, TextAt(Response, 'parameter'), 'The refused key must be named: ' + KeyName);
+        Assert.AreEqual('not-a-guid', TextAt(Response, 'received'), 'The sent value must be returned: ' + KeyName);
+    end;
+
+    local procedure VerifyTooLong(MessageType: Enum "Message Type ori"; LanguageId: Integer; KeyName: Text; MaxLength: Integer)
+    var
+        Request: JsonObject;
+        Input: Text;
+    begin
+        Request.Add(KeyName, PadStr('', MaxLength + 1, 'X'));
+        Request.WriteTo(Input);
+        // Foundation keeps at most 250 characters of the received value.
+        VerifyRefusedKey(MessageType, Input, LanguageId, KeyName, CopyStr(PadStr('', MaxLength + 1, 'X'), 1, 250), Format(MaxLength, 0, 9), '');
+    end;
+
+    local procedure VerifyRefusedKey(MessageType: Enum "Message Type ori"; Input: Text; LanguageId: Integer; KeyName: Text; Received: Text; RulePart1: Text; RulePart2: Text)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.ReadFrom(Input);
+        Response := Call(MessageType, Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'Invalid input must fail: ' + Input);
+        Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'The code is unchanged: ' + Input);
+        Assert.AreEqual(KeyName, TextAt(Response, 'parameter'), 'The refused key must be named: ' + Input);
+        Assert.AreEqual(Received, TextAt(Response, 'received'), 'The sent value must be returned: ' + Input);
+        Assert.AreNotEqual('', TextAt(Response, 'expected'), 'The rule must be given: ' + Input);
+        if RulePart1 <> '' then
+            Assert.IsTrue(HasWord(TextAt(Response, 'expected'), RulePart1), 'The rule must contain ' + RulePart1 + ': ' + Input);
+        if RulePart2 <> '' then
+            Assert.IsTrue(HasWord(TextAt(Response, 'expected'), RulePart2), 'The rule must contain ' + RulePart2 + ': ' + Input);
+    end;
+
+    local procedure HasWord(Value: Text; Word: Text): Boolean
+    begin
+        // Whole words, so that 1 is not found inside 100.
+        exit(Value.Split(' ', ',', '.').Contains(Word));
+    end;
+
+    local procedure VerifyTranslatedRefusal(Input: Text)
+    var
+        Request: JsonObject;
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        Request.ReadFrom(Input);
+        English := Call("Message Type ori"::"CSP.Users.List", Request, 1033);
+        Icelandic := Call("Message Type ori"::"CSP.Users.List", Request, 1039);
+        Assert.AreNotEqual(TextAt(English, 'error'), TextAt(Icelandic, 'error'), 'The error text must follow the call language: ' + Input);
+        Assert.AreNotEqual(TextAt(English, 'expected'), TextAt(Icelandic, 'expected'), 'The rule must follow the call language: ' + Input);
+        Assert.AreNotEqual(TextAt(English, 'nextStep'), TextAt(Icelandic, 'nextStep'), 'The next step must follow the call language: ' + Input);
+        Assert.AreEqual(TextAt(English, 'parameter'), TextAt(Icelandic, 'parameter'), 'The refused key must not be translated: ' + Input);
+        Assert.AreEqual(TextAt(English, 'received'), TextAt(Icelandic, 'received'), 'The sent value must not be translated: ' + Input);
     end;
 
     local procedure VerifyUnknownHistory(LanguageId: Integer)

@@ -423,6 +423,85 @@ codeunit 98409 "CSP Request Get Tst ori"
         User.Delete();
     end;
 
+    /// <summary>The help names all seven statuses and who closed a request, in English.</summary>
+    [Test]
+    procedure Scenario_Help_ClosureAndStatuses_1033()
+    begin
+        VerifyHelp(1033, 'validated', 'cancelled');
+    end;
+
+    /// <summary>In Icelandic the help chapters stay English and the keywords are translated.</summary>
+    [Test]
+    procedure Scenario_Help_ClosureAndStatuses_1039()
+    begin
+        VerifyHelp(1039, 'sannreynd', 'afturkölluð');
+    end;
+
+    /// <summary>A cancelled request names the user who cancelled it, in English.</summary>
+    [Test]
+    procedure Scenario_Read_Cancelled_1033()
+    begin
+        VerifyCancelled(1033);
+    end;
+
+    /// <summary>A cancelled request names the user who cancelled it, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Read_Cancelled_1039()
+    begin
+        VerifyCancelled(1039);
+    end;
+
+    local procedure VerifyHelp(LanguageId: Integer; ValidatedKeyword: Text; CancelledKeyword: Text)
+    var
+        Impl: Codeunit "CSP Request Get Impl ori";
+        Response: JsonObject;
+        Workflow: JsonObject;
+        ResponseText: Text;
+        WorkflowText: Text;
+        Notes: Text;
+        Keywords: Text;
+        PreviousLanguage: Integer;
+    begin
+        Initialize(true);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Impl.GetResponse(Response);
+        Impl.GetWorkflow(Workflow);
+        Impl.GetNotes(Notes);
+        Keywords := Impl.GetKeywords();
+        GlobalLanguage(PreviousLanguage);
+        Response.WriteTo(ResponseText);
+        Workflow.WriteTo(WorkflowText);
+
+        Assert.IsTrue(ResponseText.Contains('User whose action closed the request: applied, rejected or cancelled it'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains('Time of the action that closed the request'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains('Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled'), ResponseText);
+        Assert.IsTrue(WorkflowText.Contains('pending, validated, applied, rejected, expired, failed or cancelled'), WorkflowText);
+        Assert.IsTrue(Notes.Contains('Pending, Validated, Applied, Rejected, Expired, Failed and Cancelled'), Notes);
+        Assert.IsTrue(Keywords.Contains(ValidatedKeyword), Keywords);
+        Assert.IsTrue(Keywords.Contains(CancelledKeyword), Keywords);
+    end;
+
+    local procedure VerifyCancelled(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('', TextValue(Response, 'confirmedBy'), LastResponse);
+        Assert.AreEqual('', TextValue(Response, 'confirmedAt'), LastResponse);
+
+        Assert.IsTrue(Mgt.Cancel(RequestId, ResultText), ResultText);
+
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('Cancelled', TextValue(Response, 'requestStatus'), LastResponse);
+        Assert.AreEqual(UserId(), TextValue(Response, 'confirmedBy'), LastResponse);
+        Assert.AreNotEqual('', TextValue(Response, 'confirmedAt'), LastResponse);
+    end;
+
     local procedure VerifyPending(LanguageId: Integer)
     var
         Request: Record "CSP Change Request ori";
