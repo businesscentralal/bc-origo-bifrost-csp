@@ -4798,9 +4798,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType InitialLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1755753345 - NamedType 1222039610" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The monthly message quota cannot be negative. Use 0 for unlimited.</source>
-          <target>Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur skilaboðakvóti má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</note>
+          <source>The monthly message quota %1 cannot be negative. Use 0 for unlimited.</source>
+          <target>Mánaðarlegur skilaboðakvóti %1 má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = property name, is-IS=Mánaðarlegur skilaboðakvóti %1 má ekki vera neikvæður. Notaðu 0 fyrir ótakmarkaðan kvóta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType NegativeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1755753345 - NamedType 69696777" size-unit="char" translate="yes" xml:space="preserve">
