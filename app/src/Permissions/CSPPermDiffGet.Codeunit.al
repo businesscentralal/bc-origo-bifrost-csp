@@ -69,6 +69,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Gate: Codeunit "CSP Gate ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         OnlyA: JsonArray;
@@ -88,6 +89,9 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not ResolveUsers(Request, Argument, UserA, UserB) then
@@ -468,8 +472,11 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"InvalidParameterFormat","when":"A parameter has the wrong type or is outside its bounds.","fix":"Correct the named parameter."},{"code":"MissingParameter","when":"A required parameter is missing.","fix":"Send the named parameter."},{"code":"RecordNotFound","when":"A named user or company does not exist.","fix":"Use an existing user or company."},{"error":"Microsoft admin permission error","when":"includeEffective is true and the caller cannot manage users.","fix":"Ask a SUPER or SECURITY administrator, or send includeEffective false."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

@@ -15,7 +15,6 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         RequestGet: Codeunit "CSP Request Get Impl ori";
         DescriptionLbl: Label 'Returns the audit rows of one CSP change request.', MaxLength = 250, Comment = 'is-IS=Skilar færslum úr skrá einnar CSP-breytingarbeiðni.';
-        ExpectedKeysTxt: Label 'The key requestId.', Comment = 'is-IS=Lykillinn requestId.';
 
         PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
         PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
@@ -269,16 +268,17 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         Request: Record "CSP Change Request ori";
         Audit: Record "CSP Change Audit ori";
+        CspGate: Codeunit "CSP Gate ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Entry: JsonObject;
         Entries: JsonArray;
-        AllowedKeys: List of [Text];
+        DeclaredParameters: JsonArray;
         RequestId: Guid;
     begin
         RequestJson := Argument.GetRequestJson();
-        AllowedKeys.Add('requestId');
-        if not RequestGet.RejectUnknownKeys(Argument, RequestJson, AllowedKeys, ExpectedKeysTxt) then
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         if not RequestGet.ReadRequestId(RequestJson, Argument, RequestId) then
             exit;

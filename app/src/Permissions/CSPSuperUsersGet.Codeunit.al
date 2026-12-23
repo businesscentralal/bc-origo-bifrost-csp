@@ -72,6 +72,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     var
         Company: Record Company;
         Gate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Users: JsonArray;
@@ -85,6 +86,9 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         DormantDays := 90;
@@ -351,8 +355,11 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
 
     /// <summary>Documents authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori or BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"RecordNotFound","when":"companyName does not exist.","fix":"Use an exact company name."},{"code":"InvalidParameterFormat","when":"dormantDays is not a whole number from 1 to 3650.","fix":"Correct the value."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

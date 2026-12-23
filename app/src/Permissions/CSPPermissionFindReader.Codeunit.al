@@ -31,10 +31,12 @@ codeunit 73741151 "CSP Permission Find Reader ori"
     /// <summary>Validates the request and returns paged, ranked candidates using the caller's source permissions.</summary>
     procedure Execute(var Argument: Record "Message Argument ori")
     var
+        FindHelp: Codeunit "CSP Permission Find Help ori";
         Gate: Codeunit "CSP Gate ori";
         GateSession: Codeunit "CSP Gate Session ori";
         Check: Codeunit "CSP Eff Perm Check ori";
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Parsed: JsonObject;
@@ -55,6 +57,9 @@ codeunit 73741151 "CSP Permission Find Reader ori"
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument, GateSession.Get()) then
+            exit;
+        FindHelp.GetParameters("Message Type ori"::"CSP.PermissionSets.Find", DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Clear(Partial);
         Clear(Unavailable);

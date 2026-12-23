@@ -21,7 +21,6 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         BadLimitErr: Label 'limit must be a whole number from 1 to 500.', Comment = 'is-IS=limit verður að vera heiltala frá 1 til 500.';
         ExpectedStatusTxt: Label 'One of Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.', Comment = 'is-IS=Eitt af Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.';
         ExpectedLimitTxt: Label 'A whole number from 1 to 500.', Comment = 'is-IS=Heiltala frá 1 til 500.';
-        ExpectedKeysTxt: Label 'The keys status, requestedBy and limit.', Comment = 'is-IS=Lyklarnir status, requestedBy og limit.';
         NextStepStatusTxt: Label 'Send a status name from the list or leave status out.', Comment = 'is-IS=Sendu stöðuheiti af listanum eða slepptu status.';
         NextStepLimitTxt: Label 'Send a limit from 1 to 500 or leave it out for 100.', Comment = 'is-IS=Sendu limit frá 1 til 500 eða slepptu því til að fá 100.';
 
@@ -275,11 +274,12 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     var
         Request: Record "CSP Change Request ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        CspGate: Codeunit "CSP Gate ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Entry: JsonObject;
         Requests: JsonArray;
-        AllowedKeys: List of [Text];
+        DeclaredParameters: JsonArray;
         StatusFilter: Text;
         RequestedBy: Text;
         EffectiveName: Text;
@@ -287,10 +287,8 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Count: Integer;
     begin
         RequestJson := Argument.GetRequestJson();
-        AllowedKeys.Add('status');
-        AllowedKeys.Add('requestedBy');
-        AllowedKeys.Add('limit');
-        if not RequestGet.RejectUnknownKeys(Argument, RequestJson, AllowedKeys, ExpectedKeysTxt) then
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         if not ReadStatusFilter(Argument, RequestJson, StatusFilter) then
             exit;
