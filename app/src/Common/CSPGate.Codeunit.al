@@ -27,6 +27,59 @@ codeunit 73741107 "CSP Gate ori"
         NotCspUserErr: Label 'This message type is only for Support/CSP users. Your user does not hold the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).', Comment = 'is-IS=Þessi skilaboðagerð er aðeins fyrir stoðþjónustu/CSP-notendur. Notandinn þinn hefur ekki aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).';
         ExpectedTxt: Label 'A user with the permission set BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies).', Comment = 'is-IS=Notandi með aðgangsmengið BIFROST CSP ori, BIFROST CSPFull ori eða SUPER (fyrir öll fyrirtæki).';
         NextStepTxt: Label 'Ask a user administrator to assign the permission set BIFROST CSP ori (or BIFROST CSPFull ori, or SUPER for all companies) to your user, then repeat the call.', Comment = 'is-IS=Biddu notendastjóra um að úthluta aðgangsmenginu BIFROST CSP ori (eða BIFROST CSPFull ori, eða SUPER fyrir öll fyrirtæki) á notandann þinn og endurtaktu kallið.';
+        UnknownParameterErr: Label 'Parameter ''%1'' is not declared by this message type. Nothing was read.', Comment = '%1 = parameter name||is-IS=Færibreytan ''%1'' er ekki skilgreind fyrir þessa skilaboðategund. Ekkert var lesið.';
+        UnknownNextStepTxt: Label 'Remove the unknown parameter and repeat the call. expected lists the declared parameters.', Comment = 'is-IS=Fjarlægðu óþekktu færibreytuna og endurtaktu kallið. expected telur upp skilgreindu færibreyturnar.';
+        UnknownWhenLbl: Label 'data carries a parameter that this message type does not declare. The call is refused and nothing is read.', Locked = true;
+        UnknownFixLbl: Label 'Remove the parameter named in parameter. expected lists the declared parameters.', Locked = true;
+
+    /// <summary>Refuses the call with UnknownParameter when data carries a key the type does not declare. Nothing is read.</summary>
+    /// <param name="Argument">The request and response carrier of the message type.</param>
+    /// <param name="DeclaredParameters">The parameter contract of the type, as returned by GetParameters.</param>
+    /// <returns>True when the call was refused; the type must then exit without doing work.</returns>
+    internal procedure RefuseUnknownParameter(var Argument: Record "Message Argument ori"; DeclaredParameters: JsonArray): Boolean
+    var
+        Request: JsonObject;
+        Parameter: JsonToken;
+        Name: JsonToken;
+        Declared: List of [Text];
+        ExpectedNames: TextBuilder;
+        KeyName: Text;
+    begin
+        // Data that is not a JSON object keeps the answer of the type itself.
+        if not TryReadRequest(Argument, Request) then
+            exit(false);
+        foreach Parameter in DeclaredParameters do
+            if Parameter.AsObject().Get('name', Name) then begin
+                Declared.Add(Name.AsValue().AsText());
+                if ExpectedNames.Length() > 0 then
+                    ExpectedNames.Append(', ');
+                ExpectedNames.Append(Name.AsValue().AsText());
+            end;
+        foreach KeyName in Request.Keys() do
+            if not Declared.Contains(KeyName) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownParameterErr, KeyName), KeyName, '', ExpectedNames.ToText(), UnknownNextStepTxt);
+                exit(true);
+            end;
+        exit(false);
+    end;
+
+    /// <summary>Adds the UnknownParameter row to the errors chapter of a type that uses <see cref="RefuseUnknownParameter"/>.</summary>
+    /// <param name="Errors">The errors chapter.</param>
+    internal procedure AddUnknownParameterError(var Errors: JsonArray)
+    var
+        Entry: JsonObject;
+    begin
+        Entry.Add('code', 'UnknownParameter');
+        Entry.Add('when', UnknownWhenLbl);
+        Entry.Add('fix', UnknownFixLbl);
+        Errors.Add(Entry);
+    end;
+
+    [TryFunction]
+    local procedure TryReadRequest(var Argument: Record "Message Argument ori"; var Request: JsonObject)
+    begin
+        Request := Argument.GetRequestJson();
+    end;
 
     /// <summary>True when the current user is a Support/CSP user.</summary>
     /// <returns>True when the user holds BIFROST CSP ori, BIFROST CSPFull ori or SUPER for all companies.</returns>
