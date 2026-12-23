@@ -407,21 +407,31 @@ codeunit 98471 "CSP Usage Limit Tst ori"
 
     local procedure VerifyUnknownKey(LanguageId: Integer)
     var
-        ChangeRequest: Record "CSP Change Request ori";
         Response: JsonObject;
-        RequestsBefore: Integer;
     begin
         PrepareScenario();
         // The Foundation dispatcher refuses an undeclared key of a write type before the CSP code runs.
-        RequestsBefore := ChangeRequest.Count();
-        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, '{"companyQuota":5,"monthlyQuota":7}');
-        Assert.AreEqual('Error', TextAt(Response, 'status'), 'An unknown key must be refused.');
-        Assert.AreEqual('UnknownParameter', TextAt(Response, 'code'), 'The dispatcher must refuse the unknown key.');
+        Response := VerifyDispatcherUnknownKey(LanguageId, '{"companyQuota":5,"monthlyQuota":7}', 'monthlyQuota');
         Assert.AreEqual('monthlyQuota', TextAt(Response, 'parameter'), 'The refusal must name the unknown key.');
-        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'A refusal must not create a change request.');
+        VerifyDispatcherUnknownKey(LanguageId, '{"companyQuota":-1,"second":1,"first":1}', 'second');
         // The CSP check behind it names the key and does not echo the value.
         VerifyBuilderUnknownKey(LanguageId, '{"companyQuota":5,"monthlyQuota":7}', 'monthlyQuota');
         Finish();
+    end;
+
+    local procedure VerifyDispatcherUnknownKey(LanguageId: Integer; RequestText: Text; ExpectedKey: Text) Response: JsonObject
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        RequestsBefore: Integer;
+    begin
+        RequestsBefore := ChangeRequest.Count();
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, RequestText);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'An unknown key must be refused: ' + RequestText);
+        Assert.AreEqual('UnknownParameter', TextAt(Response, 'code'), 'The dispatcher must refuse the unknown key: ' + RequestText);
+        Assert.IsTrue(TextAt(Response, 'error').Contains(ByLanguage(LanguageId, 'Nothing was executed', 'Ekkert var keyrt')),
+            'The refusal must follow the call language. ' + TextAt(Response, 'error'));
+        Assert.IsTrue(TextAt(Response, 'error').Contains(ExpectedKey), 'The text must name the unknown key. ' + TextAt(Response, 'error'));
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'A refusal must not create a change request: ' + RequestText);
     end;
 
     local procedure VerifyBuilderUnknownKey(LanguageId: Integer; RequestText: Text; ExpectedKey: Text)
