@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using Microsoft.Sales.Customer;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -179,6 +180,66 @@ codeunit 98413 "CSP Permission Find Tst ori"
         // [SCENARIO] Isolated permission metadata is read through the production Dispatcher route.
         Initialize();
         VerifyErrorParsing(1039);
+        Cleanup();
+    end;
+
+    /// <summary>The Icelandic insert right gives the same answer as the English one, in language 1033.</summary>
+    [Test]
+    procedure Scenario_127_InsertRight1033()
+    begin
+        // [SCENARIO CSP#127] The Icelandic insert right gives the same answer as the English one.
+        Initialize();
+        VerifyInsertRight(1033);
+        Cleanup();
+    end;
+
+    /// <summary>The Icelandic insert right gives the same answer as the English one, in language 1039.</summary>
+    [Test]
+    procedure Scenario_127_InsertRight1039()
+    begin
+        // [SCENARIO CSP#127] The Icelandic insert right gives the same answer as the English one.
+        Initialize();
+        VerifyInsertRight(1039);
+        Cleanup();
+    end;
+
+    /// <summary>Every right, a list of rights, letter case and a final full stop are read, in language 1033.</summary>
+    [Test]
+    procedure Scenario_127_RightWords1033()
+    begin
+        // [SCENARIO CSP#127] Every right, a list of rights, letter case and a final full stop are read.
+        Initialize();
+        VerifyRightWords(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Every right, a list of rights, letter case and a final full stop are read, in language 1039.</summary>
+    [Test]
+    procedure Scenario_127_RightWords1039()
+    begin
+        // [SCENARIO CSP#127] Every right, a list of rights, letter case and a final full stop are read.
+        Initialize();
+        VerifyRightWords(1039);
+        Cleanup();
+    end;
+
+    /// <summary>A text with an unknown right is refused, in language 1033.</summary>
+    [Test]
+    procedure Scenario_127_UnknownRight1033()
+    begin
+        // [SCENARIO CSP#127] A text with an unknown right is refused.
+        Initialize();
+        VerifyUnknownRight(1033);
+        Cleanup();
+    end;
+
+    /// <summary>A text with an unknown right is refused, in language 1039.</summary>
+    [Test]
+    procedure Scenario_127_UnknownRight1039()
+    begin
+        // [SCENARIO CSP#127] A text with an unknown right is refused.
+        Initialize();
+        VerifyUnknownRight(1039);
         Cleanup();
     end;
 
@@ -548,6 +609,116 @@ codeunit 98413 "CSP Permission Find Tst ori"
             Response.Get('parsed', Token);
             Assert.AreEqual(TypeName, TextValue(Token.AsObject(), 'objectType'), 'Error type is canonical.');
             Assert.AreEqual(Ids.Get(Index), IntegerValue(Token.AsObject(), 'objectId'), 'Error object ID is preserved.');
+        end;
+    end;
+
+    local procedure VerifyInsertRight(LanguageId: Integer)
+    var
+        Expected: JsonObject;
+        RoleId: Code[20];
+        ErrorText: Text;
+        IcelandicTexts: List of [Text];
+    begin
+        // [GIVEN] A tenant permission set that grants insert on Customer
+        RoleId := NewRole('INS');
+        Grant(RoleId, Database::Customer, 0, 1, 0, false);
+        // [WHEN] The English error text is parsed
+        Expected := ParseText('You do not have the following permissions on TableData 18 Customer: Insert', LanguageId);
+        AssertRights(Expected, '["insert"]', 'Insert');
+        Assert.IsTrue(IndexOfRole(ArrayValue(Expected, 'permissionSets'), RoleId) >= 0, 'The seeded permission set is a candidate.');
+        // [THEN] The Icelandic texts give the same object, rights and candidates
+        IcelandicTexts.Add('Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Setja inn');
+        IcelandicTexts.Add('Þú hefur ekki eftirfarandi heimildir fyrir Töflugögn 18 Viðskiptamaður: Setja inn');
+        foreach ErrorText in IcelandicTexts do
+            AssertSameAnswer(Expected, ParseText(ErrorText, LanguageId), ErrorText);
+    end;
+
+    local procedure VerifyRightWords(LanguageId: Integer)
+    begin
+        // [THEN] Each Icelandic word maps to its own right
+        AssertRightWords('TableData 18 Viðskiptamaður: Lesa', '["read"]', LanguageId);
+        AssertRightWords('TableData 18 Viðskiptamaður: Breyta', '["modify"]', LanguageId);
+        AssertRightWords('TableData 18 Viðskiptamaður: Eyða', '["delete"]', LanguageId);
+        AssertRightWords('TableData 18 Viðskiptamaður: Keyra', '["execute"]', LanguageId);
+        AssertRightWords('TableData 18 Viðskiptamaður: Bæta við', '["insert"]', LanguageId);
+        AssertRightWords('TableData 18 Viðskiptamaður: Innsetning', '["insert"]', LanguageId);
+        // [THEN] A list gives every right
+        AssertRightWords('TableData 18 Viðskiptamaður: Lesa, Setja inn', '["read","insert"]', LanguageId);
+        AssertRightWords('Töflugögn 18 Viðskiptamaður: Setja inn, Breyta, Eyða.', '["insert","modify","delete"]', LanguageId);
+        // [THEN] Letter case and a final full stop do not matter
+        AssertRightWords('TableData 18 Viðskiptamaður: Setja inn.', '["insert"]', LanguageId);
+        AssertRightWords('TABLEDATA 18 VIÐSKIPTAMAÐUR: SETJA INN', '["insert"]', LanguageId);
+        AssertRightWords('töflugögn 18 viðskiptamaður: setja inn.', '["insert"]', LanguageId);
+        AssertRightWords('TÖFLUGÖGN 18 VIÐSKIPTAMAÐUR: LESA, SETJA INN.', '["read","insert"]', LanguageId);
+        AssertRightWords('TableData 18 Customer: INSERT.', '["insert"]', LanguageId);
+    end;
+
+    local procedure VerifyUnknownRight(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        ErrorText: Text;
+        UnknownTexts: List of [Text];
+    begin
+        UnknownTexts.Add('TableData 18 Viðskiptamaður: Dansa');
+        UnknownTexts.Add('TableData 18 Viðskiptamaður: Setja');
+        UnknownTexts.Add('TableData 18 Viðskiptamaður: Setja inn, Dansa');
+        UnknownTexts.Add('TableData 18 Viðskiptamaður: Setja inn,');
+        UnknownTexts.Add('TableData 18 Viðskiptamaður:');
+        foreach ErrorText in UnknownTexts do begin
+            Clear(Request);
+            Request.Add('errorText', ErrorText);
+            Response := Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId);
+            Assert.AreEqual('InvalidParameter', TextValue(Response, 'code'), 'An unknown right is refused: ' + ErrorText);
+            Assert.AreEqual('errorText', TextValue(Response, 'parameter'), 'The refusal names errorText: ' + ErrorText);
+        end;
+    end;
+
+    local procedure ParseText(ErrorText: Text; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('errorText', ErrorText);
+        Request.Add('scope', 'tenant');
+        Request.Add('take', 100);
+        exit(Call(Request, LanguageId));
+    end;
+
+    local procedure AssertRightWords(ErrorText: Text; ExpectedRights: Text; LanguageId: Integer)
+    begin
+        AssertRights(ParseText(ErrorText, LanguageId), ExpectedRights, ErrorText);
+    end;
+
+    local procedure AssertRights(Response: JsonObject; ExpectedRights: Text; ErrorText: Text)
+    var
+        Parsed: JsonToken;
+        ActualRights: Text;
+    begin
+        Response.Get('parsed', Parsed);
+        Assert.AreEqual('TableData', TextValue(Parsed.AsObject(), 'objectType'), 'Object type: ' + ErrorText);
+        Assert.AreEqual(18, IntegerValue(Parsed.AsObject(), 'objectId'), 'Object ID: ' + ErrorText);
+        Assert.AreEqual('Customer', TextValue(Parsed.AsObject(), 'objectName'), 'Object name: ' + ErrorText);
+        ArrayValue(Parsed.AsObject(), 'permissions').WriteTo(ActualRights);
+        Assert.AreEqual(ExpectedRights, ActualRights, 'Rights: ' + ErrorText);
+    end;
+
+    local procedure AssertSameAnswer(Expected: JsonObject; Actual: JsonObject; ErrorText: Text)
+    var
+        ActualPart: JsonToken;
+        ExpectedPart: JsonToken;
+        ActualText: Text;
+        ExpectedText: Text;
+        Name: Text;
+        Names: List of [Text];
+    begin
+        Names.Add('parsed');
+        Names.Add('permissionSets');
+        Names.Add('indirectPermissionSets');
+        foreach Name in Names do begin
+            Assert.IsTrue(Expected.Get(Name, ExpectedPart) and Actual.Get(Name, ActualPart), 'Missing ' + Name + ': ' + ErrorText);
+            ExpectedPart.WriteTo(ExpectedText);
+            ActualPart.WriteTo(ActualText);
+            Assert.AreEqual(ExpectedText, ActualText, 'Same ' + Name + ' as the English text: ' + ErrorText);
         end;
     end;
 

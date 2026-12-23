@@ -27,6 +27,11 @@ All notable changes to Bifrost CSP are documented here.
 - Callers that sent extra keys (for example `status` to ElevatedAccess.List) were answered before and are now refused. With root `strict: true` Foundation still refuses first. Write types are unchanged.
 - Errors chapters name the refusal. New object IDs: test codeunit 98472 only. No docs repository change: the refusal is in the message type help.
 
+### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
+
+- `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.
+- Changed codeunits 73741150 and 73741152; tests in codeunit 98413. New object IDs: none.
+
 ### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
 
 - Retention cutoff dates use ISO `YYYY-MM-DD`; maintenance `validFrom` values use ISO 8601 UTC with `Z`. English and Icelandic preview labels remain localized across Prepare, Preview and confirmation.
