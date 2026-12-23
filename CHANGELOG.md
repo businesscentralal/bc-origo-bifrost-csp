@@ -21,6 +21,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
 - Codeunits 73741114 and 73741121, tests in 98424. New object IDs: none. No docs impact.
+### Fixed — CSP#128: the change request shows which company a permission set covers
+
+- `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.
+- The fingerprint is unchanged, so requests prepared before this version still validate and apply.
+- Changed object: codeunit 73741113 `CSP AccessControl Applier ori`; tests in existing codeunits 98406, 98412, 98414 and 98431. New object IDs: none. No docs impact: the response format is unchanged.
 
 ### Fixed — CSP#134: access explanations follow the call language
 
