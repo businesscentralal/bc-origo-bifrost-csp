@@ -9,6 +9,11 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. Only the first failure is reported. An empty request names no key. The Foundation dispatcher still refuses an undeclared key first, with its own code `UnknownParameter`.
 - Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
 
+### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
+
+- `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
+- Help retains the numeric example first and adds a named example. Existing codeunits 73741129, 73741150 and test codeunit 98443 updated; new object IDs: none.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.
