@@ -89,6 +89,22 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         VerifyFeatureExamplePending(1039);
     end;
 
+    /// <summary>CSP#130. The retention example has a period placeholder and the help says how to find a code. Language 1033.</summary>
+    [Test]
+    procedure Scenario_AC130_RetentionPeriodPlaceholder1033()
+    begin
+        Initialize();
+        VerifyRetentionExampleText(1033);
+    end;
+
+    /// <summary>CSP#130. The retention example has a period placeholder and the help says how to find a code. Language 1039.</summary>
+    [Test]
+    procedure Scenario_AC130_RetentionPeriodPlaceholder1039()
+    begin
+        Initialize();
+        VerifyRetentionExampleText(1039);
+    end;
+
     /// <summary>With session language 1039 the catalogue description is the Icelandic wording.</summary>
     [Test]
     procedure Scenario_AC01_Description_1039()
@@ -235,6 +251,28 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Assert.IsTrue(StrPos(RequestText, '<reversible-feature-id>') > 0, RequestText);
         Assert.IsTrue(StrPos(RequestText, '2026-12-03') = 0, 'The feature example must not keep a fixed calendar timestamp. ' + RequestText);
         Assert.IsTrue(StrPos(LastResponse, 'one hour from execution') > 0, 'The example must instruct the UTC substitution. ' + LastResponse);
+    end;
+
+    local procedure VerifyRetentionExampleText(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        HelpRequest: JsonObject;
+        Types: JsonArray;
+        Token: JsonToken;
+        HelpText: Text;
+    begin
+        Request := PublishedExampleRequest(LanguageId, '<retention-period-code>');
+        Assert.IsTrue(Request.Get('payload', Token), LastResponse);
+        Assert.IsTrue(Token.AsObject().Get('retentionPeriod', Token), LastResponse);
+        Assert.AreEqual('<retention-period-code>', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(StrPos(LastResponse, '1 YEAR') = 0, 'No published example may name a fixed period. ' + LastResponse);
+
+        Types.Add('CSP.Maintenance.Prepare');
+        HelpRequest.Add('messageTypes', Types);
+        CallType("Message Type ori"::"Help.Implementation.Get", LanguageId, HelpRequest).WriteTo(HelpText);
+        Assert.IsTrue(HelpText.Contains('Retention Periods'), 'Help must name the page. ' + CopyStr(HelpText, 1, 300));
+        Assert.IsTrue(HelpText.Contains('Data.Records.Get'), 'Help must name the read. ' + CopyStr(HelpText, 1, 300));
+        Assert.IsTrue(HelpText.Contains('differ between companies'), 'Help must say the codes are company data. ' + CopyStr(HelpText, 1, 300));
     end;
 
     local procedure VerifyFeatureExamplePending(LanguageId: Integer)

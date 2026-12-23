@@ -26,6 +26,13 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         MissingUserErr: Label 'Specify a user name or user security ID.', Comment = 'is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.';
         MissingObjectErr: Label 'Specify the object type and a positive object ID.', Comment = 'is-IS=Tilgreindu hlutategund og jákvætt auðkenni hlutar.';
         RightNamesTok: Label 'read,insert,modify,delete,execute', Locked = true;
+        SecurityFilterTxt: Label 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.', Comment = 'is-IS=Aðgangsmengi sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu aðgangsmengið til að lesa það.';
+        EntitlementTxt: Label 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.', Comment = 'is-IS=Aðgangsmengi veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.';
+        MissingPermissionTxt: Label 'No permission set, security group or entitlement assigned to the user in this company grants this right.', Comment = 'is-IS=Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.';
+        ExcludeEntryTxt: Label 'The permission set has an Exclude entry for this object that removes the right (%1).', Comment = '%1 = removed right, Yes or Indirect (not translated); is-IS=Aðgangsmengið er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (%1).';
+        EditSetFixTxt: Label 'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.', Comment = 'is-IS=Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreinda aðgangsmenginu á síðu aðgangsmengisins. Ef allt mengið er fjarlægt falla aðrar heimildir þess líka niður.';
+        EntitlementFixTxt: Label 'Check the licence of the user; a permission set cannot grant more than the entitlement allows.', Comment = 'is-IS=Athugaðu leyfi notandans; aðgangsmengi getur ekki veitt meira en réttindin leyfa.';
+        AssignFixTxt: Label 'Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.', Comment = 'is-IS=Settu í roleId aðgangsmengi sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean
@@ -172,12 +179,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         // so it explains a refusal only when the right is not effective.
         if EffectiveRight <> 1 then
             Partial := not AddExcludeReasons(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 50), ObjectType, ObjectId, RightIndex, Reasons, HasExclude);
-        if HasFilter then
-            AddReason(Reasons, 'SecurityFilter', '', 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.');
-        if IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude) then
-            AddReason(Reasons, 'Entitlement', '', 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.');
-        if (BestSourceRight = 0) and not HasExclude then
-            AddReason(Reasons, 'MissingPermission', '', 'No permission set, security group or entitlement assigned to the user in this company grants this right.');
+        AddAccessReasons(Reasons, EffectiveRight, BestSourceRight, HasExclude, HasFilter);
         Diagnosis.Add('effectiveRight', RightName(EffectiveRight));
         Diagnosis.Add('allowed', EffectiveRight = 1);
         Diagnosis.Add('indirectOnly', EffectiveRight = 2);
@@ -186,6 +188,22 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         if EffectiveRight <> 1 then
             Diagnosis.Add('suggestedFix', SuggestedFix(TargetUser, RequestedCompany, HasExclude, IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude)));
         Diagnosis.Add('partial', Partial);
+    end;
+
+    /// <summary>Adds the SecurityFilter, Entitlement and MissingPermission reasons, explained in the language of the call.</summary>
+    /// <param name="Reasons">The reasons found so far; new reasons are appended.</param>
+    /// <param name="EffectiveRight">0 None, 1 Yes, 2 Indirect.</param>
+    /// <param name="BestSourceRight">The strongest right any source assigns, same values.</param>
+    /// <param name="HasExclude">An Exclude entry removes the right.</param>
+    /// <param name="HasFilter">A granting source has a security filter.</param>
+    internal procedure AddAccessReasons(var Reasons: JsonArray; EffectiveRight: Integer; BestSourceRight: Integer; HasExclude: Boolean; HasFilter: Boolean)
+    begin
+        if HasFilter then
+            AddReason(Reasons, 'SecurityFilter', '', SecurityFilterTxt);
+        if IsEntitlementLimited(EffectiveRight, BestSourceRight, HasExclude) then
+            AddReason(Reasons, 'Entitlement', '', EntitlementTxt);
+        if (BestSourceRight = 0) and not HasExclude then
+            AddReason(Reasons, 'MissingPermission', '', MissingPermissionTxt);
     end;
 
     local procedure ReadEffectiveRight(SecurityId: Guid; RequestedCompany: Text[50]; ObjectType: Integer; ObjectId: Integer; RightIndex: Integer) Right: Integer
@@ -291,7 +309,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
                     ExcludedRight := TenantRight(TenantPermission, RightIndex);
                     if ExcludedRight <> 0 then begin
                         HasExclude := true;
-                        AddReason(Reasons, 'ExcludeEntry', AccessControl."Role ID", 'The permission set has an Exclude entry for this object that removes the right (' + RightName(ExcludedRight) + ').');
+                        AddReason(Reasons, 'ExcludeEntry', AccessControl."Role ID", StrSubstNo(ExcludeEntryTxt, RightName(ExcludedRight)));
                     end;
                 until TenantPermission.Next() = 0;
         until AccessControl.Next() = 0;
@@ -323,19 +341,25 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         Reasons.Add(Entry);
     end;
 
-    local procedure SuggestedFix(TargetUser: Record User; RequestedCompany: Text; HasExclude: Boolean; EntitlementLimited: Boolean) Fix: JsonObject
+    /// <summary>The next step for a refused right; detail is in the language of the call, action is invariant.</summary>
+    /// <param name="TargetUser">The diagnosed user.</param>
+    /// <param name="RequestedCompany">The company of the check.</param>
+    /// <param name="HasExclude">An Exclude entry removes the right.</param>
+    /// <param name="EntitlementLimited">The entitlement limits an assigned right.</param>
+    /// <returns>action, detail and, for AssignPermissionSet, messageType and request.</returns>
+    internal procedure SuggestedFix(TargetUser: Record User; RequestedCompany: Text; HasExclude: Boolean; EntitlementLimited: Boolean) Fix: JsonObject
     var
         PrepareRequest: JsonObject;
     begin
         if HasExclude then begin
             Fix.Add('action', 'EditPermissionSet');
-            Fix.Add('detail', 'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.');
+            Fix.Add('detail', EditSetFixTxt);
             exit;
         end;
         // An Indirect-only source is not an entitlement limit: a set that grants the right directly is missing.
         if EntitlementLimited then begin
             Fix.Add('action', 'ReviewEntitlement');
-            Fix.Add('detail', 'Check the licence of the user; a permission set cannot grant more than the entitlement allows.');
+            Fix.Add('detail', EntitlementFixTxt);
             exit;
         end;
         Fix.Add('action', 'AssignPermissionSet');
@@ -345,7 +369,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         PrepareRequest.Add('companyName', RequestedCompany);
         PrepareRequest.Add('roleId', '');
         Fix.Add('request', PrepareRequest);
-        Fix.Add('detail', 'Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.');
+        Fix.Add('detail', AssignFixTxt);
     end;
 
     local procedure ResolveUser(Request: JsonObject; var Argument: Record "Message Argument ori"; var TargetUser: Record User): Boolean
@@ -502,7 +526,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Describes the verdict, sources, reasons and suggested fix.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"companyName","type":"string"},{"name":"objectType","type":"integer"},{"name":"objectId","type":"integer"},{"name":"objectName","type":"string"},{"name":"permission","type":"string","description":"The checked right, lower case."},{"name":"effectiveRight","type":"string","description":"None, Yes or Indirect; stable across languages."},{"name":"allowed","type":"boolean","description":"True only when the effective right is Yes."},{"name":"indirectOnly","type":"boolean","description":"True when the right is only indirect (through application code)."},{"name":"grantingSources","type":"array","description":"Sources that assign the checked right.","children":[{"name":"source","type":"string","description":"PermissionSet, Entitlement, SecurityGroup or Inherent."},{"name":"permissionSet","type":"string"},{"name":"permissionSetType","type":"string","description":"UserDefined, Extension or System."},{"name":"appId","type":"string"},{"name":"right","type":"string","description":"Yes or Indirect."},{"name":"hasSecurityFilter","type":"boolean","description":"The source limits records with a security filter. The filter value is never returned."}]},{"name":"reasons","type":"array","description":"Why access is missing or limited.","children":[{"name":"reason","type":"string","description":"MissingPermission, ExcludeEntry, SecurityFilter or Entitlement."},{"name":"permissionSet","type":"string","description":"The permission set with the Exclude entry; empty otherwise."},{"name":"detail","type":"string","description":"English explanation."}]},{"name":"suggestedFix","type":"object","description":"Present when allowed is false. action AssignPermissionSet includes a CSP.AccessControl.Prepare request template; EditPermissionSet and ReviewEntitlement are manual steps."},{"name":"partial","type":"boolean","description":"True when a source could not be read."}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"userSecurityId","type":"string"},{"name":"userName","type":"string"},{"name":"companyName","type":"string"},{"name":"objectType","type":"integer"},{"name":"objectId","type":"integer"},{"name":"objectName","type":"string"},{"name":"permission","type":"string","description":"The checked right, lower case."},{"name":"effectiveRight","type":"string","description":"None, Yes or Indirect; stable across languages."},{"name":"allowed","type":"boolean","description":"True only when the effective right is Yes."},{"name":"indirectOnly","type":"boolean","description":"True when the right is only indirect (through application code)."},{"name":"grantingSources","type":"array","description":"Sources that assign the checked right.","children":[{"name":"source","type":"string","description":"PermissionSet, Entitlement, SecurityGroup or Inherent."},{"name":"permissionSet","type":"string"},{"name":"permissionSetType","type":"string","description":"UserDefined, Extension or System."},{"name":"appId","type":"string"},{"name":"right","type":"string","description":"Yes or Indirect."},{"name":"hasSecurityFilter","type":"boolean","description":"The source limits records with a security filter. The filter value is never returned."}]},{"name":"reasons","type":"array","description":"Why access is missing or limited.","children":[{"name":"reason","type":"string","description":"MissingPermission, ExcludeEntry, SecurityFilter or Entitlement."},{"name":"permissionSet","type":"string","description":"The permission set with the Exclude entry; empty otherwise."},{"name":"detail","type":"string","description":"Explanation in the language of the call (en-US or is-IS). For people only: do not parse it, read reason instead."}]},{"name":"suggestedFix","type":"object","description":"Present when allowed is false. action AssignPermissionSet includes a CSP.AccessControl.Prepare request template; EditPermissionSet and ReviewEntitlement are manual steps. Its detail follows the language of the call and must not be parsed; read action instead."},{"name":"partial","type":"boolean","description":"True when a source could not be read."}]}');
         exit(true);
     end;
 
@@ -557,7 +581,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Explains limits of the explanation.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Rights and reason names are invariant English tokens in both locales. An Exclude entry only removes rights inside its own permission set (with its included sets); rights from other assigned sets still add up. Exclude entries are reported when the right is not effective, for user-defined permission sets assigned directly to the user (all companies or the selected company); Exclude entries in included sets or security groups are not named, but they still lower the effective right. Security filter values are never returned. Entitlement sources are returned only where Microsoft exposes them (SaaS). No user, permission, staging or audit record is modified.';
+        Notes := 'Rights, reason names and actions are invariant English tokens in both locales. The detail explanations follow the language of the call and must not be parsed. An Exclude entry only removes rights inside its own permission set (with its included sets); rights from other assigned sets still add up. Exclude entries are reported when the right is not effective, for user-defined permission sets assigned directly to the user (all companies or the selected company); Exclude entries in included sets or security groups are not named, but they still lower the effective right. Security filter values are never returned. Entitlement sources are returned only where Microsoft exposes them (SaaS). No user, permission, staging or audit record is modified.';
         exit(true);
     end;
 }
