@@ -76,14 +76,16 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         NoArgs: List of [Text];
         RequestId: Guid;
         ConfirmUrl: Text;
+        RefusedKey: Text;
+        ReceivedValue: Text;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
             exit;
         RequestJson := Argument.GetRequestJson();
-        if not TryBuild(RequestJson, Payload) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+        if not TryBuild(RequestJson, Payload, RefusedKey, ReceivedValue) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), RefusedKey, CopyStr(ReceivedValue, 1, 250), ExpectedTxt, NextStepTxt);
             exit;
         end;
         RequestId := Mgt.Create("CSP Change Type ori"::UsageLimit, Payload, "CSP Target Kind ori"::UsageLimits, NoArgs, false, ConfirmUrl);
@@ -278,10 +280,10 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     end;
 
     [TryFunction]
-    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject)
+    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
     var
         Applier: Codeunit "CSP Usage Limit Applier ori";
     begin
-        Applier.BuildPayload(RequestJson, Payload);
+        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
     end;
 }

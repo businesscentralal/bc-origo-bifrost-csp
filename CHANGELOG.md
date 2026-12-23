@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#124: a refused quota names the parameter
+
+- `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. Only the first failure is reported. An empty request names no key. The Foundation dispatcher still refuses an undeclared key first, with its own code `UnknownParameter`.
+- Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.
