@@ -34,7 +34,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         NotFoundRecoveryTxt: Label 'Check the id.', Comment = 'is-IS=Athugaðu auðkennið.';
         AuditStatusTxt: Label 'Success when the audit was read.', Comment = 'is-IS=Success þegar skráin var lesin.';
         AuditCountTxt: Label 'Number of audit rows returned.', Comment = 'is-IS=Fjöldi skráningarfærslna sem er skilað.';
-        AuditEntriesTxt: Label 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.', Comment = 'is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.';
+        AuditEntriesTxt: Label 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, userDisplayName, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.', Comment = 'is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.';
         AuditChangesTxt: Label 'Reads the audit rows of one CSP change request. Writes nothing.', Comment = 'is-IS=Les skráningarfærslur einnar CSP-breytingarbeiðni. Skrifar ekkert.';
         AuditIdempotentTxt: Label 'Repeating the call returns the same rows while nothing happens to the request.', Comment = 'is-IS=Endurtekið kall skilar sömu færslum meðan ekkert gerist við beiðnina.';
         AuditPurposeTxt: Label 'See who prepared, previewed, cancelled or decided a change request and when.', Comment = 'is-IS=Sjáðu hver undirbjó, forskoðaði, afturkallaði eða ákvað breytingarbeiðni og hvenær.';
@@ -200,6 +200,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         Entry.Add('entryNo', 1);
         Entry.Add('auditEvent', 'Created');
         Entry.Add('userId', 'SUPPORT');
+        Entry.Add('userDisplayName', 'Alex Example');
         Entry.Add('loggedAt', '2026-12-02T10:00:00Z');
         Entry.Add('detail', ExampleTargetTxt);
         Entry.Add('gateRoute', 'CSP');
@@ -224,7 +225,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         OverviewLbl: Label 'Returns the audit rows of one CSP change request in the order they were written. The call writes nothing.', Comment = 'is-IS=Skilar færslum úr skrá einnar CSP-breytingarbeiðni í þeirri röð sem þær voru skrifaðar. Kallið skrifar ekkert.';
     begin
-        Overview := OverviewLbl;
+        Overview := OverviewLbl + ' ' + RequestGet.PersonalDataNote();
         exit(true);
     end;
 
@@ -233,7 +234,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         NotesLbl: Label 'auditEvent names are the contract names: Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused and Changed. Changed rows carry the value before and after a maintenance change. Audit rows cannot be changed or deleted through Bifröst.', Comment = 'is-IS=Heiti í auditEvent eru heitin í samningnum: Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused og Changed. Changed-færslur geyma gildið fyrir og eftir viðhaldsbreytingu. Ekki er hægt að breyta eða eyða færslum í skránni í gegnum Bifröst.';
     begin
-        Notes := NotesLbl;
+        Notes := NotesLbl + ' ' + RequestGet.PersonalDataNote();
         exit(true);
     end;
 
@@ -268,6 +269,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         Request: Record "CSP Change Request ori";
         Audit: Record "CSP Change Audit ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Entry: JsonObject;
@@ -294,6 +296,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
                 Entry.Add('entryNo', Audit."Entry No.");
                 Entry.Add('auditEvent', Audit."Audit Event".Names.Get(Audit."Audit Event".Ordinals.IndexOf(Audit."Audit Event".AsInteger())));
                 Entry.Add('userId', Audit."User Id");
+                Entry.Add('userDisplayName', Mgt.DisplayName(Audit."User Id"));
                 Entry.Add('loggedAt', Format(Audit."Logged At", 0, 9));
                 Entry.Add('detail', Audit.Detail);
                 Entry.Add('gateRoute', Audit."Gate Route");

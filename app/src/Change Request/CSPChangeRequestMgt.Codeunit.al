@@ -358,6 +358,20 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Applier.Describe(Request, Lines);
     end;
 
+    /// <summary>
+    /// Returns the full name of the user stored on a request or an audit row.
+    /// Empty when the identifier is empty, the user is missing, the full name is empty, or the caller cannot read users.
+    /// Adds no permission and never raises an error. Does not fall back to a label, a sign-in name or a home tenant.
+    /// </summary>
+    /// <param name="StoredUserName">The user name stored on the request or the audit row.</param>
+    /// <returns>The full name, or an empty string.</returns>
+    internal procedure DisplayName(StoredUserName: Text): Text
+    var
+        Users: Codeunit "CSP User Helper ori";
+    begin
+        exit(Users.FullName(StoredUserName));
+    end;
+
     /// <summary>Returns the deep link that opens the confirmation page for one request.</summary>
     /// <param name="Request">The request.</param>
     /// <returns>The URL.</returns>

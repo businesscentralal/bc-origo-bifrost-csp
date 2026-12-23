@@ -52,6 +52,12 @@ page 73741114 "CSP Change Confirm ori"
                 field("Requested By"; Rec."Requested By")
                 {
                 }
+                field(RequestedByDisplayName; RequestedByDisplayName)
+                {
+                    Caption = 'Requested By Display Name', Comment = 'is-IS=Birtingarnafn þess sem bað';
+                    ToolTip = 'Specifies the full name of the person who prepared the change. This is personal data and is empty when the name cannot be read.', Comment = 'is-IS=Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.';
+                    Editable = false;
+                }
                 field("Requested At"; Rec."Requested At")
                 {
                 }
@@ -63,6 +69,12 @@ page 73741114 "CSP Change Confirm ori"
                 }
                 field("Confirmed By"; Rec."Confirmed By")
                 {
+                }
+                field(ConfirmedByDisplayName; ConfirmedByDisplayName)
+                {
+                    Caption = 'Confirmed By Display Name', Comment = 'is-IS=Birtingarnafn þess sem staðfesti';
+                    ToolTip = 'Specifies the full name of the person who confirmed the change. This is personal data and is empty when the name cannot be read.', Comment = 'is-IS=Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.';
+                    Editable = false;
                 }
                 field("Confirmed At"; Rec."Confirmed At")
                 {
@@ -183,6 +195,8 @@ page 73741114 "CSP Change Confirm ori"
     var
         WarningText: Text;
         TargetText: Text;
+        RequestedByDisplayName: Text;
+        ConfirmedByDisplayName: Text;
         HasWarning: Boolean;
         IsOpenRequest: Boolean;
 
@@ -197,9 +211,14 @@ page 73741114 "CSP Change Confirm ori"
         TempLines: Record "CSP Change Line ori" temporary;
         Mgt: Codeunit "CSP Change Request Mgt ori";
     begin
-        if IsNullGuid(Rec.Id) then
+        if IsNullGuid(Rec.Id) then begin
+            RequestedByDisplayName := '';
+            ConfirmedByDisplayName := '';
             exit;
+        end;
         Rec.Get(Rec.Id);
+        RequestedByDisplayName := Mgt.DisplayName(Rec."Requested By");
+        ConfirmedByDisplayName := Mgt.DisplayName(Rec."Confirmed By");
         Clear(WarningText);
         HasWarning := false;
         IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];

@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#135: show the full name next to a change-request user
+
+- `CSP.ChangeRequest.Get` and each `CSP.ChangeRequests.List` entry add `requestedByDisplayName` and `confirmedByDisplayName` beside the stored user names. Each `CSP.ChangeAudit.Get` entry adds `userDisplayName` beside `userId`. The value is the user's full name, read when the answer or page is built, and is an empty string when the stored name is empty, the user has no full name, the user record is gone, or the caller cannot read users. That is never an error, and there is no fallback to a label, a sign-in name or a home tenant.
+- The CSP Change Requests list (page 73741120) and the CSP Change Confirmation card (page 73741114) show the same names in non-editable fields. No new table field and no audit page.
+- The stored identifiers, the `requestedBy` filter, cancel and the second-person check are unchanged. No `tabledata User` permission was added.
+- Help chapters state that the new fields contain personal data and stay English. `RequestsFieldTxt` and `AuditEntriesTxt` name the new fields in English and Icelandic. Examples use the invented name Alex Example.
+- New objects: none in the app. Test codeunit 98473 `CSP Display Name Tst ori`.
+
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.

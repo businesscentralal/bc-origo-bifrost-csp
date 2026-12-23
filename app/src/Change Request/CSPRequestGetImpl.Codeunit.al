@@ -108,9 +108,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         AddField(Fields, 'type', 'string', 'Change type name, for example AccessControl.');
         AddField(Fields, 'targetSummary', 'string', 'What the change is applied to.');
         AddField(Fields, 'requestedBy', 'string', 'User who prepared the change.');
+        AddField(Fields, 'requestedByDisplayName', 'string', 'Full name of the user who prepared the change. Personal data, read from the user record when the answer is built. Empty when there is no name.');
         AddField(Fields, 'requestedAt', 'string', 'When the change was prepared, XML date-time.');
         AddField(Fields, 'expiresAt', 'string', 'When the request can no longer be confirmed, XML date-time.');
         AddField(Fields, 'confirmedBy', 'string', 'User who confirmed the request. Empty while it is still pending.');
+        AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user who confirmed the request. Personal data, read from the user record when the answer is built. Empty when there is no name.');
         AddField(Fields, 'confirmedAt', 'string', 'When the decision was recorded. Empty while it is still pending.');
         AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending.');
         AddField(Fields, 'confirmUrl', 'string', 'Link that opens the confirmation page for this request. Opening it does not apply the change.');
@@ -183,9 +185,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         Response.Add('type', 'AccessControl');
         Response.Add('targetSummary', 'Permission set D365 BUS FULL ACCESS for user ADELE');
         Response.Add('requestedBy', 'SUPPORT');
+        Response.Add('requestedByDisplayName', 'Alex Example');
         Response.Add('requestedAt', '2026-12-02T10:00:00Z');
         Response.Add('expiresAt', '2026-12-02T11:00:00Z');
         Response.Add('confirmedBy', '');
+        Response.Add('confirmedByDisplayName', '');
         Response.Add('confirmedAt', '');
         Response.Add('resultText', '');
         Response.Add('confirmUrl', 'https://businesscentral.dynamics.com/');
@@ -201,7 +205,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     var
         OverviewLbl: Label 'Returns the lifecycle status of one prepared CSP change request. The call writes nothing. Apply and Reject stay on the confirmation page in Business Central.', Comment = 'is-IS=Skilar stöðu einnar undirbúinnar CSP-breytingarbeiðni. Kallið skrifar ekkert. Apply og Reject eru á staðfestingarsíðunni í Business Central.';
     begin
-        Overview := OverviewLbl;
+        Overview := OverviewLbl + ' ' + PersonalDataNote();
         exit(true);
     end;
 
@@ -210,8 +214,20 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     var
         NotesLbl: Label 'Status values are Pending, Applied, Rejected, Expired and Failed, returned in requestStatus. The call status is Success or Error. A pending request past its expiry is reported as Expired and the stored row stays pending until someone opens the confirmation page and Apply records the expiry. Nothing in this call changes the request, its audit, Access Control or any other business data.', Comment = 'is-IS=Stöðugildin eru Pending, Applied, Rejected, Expired og Failed og koma í requestStatus. Staða kallsins er Success eða Error. Beiðni í bið þar sem gildistíminn er liðinn er skilað sem Expired og geymda röðin helst í bið þar til einhver opnar staðfestingarsíðuna og Apply skráir að hún sé útrunnin. Kallið breytir hvorki beiðninni, skránni, Access Control né öðrum viðskiptagögnum.';
     begin
-        Notes := NotesLbl;
+        Notes := NotesLbl + ' ' + PersonalDataNote();
         exit(true);
+    end;
+
+    /// <summary>
+    /// English-only note that the display-name fields contain personal data.
+    /// Help chapters stay English; this label is locked and is not translated.
+    /// </summary>
+    /// <returns>The personal-data sentence.</returns>
+    internal procedure PersonalDataNote(): Text
+    var
+        PersonalDataTxt: Label 'requestedByDisplayName, confirmedByDisplayName and userDisplayName contain personal data: the full name from the user record. Each value is an empty string when the stored user name is empty, the user has no full name, the user record is gone, or the caller cannot read users. The stored user name is unchanged.', Locked = true;
+    begin
+        exit(PersonalDataTxt);
     end;
 
     /// <summary>Returns the outbound message direction.</summary>
@@ -292,9 +308,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         ResponseJson.Add('type', TypeName(Request.Type));
         ResponseJson.Add('targetSummary', Request."Target Summary");
         ResponseJson.Add('requestedBy', Request."Requested By");
+        ResponseJson.Add('requestedByDisplayName', Mgt.DisplayName(Request."Requested By"));
         ResponseJson.Add('requestedAt', Format(Request."Requested At", 0, 9));
         ResponseJson.Add('expiresAt', Format(Request."Expires At", 0, 9));
         ResponseJson.Add('confirmedBy', Request."Confirmed By");
+        ResponseJson.Add('confirmedByDisplayName', Mgt.DisplayName(Request."Confirmed By"));
         ResponseJson.Add('confirmedAt', Format(Request."Confirmed At", 0, 9));
         ResponseJson.Add('resultText', Request."Result Text");
         ResponseJson.Add('confirmUrl', Mgt.GetConfirmUrl(Request));

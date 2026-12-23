@@ -100,6 +100,7 @@ Tests: 98400-98499
 | Test codeunit | 98438 | CSP Missing Indexes Tst ori |
 | Test codeunit | 98408 | CSP Test Gate User ori |
 | Test codeunit | 98409 | CSP Request Get Tst ori |
+| Test codeunit | 98473 | CSP Display Name Tst ori (#135) |
 | Test codeunit / test message value | 98410 | CSP Test Request Get Probe ori / Test.CSP.ChangeRequest.Get |
 | Test codeunit | 98465 | CSP Write Direction Tst ori (#63) |
 | Test codeunit | 98414 | CSP Staging Msg Tst ori (#53) |

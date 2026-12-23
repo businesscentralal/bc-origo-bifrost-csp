@@ -33,7 +33,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         LimitParameterTxt: Label 'Most requests to return, 1 to 500. Default 100.', Comment = 'is-IS=Hámarksfjöldi beiðna, 1 til 500. Sjálfgefið 100.';
         ListStatusTxt: Label 'Success when the list was read.', Comment = 'is-IS=Success þegar listinn var lesinn.';
         RequestCountTxt: Label 'Number of requests returned.', Comment = 'is-IS=Fjöldi beiðna sem er skilað.';
-        RequestsFieldTxt: Label 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.', Comment = 'is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.';
+        RequestsFieldTxt: Label 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.', Comment = 'is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.';
         PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
         PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
         UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
@@ -207,9 +207,11 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Entry.Add('type', 'AccessControl');
         Entry.Add('targetSummary', ExampleTargetTxt);
         Entry.Add('requestedBy', 'SUPPORT');
+        Entry.Add('requestedByDisplayName', 'Alex Example');
         Entry.Add('requestedAt', '2026-12-02T10:00:00Z');
         Entry.Add('expiresAt', '2026-12-02T11:00:00Z');
         Entry.Add('confirmedBy', '');
+        Entry.Add('confirmedByDisplayName', '');
         Entry.Add('confirmedAt', '');
         Entry.Add('resultText', '');
         Entry.Add('confirmUrl', 'https://businesscentral.dynamics.com/');
@@ -229,7 +231,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     var
         OverviewLbl: Label 'Lists prepared CSP change requests, newest first, filtered by status or requester. The call writes nothing. Apply and Reject stay on the confirmation page in Business Central.', Comment = 'is-IS=Listar undirbúnar CSP-breytingarbeiðnir, nýjustu fyrst, síaðar eftir stöðu eða þeim sem bað um. Kallið skrifar ekkert. Apply og Reject eru á staðfestingarsíðunni í Business Central.';
     begin
-        Overview := OverviewLbl;
+        Overview := OverviewLbl + ' ' + RequestGet.PersonalDataNote();
         exit(true);
     end;
 
@@ -238,7 +240,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     var
         NotesLbl: Label 'The status filter matches the reported status, so status Expired also returns open requests past their expiry. The stored row stays as it is. The default limit is 100 and the largest is 500.', Comment = 'is-IS=Stöðusían ber saman við stöðuna sem er skilað, svo status Expired skilar líka opnum beiðnum þar sem gildistíminn er liðinn. Geymda röðin helst óbreytt. Sjálfgefið hámark er 100 og mest 500.';
     begin
-        Notes := NotesLbl;
+        Notes := NotesLbl + ' ' + RequestGet.PersonalDataNote();
         exit(true);
     end;
 

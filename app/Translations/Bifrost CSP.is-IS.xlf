@@ -1498,9 +1498,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditCountTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 1354724153" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.</source>
-          <target>Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</note>
+          <source>Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, userDisplayName, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.</source>
+          <target>Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditEntriesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 3588080448" size-unit="char" translate="yes" xml:space="preserve">
@@ -4240,9 +4240,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestedByParameterTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 2349851508" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.</source>
-          <target>Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</note>
+          <source>Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.</source>
+          <target>Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestsFieldTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 1485522080" size-unit="char" translate="yes" xml:space="preserve">
@@ -5391,6 +5391,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Almennt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control General - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 1032886543 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the full name of the person who confirmed the change. This is personal data and is empty when the name cannot be read.</source>
+          <target>Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control ConfirmedByDisplayName - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 1032886543 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirmed By Display Name</source>
+          <target>Birtingarnafn þess sem staðfesti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtingarnafn þess sem staðfesti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control ConfirmedByDisplayName - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 2706956498 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the full name of the person who prepared the change. This is personal data and is empty when the name cannot be read.</source>
+          <target>Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control RequestedByDisplayName - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1153644764 - Control 2706956498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Requested By Display Name</source>
+          <target>Birtingarnafn þess sem bað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtingarnafn þess sem bað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control RequestedByDisplayName - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1153644764 - Control 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies what the change is applied to.</source>
           <target>Tilgreinir hverju breytingin er beitt á.</target>
@@ -5498,6 +5522,30 @@
           <target>CSP breytingarbeiðnir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarbeiðnir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 1032886543 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the full name of the person who confirmed the change. This is personal data and is empty when the name cannot be read.</source>
+          <target>Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control ConfirmedByDisplayName - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 1032886543 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirmed By Display Name</source>
+          <target>Birtingarnafn þess sem staðfesti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtingarnafn þess sem staðfesti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control ConfirmedByDisplayName - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 2706956498 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the full name of the person who prepared the change. This is personal data and is empty when the name cannot be read.</source>
+          <target>Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control RequestedByDisplayName - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1753874188 - Control 2706956498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Requested By Display Name</source>
+          <target>Birtingarnafn þess sem bað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtingarnafn þess sem bað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control RequestedByDisplayName - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 903080439 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies what the change is applied to.</source>

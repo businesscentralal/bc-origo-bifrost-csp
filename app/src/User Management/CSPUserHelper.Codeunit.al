@@ -139,4 +139,36 @@ codeunit 73741135 "CSP User Helper ori"
         AccessControl.SetFilter("Role ID", '%1|%2', SuperTok, SecurityTok);
         exit(not AccessControl.IsEmpty());
     end;
+
+    /// <summary>
+    /// Returns only the full name for a stored user name.
+    /// Empty when the identifier is empty, the user is missing, the full name is empty, or the caller cannot read users.
+    /// Never raises an error and does not fall back to a label, a sign-in name or a home tenant.
+    /// </summary>
+    /// <param name="StoredUserName">The user name stored on a request or an audit row.</param>
+    /// <returns>The full name, or an empty string.</returns>
+    internal procedure FullName(StoredUserName: Text): Text
+    var
+        Name: Text;
+    begin
+        if StoredUserName = '' then
+            exit('');
+        if not TryFullName(StoredUserName, Name) then
+            exit('');
+        exit(Name);
+    end;
+
+    [TryFunction]
+    local procedure TryFullName(StoredUserName: Text; var Name: Text)
+    var
+        TargetUser: Record User;
+    begin
+        if not TargetUser.ReadPermission() then
+            exit;
+        TargetUser.SetLoadFields("Full Name");
+        TargetUser.SetRange("User Name", CopyStr(StoredUserName, 1, MaxStrLen(TargetUser."User Name")));
+        if not TargetUser.FindFirst() then
+            exit;
+        Name := TargetUser."Full Name";
+    end;
 }

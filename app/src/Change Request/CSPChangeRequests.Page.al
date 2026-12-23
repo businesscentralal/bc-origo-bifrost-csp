@@ -45,6 +45,12 @@ page 73741120 "CSP Change Requests ori"
                 field("Requested By"; Rec."Requested By")
                 {
                 }
+                field(RequestedByDisplayName; RequestedByDisplayName)
+                {
+                    Caption = 'Requested By Display Name', Comment = 'is-IS=Birtingarnafn þess sem bað';
+                    ToolTip = 'Specifies the full name of the person who prepared the change. This is personal data and is empty when the name cannot be read.', Comment = 'is-IS=Tilgreinir fullt nafn þess sem undirbjó breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.';
+                    Editable = false;
+                }
                 field("Requested At"; Rec."Requested At")
                 {
                 }
@@ -56,6 +62,12 @@ page 73741120 "CSP Change Requests ori"
                 }
                 field("Confirmed By"; Rec."Confirmed By")
                 {
+                }
+                field(ConfirmedByDisplayName; ConfirmedByDisplayName)
+                {
+                    Caption = 'Confirmed By Display Name', Comment = 'is-IS=Birtingarnafn þess sem staðfesti';
+                    ToolTip = 'Specifies the full name of the person who confirmed the change. This is personal data and is empty when the name cannot be read.', Comment = 'is-IS=Tilgreinir fullt nafn þess sem staðfesti breytinguna. Þetta eru persónuupplýsingar og er tómt þegar ekki er hægt að lesa nafnið.';
+                    Editable = false;
                 }
                 field("Confirmed At"; Rec."Confirmed At")
                 {
@@ -232,6 +244,8 @@ page 73741120 "CSP Change Requests ori"
         Mgt: Codeunit "CSP Change Request Mgt ori";
         StatusStyle: Text;
         TargetText: Text;
+        RequestedByDisplayName: Text;
+        ConfirmedByDisplayName: Text;
         CanDecide: Boolean;
         IsOpenRequest: Boolean;
 
@@ -244,6 +258,8 @@ page 73741120 "CSP Change Requests ori"
     trigger OnAfterGetRecord()
     begin
         TargetText := Rec.GetTargetText();
+        RequestedByDisplayName := Mgt.DisplayName(Rec."Requested By");
+        ConfirmedByDisplayName := Mgt.DisplayName(Rec."Confirmed By");
         case Rec.Status of
             Rec.Status::Applied:
                 StatusStyle := 'Favorable';
