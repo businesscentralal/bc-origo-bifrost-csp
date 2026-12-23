@@ -32,6 +32,8 @@ codeunit 73741148 "CSP Environment Reader ori"
         Gate: Codeunit "CSP Gate ori";
         Request: JsonObject;
         Result: JsonObject;
+        ParameterName: Text;
+        ReceivedValue: Text;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -44,8 +46,8 @@ codeunit 73741148 "CSP Environment Reader ori"
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidInputErr, '', '', ExpectedTxt, CorrectInputTxt);
             exit;
         end;
-        if not ParseRequest(Request) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidInputErr, '', '', ExpectedTxt, CorrectInputTxt);
+        if not ParseRequest(Request, ParameterName, ReceivedValue) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidInputErr, ParameterName, ReceivedValue, ExpectedTxt, CorrectInputTxt);
             exit;
         end;
         Read(MessageType, Result);
@@ -64,35 +66,44 @@ codeunit 73741148 "CSP Environment Reader ori"
         Request := Argument.GetRequestJson();
     end;
 
+    /// <summary>Validates the request keys in a fixed order. On failure ParameterName and ReceivedValue describe the first refused key.</summary>
     [TryFunction]
-    local procedure ParseRequest(Request: JsonObject)
+    local procedure ParseRequest(Request: JsonObject; var ParameterName: Text; var ReceivedValue: Text)
     var
         Company: Record Company;
         Token: JsonToken;
     begin
-        PageSize := ReadInteger(Request, 'top', 20, 1, 100);
-        Offset := ReadInteger(Request, 'offset', 0, 0, 100000);
-        NameFilter := ReadText(Request, 'nameFilter', '', 250);
-        SelectedCompany := CopyStr(ReadText(Request, 'company', CompanyName(), MaxStrLen(SelectedCompany)), 1, MaxStrLen(SelectedCompany));
+        PageSize := ReadInteger(Request, 'top', 20, 1, 100, ParameterName, ReceivedValue);
+        Offset := ReadInteger(Request, 'offset', 0, 0, 100000, ParameterName, ReceivedValue);
+        NameFilter := ReadText(Request, 'nameFilter', '', 250, ParameterName, ReceivedValue);
+        SelectedCompany := CopyStr(ReadText(Request, 'company', CompanyName(), MaxStrLen(SelectedCompany), ParameterName, ReceivedValue), 1, MaxStrLen(SelectedCompany));
         if Company.ReadPermission() then
             if not Company.Get(SelectedCompany) then
                 Error(InvalidInputErr);
         // Validate the BC filter grammar before opening any source.
+        ParameterName := 'nameFilter';
+        ReceivedValue := NameFilter;
         Company.SetFilter("Display Name", NameFilter);
         if Request.Get('company', Token) then
-            if SelectedCompany = '' then
+            if SelectedCompany = '' then begin
+                ParameterName := 'company';
+                ReceivedValue := '';
                 Error(InvalidInputErr);
+            end;
     end;
 
-    local procedure ReadInteger(Request: JsonObject; Name: Text; DefaultValue: Integer; Minimum: Integer; Maximum: Integer): Integer
+    local procedure ReadInteger(Request: JsonObject; Name: Text; DefaultValue: Integer; Minimum: Integer; Maximum: Integer; var ParameterName: Text; var ReceivedValue: Text): Integer
     var
         Token: JsonToken;
         Number: Decimal;
         Raw: Text;
     begin
+        ParameterName := Name;
+        ReceivedValue := '';
         if not Request.Get(Name, Token) then
             exit(DefaultValue);
         Token.WriteTo(Raw);
+        ReceivedValue := ReceivedText(Token, Raw);
         if (Raw = '') or (CopyStr(Raw, 1, 1) = '"') then
             Error(InvalidInputErr);
         Number := Token.AsValue().AsDecimal();
@@ -101,21 +112,32 @@ codeunit 73741148 "CSP Environment Reader ori"
         exit(Number);
     end;
 
-    local procedure ReadText(Request: JsonObject; Name: Text; DefaultValue: Text; MaximumLength: Integer): Text
+    local procedure ReadText(Request: JsonObject; Name: Text; DefaultValue: Text; MaximumLength: Integer; var ParameterName: Text; var ReceivedValue: Text): Text
     var
         Token: JsonToken;
         Value: Text;
         Raw: Text;
     begin
+        ParameterName := Name;
+        ReceivedValue := '';
         if not Request.Get(Name, Token) then
             exit(DefaultValue);
         Token.WriteTo(Raw);
+        ReceivedValue := ReceivedText(Token, Raw);
         if CopyStr(Raw, 1, 1) <> '"' then
             Error(InvalidInputErr);
         Value := Token.AsValue().AsText();
         if StrLen(Value) > MaximumLength then
             Error(InvalidInputErr);
         exit(Value);
+    end;
+
+    local procedure ReceivedText(Token: JsonToken; Raw: Text): Text
+    begin
+        // A JSON string is reported without its quotes; every other value is reported as its JSON text.
+        if CopyStr(Raw, 1, 1) = '"' then
+            exit(Token.AsValue().AsText());
+        exit(Raw);
     end;
 
     local procedure Read(MessageType: Enum "Message Type ori"; var Result: JsonObject)

@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#122: environment reads name the refused parameter
+
+- The seven environment reads (`CSP.Environment.Get`, `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get`, `CSP.License.Get`) now return the first refused key in `parameter` and the sent value in `received` when they answer `InvalidParameter`. The code, texts, limits and validation order are unchanged. Changed object: codeunit 73741148 `CSP Environment Reader ori`; tests in codeunit 98423. New object IDs: none. No docs impact.
+
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 
 - Default builds now validate upgrades against the published release baseline. Both pipeline guards reject Default upgrade skipping; Test keeps its existing upgrade skip. New object IDs: none. No docs impact.
