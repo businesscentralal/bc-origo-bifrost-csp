@@ -29,7 +29,7 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
     procedure Scenario_AC04_Prepare_Dispatcher_1033()
     begin
         Initialize();
-        VerifyPrepare(1033, 'must be RetentionPolicy');
+        VerifyPrepare(1033, 'must be RetentionPolicy', 'Enabled for', 'choose Apply before expiresAt');
     end;
 
     /// <summary>Through the Dispatcher in Icelandic: the refusal text is in Icelandic.</summary>
@@ -37,7 +37,7 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
     procedure Scenario_AC04_Prepare_Dispatcher_1039()
     begin
         Initialize();
-        VerifyPrepare(1039, 'verður að vera RetentionPolicy');
+        VerifyPrepare(1039, 'verður að vera RetentionPolicy', 'Virkt fyrir', 'veldu Framkvæma fyrir expiresAt');
     end;
 
     /// <summary>The help of the type documents both change types and the reversibility.</summary>
@@ -147,7 +147,7 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         GlobalLanguage(PriorLanguage);
     end;
 
-    local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text)
+    local procedure VerifyPrepare(LanguageId: Integer; ExpectedText: Text; ExpectedPreview: Text; ExpectedNextStep: Text)
     var
         FeatureKey: Record "Feature Key";
         Request: Record "CSP Change Request ori";
@@ -166,6 +166,10 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Response := Call(LanguageId, Payload);
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'A CSP user must be able to prepare. ' + LastResponse);
+        Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
+        Assert.AreEqual('Pending', Token.AsValue().AsText(), 'The status is the contract name in every language. ' + LastResponse);
+        Assert.IsTrue(Response.Get('nextStep', Token), LastResponse);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedNextStep), 'The next step must be in the call language. ' + LastResponse);
         Response.Get('confirmUrl', Token);
         Assert.AreNotEqual('', Token.AsValue().AsText(), 'The response must carry the confirmation link.');
         Response.Get('highRisk', Token);
@@ -174,6 +178,7 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Assert.IsTrue(Token.AsValue().AsBoolean(), 'A feature that is not one way can be switched back.');
         Response.Get('preview', Token);
         Assert.IsTrue(Token.AsArray().Count() >= 3, 'The preview lines are expected. ' + LastResponse);
+        Assert.IsTrue(HasPreviewLine(Token.AsArray(), ExpectedPreview), 'The preview must be in the call language. ' + LastResponse);
         Response.Get('requestId', Token);
         Request.Get(Token.AsValue().AsText());
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'The request must be pending.');
@@ -185,6 +190,18 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'Another change type must be an error.');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The error must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure HasPreviewLine(Preview: JsonArray; ExpectedDescription: Text): Boolean
+    var
+        LineToken: JsonToken;
+        DescriptionToken: JsonToken;
+    begin
+        foreach LineToken in Preview do
+            if LineToken.AsObject().Get('description', DescriptionToken) then
+                if DescriptionToken.AsValue().AsText() = ExpectedDescription then
+                    exit(true);
+        exit(false);
     end;
 
     local procedure Call(LanguageId: Integer; Payload: JsonObject): JsonObject
@@ -308,8 +325,7 @@ codeunit 98441 "CSP Maintenance Msg Tst ori"
         Assert.IsTrue(Response.Get('status', Token), LastResponse);
         Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
         Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
-        if LanguageId = 1033 then
-            Assert.AreEqual('Pending', Token.AsValue().AsText(), LastResponse);
+        Assert.AreEqual('Pending', Token.AsValue().AsText(), 'The status is the contract name in every language. ' + LastResponse);
         FeatureKey.Get(FeatureKey.ID);
         Assert.AreEqual(WasOn, FeatureKey.Enabled = FeatureKey.Enabled::"All Users", 'Preparing must not toggle the feature.');
         Assert.AreEqual(Before + 1, Request.Count(), 'One request is staged.');

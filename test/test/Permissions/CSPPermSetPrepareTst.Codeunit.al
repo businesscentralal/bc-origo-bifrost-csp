@@ -1275,6 +1275,8 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Response := Call(LanguageId, Payload);
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'A CSP user must be able to prepare. ' + LastResponse);
+        Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
+        Assert.AreEqual('Pending', Token.AsValue().AsText(), 'The status is the contract name in every language. ' + LastResponse);
         Response.Get('confirmUrl', Token);
         Assert.AreNotEqual('', Token.AsValue().AsText(), 'The response must carry the confirmation link.');
         Response.Get('fourEyes', Token);
