@@ -47,7 +47,7 @@ codeunit 98440 "CSP Maintenance Tst ori"
         Assert.IsTrue(TempLines.FindFirst(), 'A high-risk warning line is expected.');
         Assert.IsTrue(TempLines.Description.Contains(Format(PolicyTableId)), 'The warning names the text to type.');
         TempLines.SetRange(Warning, false);
-        TempLines.SetFilter(Description, '@*' + Format(CalcDate('<-1Y>', Today())) + '*');
+        TempLines.SetFilter(Description, '@*' + Format(CalcDate('<-1Y>', Today()), 0, 9) + '*');
         Assert.IsTrue(TempLines.FindFirst(), 'The preview names the cutoff date.');
         Assert.AreEqual(Format(Applier.GetExpectedCount(Request)), TempLines.After, 'The preview line carries the count.');
         Assert.IsFalse(IsPolicyEnabled(), 'Nothing may be applied before the confirmation.');
@@ -401,6 +401,85 @@ codeunit 98440 "CSP Maintenance Tst ori"
         Assert.IsFalse(IsPolicyEnabled(), 'The requested enabled value must not be written.');
         Assert.AreEqual(ChangedPeriod, GetPolicyPeriod(), 'The intervening period must be retained.');
         GlobalLanguage(SavedLanguage);
+    end;
+
+    /// <summary>CSP#131: English preview dates are ISO on both sides of day 12, including the dry-run path.</summary>
+    [Test]
+    procedure Scenario_AC01_AC05_ISODates_English()
+    begin
+        VerifyISOPreviewDates(1033, '<-CM-1Y>', 20250305D);
+        VerifyISOPreviewDates(1033, '<CM-1Y>', 20250325D);
+    end;
+
+    /// <summary>CSP#131: Icelandic preview labels surround the same invariant ISO values.</summary>
+    [Test]
+    procedure Scenario_AC01_AC05_ISODates_Icelandic()
+    begin
+        VerifyISOPreviewDates(1039, '<-CM-1Y>', 20250305D);
+        VerifyISOPreviewDates(1039, '<CM-1Y>', 20250325D);
+    end;
+
+    local procedure VerifyISOPreviewDates(LanguageId: Integer; Calculation: Text; WindowDate: Date)
+    var
+        Period: Record "Retention Period";
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        TempValidatedLines: Record "CSP Change Line ori" temporary;
+        Payload: JsonObject;
+        RequestId: Guid;
+        ValidFrom: DateTime;
+        Cutoff: Date;
+        ConfirmUrl: Text;
+        ResultText: Text;
+        ExpectedCutoff: Text;
+        ExpectedWindow: Text;
+        SavedLanguage: Integer;
+    begin
+        // Retention fixtures and requests never commit; the test runner rolls them back.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Initialize();
+        InitializePolicy();
+        Period.Init();
+        Period.Code := CopyStr('XCSP131-' + Format(Date2DMY(WindowDate, 1)), 1, MaxStrLen(Period.Code));
+        Evaluate(Period."Ret. Period Calculation", Calculation);
+        Period.Insert();
+        Cutoff := CalcDate(Period."Ret. Period Calculation", Today());
+        if Date2DMY(WindowDate, 1) < 13 then
+            Assert.IsTrue(Date2DMY(Cutoff, 1) < 13, 'The first cutoff must have a day below 13.')
+        else
+            Assert.IsTrue(Date2DMY(Cutoff, 1) > 12, 'The second cutoff must have a day above 12.');
+        ValidFrom := CreateDateTime(WindowDate, 080000T);
+        Payload := RetentionPayload(true, Period.Code);
+        Payload.Add('validFrom', Format(ValidFrom, 0, 9));
+        RequestId := Mgt.Create("CSP Change Type ori"::RetentionPolicy, Payload, 'x', ConfirmUrl);
+        Request.Get(RequestId);
+        Mgt.Describe(Request, TempLines);
+        Assert.IsTrue(Mgt.Validate(RequestId, TempValidatedLines, ResultText), 'The public preview must validate: ' + ResultText);
+        if LanguageId = 1039 then begin
+            ExpectedCutoff := StrSubstNo('Færslur dagsettar fyrir %1 sem næsta keyrsla stefnunnar myndi eyða (áætlun)', Format(Cutoff, 0, 9));
+            ExpectedWindow := 'Framkvæmdagluggi hefst';
+        end else begin
+            ExpectedCutoff := StrSubstNo('Records dated before %1 that the next policy run would delete (estimate)', Format(Cutoff, 0, 9));
+            ExpectedWindow := 'Apply window starts';
+        end;
+        AssertPreviewLine(TempLines, ExpectedCutoff, '');
+        AssertPreviewLine(TempValidatedLines, ExpectedCutoff, '');
+        AssertPreviewLine(TempLines, ExpectedWindow, Format(ValidFrom, 0, 9));
+        AssertPreviewLine(TempValidatedLines, ExpectedWindow, Format(ValidFrom, 0, 9));
+        Assert.IsFalse(IsPolicyEnabled(), 'Preview must not apply the policy.');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure AssertPreviewLine(var TempLines: Record "CSP Change Line ori" temporary; ExpectedDescription: Text; ExpectedAfter: Text)
+    begin
+        TempLines.Reset();
+        TempLines.SetRange(Description, ExpectedDescription);
+        Assert.AreEqual(1, TempLines.Count(), 'Exactly one complete localized preview line is expected.');
+        TempLines.FindFirst();
+        if ExpectedAfter <> '' then
+            Assert.AreEqual(ExpectedAfter, TempLines.After, 'The complete window value must use ISO 8601.');
+        TempLines.Reset();
     end;
 
     local procedure Initialize()
