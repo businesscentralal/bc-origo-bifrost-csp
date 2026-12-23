@@ -99,7 +99,7 @@ codeunit 73741127 "CSP Maintenance Helper ori"
     begin
         ValidFrom := GetValidFrom(Request.GetPayload());
         if ValidFrom <> 0DT then
-            Lines.AddLine(WindowLbl, '', Format(ValidFrom), false);
+            Lines.AddLine(WindowLbl, '', Format(ValidFrom, 0, 9), false);
     end;
 
     /// <summary>
