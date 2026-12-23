@@ -187,6 +187,7 @@ codeunit 98472 "CSP Unknown Param Tst ori"
     local procedure VerifyRefusal(MessageType: Enum "Message Type ori"; Response: JsonObject)
     var
         Contract: Interface "Msg Contract ori";
+        Effect: JsonObject;
         Parameters: JsonArray;
         Parameter: JsonToken;
         Name: JsonToken;
@@ -199,12 +200,16 @@ codeunit 98472 "CSP Unknown Param Tst ori"
         foreach ResponseKey in Response.Keys() do
             Assert.IsTrue(ResponseKey in ['status', 'error', 'code', 'message', 'parameter', 'received', 'expected', 'nextStep', 'hint', 'warnings'],
                 StrSubstNo('%1 returned a result field after the refusal: %2', Format(MessageType), ResponseKey));
-        // Preview stores the dry-run status, so Foundation treats it as a write and refuses before CSP runs,
-        // with its own expected text that does not list the names.
-        if MessageType = "Message Type ori"::"CSP.ChangeRequest.Preview" then
-            exit;
         Expected := TextAt(Response, 'expected');
         Contract := MessageType;
+        // Preview stores the dry-run status, so Foundation treats it as a write and refuses before CSP runs,
+        // with its own expected text that does not list the names.
+        if MessageType = "Message Type ori"::"CSP.ChangeRequest.Preview" then begin
+            Assert.IsTrue(Contract.GetEffect(Effect), 'Effect chapter: ' + Format(MessageType));
+            Assert.AreEqual('write', TextAt(Effect, 'effect'), Format(MessageType));
+            Assert.AreNotEqual('', Expected, Format(MessageType));
+            exit;
+        end;
         Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters chapter: ' + Format(MessageType));
         foreach Parameter in Parameters do begin
             Parameter.AsObject().Get('name', Name);
