@@ -24,14 +24,14 @@ codeunit 73741104 "CSP User Reader ori"
     var
         TargetUser: Record User;
         Company: Record Company;
+        UserContract: Codeunit "CSP User Contract ori";
         Gate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Items: JsonArray;
         Missing: JsonArray;
         Entry: JsonObject;
-        Names: List of [Text];
-        KeyName: Text;
         Search: Text;
         UserName: Text;
         FullName: Text;
@@ -56,13 +56,10 @@ codeunit 73741104 "CSP User Reader ori"
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
             exit;
+        UserContract.GetParameters(MessageType, DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
+            exit;
         Request := Argument.GetRequestJson();
-        Names := Request.Keys();
-        foreach KeyName in Names do
-            if not (KeyName in ['search', 'userName', 'fullName', 'authenticationEmail', 'state', 'licenseType', 'plan', 'company', 'cursor', 'top', 'days', 'isSuper', 'userSecurityId']) then begin
-                Invalid(KeyName, Argument);
-                exit;
-            end;
         PageSize := 50;
         Days := 90;
         if not (ReadText(Request, 'search', Search, 250) and ReadText(Request, 'userName', UserName, 50) and

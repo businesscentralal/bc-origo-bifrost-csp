@@ -100,6 +100,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Request: Record "CSP Change Request ori";
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
         TemplateMgt: Codeunit "CSP Role Template Mgt ori";
         ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         PayloadToken: JsonToken;
@@ -175,7 +176,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         RequestId := Mgt.Create(ChangeType, Payload, TargetKind, TargetArgs, FourEyes, ConfirmUrl);
         Request.Get(RequestId);
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
-        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('requestStatus', RequestGet.StatusName(Request.Status));
         ResponseJson.Add('confirmUrl', ConfirmUrl);
         ResponseJson.Add('expiresAt', Request."Expires At");
         ResponseJson.Add('fourEyes', FourEyes);

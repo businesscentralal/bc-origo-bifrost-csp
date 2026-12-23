@@ -91,6 +91,7 @@ codeunit 73741152 "CSP Permission Find Help ori"
     /// <summary>Documents structured validation and gate failures.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
+        Gate: Codeunit "CSP Gate ori";
         Entry: JsonObject;
     begin
         Entry.Add('code', 'InvalidParameter');
@@ -102,6 +103,7 @@ codeunit 73741152 "CSP Permission Find Help ori"
         Entry.Add('when', GateTxt);
         Entry.Add('fix', GateTxt);
         Errors.Add(Entry);
+        Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);
     end;
 

@@ -56,6 +56,7 @@ codeunit 73741139 "CSP Database Locks Impl ori" implements "Msg Interface ori", 
     var
         DatabaseLocks: Record "Database Locks";
         CspGate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         MaxCount: Integer;
         Locks: JsonArray;
         Response: JsonObject;
@@ -64,6 +65,9 @@ codeunit 73741139 "CSP Database Locks Impl ori" implements "Msg Interface ori", 
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if CspGate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         if not ReadMaxCount(Argument, MaxCount) then
             exit;
@@ -175,8 +179,11 @@ codeunit 73741139 "CSP Database Locks Impl ori" implements "Msg Interface ori", 
 
     /// <summary>Declares access, input and platform availability errors.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"The CSP gate refuses the user or the user cannot read Database Locks.","fix":"Ask an administrator for CSP access and permission to read database diagnostics."},{"code":"InvalidParameter","when":"maxCount is not a JSON integer from 1 to 1000.","fix":"Omit maxCount or send an integer from 1 to 1000."},{"code":"PreconditionFailed","when":"The platform refuses or cannot expose the database-lock snapshot.","fix":"Ask an administrator to check the Database Locks page and platform availability; retry later."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

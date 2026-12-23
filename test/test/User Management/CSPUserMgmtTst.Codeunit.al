@@ -1209,8 +1209,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.IsTrue(Response.Get('status', Token), LastResponse);
         Assert.AreEqual('Success', Token.AsValue().AsText(), LastResponse);
         Assert.IsTrue(Response.Get('requestStatus', Token), LastResponse);
-        if LanguageId = 1033 then
-            Assert.AreEqual('Pending', Token.AsValue().AsText(), LastResponse);
+        Assert.AreEqual('Pending', Token.AsValue().AsText(), 'The status is the contract name in every language. ' + LastResponse);
         Assert.AreEqual('', GetFullName(UserSid), 'Preparing must not change the user.');
         Assert.AreEqual(Before + 1, Request.Count(), 'One Pending request is staged.');
         Assert.IsTrue(Response.Get('requestId', Token), LastResponse);

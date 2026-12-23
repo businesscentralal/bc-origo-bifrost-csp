@@ -417,7 +417,6 @@ codeunit 98424 "CSP Elevation Tst ori"
         Assert.AreEqual(Clock() + 3 * 3600000, Elevated."Granted At", 'Granted At is the own time of the record.');
         Request.ReadFrom('{}');
         Request.Add('userSecurityId', Format(UserSid, 0, 4));
-        Request.Add('status', 'Active');
         Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
         Item := FirstRecord(Data);
         Assert.AreEqual(Format(Clock(), 0, 9), GetText(Item, 'firstGrantedAt'), 'The list returns the first grant.');

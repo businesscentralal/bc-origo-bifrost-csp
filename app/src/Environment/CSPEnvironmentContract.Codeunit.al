@@ -104,6 +104,7 @@ codeunit 73741140 "CSP Environment Contract ori"
     /// <summary>Describes input and access errors.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
+        Gate: Codeunit "CSP Gate ori";
         Entry: JsonObject;
     begin
         Entry.Add('code', 'PermissionDenied');
@@ -115,6 +116,7 @@ codeunit 73741140 "CSP Environment Contract ori"
         Entry.Add('when', InvalidWhenTxt);
         Entry.Add('fix', InvalidFixTxt);
         Errors.Add(Entry);
+        Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);
     end;
 

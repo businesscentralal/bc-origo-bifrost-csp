@@ -14,10 +14,9 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
         KeywordsTxt: Label 'support, usage, quota', Comment = 'is-IS=stoðþjónusta, notkun, kvóti';
         BadUserErr: Label 'The property userSecurityId must be the security id of a user.', Comment = 'is-IS=Eigindin userSecurityId verður að vera öryggisauðkenni notanda.';
         UnknownUserErr: Label 'The user %1 does not exist.', Comment = '%1 = user security id, is-IS=Notandinn %1 er ekki til.';
-        UnknownKeyErr: Label 'The property %1 is not a parameter of this message type.', Comment = '%1 = property name, is-IS=Eigindin %1 er ekki færibreyta þessarar skilaboðagerðar.';
         ReadFailedErr: Label 'The usage limits could not be read. %1', Comment = '%1 = the reason, is-IS=Ekki tókst að lesa notkunarmörkin. %1';
         ExpectedTxt: Label 'No properties, or userSecurityId of an existing user.', Comment = 'is-IS=Engar eigindir, eða userSecurityId notanda sem er til.';
-        NextStepTxt: Label 'Remove the unknown property, or send the security id of a user, and repeat the call.', Comment = 'is-IS=Fjarlægðu óþekktu eigindina, eða sendu öryggisauðkenni notanda, og endurtaktu kallið.';
+        NextStepTxt: Label 'Send the security id of a user, or leave it out, and repeat the call.', Comment = 'is-IS=Sendu öryggisauðkenni notanda, eða slepptu því, og endurtaktu kallið.';
         UserKeyTok: Label 'userSecurityId', Locked = true;
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
@@ -55,6 +54,7 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         Gate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         UserSid: Guid;
@@ -68,6 +68,9 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         RequestJson := Argument.GetRequestJson();
         if not TryReadRequest(RequestJson, HasUser, UserSid) then begin
@@ -173,11 +176,13 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
     /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Gate: Codeunit "CSP Gate ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user, or the usage figures cannot be read.', 'Ask a user administrator to assign BIFROST CSP ori, BIFROST CSPRead ori or BIFROST CSPFull ori, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A property is unknown, or userSecurityId is not the security id of a user.', 'Remove the unknown property or send a user security id, then repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'userSecurityId is not the security id of a user.', 'Send a user security id, then repeat the call.'));
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
@@ -269,14 +274,10 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
     local procedure TryReadRequest(RequestJson: JsonObject; var HasUser: Boolean; var UserSid: Guid)
     var
         Token: JsonToken;
-        KeyName: Text;
         UserText: Text;
     begin
         HasUser := false;
         Clear(UserSid);
-        foreach KeyName in RequestJson.Keys() do
-            if KeyName <> UserKeyTok then
-                Error(UnknownKeyErr, KeyName);
         if not RequestJson.Get(UserKeyTok, Token) then
             exit;
         if not Token.IsValue() or Token.AsValue().IsNull() then
