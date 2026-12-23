@@ -84,6 +84,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         TempLines: Record "CSP Change Line ori" temporary;
         CspGate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
         Helper: Codeunit "CSP User Helper ori";
         Maintenance: Codeunit "CSP Maintenance Helper ori";
         RetentionApplier: Codeunit "CSP Retention Applier ori";
@@ -148,7 +149,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
                     Reversible := false;
             until TempLines.Next() = 0;
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
-        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('requestStatus', RequestGet.StatusName(Request.Status));
         ResponseJson.Add('confirmUrl', ConfirmUrl);
         ResponseJson.Add('expiresAt', Request."Expires At");
         ResponseJson.Add('highRisk', HighRisk);
