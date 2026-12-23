@@ -228,7 +228,7 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
     begin
         if Cutoff = 0D then
             exit(ExpiredNoDateLbl);
-        exit(StrSubstNo(ExpiredLbl, Cutoff));
+        exit(StrSubstNo(ExpiredLbl, Format(Cutoff, 0, 9)));
     end;
 
     local procedure GetCutoff(NewPeriod: Code[20]): Date
