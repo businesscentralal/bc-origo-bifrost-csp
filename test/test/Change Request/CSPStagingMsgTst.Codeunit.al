@@ -813,6 +813,89 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         Assert.AreEqual(IdText(OlderId), TextValue(Entry.AsObject(), 'requestId'), 'The older request follows.');
     end;
 
+    /// <summary>CSP#128 AC1, AC2, AC4: Preview and the confirmation page show the company scope, in English.</summary>
+    [Test]
+    procedure Scenario_CSP128_Preview_CompanyLine_1033()
+    begin
+        VerifyCompanyPreview(1033, 'Company', 'All companies');
+    end;
+
+    /// <summary>CSP#128 AC1, AC2, AC4: Preview and the confirmation page show the company scope, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_CSP128_Preview_CompanyLine_1039()
+    begin
+        VerifyCompanyPreview(1039, 'Fyrirtæki', 'Öll fyrirtæki');
+    end;
+
+    local procedure VerifyCompanyPreview(LanguageId: Integer; CompanyCaption: Text; AllCompanies: Text)
+    begin
+        // Story #128, AC1, AC2, AC4 | Time: None | Risk: None
+        Initialize(true);
+        VerifyCompanyScope(LanguageId, CompanyCaption, CompanyName(), CompanyName());
+        VerifyCompanyScope(LanguageId, CompanyCaption, '', AllCompanies);
+    end;
+
+    local procedure VerifyCompanyScope(LanguageId: Integer; CompanyCaption: Text; Company: Text; Expected: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        Response: JsonObject;
+        Payload: JsonObject;
+        Lines: JsonArray;
+        Line: JsonToken;
+        RequestId: Guid;
+        ConfirmUrl: Text;
+        SavedLanguage: Integer;
+    begin
+        Payload.Add('action', 'Add');
+        Payload.Add('userSecurityId', Format(NewDisabledUser(), 0, 4));
+        Payload.Add('roleId', 'D365 BASIC');
+        if Company <> '' then
+            Payload.Add('companyName', Company);
+        RequestId := Mgt.Create("CSP Change Type ori"::AccessControl, Payload, 'Target', ConfirmUrl);
+
+        Response := Call("Message Type ori"::"CSP.ChangeRequest.Preview", LanguageId, RequestBody(RequestId));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.AreEqual('true', TextValue(Response, 'validated'), LastResponse);
+        Lines := ArrayValue(Response, 'lines');
+        Assert.AreEqual(3, Lines.Count(), 'User, permission set and company. ' + LastResponse);
+        Assert.AreEqual('3', TextValue(Response, 'lineCount'), 'lineCount includes the company line. ' + LastResponse);
+        Assert.AreEqual('0', TextValue(Response, 'warningCount'), LastResponse);
+        Lines.Get(2, Line);
+        Assert.AreEqual(CompanyCaption, TextValue(Line.AsObject(), 'description'), LastResponse);
+        Assert.AreEqual(Expected, TextValue(Line.AsObject(), 'before'), LastResponse);
+        Assert.AreEqual(Expected, TextValue(Line.AsObject(), 'after'), LastResponse);
+        Assert.AreEqual('false', TextValue(Line.AsObject(), 'warning'), LastResponse);
+
+        Request.Get(RequestId);
+        Request.SetRecFilter();
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ConfirmPage.Trap();
+        Page.Run(Page::"CSP Change Confirm ori", Request);
+        Assert.IsTrue(ConfirmPage.Lines.First(), 'The page shows the lines.');
+        Assert.IsTrue(ConfirmPage.Lines.Next(), 'The permission set line.');
+        Assert.IsTrue(ConfirmPage.Lines.Next(), 'The company line.');
+        Assert.AreEqual(CompanyCaption, ConfirmPage.Lines.Description.Value(), 'The company line on the page.');
+        Assert.AreEqual(Expected, ConfirmPage.Lines.Before.Value(), 'Before on the page.');
+        Assert.AreEqual(Expected, ConfirmPage.Lines.After.Value(), 'After on the page.');
+        Assert.IsFalse(ConfirmPage.Lines.Next(), 'The company line is the last line.');
+        ConfirmPage.Close();
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure NewDisabledUser(): Guid
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPSTG' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        exit(User."User Security ID");
+    end;
+
     local procedure VerifyPreviewStatus(LanguageId: Integer)
     var
         Request: Record "CSP Change Request ori";

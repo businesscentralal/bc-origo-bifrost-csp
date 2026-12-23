@@ -976,6 +976,58 @@ codeunit 98431 "CSP User Mgmt Tst ori"
     end;
 
     // These fingerprint tests call the pure hash directly; Dispatcher/confirmation is covered above.
+    /// <summary>CSP#128 AC5: AccessControl steps in a bulk request show the company scope, in English.</summary>
+    [Test]
+    procedure Scenario_CSP128_Bulk_CompanyLine_1033()
+    begin
+        VerifyBulkCompanyLines(1033, 'Company', 'All companies');
+    end;
+
+    /// <summary>CSP#128 AC5: AccessControl steps in a bulk request show the company scope, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_CSP128_Bulk_CompanyLine_1039()
+    begin
+        VerifyBulkCompanyLines(1039, 'Fyrirtæki', 'Öll fyrirtæki');
+    end;
+
+    local procedure VerifyBulkCompanyLines(LanguageId: Integer; CompanyCaption: Text; AllCompanies: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        CompanyStep: JsonObject;
+        Payload: JsonObject;
+        Steps: JsonArray;
+        UserSid: Guid;
+        ConfirmUrl: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #128, AC5 | Time: None | Risk: None
+        Initialize();
+        UserSid := NewUser(false);
+        CompanyStep := AccessPayload('Add', UserSid, 'D365 BASIC');
+        CompanyStep.Add('companyName', CompanyName());
+        Steps.Add(BulkStep('AccessControl', CompanyStep));
+        Steps.Add(BulkStep('AccessControl', AccessPayload('Add', UserSid, 'D365 BASIC')));
+        Payload.Add('steps', Steps);
+        Request.Get(Mgt.Create("CSP Change Type ori"::UserBulk, Payload, 'x', ConfirmUrl));
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Mgt.Describe(Request, TempLines);
+        GlobalLanguage(SavedLanguage);
+        TempLines.Reset();
+        Assert.AreEqual(8, TempLines.Count(), 'Per step: the step, the user, the permission set and the company.');
+        TempLines.Get(4);
+        Assert.AreEqual(CompanyCaption, TempLines.Description, 'The company line of step 1.');
+        Assert.AreEqual(CompanyName(), TempLines.Before, 'Step 1 before.');
+        Assert.AreEqual(CompanyName(), TempLines.After, 'Step 1 covers one company.');
+        TempLines.Get(8);
+        Assert.AreEqual(CompanyCaption, TempLines.Description, 'The company line of step 2.');
+        Assert.AreEqual(AllCompanies, TempLines.Before, 'Step 2 before.');
+        Assert.AreEqual(AllCompanies, TempLines.After, 'Step 2 covers all companies.');
+        TempLines.SetRange(Warning, true);
+        Assert.IsTrue(TempLines.IsEmpty(), 'The company lines are not warnings.');
+    end;
+
     local procedure SetBulkHashPayload(var TempRequest: Record "CSP Change Request ori" temporary; TypeName: Text; UserSid: Guid)
     var
         Payload: JsonObject;

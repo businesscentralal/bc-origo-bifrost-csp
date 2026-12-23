@@ -402,6 +402,70 @@ codeunit 98412 "CSP Staging Tst ori"
         Assert.AreEqual(1, CountAudit(RequestId, "CSP Audit Event ori"::Validated), 'One Validated audit row.');
     end;
 
+    /// <summary>CSP#128 AC5: AccessControl steps in a bundle show the company scope with the CSP role only, in English.</summary>
+    [Test]
+    procedure Scenario_CSP128_Bundle_CompanyLine_1033()
+    begin
+        VerifyBundleCompanyLines(1033, 'Step 1: Company', 'Step 2: Company', 'All companies');
+    end;
+
+    /// <summary>CSP#128 AC5: AccessControl steps in a bundle show the company scope with the CSP role only, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_CSP128_Bundle_CompanyLine_1039()
+    begin
+        VerifyBundleCompanyLines(1039, 'Skref 1: Fyrirtæki', 'Skref 2: Fyrirtæki', 'Öll fyrirtæki');
+    end;
+
+    local procedure VerifyBundleCompanyLines(LanguageId: Integer; FirstCaption: Text; SecondCaption: Text; AllCompanies: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        User: Record User;
+        TempLines: Record "CSP Change Line ori" temporary;
+        Steps: JsonArray;
+        ConfirmUrl: Text;
+        SavedLanguage: Integer;
+    begin
+        // Story #128, AC5 | Time: None | Risk: None
+        PermissionsMock.Set('SUPER');
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPTST' + Format(CreateGuid(), 8, 3), 1, MaxStrLen(User."User Name"));
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        // The rest runs with the restricted CSP permission set.
+        Initialize();
+        Steps.Add(CreateAccessStep(User."User Security ID", CompanyName()));
+        Steps.Add(CreateAccessStep(User."User Security ID", ''));
+        Request.Get(Mgt.CreateBundle(Steps, 'Bundle', false, ConfirmUrl));
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Mgt.Describe(Request, TempLines);
+        GlobalLanguage(SavedLanguage);
+        TempLines.Reset();
+        Assert.AreEqual(6, TempLines.Count(), 'Per step: the user, the permission set and the company.');
+        TempLines.Get(3);
+        Assert.AreEqual(FirstCaption, TempLines.Description, 'The company line of step 1.');
+        Assert.AreEqual(CompanyName(), TempLines.Before, 'Step 1 before.');
+        Assert.AreEqual(CompanyName(), TempLines.After, 'Step 1 covers one company.');
+        TempLines.Get(6);
+        Assert.AreEqual(SecondCaption, TempLines.Description, 'The company line of step 2.');
+        Assert.AreEqual(AllCompanies, TempLines.Before, 'Step 2 before.');
+        Assert.AreEqual(AllCompanies, TempLines.After, 'Step 2 covers all companies.');
+    end;
+
+    local procedure CreateAccessStep(UserSid: Guid; Company: Text) Result: JsonObject
+    var
+        Payload: JsonObject;
+    begin
+        Payload.Add('action', 'Add');
+        Payload.Add('userSecurityId', Format(UserSid, 0, 4));
+        Payload.Add('roleId', 'D365 BASIC');
+        if Company <> '' then
+            Payload.Add('companyName', Company);
+        Result.Add('type', "CSP Change Type ori"::AccessControl.AsInteger());
+        Result.Add('payload', Payload);
+    end;
+
     local procedure NewValidatedRequest() RequestId: Guid
     var
         TempLines: Record "CSP Change Line ori" temporary;
