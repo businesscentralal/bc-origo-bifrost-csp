@@ -189,3 +189,18 @@ Use the write invocation path for both. Preview updates the stored request statu
 repeating it adds another audit row, so it is not idempotent. Cancel marks the caller's open request
 Cancelled and adds an audit row. Neither message applies target data.
 `CSP.ChangeRequest.Get`, `CSP.ChangeRequests.List` and `CSP.ChangeAudit.Get` remain Outbound reads.
+
+## CSP.EffectivePermissions.Check: object types (#133)
+
+```json
+{"type":"CSP.EffectivePermissions.Check","version":"1.0","data":{"userName":"CSP-DEMO","objectType":"TableData","objectId":18,"permission":"read"}}
+```
+
+Replace `CSP-DEMO` with an existing demo user. `objectType: 0` checks the same object.
+Accepted names are TableData (0), Table (1), Report (3), Codeunit (5), XMLport (6),
+Page (8), Query (9) and System (10). MenuSuite (7) accepts the number only.
+Names are case-insensitive and use the same parser and aliases as `CSP.PermissionSets.Find`
+in both English and Icelandic calls. The response always returns the numeric `objectType`.
+An unknown name or unsupported number returns `InvalidParameterFormat`, `parameter: objectType`,
+and translated `expected` guidance listing the accepted numbers and canonical names.
+The help keeps its integer parameter declaration and numeric allowed list, and shows both forms.
