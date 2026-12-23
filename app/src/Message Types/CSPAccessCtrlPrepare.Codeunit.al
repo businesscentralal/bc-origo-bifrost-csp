@@ -568,16 +568,23 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     local procedure CheckApplicable(var Argument: Record "Message Argument ori"; Payload: JsonObject): Boolean
     var
         TempRequest: Record "CSP Change Request ori" temporary;
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Applier: Interface "CSP Change Applier ori";
+        RefusedParameter: Text;
     begin
         TempRequest.Init();
         TempRequest.Type := "CSP Change Type ori"::AccessControl;
         TempRequest.SetPayload(Payload);
         TempRequest.Insert();
         Applier := TempRequest.Type;
+        ElevationMgt.ClearRefusedParameter();
         if TryValidate(Applier, TempRequest) then
             exit(true);
-        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), 'action', '', '', FixPreconditionLbl);
+        // A refusal without a key concerns the assignment itself, so action is the parameter to correct.
+        RefusedParameter := ElevationMgt.GetRefusedParameter();
+        if RefusedParameter = '' then
+            RefusedParameter := 'action';
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), RefusedParameter, '', '', FixPreconditionLbl);
         exit(false);
     end;
 
