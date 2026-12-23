@@ -45,6 +45,12 @@ page 73741120 "CSP Change Requests ori"
                 field("Requested By"; Rec."Requested By")
                 {
                 }
+                field("Requested By Display Name"; RequestedByDisplayName)
+                {
+                    Caption = 'Requested By Display Name', Comment = 'is-IS=Birtingarnafn beiðanda';
+                    ToolTip = 'Specifies the full name of the user in Requested By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.';
+                    Editable = false;
+                }
                 field("Requested At"; Rec."Requested At")
                 {
                 }
@@ -56,6 +62,12 @@ page 73741120 "CSP Change Requests ori"
                 }
                 field("Confirmed By"; Rec."Confirmed By")
                 {
+                }
+                field("Confirmed By Display Name"; ConfirmedByDisplayName)
+                {
+                    Caption = 'Confirmed By Display Name', Comment = 'is-IS=Birtingarnafn staðfestanda';
+                    ToolTip = 'Specifies the full name of the user in Confirmed By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.';
+                    Editable = false;
                 }
                 field("Confirmed At"; Rec."Confirmed At")
                 {
@@ -232,6 +244,8 @@ page 73741120 "CSP Change Requests ori"
         Mgt: Codeunit "CSP Change Request Mgt ori";
         StatusStyle: Text;
         TargetText: Text;
+        RequestedByDisplayName: Text;
+        ConfirmedByDisplayName: Text;
         CanDecide: Boolean;
         IsOpenRequest: Boolean;
 
@@ -242,8 +256,12 @@ page 73741120 "CSP Change Requests ori"
     end;
 
     trigger OnAfterGetRecord()
+    var
+        RequestGet: Codeunit "CSP Request Get Impl ori";
     begin
         TargetText := Rec.GetTargetText();
+        RequestedByDisplayName := RequestGet.UserDisplayName(Rec."Requested By");
+        ConfirmedByDisplayName := RequestGet.UserDisplayName(Rec."Confirmed By");
         case Rec.Status of
             Rec.Status::Applied:
                 StatusStyle := 'Favorable';

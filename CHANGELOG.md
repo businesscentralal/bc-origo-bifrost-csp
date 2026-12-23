@@ -21,6 +21,10 @@ All notable changes to Bifrost CSP are documented here.
 
 - `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
 - Codeunits 73741114 and 73741121, tests in 98424. New object IDs: none. No docs impact.
+### Added — CSP#135: display names beside the requester, confirmer and audit user
+
+- `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List` return `requestedByDisplayName` and `confirmedByDisplayName`; each `CSP.ChangeAudit.Get` entry returns `userDisplayName`. CSP Change Requests and CSP Change Confirmation show the same names.
+- The value is the user's full name, read when the answer or page is built and never stored. It is empty when there is no name, no user record or no read access to users. No `User` permission is added. The names are personal data. Stored identifiers, cancel and the second-person check are unchanged. New object IDs: none.
 ### Fixed — CSP#128: the change request shows which company a permission set covers
 
 - `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.

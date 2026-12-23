@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
+using System.Security.AccessControl;
 
 /// <summary>
 /// Reads the lifecycle status of one prepared CSP change request. The call writes nothing.
@@ -108,9 +109,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         AddField(Fields, 'type', 'string', 'Change type name, for example AccessControl.');
         AddField(Fields, 'targetSummary', 'string', 'What the change is applied to.');
         AddField(Fields, 'requestedBy', 'string', 'User who prepared the change.');
+        AddField(Fields, 'requestedByDisplayName', 'string', 'Full name of the user in requestedBy, or empty when none can be read. Contains personal data.');
         AddField(Fields, 'requestedAt', 'string', 'When the change was prepared, XML date-time.');
         AddField(Fields, 'expiresAt', 'string', 'When the request can no longer be confirmed, XML date-time.');
         AddField(Fields, 'confirmedBy', 'string', 'User whose action closed the request: applied, rejected or cancelled it, or made the attempt that ended as Expired or Failed. Read it together with requestStatus. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
+        AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user in confirmedBy, or empty when none can be read. Contains personal data.');
         AddField(Fields, 'confirmedAt', 'string', 'Time of the action that closed the request, XML date-time. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
         AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending.');
         AddField(Fields, 'confirmUrl', 'string', 'Link that opens the confirmation page for this request. Opening it does not apply the change.');
@@ -183,9 +186,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         Response.Add('type', 'AccessControl');
         Response.Add('targetSummary', 'Permission set D365 BUS FULL ACCESS for user ADELE');
         Response.Add('requestedBy', 'SUPPORT');
+        Response.Add('requestedByDisplayName', 'Alex Example');
         Response.Add('requestedAt', '2026-12-02T10:00:00Z');
         Response.Add('expiresAt', '2026-12-02T11:00:00Z');
         Response.Add('confirmedBy', '');
+        Response.Add('confirmedByDisplayName', '');
         Response.Add('confirmedAt', '');
         Response.Add('resultText', '');
         Response.Add('confirmUrl', 'https://businesscentral.dynamics.com/');
@@ -292,12 +297,32 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         ResponseJson.Add('type', TypeName(Request.Type));
         ResponseJson.Add('targetSummary', Request."Target Summary");
         ResponseJson.Add('requestedBy', Request."Requested By");
+        ResponseJson.Add('requestedByDisplayName', UserDisplayName(Request."Requested By"));
         ResponseJson.Add('requestedAt', Format(Request."Requested At", 0, 9));
         ResponseJson.Add('expiresAt', Format(Request."Expires At", 0, 9));
         ResponseJson.Add('confirmedBy', Request."Confirmed By");
+        ResponseJson.Add('confirmedByDisplayName', UserDisplayName(Request."Confirmed By"));
         ResponseJson.Add('confirmedAt', Format(Request."Confirmed At", 0, 9));
         ResponseJson.Add('resultText', Request."Result Text");
         ResponseJson.Add('confirmUrl', Mgt.GetConfirmUrl(Request));
+    end;
+
+    /// <summary>
+    /// Returns the full name of the user with the stored user name, for display beside it. Returns empty when there is
+    /// no name, no such user or no read access to users. The codeunit holds no User permission on purpose.
+    /// </summary>
+    internal procedure UserDisplayName(UserName: Text): Text
+    var
+        User: Record User;
+    begin
+        if (UserName = '') or (StrLen(UserName) > MaxStrLen(User."User Name")) then
+            exit('');
+        if not User.ReadPermission() then
+            exit('');
+        User.SetRange("User Name", CopyStr(UserName, 1, MaxStrLen(User."User Name")));
+        if not User.FindFirst() then
+            exit('');
+        exit(User."Full Name");
     end;
 
     local procedure EffectiveStatus(Request: Record "CSP Change Request ori"): Enum "CSP Request Status ori"
