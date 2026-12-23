@@ -4,6 +4,9 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#134: access explanations follow the call language
+
+- `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
 ### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
 
 - `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.

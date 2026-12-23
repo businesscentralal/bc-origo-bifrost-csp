@@ -853,6 +853,11 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Assert.AreEqual('insert', TextValue(Diagnosis, 'permission'), LastResponse);
         Assert.AreEqual('None', TextValue(Diagnosis, 'effectiveRight'), LastResponse);
         Assert.IsTrue(LastResponse.Contains('"reason":"MissingPermission"'), 'Missing reason comes from Check: ' + LastResponse);
+        // CSP#134: the shared diagnosis explains in the call language.
+        if LanguageId = 1039 then
+            Assert.IsTrue(LastResponse.Contains('"detail":"Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild."'), LastResponse)
+        else
+            Assert.IsTrue(LastResponse.Contains('"detail":"No permission set, security group or entitlement assigned to the user in this company grants this right."'), LastResponse);
         Assert.IsTrue(ArrayValue(Response, 'missingReasons').Count() > 0, LastResponse);
         Entries := ArrayValue(Response, 'permissionSets');
         Assert.IsFalse(BooleanValue(FindRole(Entries, Narrow), 'alreadyAssigned'), LastResponse);
