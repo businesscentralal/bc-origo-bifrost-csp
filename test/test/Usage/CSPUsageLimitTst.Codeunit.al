@@ -37,14 +37,14 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     [Test]
     procedure Scenario_Happy_CompanyQuota_1033()
     begin
-        VerifyCompanyQuota(1033, 'confirmUrl');
+        VerifyCompanyQuota(1033, 'Open confirmUrl', 'Company monthly quota');
     end;
 
     /// <summary>The same apply flow returns the Icelandic next step.</summary>
     [Test]
     procedure Scenario_Happy_CompanyQuota_1039()
     begin
-        VerifyCompanyQuota(1039, 'Opnaðu confirmUrl');
+        VerifyCompanyQuota(1039, 'Opnaðu confirmUrl', 'Mánaðarlegur kvóti fyrirtækis');
     end;
 
     /// <summary>A negative quota is refused and the stored quota stays unchanged.</summary>
@@ -310,15 +310,22 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         Finish();
     end;
 
-    local procedure VerifyCompanyQuota(LanguageId: Integer; ExpectedText: Text)
+    local procedure VerifyCompanyQuota(LanguageId: Integer; ExpectedText: Text; ExpectedPreview: Text)
     var
         Response: JsonObject;
+        PreviewToken: JsonToken;
+        LineToken: JsonToken;
         Marker: Integer;
     begin
         PrepareScenario();
         Marker := CompanyCount() + 40;
         Response := ApplyCompanyQuota(LanguageId, Marker);
         Assert.IsTrue(TextAt(Response, 'nextStep').Contains(ExpectedText), 'Unexpected next step. ' + TextAt(Response, 'nextStep'));
+        Assert.AreEqual('Pending', TextAt(Response, 'requestStatus'), 'The status is the contract name in every language.');
+        Assert.IsTrue(Response.Get('preview', PreviewToken), 'Prepare must return the preview.');
+        Assert.AreEqual(1, PreviewToken.AsArray().Count(), 'One quota gives one preview line.');
+        PreviewToken.AsArray().Get(0, LineToken);
+        Assert.AreEqual(ExpectedPreview, TextAt(LineToken.AsObject(), 'description'), 'The preview must be in the call language.');
         Assert.AreEqual(Marker, CompanyQuota(), 'Apply must write the company quota through the facade.');
         Response := Call("Message Type ori"::"CSP.UsageLimit.Get", LanguageId, '{}');
         Assert.AreEqual(Marker, IntegerAt(DataAt(Response), 'companyQuota'), 'Get must return the applied quota.');
