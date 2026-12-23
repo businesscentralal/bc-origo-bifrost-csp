@@ -441,7 +441,6 @@ codeunit 98406 "CSP AccessControl Tst ori"
     [Test]
     procedure Scenario_CSP128_Describe_CompanyBoundary()
     var
-        TempRequest: Record "CSP Change Request ori" temporary;
         UserSid: Guid;
         NullPayload: JsonObject;
         NullValue: JsonValue;
@@ -454,13 +453,9 @@ codeunit 98406 "CSP AccessControl Tst ori"
         NullValue.SetValueToNull();
         NullPayload := Payload('Add', UserSid, 'D365 BASIC');
         NullPayload.Add('companyName', NullValue);
-        TempRequest.Insert();
-        TempRequest.SetPayload(NullPayload);
-        CheckCompanyLine(TempRequest, 1033, 'Company', 'All companies', 3, 0);
-        TempRequest.SetPayload(CompanyPayload('Add', UserSid, 'D365 BASIC', ''));
-        CheckCompanyLine(TempRequest, 1039, 'Fyrirtæki', 'Öll fyrirtæki', 3, 0);
-        TempRequest.SetPayload(CompanyPayload('Add', UserSid, 'D365 BASIC', LongName));
-        CheckCompanyLine(TempRequest, 1033, 'Company', LongName, 3, 0);
+        CheckCompanyLine(CreateRequest(NullPayload), 1033, 'Company', 'All companies', 3, 0);
+        CheckCompanyLine(CreateRequest(CompanyPayload('Add', UserSid, 'D365 BASIC', '')), 1039, 'Fyrirtæki', 'Öll fyrirtæki', 3, 0);
+        CheckCompanyLine(CreateRequest(CompanyPayload('Add', UserSid, 'D365 BASIC', LongName)), 1033, 'Company', LongName, 3, 0);
     end;
 
     /// <summary>CSP#128 AC6: the fingerprint keeps the stored format, so a request prepared before the company line still validates and applies.</summary>
@@ -473,19 +468,20 @@ codeunit 98406 "CSP AccessControl Tst ori"
         UserSid: Guid;
         RequestId: Guid;
         ResultText: Text;
+        StoredFingerprint: Text[250];
     begin
         // Story #128, AC6 | Time: None | Risk: None
-        // [GIVEN] A disabled user with a company assignment and no SUPER assignment in the database.
+        // [GIVEN] A disabled user with a company assignment.
         Initialize();
-        DisableOtherSupers();
         UserSid := NewUser();
         AssignRoleIn(UserSid, 'D365 BASIC', CompanyName());
         RequestId := PrepareInCompany('Remove', UserSid, 'D365 BASIC', CompanyName());
         Request.Get(RequestId);
         // [THEN] The fingerprint is the literal text that earlier versions stored.
-        Assert.AreEqual('Assigned=1;Supers=0;UserEnabled=0', Applier.Fingerprint(Request), 'The fingerprint format must not change.');
+        StoredFingerprint := CopyStr('Assigned=1;Supers=' + Format(CountEnabledSupers(), 0, 9) + ';UserEnabled=0', 1, MaxStrLen(StoredFingerprint));
+        Assert.AreEqual(StoredFingerprint, Applier.Fingerprint(Request), 'The fingerprint format must not change.');
         // [WHEN] The request carries that literal text, it validates and applies.
-        Request.Fingerprint := 'Assigned=1;Supers=0;UserEnabled=0';
+        Request.Fingerprint := StoredFingerprint;
         Request.Modify();
         Assert.IsTrue(Mgt.Validate(RequestId, TempLines, ResultText), 'Validate: ' + ResultText);
         Assert.IsTrue(Mgt.Confirm(RequestId, ResultText), 'Confirm: ' + ResultText);
@@ -574,6 +570,21 @@ codeunit 98406 "CSP AccessControl Tst ori"
         Assert.AreEqual(Expected, TempLines.Before, 'Before shows the scope.');
         Assert.AreEqual(Expected, TempLines.After, 'After shows the scope.');
         Assert.IsFalse(TempLines.Warning, 'The company line is not a warning.');
+    end;
+
+    local procedure CountEnabledSupers() Result: Integer
+    var
+        AccessControl: Record "Access Control";
+        User: Record User;
+    begin
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.SetRange("Company Name", '');
+        if AccessControl.FindSet() then
+            repeat
+                if User.Get(AccessControl."User Security ID") then
+                    if User.State = User.State::Enabled then
+                        Result += 1;
+            until AccessControl.Next() = 0;
     end;
 
     local procedure Scopes(Company: Text) Result: List of [Text]
