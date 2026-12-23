@@ -435,13 +435,13 @@ codeunit 98440 "CSP Maintenance Tst ori"
         ExpectedWindow: Text;
         SavedLanguage: Integer;
     begin
-        // Retention fixtures and requests never commit; the test runner rolls them back.
+        // Retention fixtures and requests never commit; the runner rolls them back after the codeunit.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
         Initialize();
         InitializePolicy();
         Period.Init();
-        Period.Code := CopyStr('XCSP131-' + Format(Date2DMY(WindowDate, 1)), 1, MaxStrLen(Period.Code));
+        Period.Code := CopyStr('XCSP131-' + Format(LanguageId, 0, 9) + '-' + Format(Date2DMY(WindowDate, 1), 0, 9), 1, MaxStrLen(Period.Code));
         Evaluate(Period."Ret. Period Calculation", Calculation);
         Period.Insert();
         Cutoff := CalcDate(Period."Ret. Period Calculation", Today());
