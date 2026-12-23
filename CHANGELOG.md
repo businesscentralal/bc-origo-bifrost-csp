@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
+
+- `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.
+- Changed codeunits 73741150 and 73741152; tests in codeunit 98413. New object IDs: none.
+
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.

@@ -2860,9 +2860,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType EffectTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 1636163951" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
-          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
+          <source>Instead of object fields and permission: error text ending in TableData 18 Customer: Read, or TableData 18 Viðskiptamaður: Lesa. For insert: TableData 18 Customer: Insert, or TableData 18 Viðskiptamaður: Setja inn. Table, Page, Report and Codeunit errors accept Execute/Keyra. Maximum 4096 characters. Unrecognized text is refused.</source>
+          <target>Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í stað hlutareita og permission: villutexti sem endar á TableData 18 Customer: Read eða TableData 18 Viðskiptamaður: Lesa. Fyrir innsetningu: TableData 18 Customer: Insert eða TableData 18 Viðskiptamaður: Setja inn. Villur fyrir Table, Page, Report og Codeunit samþykkja Execute/Keyra. Hámark 4096 stafir. Óþekktum texta er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType ErrorTextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3624064204" size-unit="char" translate="yes" xml:space="preserve">
