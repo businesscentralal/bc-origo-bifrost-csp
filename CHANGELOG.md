@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#126: requestStatus is the contract name in every language
+
+- `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
+- Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
 ### Fixed — CSP#128: the change request shows which company a permission set covers
 
 - `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.
