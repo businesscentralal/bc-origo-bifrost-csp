@@ -68,6 +68,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         TempLines: Record "CSP Change Line ori" temporary;
         Gate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         ResponseJson: JsonObject;
@@ -99,7 +100,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
                 Preview.Add(Line);
             until TempLines.Next() = 0;
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
-        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('requestStatus', RequestGet.StatusName(Request.Status));
         ResponseJson.Add('confirmUrl', ConfirmUrl);
         ResponseJson.Add('expiresAt', Request."Expires At");
         ResponseJson.Add('highRisk', false);
