@@ -5723,8 +5723,8 @@
         </trans-unit>
         <trans-unit id="Page 1578280754 - Property 247559172" size-unit="char" translate="yes" xml:space="preserve">
           <source>Shows who holds a permission set for a limited time, why, and when it ends. The access is removed automatically at the end time because the approver of the grant also approved the scheduled revoke.</source>
-          <target>Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær það endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær það endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</note>
+          <target>Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær hún endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær hún endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Elevated Access ori - Property AboutText</note>
         </trans-unit>
         <trans-unit id="Page 1578280754 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

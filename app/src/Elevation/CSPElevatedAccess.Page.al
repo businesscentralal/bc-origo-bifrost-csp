@@ -15,7 +15,7 @@ page 73741100 "CSP Elevated Access ori"
     UsageCategory = Lists;
     ApplicationArea = All;
     AboutTitle = 'Time-bound elevated access', Comment = 'is-IS=Tímabundinn hækkaður aðgangur';
-    AboutText = 'Shows who holds a permission set for a limited time, why, and when it ends. The access is removed automatically at the end time because the approver of the grant also approved the scheduled revoke.', Comment = 'is-IS=Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær það endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.';
+    AboutText = 'Shows who holds a permission set for a limited time, why, and when it ends. The access is removed automatically at the end time because the approver of the grant also approved the scheduled revoke.', Comment = 'is-IS=Sýnir hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær hún endar. Aðgangurinn er fjarlægður sjálfkrafa á lokatíma því samþykkjandi veitingarinnar samþykkti einnig fyrirhugaða afturköllun.';
 
     layout
     {
