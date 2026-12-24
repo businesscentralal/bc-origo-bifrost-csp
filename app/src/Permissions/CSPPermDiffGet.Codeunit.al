@@ -20,8 +20,8 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
                   tabledata AllObj = r;
 
     var
-        DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: aðgangssett aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
-        KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, aðgangssett, raunverulegar heimildir, tillaga';
+        DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: heimildasamstæður aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
+        KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, heimildasamstæður, raunverulegar heimildir, tillaga';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean

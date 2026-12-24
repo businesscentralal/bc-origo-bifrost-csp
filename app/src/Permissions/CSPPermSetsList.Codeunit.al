@@ -16,8 +16,8 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
                   tabledata "Metadata Permission Set Rel." = r;
 
     var
-        DescriptionTxt: Label 'List system, extension and tenant permission sets with included sets and permission counts.', Comment = 'is-IS=Birta kerfis-, viðbóta- og leigjendaaðgangssett með innifeldum settum og fjölda heimilda.';
-        KeywordsTxt: Label 'support, permission sets, permissions, included sets, roles', Comment = 'is-IS=stoðþjónusta, aðgangssett, heimildir, innifalin sett, hlutverk';
+        DescriptionTxt: Label 'List system, extension and tenant permission sets with included sets and permission counts.', Comment = 'is-IS=Birta kerfis-, viðbóta- og leigjendaheimildasamstæður með inniföldum samstæðum og fjölda heimilda.';
+        KeywordsTxt: Label 'support, permission sets, permissions, included sets, roles', Comment = 'is-IS=stoðþjónusta, heimildasamstæður, heimildir, innifaldar samstæður, hlutverk';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean

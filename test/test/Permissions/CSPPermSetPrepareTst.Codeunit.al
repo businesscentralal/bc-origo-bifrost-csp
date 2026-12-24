@@ -959,7 +959,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Response.Get('status', Token);
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'No difference must be an error.');
         Response.Get('error', Token);
-        Assert.IsTrue(Token.AsValue().AsText().Contains('sömu heimildasett'), 'The error must be in Icelandic. ' + LastResponse);
+        Assert.IsTrue(Token.AsValue().AsText().Contains('sömu heimildasamstæður'), 'The error must be in Icelandic. ' + LastResponse);
     end;
 
     local procedure RelationshipArray(RoleId: Code[20]; Scope: Text; ExplicitApp: Boolean) Result: JsonArray

@@ -42,7 +42,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
         RelatedCancelTxt: Label 'Cancel a change request you prepared.', Comment = 'is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.';
 
-        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasamstæða D365 BUS FULL ACCESS fyrir notandann ADELE';
         ExampleTitleTxt: Label 'Read the audit of a change request', Comment = 'is-IS=Lestu skrá breytingarbeiðni';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>

@@ -9,7 +9,7 @@ codeunit 73741181 "CSP Recording Get ori" implements "Msg Interface ori", "Msg D
 
     var
         DescriptionTxt: Label 'Read recording states and recorded object permissions.', Comment = 'is-IS=Lesa stöðu upptaka og skráðar hlutaheimildir.';
-        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, aðgangsmengi, upptaka';
+        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, heimildasamstæður, upptaka';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
     procedure IsEnabled(): Boolean

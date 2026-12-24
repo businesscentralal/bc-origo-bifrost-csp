@@ -240,12 +240,12 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.IsTrue(HasReason(Response, 'Entitlement', ''), LastResponse);
         AssertReasonDetail(Response, 'Entitlement', Localized(LanguageId,
             'A permission set grants more than the effective right; the licence or entitlement of the user limits it.',
-            'Aðgangsmengi veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.'));
+            'Heimildasamstæða veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.'));
         Fix.WriteTo(LastResponse);
         Assert.AreEqual('ReviewEntitlement', TextValue(Fix, 'action'), LastResponse);
         Assert.AreEqual(Localized(LanguageId,
             'Check the licence of the user; a permission set cannot grant more than the entitlement allows.',
-            'Athugaðu leyfi notandans; aðgangsmengi getur ekki veitt meira en réttindin leyfa.'), TextValue(Fix, 'detail'), LastResponse);
+            'Athugaðu leyfi notandans; heimildasamstæða getur ekki veitt meira en réttindin leyfa.'), TextValue(Fix, 'detail'), LastResponse);
     end;
 
     local procedure Localized(LanguageId: Integer; English: Text; Icelandic: Text): Text
@@ -447,10 +447,10 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.AreEqual('CSP.AccessControl.Prepare', TextValue(Fix, 'messageType'), LastResponse);
         AssertReasonDetail(Response, 'MissingPermission', Localized(LanguageId,
             'No permission set, security group or entitlement assigned to the user in this company grants this right.',
-            'Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.'));
+            'Engin heimildasamstæða, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.'));
         Assert.AreEqual(Localized(LanguageId,
             'Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.',
-            'Settu í roleId aðgangsmengi sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.'), TextValue(Fix, 'detail'), LastResponse);
+            'Settu í roleId heimildasamstæðu sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.'), TextValue(Fix, 'detail'), LastResponse);
         Assert.AreEqual(BeforeChanges, Changes.Count(), 'The check must not stage a change.');
     end;
 
@@ -481,10 +481,10 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.AreEqual('EditPermissionSet', TextValue(SuggestedFix(Response), 'action'), LastResponse);
         AssertReasonDetail(Response, 'ExcludeEntry', Localized(LanguageId,
             'The permission set has an Exclude entry for this object that removes the right (Yes).',
-            'Aðgangsmengið er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (Yes).'));
+            'Heimildasamstæðan er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (Yes).'));
         Assert.AreEqual(Localized(LanguageId,
             'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.',
-            'Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreinda aðgangsmenginu á síðu aðgangsmengisins. Ef allt mengið er fjarlægt falla aðrar heimildir þess líka niður.'), TextValue(SuggestedFix(Response), 'detail'), LastResponse);
+            'Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreindu heimildasamstæðunni á síðu heimildasamstæðunnar. Ef öll samstæðan er fjarlægð falla aðrar heimildir hennar líka niður.'), TextValue(SuggestedFix(Response), 'detail'), LastResponse);
     end;
 
     local procedure SuggestedFix(Response: JsonObject): JsonObject
@@ -510,7 +510,7 @@ codeunit 98443 "CSP Eff Perm Check Tst ori"
         Assert.IsTrue(HasReason(Response, 'SecurityFilter', ''), LastResponse);
         AssertReasonDetail(Response, 'SecurityFilter', Localized(LanguageId,
             'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.',
-            'Aðgangsmengi sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu aðgangsmengið til að lesa það.'));
+            'Heimildasamstæða sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu heimildasamstæðuna til að lesa það.'));
         Assert.IsTrue(LastResponse.Contains('"hasSecurityFilter":true'), LastResponse);
         Assert.IsFalse(LastResponse.Contains('CSPT-FILTER'), 'The filter value must not be returned. ' + LastResponse);
     end;

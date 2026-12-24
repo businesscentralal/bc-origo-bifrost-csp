@@ -40,7 +40,7 @@ table 73741180 "CSP Recording ori"
         field(6; "Draft Role ID"; Code[20])
         {
             Caption = 'Recording Draft', Comment = 'is-IS=Drög upptöku';
-            ToolTip = 'Specifies the unassigned tenant permission set retained as recording evidence.', Comment = 'is-IS=Tilgreinir óúthlutað heimildasett leigjanda sem varðveitir gögn upptökunnar.';
+            ToolTip = 'Specifies the unassigned tenant permission set retained as recording evidence.', Comment = 'is-IS=Tilgreinir óúthlutaða heimildasamstæðu leigjanda sem varðveitir gögn upptökunnar.';
         }
         field(7; "Requested At"; DateTime)
         {

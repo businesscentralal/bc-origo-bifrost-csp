@@ -259,7 +259,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         Request.Get(RequestId);
         Assert.AreEqual(StrSubstNo('Add permission set %1 to user %2', Role, UserName), Request.GetTargetText(), 'No truncation or loss.');
         GlobalLanguage(1039);
-        Assert.AreEqual(StrSubstNo('Bæta heimildasettinu %1 við notandann %2', Role, UserName), Request.GetTargetText(), 'Icelandic, no truncation or loss.');
+        Assert.AreEqual(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2', Role, UserName), Request.GetTargetText(), 'Icelandic, no truncation or loss.');
         GlobalLanguage(1033);
         Mgt.Cancel(RequestId, ConfirmUrl);
     end;
@@ -531,7 +531,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         ChangeRequests.OpenView();
         ChangeRequests.Filter.SetFilter(Status, '*');
         ChangeRequests.GoToKey(RequestId);
-        Assert.AreEqual('Bæta heimildasettinu XROLE við notandann XUSER', ChangeRequests."Target Summary".Value(), 'The read role sees the Icelandic Target.');
+        Assert.AreEqual('Bæta heimildasamstæðunni XROLE við notandann XUSER', ChangeRequests."Target Summary".Value(), 'The read role sees the Icelandic Target.');
         ChangeRequests.Close();
         GlobalLanguage(1033);
         LowerPermissions.SetOutsideO365Scope();
@@ -828,23 +828,23 @@ codeunit 98449 "CSP Target Text Tst ori"
                 Kind::Feature:
                     exit(StrSubstNo('Eiginleiki %1', A1));
                 Kind::AccessAdd:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2', A1, A2));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2', A1, A2));
                 Kind::AccessRemove:
-                    exit(StrSubstNo('Fjarlægja heimildasettið %1 af notandanum %2', A1, A2));
+                    exit(StrSubstNo('Fjarlægja heimildasamstæðuna %1 af notandanum %2', A1, A2));
                 Kind::AccessExtend:
-                    exit(StrSubstNo('Framlengja heimildasettið %1 fyrir notandann %2 til %3', A1, A2, A3));
+                    exit(StrSubstNo('Framlengja heimildasamstæðuna %1 fyrir notandann %2 til %3', A1, A2, A3));
                 Kind::AccessAddDefault:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd', A1, A2));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd', A1, A2));
                 Kind::AccessAddUntil:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2 til %3', A1, A2, A3));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2 til %3', A1, A2, A3));
                 Kind::RoleTemplate:
                     exit(StrSubstNo('Hlutverkasniðmát %1', A1));
                 Kind::PermissionCleanup:
                     exit('Hreinsun heimilda');
                 Kind::PermissionCompare:
-                    exit('Heimildasett samræmd við annan notanda');
+                    exit('Heimildasamstæður samræmdar við annan notanda');
                 Kind::TenantPermissionSet:
-                    exit(StrSubstNo('Heimildasett leigjanda %1', A1));
+                    exit(StrSubstNo('Heimildasamstæða leigjanda %1', A1));
                 Kind::UsageLimits:
                     exit('Notkunarmörk');
                 Kind::M365Sync:

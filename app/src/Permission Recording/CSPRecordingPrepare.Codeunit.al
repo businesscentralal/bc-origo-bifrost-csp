@@ -9,7 +9,7 @@ codeunit 73741180 "CSP Recording Prepare ori" implements "Msg Interface ori", "M
 
     var
         DescriptionTxt: Label 'Prepare a user-owned permission recording request.', Comment = 'is-IS=Undirbúa heimildaupptöku fyrir notanda.';
-        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, aðgangsmengi, upptaka';
+        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, heimildasamstæður, upptaka';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
     procedure IsEnabled(): Boolean

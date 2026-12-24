@@ -13,7 +13,7 @@ codeunit 73741158 "CSP Role Template Mgt ori"
 
     var
         NoTemplateErr: Label 'The role template %1 does not exist.', Comment = '%1 = template code, is-IS=Hlutverkasniðmátið %1 er ekki til.';
-        NoLinesErr: Label 'The role template %1 has no permission sets.', Comment = '%1 = template code, is-IS=Hlutverkasniðmátið %1 hefur engin heimildasett.';
+        NoLinesErr: Label 'The role template %1 has no permission sets.', Comment = '%1 = template code, is-IS=Hlutverkasniðmátið %1 hefur engar heimildasamstæður.';
         NoUsersErr: Label 'The payload must contain userSecurityIds with 1 to %1 users.', Comment = '%1 = the maximum number of users, is-IS=Gögnin verða að innihalda userSecurityIds með 1 til %1 notendum.';
         TooManyErr: Label 'The template and users make %1 steps; at most %2 are allowed in one request.', Comment = '%1 = the number of steps, %2 = the maximum, is-IS=Sniðmátið og notendurnir mynda %1 skref; í mesta lagi %2 eru leyfð í einni beiðni.';
         SuperTok: Label 'SUPER', Locked = true;

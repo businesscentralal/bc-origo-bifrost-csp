@@ -23,7 +23,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         BooleanValuesLbl: Label 'true or false', Comment = 'is-IS=true eða false';
         GuidFormatLbl: Label 'A GUID, for example 00000000-0000-0000-0000-000000000000', Comment = 'is-IS=GUID, til dæmis 00000000-0000-0000-0000-000000000000';
         FixInputLbl: Label 'Correct the parameter and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu kallið.';
-        DescriptionLbl: Label 'Lists active and expiring time-bound elevated access records (who, which permission set, until when, why). Read only.', Comment = 'is-IS=Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasett, til hvenær, hvers vegna). Les eingöngu.';
+        DescriptionLbl: Label 'Lists active and expiring time-bound elevated access records (who, which permission set, until when, why). Read only.', Comment = 'is-IS=Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasamstæða, til hvenær, hvers vegna). Les eingöngu.';
         KeywordsLbl: Label 'elevated access, temporary SUPER, expiring access, time-bound permission, access review, CSP', Comment = 'is-IS=hækkaður aðgangur, tímabundið SUPER, aðgangur að renna út, tímabundin heimild, yfirferð aðgangs, CSP';
         SelectionLbl: Label 'Use to see which users hold time-bound elevated access and when it ends.', Comment = 'is-IS=Notaðu til að sjá hvaða notendur eru með tímabundinn hækkaðan aðgang og hvenær hann endar.';
 

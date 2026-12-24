@@ -812,7 +812,7 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Assert.IsTrue(Names.Contains('company'), 'The company input is documented.');
 
         if LanguageId = 1039 then
-            Assert.IsTrue(LastResponse.Contains('aðgangsmengi'), 'Contract is translated into Icelandic.')
+            Assert.IsTrue(LastResponse.Contains('heimildasamstæður'), 'Contract is translated into Icelandic.')
         else
             Assert.IsTrue(LastResponse.Contains('permission sets'), 'Contract is in English.');
     end;
@@ -855,7 +855,7 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Assert.IsTrue(LastResponse.Contains('"reason":"MissingPermission"'), 'Missing reason comes from Check: ' + LastResponse);
         // CSP#134: the shared diagnosis explains in the call language.
         if LanguageId = 1039 then
-            Assert.IsTrue(LastResponse.Contains('"detail":"Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild."'), LastResponse)
+            Assert.IsTrue(LastResponse.Contains('"detail":"Engin heimildasamstæða, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild."'), LastResponse)
         else
             Assert.IsTrue(LastResponse.Contains('"detail":"No permission set, security group or entitlement assigned to the user in this company grants this right."'), LastResponse);
         Assert.IsTrue(ArrayValue(Response, 'missingReasons').Count() > 0, LastResponse);

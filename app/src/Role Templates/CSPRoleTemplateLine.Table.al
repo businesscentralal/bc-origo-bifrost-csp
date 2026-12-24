@@ -24,11 +24,11 @@ table 73741157 "CSP Role Template Line ori"
         }
         field(3; "Role ID"; Code[20])
         {
-            Caption = 'Permission Set', Comment = 'is-IS=Heimildasett';
+            Caption = 'Permission Set', Comment = 'is-IS=Heimildasamstæða';
             NotBlank = true;
             TableRelation = "Aggregate Permission Set"."Role ID";
             ValidateTableRelation = false;
-            ToolTip = 'Specifies the permission set that the template assigns.', Comment = 'is-IS=Tilgreinir heimildasettið sem sniðmátið úthlutar.';
+            ToolTip = 'Specifies the permission set that the template assigns.', Comment = 'is-IS=Tilgreinir heimildasamstæðuna sem sniðmátið úthlutar.';
 
             trigger OnValidate()
             var
@@ -44,20 +44,20 @@ table 73741157 "CSP Role Template Line ori"
         field(4; "App ID"; Guid)
         {
             Caption = 'App ID', Comment = 'is-IS=Auðkenni forrits';
-            ToolTip = 'Specifies the app that defines the permission set.', Comment = 'is-IS=Tilgreinir forritið sem skilgreinir heimildasettið.';
+            ToolTip = 'Specifies the app that defines the permission set.', Comment = 'is-IS=Tilgreinir forritið sem skilgreinir heimildasamstæðuna.';
         }
         field(5; Scope; Option)
         {
             Caption = 'Scope', Comment = 'is-IS=Umfang';
             OptionMembers = System,Tenant;
             OptionCaption = 'System,Tenant', Comment = 'is-IS=Kerfi,Leigjandi';
-            ToolTip = 'Specifies whether the permission set is a system or a tenant permission set.', Comment = 'is-IS=Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.';
+            ToolTip = 'Specifies whether the permission set is a system or a tenant permission set.', Comment = 'is-IS=Tilgreinir hvort heimildasamstæðan er kerfis- eða leigjandaheimildasamstæða.';
         }
         field(6; "Company Name"; Text[30])
         {
             Caption = 'Company', Comment = 'is-IS=Fyrirtæki';
             TableRelation = Company.Name;
-            ToolTip = 'Specifies the company the permission set is assigned in. Leave it empty for all companies.', Comment = 'is-IS=Tilgreinir fyrirtækið sem heimildasettinu er úthlutað í. Skildu eftir autt fyrir öll fyrirtæki.';
+            ToolTip = 'Specifies the company the permission set is assigned in. Leave it empty for all companies.', Comment = 'is-IS=Tilgreinir fyrirtækið sem heimildasamstæðunni er úthlutað í. Skildu eftir autt fyrir öll fyrirtæki.';
         }
     }
 
