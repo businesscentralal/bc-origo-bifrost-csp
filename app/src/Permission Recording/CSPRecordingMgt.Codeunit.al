@@ -17,7 +17,7 @@ codeunit 73741183 "CSP Recording Mgt ori"
         DraftErr: Label 'The recording draft already exists or is assigned. Prepare a new recording.', Comment = 'is-IS=Drög upptökunnar eru þegar til eða hefur verið úthlutað. Undirbúðu nýja upptöku.';
         TooManyErr: Label 'The recording contains more than 2000 objects. Record a smaller task.', Comment = 'is-IS=Upptakan inniheldur fleiri en 2000 hluti. Taktu upp minna verkefni.';
         AccessErr: Label 'You cannot view this recording.', Comment = 'is-IS=Þú mátt ekki skoða þessa upptöku.';
-        NameErr: Label 'No free permission-set name is available for this user today.', Comment = 'is-IS=Ekkert laust heiti heimildasetts er tiltækt fyrir þennan notanda í dag.';
+        NameErr: Label 'No free permission-set name is available for this user today.', Comment = 'is-IS=Ekkert laust heiti heimildasamstæðu er tiltækt fyrir þennan notanda í dag.';
         DraftNameLbl: Label 'CSP recording: %1', Comment = '%1 = task description; is-IS=CSP upptaka: %1';
 
     /// <summary>Creates only a recording request. The caller must already have passed the CSP gate.</summary>

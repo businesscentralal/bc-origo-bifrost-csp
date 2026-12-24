@@ -29,7 +29,7 @@ table 73741156 "CSP Role Template ori"
             Caption = 'Version', Comment = 'is-IS=Útgáfa';
             Editable = false;
             InitValue = 1;
-            ToolTip = 'Specifies the version of the role template. It goes up by one each time its permission sets change.', Comment = 'is-IS=Tilgreinir útgáfu hlutverkasniðmátsins. Hún hækkar um einn í hvert sinn sem heimildasettum þess er breytt.';
+            ToolTip = 'Specifies the version of the role template. It goes up by one each time its permission sets change.', Comment = 'is-IS=Tilgreinir útgáfu hlutverkasniðmátsins. Hún hækkar um einn í hvert sinn sem heimildasamstæðum þess er breytt.';
         }
     }
 

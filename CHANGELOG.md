@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#150: one Icelandic word for permission set
+
+- Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.
+- Expected Icelandic texts updated in test codeunits 98413, 98421, 98424, 98443, 98449 and 98450. New object IDs: none. Docs site: bifrost#648.
+
 ### Fixed — CSP#129: the change-request read describes who closed a request
 
 - `CSP.ChangeRequest.Get` help: `confirmedBy` and `confirmedAt` describe the action that closed the request (applied, rejected, cancelled, expired or failed). Response, workflow, notes and keywords list all seven statuses. The notes are now English-only (Locked). Response fields and values are unchanged. Existing codeunit 73741118 and test codeunit 98409 updated; new object IDs: none. No docs impact: help text only.

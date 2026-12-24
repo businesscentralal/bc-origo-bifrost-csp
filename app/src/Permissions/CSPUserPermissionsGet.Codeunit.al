@@ -34,7 +34,7 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Returns the localized catalogue description.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionTxt: Label 'Read a user''s effective permissions in a company, with the permission sets and entitlements for a selected object.', Comment = 'is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt aðgangsmengjum og réttindum fyrir valinn hlut.';
+        DescriptionTxt: Label 'Read a user''s effective permissions in a company, with the permission sets and entitlements for a selected object.', Comment = 'is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt heimildasamstæðum og réttindum fyrir valinn hlut.';
     begin
         exit(DescriptionTxt);
     end;
@@ -48,7 +48,7 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Returns localized permission troubleshooting terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
+        KeywordsLbl: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, heimildasamstæður, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
     begin
         exit(KeywordsLbl);
     end;

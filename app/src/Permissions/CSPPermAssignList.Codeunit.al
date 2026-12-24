@@ -17,8 +17,8 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
     var
         TempGroup: Record "Security Group Buffer" temporary;
         TempMember: Record "Security Group Member Buffer" temporary;
-        DescriptionTxt: Label 'List permission set assignments per user and company, direct or through a security group.', Comment = 'is-IS=Birta úthlutanir aðgangssetta á notendur og fyrirtæki, beint eða í gegnum öryggishóp.';
-        KeywordsTxt: Label 'support, permission set assignments, access control, user permissions, security groups', Comment = 'is-IS=stoðþjónusta, úthlutun aðgangssetta, aðgangsstýring, heimildir notanda, öryggishópar';
+        DescriptionTxt: Label 'List permission set assignments per user and company, direct or through a security group.', Comment = 'is-IS=Birta úthlutanir heimildasamstæðna á notendur og fyrirtæki, beint eða í gegnum öryggishóp.';
+        KeywordsTxt: Label 'support, permission set assignments, access control, user permissions, security groups', Comment = 'is-IS=stoðþjónusta, úthlutun heimildasamstæðna, aðgangsstýring, heimildir notanda, öryggishópar';
         Rows: JsonArray;
         NullGuid: Guid;
         PageLimit: Integer;

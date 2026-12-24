@@ -18,7 +18,7 @@ codeunit 73741179 "CSP App Status ori"
     var
         AppInfo: ModuleInfo;
         NextStepLbl: Label 'Bifrost CSP needs no setup. Run CSP.Users.List to list the users of this environment.', Comment = 'is-IS=Bifrost CSP þarfnast engrar uppsetningar. Keyrðu CSP.Users.List til að birta notendur þessa umhverfis.';
-        NoSetupNoteLbl: Label 'Bifrost CSP has no setup page or setup steps. A user needs the BIFROST CSP permission set to see its message types.', Comment = 'is-IS=Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf aðgangsheimildasettið BIFROST CSP til að sjá skilaboðategundir þess.';
+        NoSetupNoteLbl: Label 'Bifrost CSP has no setup page or setup steps. A user needs the BIFROST CSP permission set to see its message types.', Comment = 'is-IS=Bifrost CSP hefur enga uppsetningarsíðu eða uppsetningarskref. Notandi þarf heimildasamstæðuna BIFROST CSP til að sjá skilaboðategundir þess.';
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
         if AppId <> AppInfo.Id() then

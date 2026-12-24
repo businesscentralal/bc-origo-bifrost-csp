@@ -22,7 +22,7 @@ page 73741156 "CSP Role Templates ori"
             }
             part(Lines; "CSP Role Template Lines ori")
             {
-                Caption = 'Permission Sets', Comment = 'is-IS=Heimildasett';
+                Caption = 'Permission Sets', Comment = 'is-IS=Heimildasamstæður';
                 SubPageLink = "Template Code" = field(Code);
             }
         }

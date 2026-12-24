@@ -48,7 +48,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
 
         ExampleTitleTxt: Label 'List pending change requests', Comment = 'is-IS=Listaðu breytingarbeiðnir í bið';
-        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasamstæða D365 BUS FULL ACCESS fyrir notandann ADELE';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean

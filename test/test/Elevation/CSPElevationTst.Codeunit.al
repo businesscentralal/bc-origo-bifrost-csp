@@ -636,7 +636,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         Request := BaseRequest('Extend', UserSid);
         AddElevation(Request, NewEnd);
         Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
-        Assert.IsTrue(GetText(Data, 'summary').Contains(LanguageText(LanguageId, 'Extend permission set', 'Framlengja heimildasettið')), 'The summary names the extension. ' + LastResponse);
+        Assert.IsTrue(GetText(Data, 'summary').Contains(LanguageText(LanguageId, 'Extend permission set', 'Framlengja heimildasamstæðuna')), 'The summary names the extension. ' + LastResponse);
         Evaluate(RequestId, GetText(Data, 'requestId'));
         Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Elevated.SetRange("User Security ID", UserSid);
@@ -736,7 +736,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'InvalidParameterFormat', 'validUntil');
         Request := BaseRequest('Extend', UserSid);
         AddElevation(Request, Clock() + 3600000);
-        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þetta heimildasett'));
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
         Request := BaseRequest('Extend', UserSid);
         VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'MissingParameter', 'validUntil');
         Assert.AreEqual(Before, CountRequests(), 'Nothing is written for refused input.');
@@ -832,11 +832,11 @@ codeunit 98424 "CSP Elevation Tst ori"
         Before := CountRequests();
         // A refused key of an earlier call must not leak into a refusal about the assignment.
         VerifyRefusedKey(ElevatedRequest(OtherSid, Clock() - 1000), LanguageId, 'validUntil', '');
-        VerifyRefusedKey(BaseRequest('Add', UserSid), LanguageId, 'action', LanguageText(LanguageId, 'already has this permission set', 'er þegar með þetta heimildasett'));
-        VerifyRefusedKey(BaseRequest('Remove', OtherSid), LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þetta heimildasett'));
+        VerifyRefusedKey(BaseRequest('Add', UserSid), LanguageId, 'action', LanguageText(LanguageId, 'already has this permission set', 'er þegar með þessa heimildasamstæðu'));
+        VerifyRefusedKey(BaseRequest('Remove', OtherSid), LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
         Request := BaseRequest('Extend', OtherSid);
         AddElevation(Request, Clock() + 3600000);
-        VerifyRefusedKey(Request, LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þetta heimildasett'));
+        VerifyRefusedKey(Request, LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
         // The caller keeps access through the CSP permission set while no other SUPER user exists.
         if not HasRole(UserSecurityId(), CspRoleTok) then
             AssignRole(UserSecurityId(), CspRoleTok);

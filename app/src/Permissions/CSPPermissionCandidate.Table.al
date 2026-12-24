@@ -39,7 +39,7 @@ table 73741101 "CSP Permission Candidate ori"
         }
         field(8; "Role ID"; Code[20])
         {
-            Caption = 'Role ID', Comment = 'is-IS=Auðkenni aðgangsmengis';
+            Caption = 'Role ID', Comment = 'is-IS=Auðkenni heimildasamstæðu';
         }
         field(9; "Payload"; Blob)
         {

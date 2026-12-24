@@ -68,7 +68,7 @@ enum 73741107 "CSP Change Type ori" implements "CSP Change Applier ori"
     /// <summary>Creates, clones or edits a tenant permission set. System and extension permission sets are never edited.</summary>
     value(40; TenantPermissionSet)
     {
-        Caption = 'Tenant permission set', Comment = 'is-IS=Heimildasett leigjanda';
+        Caption = 'Tenant permission set', Comment = 'is-IS=Heimildasamstæða leigjanda';
         Implementation = "CSP Change Applier ori" = "CSP PermSet Applier ori";
     }
     /// <summary>Sets the company quota, the initial-user quota or one user's quota through the Foundation facade.</summary>

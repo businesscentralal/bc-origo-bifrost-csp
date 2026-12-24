@@ -9,7 +9,7 @@ codeunit 73741182 "CSP Recording Analyse ori" implements "Msg Interface ori", "M
 
     var
         DescriptionTxt: Label 'Find missing permissions and propose staged least-privilege changes.', Comment = 'is-IS=Finna heimildir sem vantar og leggja til undirbúnar breytingar með lágmarksheimildum.';
-        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, aðgangsmengi, upptaka';
+        KeywordsTxt: Label 'permissions, access denied, permission sets, recording', Comment = 'is-IS=heimildir, aðgangi hafnað, heimildasamstæður, upptaka';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
     procedure IsEnabled(): Boolean

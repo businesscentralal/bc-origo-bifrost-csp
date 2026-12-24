@@ -54,7 +54,7 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
 
         ExampleTitleTxt: Label 'Preview a pending change request', Comment = 'is-IS=Forskoðaðu breytingarbeiðni í bið';
-        ExampleLineTxt: Label 'Permission set', Comment = 'is-IS=Heimildasett';
+        ExampleLineTxt: Label 'Permission set', Comment = 'is-IS=Heimildasamstæða';
         ExampleResultTxt: Label 'Validated: 1 line(s), 0 warning(s).', Comment = 'is-IS=Sannreynt: 1 lína, 0 viðvaranir.';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>

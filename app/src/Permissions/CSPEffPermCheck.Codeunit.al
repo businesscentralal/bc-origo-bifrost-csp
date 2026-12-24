@@ -26,13 +26,13 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
         MissingUserErr: Label 'Specify a user name or user security ID.', Comment = 'is-IS=Tilgreindu notandanafn eða öryggisauðkenni notanda.';
         MissingObjectErr: Label 'Specify the object type and a positive object ID.', Comment = 'is-IS=Tilgreindu hlutategund og jákvætt auðkenni hlutar.';
         RightNamesTok: Label 'read,insert,modify,delete,execute', Locked = true;
-        SecurityFilterTxt: Label 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.', Comment = 'is-IS=Aðgangsmengi sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu aðgangsmengið til að lesa það.';
-        EntitlementTxt: Label 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.', Comment = 'is-IS=Aðgangsmengi veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.';
-        MissingPermissionTxt: Label 'No permission set, security group or entitlement assigned to the user in this company grants this right.', Comment = 'is-IS=Ekkert aðgangsmengi, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.';
-        ExcludeEntryTxt: Label 'The permission set has an Exclude entry for this object that removes the right (%1).', Comment = '%1 = removed right, Yes or Indirect (not translated); is-IS=Aðgangsmengið er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (%1).';
-        EditSetFixTxt: Label 'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.', Comment = 'is-IS=Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreinda aðgangsmenginu á síðu aðgangsmengisins. Ef allt mengið er fjarlægt falla aðrar heimildir þess líka niður.';
-        EntitlementFixTxt: Label 'Check the licence of the user; a permission set cannot grant more than the entitlement allows.', Comment = 'is-IS=Athugaðu leyfi notandans; aðgangsmengi getur ekki veitt meira en réttindin leyfa.';
-        AssignFixTxt: Label 'Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.', Comment = 'is-IS=Settu í roleId aðgangsmengi sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.';
+        SecurityFilterTxt: Label 'A granting permission set limits the records with a security filter. The filter value is not returned; open the permission set to read it.', Comment = 'is-IS=Heimildasamstæða sem veitir heimildina takmarkar færslurnar með öryggissíu. Gildi síunnar er ekki skilað; opnaðu heimildasamstæðuna til að lesa það.';
+        EntitlementTxt: Label 'A permission set grants more than the effective right; the licence or entitlement of the user limits it.', Comment = 'is-IS=Heimildasamstæða veitir meira en virka heimildin; leyfi eða réttindi notandans takmarka hana.';
+        MissingPermissionTxt: Label 'No permission set, security group or entitlement assigned to the user in this company grants this right.', Comment = 'is-IS=Engin heimildasamstæða, öryggishópur eða réttindi sem notandanum er úthlutað í þessu fyrirtæki veitir þessa heimild.';
+        ExcludeEntryTxt: Label 'The permission set has an Exclude entry for this object that removes the right (%1).', Comment = '%1 = removed right, Yes or Indirect (not translated); is-IS=Heimildasamstæðan er með útilokunarfærslu fyrir þennan hlut sem fjarlægir heimildina (%1).';
+        EditSetFixTxt: Label 'Remove or narrow the Exclude entry in the named permission set on the Permission Set page. Removing the whole set also removes its other rights.', Comment = 'is-IS=Fjarlægðu eða þrengdu útilokunarfærsluna í tilgreindu heimildasamstæðunni á síðu heimildasamstæðunnar. Ef öll samstæðan er fjarlægð falla aðrar heimildir hennar líka niður.';
+        EntitlementFixTxt: Label 'Check the licence of the user; a permission set cannot grant more than the entitlement allows.', Comment = 'is-IS=Athugaðu leyfi notandans; heimildasamstæða getur ekki veitt meira en réttindin leyfa.';
+        AssignFixTxt: Label 'Fill roleId with a permission set that grants this right, then send the request; the change is staged and applied on the CSP Change Confirmation page.', Comment = 'is-IS=Settu í roleId heimildasamstæðu sem veitir þessa heimild og sendu svo beiðnina; breytingin er undirbúin og tekur gildi á síðunni CSP-breytingarstaðfesting.';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean
@@ -51,7 +51,7 @@ codeunit 73741129 "CSP Eff Perm Check ori" implements "Msg Interface ori", "Msg 
     /// <summary>Returns the localized catalogue description.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionTxt: Label 'Explain why a user can or cannot use one object: the effective right, the granting permission sets and the entry that blocks it.', Comment = 'is-IS=Útskýra hvers vegna notandi getur eða getur ekki notað einn hlut: virka heimildin, aðgangsmengin sem veita hana og færslan sem hindrar hana.';
+        DescriptionTxt: Label 'Explain why a user can or cannot use one object: the effective right, the granting permission sets and the entry that blocks it.', Comment = 'is-IS=Útskýra hvers vegna notandi getur eða getur ekki notað einn hlut: virka heimildin, heimildasamstæðurnar sem veita hana og færslan sem hindrar hana.';
     begin
         exit(DescriptionTxt);
     end;

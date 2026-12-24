@@ -14,13 +14,13 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     Permissions = tabledata "Access Control" = r;
 
     var
-        DescriptionTxt: Label 'Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr breytingu á heimildasetti leigjanda (stofna, afrita, breyta) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.';
+        DescriptionTxt: Label 'Prepares a tenant permission set change (create, clone, edit) as a change request to confirm in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr breytingu á heimildasamstæðu leigjanda (stofna, afrita, breyta) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.';
         MissingErr: Label 'The request must contain payload.', Comment = 'is-IS=Beiðnin verður að innihalda payload.';
         ExpectedTxt: Label 'payload with action (Create, Clone or Edit) and roleId, or action ApplyTemplate with template and userSecurityIds, or action Cleanup with assignments, or action Compare with userSecurityId and sourceUserSecurityId.', Comment = 'is-IS=payload með action (Create, Clone eða Edit) og roleId, eða action ApplyTemplate með template og userSecurityIds, eða action Cleanup með assignments, eða action Compare með userSecurityId og sourceUserSecurityId.';
         ApplyTemplateTok: Label 'ApplyTemplate', Locked = true;
         CleanupTok: Label 'Cleanup', Locked = true;
         CompareTok: Label 'Compare', Locked = true;
-        NoDiffErr: Label 'The users already have the same permission sets.', Comment = 'is-IS=Notendurnir eru þegar með sömu heimildasett.';
+        NoDiffErr: Label 'The users already have the same permission sets.', Comment = 'is-IS=Notendurnir eru þegar með sömu heimildasamstæður.';
         CompareUsersErr: Label 'The payload must contain two different users: userSecurityId (the user to change) and sourceUserSecurityId.', Comment = 'is-IS=Gögnin verða að innihalda tvo ólíka notendur: userSecurityId (notandann sem á að breyta) og sourceUserSecurityId.';
         SuperTok: Label 'SUPER', Locked = true;
         SecurityTok: Label 'SECURITY', Locked = true;

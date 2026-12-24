@@ -55,7 +55,7 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Initialize(true);
         UserSid := NewUser();
         Data := VerifySuccess(Call(AddRequest(UserSid, TargetRoleTok), 1039));
-        Assert.IsTrue(GetText(Data, 'summary').Contains('Bæta heimildasettinu'), 'The summary must be Icelandic. ' + LastResponse);
+        Assert.IsTrue(GetText(Data, 'summary').Contains('Bæta heimildasamstæðunni'), 'The summary must be Icelandic. ' + LastResponse);
         Assert.IsTrue(GetText(Data, 'nextStep').Contains('Framkvæma'), 'nextStep must be Icelandic. ' + LastResponse);
         Assert.IsFalse(HasRole(UserSid, TargetRoleTok), 'Prepare must not change Access Control.');
     end;
