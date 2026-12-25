@@ -201,15 +201,15 @@ Repository: bc-origo-bifrost-csp
 Default branch: main
 
 ## Dependencies
-- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.24.0)
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.26.0)
 
 App ID `8f42bceb-ae75-4611-b786-3775d870a86c`, test app ID `70caae4d-a6b2-4d94-9145-1440168ae2c0`.
 
 ## Build
 - AL-Go for GitHub with COSMO Alpaca, type AppSource App, artifact BC 28.5 w1. CodeCop, UICop and AppSourceCop run on
   app and test app with `failOn: warning`.
-- CI probes the released Foundation `28.0.22`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
-  Foundation 28.0.22.896 (tag commit `9c79c86`). Moving the Foundation input means updating the pins in
+- CI probes the Foundation `main` build `1.0.23.1014`; the AppSource build gate (`tools/AppSourceBuildGate.md`) approves exactly
+  Foundation 28.0.26.1014 (core commit `6d0734b`). Moving the Foundation input means updating the pins in
   `tools/appsource_gate.py`, `tools/stage_foundation_inputs.py` and `tools/check_build_inputs.py` together.
 - `deliverToAppSource.productId` is empty until the AppSource offer exists.
 
