@@ -1026,6 +1026,7 @@ codeunit 98449 "CSP Target Text Tst ori"
 
     local procedure VerifyListWritesNothing(var Request: Record "CSP Change Request ori"; LanguageId: Integer)
     var
+        OnlyRequest: Record "CSP Change Request ori";
         ChangeRequests: TestPage "CSP Change Requests ori";
         Before: Text;
     begin
@@ -1033,8 +1034,10 @@ codeunit 98449 "CSP Target Text Tst ori"
         M365Session.Set(Mock);
         Before := TablesSnapshot(Request);
         GlobalLanguage(LanguageId);
-        ChangeRequests.OpenView();
-        ChangeRequests.GoToKey(Request.Id);
+        // Filtered to this request: the page must not depend on rows that other tests left behind.
+        ChangeRequests.Trap();
+        OnlyRequest.SetRange(Id, Request.Id);
+        Page.Run(Page::"CSP Change Requests ori", OnlyRequest);
         Assert.AreEqual(Request.GetTargetText(), ChangeRequests."Target Summary".Value(), 'The list renders the Target.');
         ChangeRequests.Close();
         GlobalLanguage(1033);
@@ -1043,6 +1046,7 @@ codeunit 98449 "CSP Target Text Tst ori"
 
     local procedure VerifyCardWritesNothing(var Request: Record "CSP Change Request ori"; LanguageId: Integer)
     var
+        OnlyRequest: Record "CSP Change Request ori";
         ChangeConfirm: TestPage "CSP Change Confirm ori";
         Before: Text;
     begin
@@ -1050,8 +1054,10 @@ codeunit 98449 "CSP Target Text Tst ori"
         M365Session.Set(Mock);
         Before := TablesSnapshot(Request);
         GlobalLanguage(LanguageId);
-        ChangeConfirm.OpenView();
-        ChangeConfirm.GoToKey(Request.Id);
+        // Filtered to this request: the page must not depend on rows that other tests left behind.
+        ChangeConfirm.Trap();
+        OnlyRequest.SetRange(Id, Request.Id);
+        Page.Run(Page::"CSP Change Confirm ori", OnlyRequest);
         Assert.AreEqual(Request.GetTargetText(), ChangeConfirm."Target Summary".Value(), 'The card renders the Target.');
         ChangeConfirm.Close();
         GlobalLanguage(1033);
