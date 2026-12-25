@@ -64,6 +64,46 @@ codeunit 98400 "CSP Scaffold Tst ori"
         Assert.AreEqual(0, TempApps."Setup Page Id", 'The scaffold has no setup page.');
     end;
 
+    /// <summary>CSP#119: the app registers that it needs no outbound HTTP, English session.</summary>
+    [Test]
+    procedure Scenario_AC02_HttpNotRequired1033()
+    begin
+        VerifyHttpNotRequired(1033);
+    end;
+
+    /// <summary>CSP#119: the app registers that it needs no outbound HTTP, Icelandic session.</summary>
+    [Test]
+    procedure Scenario_AC02_HttpNotRequired1039()
+    begin
+        VerifyHttpNotRequired(1039);
+    end;
+
+    local procedure VerifyHttpNotRequired(LanguageId: Integer)
+    var
+        TempApps: Record "Registered App ori" temporary;
+        AppRegistry: Codeunit "App Registry ori";
+        PreviousLanguage: Integer;
+        IsRegistered: Boolean;
+    begin
+        // [GIVEN] The licence administrator in the requested language.
+        Initialize();
+        Assert.IsTrue(PermissionsMock.IsStarted(), 'The test runner must enable permission mocking.');
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        LowerPermissions.SetExactPermissionSet('BIFROST LicAdm ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+
+        // [WHEN] Foundation builds the registry.
+        AppRegistry.GetApps(TempApps);
+        IsRegistered := TempApps.Get(AppUnderTestId);
+        LowerPermissions.SetOutsideO365Scope();
+        GlobalLanguage(PreviousLanguage);
+
+        // [THEN] CSP is registered without an HTTP requirement, so the setup wizard shows Not needed and does not block Next.
+        Assert.IsTrue(IsRegistered, 'Bifrost CSP must be registered.');
+        Assert.IsFalse(TempApps."Http Required", 'Bifrost CSP makes no outbound HTTP calls.');
+    end;
+
     /// <summary>Checks that no CSP message type name starts with the removed prefix (CSP#78 AC1).</summary>
     [Test]
     procedure Scenario_AC01_NoRemovedPrefixMessageTypes()

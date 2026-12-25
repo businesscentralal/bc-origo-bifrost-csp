@@ -19,6 +19,7 @@ codeunit 73741100 "CSP Registration ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), 0);
+        // HttpRequired = false: no HttpClient in app/src (the M365 sync only opens Microsoft's Azure AD User Update Wizard).
+        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), 0, false);
     end;
 }
