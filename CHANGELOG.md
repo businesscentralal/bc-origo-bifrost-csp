@@ -7,6 +7,9 @@ All notable changes to Bifrost CSP are documented here.
 ### Fixed — CSP#153: the user list help says where the app reports its status
 
 - The notes of `CSP.Users.List` now say that Bifrost CSP reports its status through `Help.Apps.Get`, needs no setup and is ready once it is installed. English-only (Locked). The status answer itself is unchanged. Existing codeunit 73741105 and test codeunit 98416 updated; new object IDs: none. No docs impact: help text only.
+### Tests — CSP#154: three Target text checks prove what their names say
+
+- Test codeunit 98449: the fractional `validUntil` test also reads the stored payload and `targetSummary` from `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`; the rendering test opens the request list and card in 1033 and 1039 and checks for no write, no wizard run and no count read; the row snapshot covers every normal field, the system fields and both Blobs. Mock codeunit 98447 counts reads. No app change; new object IDs: none. No docs impact.
 
 ### Fixed — CSP#152: a permission set ID that contains `|` stays whole
 
