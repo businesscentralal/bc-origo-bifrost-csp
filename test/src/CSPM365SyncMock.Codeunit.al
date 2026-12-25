@@ -12,7 +12,7 @@ codeunit 98447 "CSP M365 Sync Mock ori" implements "CSP M365 Sync Seam ori"
         AfterFails: Boolean;
         WizardFails: Boolean;
         SameCounts: Boolean;
-        Reads: Integer;
+        ReadCount: Integer;
         Runs: Integer;
 
     /// <summary>Starts an independent scripted attempt.</summary>
@@ -23,7 +23,7 @@ codeunit 98447 "CSP M365 Sync Mock ori" implements "CSP M365 Sync Seam ori"
         AfterFails := FailAfter;
         WizardFails := FailWizard;
         SameCounts := Unchanged;
-        Reads := 0;
+        ReadCount := 0;
         Runs := 0;
     end;
 
@@ -36,14 +36,14 @@ codeunit 98447 "CSP M365 Sync Mock ori" implements "CSP M365 Sync Seam ori"
     /// <summary>Returns unavailable, equal or changed snapshots.</summary>
     procedure TryGetUserCounts(var Total: Integer; var Enabled: Integer; var ErrorText: Text): Boolean
     begin
-        Reads += 1;
-        if ((Reads = 1) and BeforeFails) or ((Reads > 1) and AfterFails) then begin
+        ReadCount += 1;
+        if ((ReadCount = 1) and BeforeFails) or ((ReadCount > 1) and AfterFails) then begin
             ErrorText := 'X count read failed';
             exit(false);
         end;
         Total := 10;
         Enabled := 8;
-        if (Reads > 1) and not SameCounts then
+        if (ReadCount > 1) and not SameCounts then
             if WizardFails then begin
                 Total := 11;
                 Enabled := 9;
@@ -67,5 +67,11 @@ codeunit 98447 "CSP M365 Sync Mock ori" implements "CSP M365 Sync Seam ori"
     procedure WizardRuns(): Integer
     begin
         exit(Runs);
+    end;
+
+    /// <summary>Number of user count reads.</summary>
+    procedure Reads(): Integer
+    begin
+        exit(ReadCount);
     end;
 }

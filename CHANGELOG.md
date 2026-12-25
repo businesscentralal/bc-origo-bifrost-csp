@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Tests — CSP#154: three Target text checks prove what their names say
+
+- Test codeunit 98449: the fractional `validUntil` test also reads the stored payload and `targetSummary` from `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`; the rendering test opens the request list and card in 1033 and 1039 and checks for no write, no wizard run and no count read; the row snapshot covers every normal field, the system fields and both Blobs. Mock codeunit 98447 counts reads. No app change; new object IDs: none. No docs impact.
+
 ### Changed — CSP#150: one Icelandic word for permission set
 
 - Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.
