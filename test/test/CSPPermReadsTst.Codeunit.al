@@ -223,6 +223,78 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         VerifyContract(1039);
     end;
 
+    /// <summary>A permission set ID with zero, one or two separators comes back whole in the differences and the proposal (CSP#152). Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedIdStaysWhole1033()
+    begin
+        // [SCENARIO] A permission set ID with zero, one or two separators comes back whole in the differences and the proposal.
+        Initialize();
+        VerifyPipedDiff(1033);
+    end;
+
+    /// <summary>A permission set ID with zero, one or two separators comes back whole in the differences and the proposal (CSP#152). Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedIdStaysWhole1039()
+    begin
+        // [SCENARIO] A permission set ID with zero, one or two separators comes back whole in the differences and the proposal.
+        Initialize();
+        VerifyPipedDiff(1039);
+    end;
+
+    /// <summary>The default objects are those of the set the user holds, not of a set with the shorter ID (CSP#152). Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedIdNamesItsOwnObjects1033()
+    begin
+        // [SCENARIO] The default objects are those of the set the user holds, not of a set with the shorter ID.
+        Initialize();
+        VerifyPipedObjects(1033);
+    end;
+
+    /// <summary>The default objects are those of the set the user holds, not of a set with the shorter ID (CSP#152). Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedIdNamesItsOwnObjects1039()
+    begin
+        // [SCENARIO] The default objects are those of the set the user holds, not of a set with the shorter ID.
+        Initialize();
+        VerifyPipedObjects(1039);
+    end;
+
+    /// <summary>The proposal goes unchanged to CSP.AccessControl.Prepare and names the set of the donor (CSP#152). Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedProposalPrepares1033()
+    begin
+        // [SCENARIO] The proposal goes unchanged to CSP.AccessControl.Prepare and names the set of the donor.
+        Initialize();
+        VerifyPipedPrepare(1033);
+    end;
+
+    /// <summary>The proposal goes unchanged to CSP.AccessControl.Prepare and names the set of the donor (CSP#152). Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_PipedProposalPrepares1039()
+    begin
+        // [SCENARIO] The proposal goes unchanged to CSP.AccessControl.Prepare and names the set of the donor.
+        Initialize();
+        VerifyPipedPrepare(1039);
+    end;
+
+    /// <summary>The include tree follows a set whose ID contains the separator (CSP#152). Language 1033.</summary>
+    [Test]
+    procedure Scenario_Sets_List_PipedIdInIncludeTree1033()
+    begin
+        // [SCENARIO] The include tree follows a set whose ID contains the separator.
+        Initialize();
+        VerifyPipedTree(1033);
+    end;
+
+    /// <summary>The include tree follows a set whose ID contains the separator (CSP#152). Language 1039.</summary>
+    [Test]
+    procedure Scenario_Sets_List_PipedIdInIncludeTree1039()
+    begin
+        // [SCENARIO] The include tree follows a set whose ID contains the separator.
+        Initialize();
+        VerifyPipedTree(1039);
+    end;
+
     local procedure VerifySetsList(LanguageId: Integer)
     var
         Response: JsonObject;
@@ -552,6 +624,192 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         end;
     end;
 
+    local procedure VerifyPipedDiff(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Entry: JsonObject;
+        RoleIds: List of [Code[20]];
+        PipedRoleId: Code[20];
+    begin
+        // [GIVEN] The donor holds X, X|Y and X|Y|Z; the recipient holds only the set both users share.
+        CreatePipedSets(RoleIds);
+        foreach PipedRoleId in RoleIds do
+            AssignRole(UserA."User Security ID", PipedRoleId, true);
+        Request.Add('userSecurityIdA', Format(UserA."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Request.Add('includeEffective', false);
+        Request.Add('proposalFor', 'B');
+        // [WHEN] The users are compared.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        // [THEN] Each ID is whole and appears once in onlyInA and in the proposal, with scope, app, company and user unchanged.
+        AssertSuccess(Response);
+        Assert.AreEqual(RoleIds.Count() + 1, ArrayCount(Response, 'onlyInA'), LastResponse);
+        Assert.AreEqual(RoleIds.Count() + 1, ArrayCount(Response, 'proposal'), LastResponse);
+        foreach PipedRoleId in RoleIds do begin
+            Assert.AreEqual(1, CountRole(Response, 'onlyInA', PipedRoleId, Entry), 'onlyInA ' + PipedRoleId + '. ' + LastResponse);
+            AssertTenantSet(Entry);
+            Assert.AreEqual('Direct', TextValue(Entry, 'source'), LastResponse);
+            GetProposalRequest(Response, PipedRoleId, Entry);
+            AssertTenantSet(Entry);
+            Assert.AreEqual('Add', TextValue(Entry, 'action'), LastResponse);
+            Assert.AreEqual(Format(UserB."User Security ID", 0, 4), TextValue(Entry, 'userSecurityId'), LastResponse);
+            Assert.AreEqual(CompanyName(), TextValue(Entry, 'companyName'), LastResponse);
+        end;
+        // [WHEN] The recipient holds the sets too, [THEN] inBoth has the whole IDs.
+        foreach PipedRoleId in RoleIds do
+            AssignRole(UserB."User Security ID", PipedRoleId, true);
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        AssertSuccess(Response);
+        foreach PipedRoleId in RoleIds do begin
+            Assert.AreEqual(1, CountRole(Response, 'inBoth', PipedRoleId, Entry), 'inBoth ' + PipedRoleId + '. ' + LastResponse);
+            AssertTenantSet(Entry);
+        end;
+    end;
+
+    local procedure VerifyPipedObjects(LanguageId: Integer)
+    var
+        DiffGet: Codeunit "CSP Perm Diff Get ori";
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Assigned: Dictionary of [Text, Text];
+        NoneAssigned: Dictionary of [Text, Text];
+        ObjectKeys: List of [Text];
+        RoleIds: List of [Code[20]];
+        NullGuid: Guid;
+        Index: Integer;
+        Capped: Boolean;
+        Incomplete: Boolean;
+    begin
+        // [GIVEN] X, X|Y and X|Y|Z name table data 291, 292 and 294.
+        CreatePipedSets(RoleIds);
+        for Index := 1 to RoleIds.Count() do begin
+            Clear(Assigned);
+            Clear(ObjectKeys);
+            Assigned.Add(Helper.PermissionSetKey(true, NullGuid, RoleIds.Get(Index)), 'Direct');
+            // [WHEN] The default objects of a user who holds one of them are collected.
+            GlobalLanguage(LanguageId);
+            DiffGet.CollectDefaultObjects(Assigned, NoneAssigned, ObjectKeys, Capped, Incomplete);
+            GlobalLanguage(1033);
+            // [THEN] Only the object of that set is a candidate, not the object of a set with a shorter ID.
+            Assert.AreEqual(1, ObjectKeys.Count(), 'One object for ' + RoleIds.Get(Index));
+            Assert.AreEqual('0|' + Format(PipedObjectId(Index), 0, 9), ObjectKeys.Get(1), 'Object of ' + RoleIds.Get(Index));
+            Assert.IsFalse(Capped, 'Capped');
+            Assert.IsFalse(Incomplete, 'Incomplete');
+        end;
+        // [THEN] The same comparison without an objects list runs through Dispatcher.
+        AssignRole(UserA."User Security ID", RoleIds.Get(2), true);
+        Request.Add('userSecurityIdA', Format(UserA."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(BoolValue(Response, 'effectiveCompared'), LastResponse);
+        Assert.IsFalse(BoolValue(Response, 'effectiveIncomplete'), LastResponse);
+    end;
+
+    local procedure VerifyPipedPrepare(LanguageId: Integer)
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        Request: JsonObject;
+        DiffResponse: JsonObject;
+        PrepareRequest: JsonObject;
+        PrepareResponse: JsonObject;
+        Payload: JsonObject;
+        Token: JsonToken;
+        RoleIds: List of [Code[20]];
+        RequestId: Guid;
+        Index: Integer;
+    begin
+        // [GIVEN] The donor holds X|Y and X|Y|Z; X exists but nobody holds it.
+        CreatePipedSets(RoleIds);
+        for Index := 2 to RoleIds.Count() do
+            AssignRole(UserA."User Security ID", RoleIds.Get(Index), true);
+        Request.Add('userSecurityIdA', Format(UserA."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Request.Add('includeEffective', false);
+        Request.Add('proposalFor', 'B');
+        DiffResponse := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        AssertSuccess(DiffResponse);
+        for Index := 2 to RoleIds.Count() do begin
+            // [WHEN] The request object of the proposal is sent unchanged.
+            GetProposalRequest(DiffResponse, RoleIds.Get(Index), PrepareRequest);
+            PrepareResponse := Call("Message Type ori"::"CSP.AccessControl.Prepare", PrepareRequest, '', LanguageId);
+            // [THEN] A pending Add request names the set of the donor, the recipient, the scope and the company.
+            AssertSuccess(PrepareResponse);
+            PrepareResponse.Get('data', Token);
+            Evaluate(RequestId, TextValue(Token.AsObject(), 'requestId'));
+            Assert.AreEqual(RoleIds.Get(Index), TextValue(Token.AsObject(), 'roleId'), LastResponse);
+            Assert.IsTrue(ChangeRequest.Get(RequestId), LastResponse);
+            Assert.AreEqual(ChangeRequest.Type::AccessControl, ChangeRequest.Type, 'Request type');
+            Assert.AreEqual(ChangeRequest.Status::Pending, ChangeRequest.Status, 'Request status');
+            Payload := ChangeRequest.GetPayload();
+            Assert.AreEqual('Add', TextValue(Payload, 'action'), 'Stored action');
+            Assert.AreEqual(RoleIds.Get(Index), TextValue(Payload, 'roleId'), 'Stored roleId');
+            Assert.AreEqual('Tenant', TextValue(Payload, 'scope'), 'Stored scope');
+            Assert.AreEqual(Format(UserB."User Security ID", 0, 4), TextValue(Payload, 'userSecurityId'), 'Stored recipient');
+            Assert.AreEqual(CompanyName(), TextValue(Payload, 'companyName'), 'Stored company');
+            ChangeRequest.Delete();
+        end;
+        // [THEN] Nothing was assigned to the recipient: neither the donor's sets nor the set with the shorter ID.
+        for Index := 1 to RoleIds.Count() do
+            Assert.IsFalse(HasRole(UserB."User Security ID", RoleIds.Get(Index)), 'Prepare must not assign ' + RoleIds.Get(Index));
+    end;
+
+    local procedure VerifyPipedTree(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        SetEntry: JsonObject;
+        Entry: JsonObject;
+        RoleIds: List of [Code[20]];
+        Leaves: List of [Code[20]];
+        Parent: Code[20];
+        Index: Integer;
+        LeafIndex: Integer;
+    begin
+        // [GIVEN] X, X|Y and X|Y|Z each include a leaf of their own, and a parent includes one of them at a time.
+        CreatePipedSets(RoleIds);
+        for Index := 1 to RoleIds.Count() do begin
+            Leaves.Add(CreateSet(false));
+            CreateInclude(RoleIds.Get(Index), Leaves.Get(Index));
+        end;
+        Request.Add('scope', 'Tenant');
+        Request.Add('includeTree', true);
+        Request.Add('name', '');
+        for Index := 1 to RoleIds.Count() do begin
+            Parent := CreateSet(false);
+            CreateInclude(Parent, RoleIds.Get(Index));
+            // [WHEN] The parent is listed with its include tree.
+            Request.Replace('name', Parent);
+            Response := Call("Message Type ori"::"CSP.PermissionSets.List", Request, '', LanguageId);
+            // [THEN] The whole ID is a direct include and in the tree, followed by its own leaf only.
+            AssertSuccess(Response);
+            Assert.AreEqual(1, CountRole(Response, 'sets', Parent, SetEntry), LastResponse);
+            Assert.AreEqual(1, CountRole(SetEntry, 'includes', RoleIds.Get(Index), Entry), LastResponse);
+            Assert.AreEqual(2, ArrayCount(SetEntry, 'allIncludedSets'), LastResponse);
+            Assert.AreEqual(1, CountRole(SetEntry, 'allIncludedSets', RoleIds.Get(Index), Entry), LastResponse);
+            AssertTenantSet(Entry);
+            Assert.AreEqual(1, CountRole(SetEntry, 'allIncludedSets', Leaves.Get(Index), Entry), LastResponse);
+            AssertTenantSet(Entry);
+            // [WHEN] The set itself is the root, [THEN] the tree has its own leaf only.
+            Request.Replace('name', RoleIds.Get(Index));
+            Response := Call("Message Type ori"::"CSP.PermissionSets.List", Request, '', LanguageId);
+            AssertSuccess(Response);
+            Assert.AreEqual(1, CountRole(Response, 'sets', RoleIds.Get(Index), SetEntry), LastResponse);
+            Assert.AreEqual(1, ArrayCount(SetEntry, 'allIncludedSets'), LastResponse);
+            for LeafIndex := 1 to Leaves.Count() do
+                Assert.AreEqual(LeafIndex = Index, CountRole(SetEntry, 'allIncludedSets', Leaves.Get(LeafIndex), Entry) = 1, LastResponse);
+        end;
+        // [THEN] Without includeTree the answer has the direct includes and no tree.
+        Request.Remove('includeTree');
+        Response := Call("Message Type ori"::"CSP.PermissionSets.List", Request, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.AreEqual(1, CountRole(Response, 'sets', RoleIds.Get(3), SetEntry), LastResponse);
+        Assert.AreEqual(1, ArrayCount(SetEntry, 'includes'), LastResponse);
+        Assert.IsFalse(SetEntry.Contains('allIncludedSets'), LastResponse);
+    end;
+
     local procedure EmptyRequest(): JsonObject
     var
         Empty: JsonObject;
@@ -643,6 +901,100 @@ codeunit 98463 "CSP Perm Reads Tst ori"
     local procedure Call(MessageType: Enum "Message Type ori"; Request: JsonObject; Subject: Text; LanguageId: Integer): JsonObject
     begin
         exit(Dispatch(MessageType, Request, Subject, LanguageId));
+    end;
+
+    // X, X|Y and X|Y|Z with a prefix of this run. Each names one table data object of its own.
+    local procedure CreatePipedSets(var RoleIds: List of [Code[20]])
+    var
+        TenantPermission: Record "Tenant Permission";
+        TenantPermissionSet: Record "Tenant Permission Set";
+        RolePrefix: Text;
+        PipedRoleId: Code[20];
+        Index: Integer;
+    begin
+        RolePrefix := 'P' + CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 12);
+        RoleIds.Add(CopyStr(RolePrefix, 1, 20));
+        RoleIds.Add(CopyStr(RolePrefix + '|Y', 1, 20));
+        RoleIds.Add(CopyStr(RolePrefix + '|Y|Z', 1, 20));
+        foreach PipedRoleId in RoleIds do begin
+            Index += 1;
+            TenantPermissionSet.Init();
+            TenantPermissionSet."Role ID" := PipedRoleId;
+            TenantPermissionSet.Insert();
+            TenantPermission.Init();
+            TenantPermission."Role ID" := PipedRoleId;
+            TenantPermission."Object Type" := TenantPermission."Object Type"::"Table Data";
+            TenantPermission."Object ID" := PipedObjectId(Index);
+            TenantPermission."Read Permission" := TenantPermission."Read Permission"::Yes;
+            TenantPermission.Insert();
+        end;
+    end;
+
+    local procedure PipedObjectId(Index: Integer): Integer
+    begin
+        case Index of
+            1:
+                exit(291);
+            2:
+                exit(292);
+        end;
+        exit(294);
+    end;
+
+    local procedure HasRole(SecurityId: Guid; RoleId: Code[20]): Boolean
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", SecurityId);
+        AccessControl.SetRange("Role ID", RoleId);
+        exit(not AccessControl.IsEmpty());
+    end;
+
+    local procedure AssertTenantSet(Entry: JsonObject)
+    var
+        NullGuid: Guid;
+    begin
+        Assert.AreEqual('Tenant', TextValue(Entry, 'scope'), LastResponse);
+        Assert.AreEqual(Format(NullGuid, 0, 4), TextValue(Entry, 'appId'), LastResponse);
+    end;
+
+    local procedure GetProposalRequest(Response: JsonObject; RoleId: Text; var PrepareRequest: JsonObject)
+    var
+        Token: JsonToken;
+        ItemToken: JsonToken;
+        Found: Integer;
+    begin
+        Response.Get('proposal', Token);
+        foreach ItemToken in Token.AsArray() do begin
+            Assert.AreEqual('CSP.AccessControl.Prepare', TextValue(ItemToken.AsObject(), 'messageType'), LastResponse);
+            ItemToken.AsObject().Get('request', Token);
+            if TextValue(Token.AsObject(), 'roleId') = RoleId then begin
+                Found += 1;
+                PrepareRequest := Token.AsObject();
+            end;
+        end;
+        Assert.AreEqual(1, Found, 'The proposal must name ' + RoleId + ' once. ' + LastResponse);
+    end;
+
+    local procedure ArrayCount(Value: JsonObject; ArrayName: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(ArrayName, Token), 'Missing ' + ArrayName + '. ' + LastResponse);
+        exit(Token.AsArray().Count());
+    end;
+
+    local procedure CountRole(Value: JsonObject; ArrayName: Text; RoleId: Text; var Entry: JsonObject) Found: Integer
+    var
+        Token: JsonToken;
+        ItemToken: JsonToken;
+    begin
+        Assert.IsTrue(Value.Get(ArrayName, Token), 'Missing ' + ArrayName + '. ' + LastResponse);
+        foreach ItemToken in Token.AsArray() do
+            if TextValue(ItemToken.AsObject(), 'roleId') = RoleId then begin
+                Found += 1;
+                Entry := ItemToken.AsObject();
+            end;
     end;
 
     local procedure ArrayContains(Value: JsonObject; ArrayName: Text; Property: Text; Expected: Text): Boolean
