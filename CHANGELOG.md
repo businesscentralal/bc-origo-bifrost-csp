@@ -8,6 +8,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - Test codeunit 98449: the fractional `validUntil` test also reads the stored payload and `targetSummary` from `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`; the rendering test opens the request list and card in 1033 and 1039 and checks for no write, no wizard run and no count read; the row snapshot covers every normal field, the system fields and both Blobs. Mock codeunit 98447 counts reads. No app change; new object IDs: none. No docs impact.
 
+### Fixed — CSP#152: a permission set ID that contains `|` stays whole
+
+- `CSP.PermissionDiff.Get` returns the whole permission set ID in `onlyInA`, `onlyInB`, `inBoth` and the `CSP.AccessControl.Prepare` proposal, and compares the objects of that set. `CSP.PermissionSets.List` with `includeTree` follows such a set and names it in full in `allIncludedSets`. Before, everything after the first `|` in the ID was lost, so the proposal could name a different set.
+- IDs without `|` give the same answer as before. Changed codeunits 73741170, 73741171 and 73741173; tests in 98463. New object IDs: none. No docs impact: the response format is unchanged.
+
 ### Changed — CSP#150: one Icelandic word for permission set
 
 - Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.

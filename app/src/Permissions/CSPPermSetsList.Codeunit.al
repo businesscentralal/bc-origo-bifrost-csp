@@ -221,21 +221,23 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
         Queue: List of [Text];
         Direct: JsonArray;
         Keys: List of [Text];
-        Parts: List of [Text];
         Entry: JsonObject;
         RelatedKey: Text;
+        CurrentScope: Text;
+        CurrentAppText: Text;
+        CurrentRoleId: Text;
         CurrentApp: Guid;
         Index: Integer;
     begin
         Queue.Add(Helper.PermissionSetKey(IsTenant, AppId, RoleId));
         Index := 1;
         while Index <= Queue.Count() do begin
-            Parts := Queue.Get(Index).Split('|');
+            Helper.ReadPermissionSetKey(Queue.Get(Index), CurrentScope, CurrentAppText, CurrentRoleId);
             Index += 1;
             Clear(Direct);
             Clear(Keys);
-            Evaluate(CurrentApp, Parts.Get(2));
-            AddIncludes(Parts.Get(1) = 'Tenant', CurrentApp, Parts.Get(3), Direct, Keys);
+            Evaluate(CurrentApp, CurrentAppText);
+            AddIncludes(CurrentScope = 'Tenant', CurrentApp, CurrentRoleId, Direct, Keys);
             foreach RelatedKey in Keys do
                 if not Queue.Contains(RelatedKey) then begin
                     if Queue.Count() > 200 then begin
@@ -243,11 +245,11 @@ codeunit 73741171 "CSP Perm Sets List ori" implements "Msg Interface ori", "Msg 
                         exit;
                     end;
                     Queue.Add(RelatedKey);
-                    Parts := RelatedKey.Split('|');
+                    Helper.ReadPermissionSetKey(RelatedKey, CurrentScope, CurrentAppText, CurrentRoleId);
                     Clear(Entry);
-                    Entry.Add('roleId', Parts.Get(3));
-                    Entry.Add('scope', Parts.Get(1));
-                    Entry.Add('appId', Parts.Get(2));
+                    Entry.Add('roleId', CurrentRoleId);
+                    Entry.Add('scope', CurrentScope);
+                    Entry.Add('appId', CurrentAppText);
                     Closure.Add(Entry);
                 end;
         end;

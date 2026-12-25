@@ -248,6 +248,19 @@ codeunit 73741170 "CSP Perm Read Helper ori"
         exit(ScopeName(IsTenant) + '|' + Format(AppId, 0, 4) + '|' + RoleId);
     end;
 
+    /// <summary>Reads a scope|appId|roleId key. The permission set ID is everything after the second separator, because the ID may contain the separator itself.</summary>
+    procedure ReadPermissionSetKey(SetKey: Text; var SetScope: Text; var AppIdText: Text; var RoleId: Text)
+    var
+        FirstSeparator: Integer;
+        SecondSeparator: Integer;
+    begin
+        FirstSeparator := SetKey.IndexOf('|');
+        SecondSeparator := SetKey.IndexOf('|', FirstSeparator + 1);
+        SetScope := CopyStr(SetKey, 1, FirstSeparator - 1);
+        AppIdText := CopyStr(SetKey, FirstSeparator + 1, SecondSeparator - FirstSeparator - 1);
+        RoleId := CopyStr(SetKey, SecondSeparator + 1);
+    end;
+
     /// <summary>Scope name for a boolean tenant flag.</summary>
     procedure ScopeName(IsTenant: Boolean): Text
     begin
