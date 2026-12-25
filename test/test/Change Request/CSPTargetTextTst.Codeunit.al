@@ -1163,23 +1163,6 @@ codeunit 98449 "CSP Target Text Tst ori"
         Assert.Fail('The List has no entry for the request. ' + CopyStr(LastResponse, 1, 300));
     end;
 
-    local procedure ReadRaw(var Request: Record "CSP Change Request ori"): Text
-    var
-        InStr: InStream;
-        Text: Text;
-        Total: Text;
-    begin
-        Request.CalcFields("Target Args");
-        if not Request."Target Args".HasValue() then
-            exit('<none>');
-        Request."Target Args".CreateInStream(InStr, TextEncoding::Windows);
-        while not InStr.EOS() do begin
-            InStr.ReadText(Text);
-            Total += Text;
-        end;
-        exit(Total);
-    end;
-
     local procedure ReadArgs(var Request: Record "CSP Change Request ori"): Text
     var
         InStr: InStream;
