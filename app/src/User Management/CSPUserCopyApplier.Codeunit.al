@@ -19,9 +19,9 @@ codeunit 73741143 "CSP User Copy Applier ori" implements "CSP Change Applier ori
         SettingsApplier: Codeunit "CSP User Settings Applier ori";
         SameUserErr: Label 'The template user and the target user must be different.', Comment = 'is-IS=Fyrirmyndarnotandinn og markmiðsnotandinn verða að vera ólíkir.';
         NothingErr: Label 'The target user already has everything the template user has. Nothing would be copied.', Comment = 'is-IS=Markmiðsnotandinn er þegar með allt sem fyrirmyndarnotandinn er með. Engu yrði afritað.';
-        NoPermissionErr: Label 'You need permission to change users, permission sets and security groups.', Comment = 'is-IS=Þú þarft heimild til að breyta notendum, heimildasettum og öryggishópum.';
+        NoPermissionErr: Label 'You need permission to change users, permission sets and security groups.', Comment = 'is-IS=Þú þarft heimild til að breyta notendum, heimildasamstæðum og öryggishópum.';
         UserLbl: Label 'User', Comment = 'is-IS=Notandi';
-        PermissionSetLbl: Label 'Permission set %1 %2', Comment = '%1 = role id, %2 = company, is-IS=Heimildasett %1 %2';
+        PermissionSetLbl: Label 'Permission set %1 %2', Comment = '%1 = role id, %2 = company, is-IS=Heimildasamstæða %1 %2';
         SettingLbl: Label 'Setting %1', Comment = '%1 = property name, is-IS=Stilling %1';
         NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';

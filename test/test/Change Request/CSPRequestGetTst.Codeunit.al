@@ -212,6 +212,296 @@ codeunit 98409 "CSP Request Get Tst ori"
         VerifyNonCsp(1039, 'CSP-notendur');
     end;
 
+    /// <summary>Get, List and Audit return the full name beside the unchanged identifiers, in English.</summary>
+    [Test]
+    procedure Scenario_AC135_DisplayNames_1033()
+    begin
+        VerifyDisplayNames(1033);
+    end;
+
+    /// <summary>Get, List and Audit return the full name beside the unchanged identifiers, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC135_DisplayNames_1039()
+    begin
+        VerifyDisplayNames(1039);
+    end;
+
+    /// <summary>A reader without access to users gets empty names and no error, in English.</summary>
+    [Test]
+    procedure Scenario_AC135_NoUserAccess_1033()
+    begin
+        VerifyNoUserAccess(1033);
+    end;
+
+    /// <summary>A reader without access to users gets empty names and no error, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC135_NoUserAccess_1039()
+    begin
+        VerifyNoUserAccess(1039);
+    end;
+
+    /// <summary>The list and the confirmation page show the same names, in English.</summary>
+    [Test]
+    procedure Scenario_AC135_Pages_1033()
+    begin
+        VerifyPages(1033);
+    end;
+
+    /// <summary>The list and the confirmation page show the same names, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC135_Pages_1039()
+    begin
+        VerifyPages(1039);
+    end;
+
+    /// <summary>An empty and an over-long identifier give an empty name without an error.</summary>
+    [Test]
+    procedure Scenario_AC135_LookupBoundaries()
+    var
+        RequestGet: Codeunit "CSP Request Get Impl ori";
+    begin
+        Initialize(true);
+        Assert.AreEqual('', RequestGet.UserDisplayName(''), 'An empty identifier has no name.');
+        Assert.AreEqual('', RequestGet.UserDisplayName(PadStr('', 60, 'X')), 'An identifier longer than a user name has no user.');
+    end;
+
+    local procedure VerifyDisplayNames(LanguageId: Integer)
+    var
+        NamedUser: Text[50];
+        NamelessUser: Text[50];
+        DeletedUser: Text[50];
+    begin
+        Initialize(true);
+        NamedUser := NewUser('Alex Example');
+        NamelessUser := NewUser('');
+        DeletedUser := NewDeletedUser();
+
+        VerifyActor(LanguageId, NamedUser, 'Alex Example');
+        VerifyActor(LanguageId, NamelessUser, '');
+        VerifyActor(LanguageId, DeletedUser, '');
+    end;
+
+    local procedure VerifyNoUserAccess(LanguageId: Integer)
+    var
+        User: Record User;
+        NamedUser: Text[50];
+        RequestId: Guid;
+    begin
+        Initialize(true);
+        NamedUser := NewUser('Alex Example');
+        RequestId := NewActorRequest(NamedUser);
+        PermissionsMock.ClearAssignments();
+        PermissionsMock.Set('CSP Setup Test ori');
+        LowerPermissions.AddPermissionSet(CspRoleTok);
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        Assert.IsFalse(User.ReadPermission(), 'The scenario needs a reader without access to users.');
+
+        VerifyResponses(LanguageId, RequestId, NamedUser, '');
+        PermissionsMock.Set('SUPER');
+    end;
+
+    local procedure VerifyActor(LanguageId: Integer; UserName: Text[50]; ExpectedName: Text)
+    begin
+        VerifyResponses(LanguageId, NewActorRequest(UserName), UserName, ExpectedName);
+    end;
+
+    local procedure VerifyResponses(LanguageId: Integer; RequestId: Guid; UserName: Text[50]; ExpectedName: Text)
+    var
+        Response: JsonObject;
+        Entry: JsonObject;
+        Token: JsonToken;
+        Found: Boolean;
+    begin
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        VerifyRequestNames(Response, UserName, ExpectedName);
+
+        Response := CallAs("Message Type ori"::"CSP.ChangeRequests.List", LanguageId, '{"requestedBy":"' + UserName + '"}');
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.IsTrue(Response.Get('requests', Token), LastResponse);
+        foreach Token in Token.AsArray() do begin
+            Entry := Token.AsObject();
+            if TextValue(Entry, 'requestId') = LowerCase(Format(RequestId, 0, 4)) then begin
+                VerifyRequestNames(Entry, UserName, ExpectedName);
+                Found := true;
+            end;
+        end;
+        Assert.IsTrue(Found, 'The list must contain the request. ' + LastResponse);
+
+        Response := CallAs("Message Type ori"::"CSP.ChangeAudit.Get", LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('Success', TextValue(Response, 'status'), LastResponse);
+        Assert.IsTrue(Response.Get('entries', Token), LastResponse);
+        Found := false;
+        foreach Token in Token.AsArray() do begin
+            Entry := Token.AsObject();
+            if TextValue(Entry, 'userId') = UserName then begin
+                Assert.AreEqual(ExpectedName, TextValue(Entry, 'userDisplayName'), LastResponse);
+                Found := true;
+            end else
+                Assert.IsTrue(Entry.Contains('userDisplayName'), 'Every entry has userDisplayName. ' + LastResponse);
+        end;
+        Assert.IsTrue(Found, 'The audit must contain the actor entry. ' + LastResponse);
+    end;
+
+    local procedure VerifyRequestNames(Values: JsonObject; UserName: Text[50]; ExpectedName: Text)
+    begin
+        Assert.AreEqual(UserName, TextValue(Values, 'requestedBy'), 'The stored identifier is unchanged.');
+        Assert.AreEqual(ExpectedName, TextValue(Values, 'requestedByDisplayName'), LastResponse);
+        Assert.AreEqual(UserName, TextValue(Values, 'confirmedBy'), 'The stored identifier is unchanged.');
+        Assert.AreEqual(ExpectedName, TextValue(Values, 'confirmedByDisplayName'), LastResponse);
+    end;
+
+    local procedure VerifyPages(LanguageId: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        ListPage: TestPage "CSP Change Requests ori";
+        OriginalLanguage: Integer;
+        RequestId: Guid;
+    begin
+        Initialize(true);
+        RequestId := NewActorRequest(NewUser('Alex Example'));
+        Request.Get(RequestId);
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+
+        ConfirmPage.OpenView();
+        ConfirmPage.GoToRecord(Request);
+        Assert.AreEqual('Alex Example', ConfirmPage."Requested By Display Name".Value(), 'Confirmation page requester.');
+        Assert.AreEqual('Alex Example', ConfirmPage."Confirmed By Display Name".Value(), 'Confirmation page confirmer.');
+        ConfirmPage.Close();
+
+        ListPage.OpenView();
+        ListPage.GoToRecord(Request);
+        Assert.AreEqual('Alex Example', ListPage."Requested By Display Name".Value(), 'List requester.');
+        Assert.AreEqual('Alex Example', ListPage."Confirmed By Display Name".Value(), 'List confirmer.');
+        ListPage.Close();
+        GlobalLanguage(OriginalLanguage);
+    end;
+
+    /// <summary>A request whose requester, confirmer and one audit row carry the given user name.</summary>
+    local procedure NewActorRequest(UserName: Text[50]): Guid
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RequestId: Guid;
+    begin
+        RequestId := NewRequest();
+        Request.Get(RequestId);
+        Request."Requested By" := CopyStr(UserName, 1, MaxStrLen(Request."Requested By"));
+        Request."Confirmed By" := CopyStr(UserName, 1, MaxStrLen(Request."Confirmed By"));
+        Request.Modify();
+        Audit.Init();
+        Audit."Entry No." := 0;
+        Audit."Request Id" := RequestId;
+        Audit."User Id" := CopyStr(UserName, 1, MaxStrLen(Audit."User Id"));
+        Audit."Logged At" := CurrentDateTime();
+        Audit.Insert();
+        exit(RequestId);
+    end;
+
+    local procedure NewUser(FullName: Text[80]): Text[50]
+    var
+        User: Record User;
+    begin
+        User.Init();
+        User."User Security ID" := CreateGuid();
+        User."User Name" := CopyStr('CSPNAME' + DelChr(Format(CreateGuid()), '=', '{}-'), 1, MaxStrLen(User."User Name"));
+        User."Full Name" := FullName;
+        User.State := User.State::Disabled;
+        User.Insert(true);
+        exit(User."User Name");
+    end;
+
+    local procedure NewDeletedUser() UserName: Text[50]
+    var
+        User: Record User;
+    begin
+        UserName := NewUser('Alex Example');
+        User.SetRange("User Name", UserName);
+        User.FindFirst();
+        User.Delete();
+    end;
+
+    /// <summary>The help names all seven statuses and who closed a request, in English.</summary>
+    [Test]
+    procedure Scenario_Help_ClosureAndStatuses_1033()
+    begin
+        VerifyHelp(1033, 'validated', 'cancelled');
+    end;
+
+    /// <summary>In Icelandic the help chapters stay English and the keywords are translated.</summary>
+    [Test]
+    procedure Scenario_Help_ClosureAndStatuses_1039()
+    begin
+        VerifyHelp(1039, 'sannreynd', 'afturkölluð');
+    end;
+
+    /// <summary>A cancelled request names the user who cancelled it, in English.</summary>
+    [Test]
+    procedure Scenario_Read_Cancelled_1033()
+    begin
+        VerifyCancelled(1033);
+    end;
+
+    /// <summary>A cancelled request names the user who cancelled it, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Read_Cancelled_1039()
+    begin
+        VerifyCancelled(1039);
+    end;
+
+    local procedure VerifyHelp(LanguageId: Integer; ValidatedKeyword: Text; CancelledKeyword: Text)
+    var
+        Impl: Codeunit "CSP Request Get Impl ori";
+        Response: JsonObject;
+        Workflow: JsonObject;
+        ResponseText: Text;
+        WorkflowText: Text;
+        Notes: Text;
+        Keywords: Text;
+        PreviousLanguage: Integer;
+    begin
+        Initialize(true);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Impl.GetResponse(Response);
+        Impl.GetWorkflow(Workflow);
+        Impl.GetNotes(Notes);
+        Keywords := Impl.GetKeywords();
+        GlobalLanguage(PreviousLanguage);
+        Response.WriteTo(ResponseText);
+        Workflow.WriteTo(WorkflowText);
+
+        Assert.IsTrue(ResponseText.Contains('User whose action closed the request: applied, rejected or cancelled it'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains('Time of the action that closed the request'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains('Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled'), ResponseText);
+        Assert.IsTrue(WorkflowText.Contains('pending, validated, applied, rejected, expired, failed or cancelled'), WorkflowText);
+        Assert.IsTrue(Notes.Contains('Pending, Validated, Applied, Rejected, Expired, Failed and Cancelled'), Notes);
+        Assert.IsTrue(Keywords.Contains(ValidatedKeyword), Keywords);
+        Assert.IsTrue(Keywords.Contains(CancelledKeyword), Keywords);
+    end;
+
+    local procedure VerifyCancelled(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        RequestId: Guid;
+        ResultText: Text;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('', TextValue(Response, 'confirmedBy'), LastResponse);
+        Assert.AreEqual('', TextValue(Response, 'confirmedAt'), LastResponse);
+
+        Assert.IsTrue(Mgt.Cancel(RequestId, ResultText), ResultText);
+
+        Response := Call(LanguageId, RequestBody(RequestId, false));
+        Assert.AreEqual('Cancelled', TextValue(Response, 'requestStatus'), LastResponse);
+        Assert.AreEqual(UserId(), TextValue(Response, 'confirmedBy'), LastResponse);
+        Assert.AreNotEqual('', TextValue(Response, 'confirmedAt'), LastResponse);
+    end;
+
     local procedure VerifyPending(LanguageId: Integer)
     var
         Request: Record "CSP Change Request ori";

@@ -8,8 +8,8 @@ codeunit 73741153 "CSP Permission Find Impl ori" implements "Msg Interface ori",
     Access = Internal;
 
     var
-        DescriptionTxt: Label 'Find permission sets that grant access to an object.', Comment = 'is-IS=Finna aðgangsmengi sem veita aðgang að hlut.';
-        KeywordsTxt: Label 'permissions, access denied, permission sets, reverse lookup', Comment = 'is-IS=heimildir, aðgangi hafnað, aðgangsmengi, heimildaleit';
+        DescriptionTxt: Label 'Find permission sets that grant access to an object.', Comment = 'is-IS=Finna heimildasamstæður sem veita aðgang að hlut.';
+        KeywordsTxt: Label 'permissions, access denied, permission sets, reverse lookup', Comment = 'is-IS=heimildir, aðgangi hafnað, heimildasamstæður, heimildaleit';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
     procedure IsEnabled(): Boolean

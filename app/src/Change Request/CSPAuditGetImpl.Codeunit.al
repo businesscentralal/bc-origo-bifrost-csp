@@ -15,7 +15,6 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         RequestGet: Codeunit "CSP Request Get Impl ori";
         DescriptionLbl: Label 'Returns the audit rows of one CSP change request.', MaxLength = 250, Comment = 'is-IS=Skilar færslum úr skrá einnar CSP-breytingarbeiðni.';
-        ExpectedKeysTxt: Label 'The key requestId.', Comment = 'is-IS=Lykillinn requestId.';
 
         PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
         PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
@@ -34,7 +33,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         NotFoundRecoveryTxt: Label 'Check the id.', Comment = 'is-IS=Athugaðu auðkennið.';
         AuditStatusTxt: Label 'Success when the audit was read.', Comment = 'is-IS=Success þegar skráin var lesin.';
         AuditCountTxt: Label 'Number of audit rows returned.', Comment = 'is-IS=Fjöldi skráningarfærslna sem er skilað.';
-        AuditEntriesTxt: Label 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.', Comment = 'is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.';
+        AuditEntriesTxt: Label 'Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, userDisplayName (full name, personal data; empty when none can be read), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.', Comment = 'is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName (fullt nafn, persónuupplýsingar; tómt þegar ekkert nafn er hægt að lesa), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.';
         AuditChangesTxt: Label 'Reads the audit rows of one CSP change request. Writes nothing.', Comment = 'is-IS=Les skráningarfærslur einnar CSP-breytingarbeiðni. Skrifar ekkert.';
         AuditIdempotentTxt: Label 'Repeating the call returns the same rows while nothing happens to the request.', Comment = 'is-IS=Endurtekið kall skilar sömu færslum meðan ekkert gerist við beiðnina.';
         AuditPurposeTxt: Label 'See who prepared, previewed, cancelled or decided a change request and when.', Comment = 'is-IS=Sjáðu hver undirbjó, forskoðaði, afturkallaði eða ákvað breytingarbeiðni og hvenær.';
@@ -43,7 +42,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         RelatedPreviewTxt: Label 'Preview a prepared change without applying it.', Comment = 'is-IS=Forskoðaðu undirbúna breytingu án þess að framkvæma hana.';
         RelatedCancelTxt: Label 'Cancel a change request you prepared.', Comment = 'is-IS=Afturkallaðu breytingarbeiðni sem þú undirbjóst.';
 
-        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasamstæða D365 BUS FULL ACCESS fyrir notandann ADELE';
         ExampleTitleTxt: Label 'Read the audit of a change request', Comment = 'is-IS=Lestu skrá breytingarbeiðni';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>
@@ -200,6 +199,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
         Entry.Add('entryNo', 1);
         Entry.Add('auditEvent', 'Created');
         Entry.Add('userId', 'SUPPORT');
+        Entry.Add('userDisplayName', 'Alex Example');
         Entry.Add('loggedAt', '2026-12-02T10:00:00Z');
         Entry.Add('detail', ExampleTargetTxt);
         Entry.Add('gateRoute', 'CSP');
@@ -268,16 +268,17 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         Request: Record "CSP Change Request ori";
         Audit: Record "CSP Change Audit ori";
+        CspGate: Codeunit "CSP Gate ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Entry: JsonObject;
         Entries: JsonArray;
-        AllowedKeys: List of [Text];
+        DeclaredParameters: JsonArray;
         RequestId: Guid;
     begin
         RequestJson := Argument.GetRequestJson();
-        AllowedKeys.Add('requestId');
-        if not RequestGet.RejectUnknownKeys(Argument, RequestJson, AllowedKeys, ExpectedKeysTxt) then
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         if not RequestGet.ReadRequestId(RequestJson, Argument, RequestId) then
             exit;
@@ -294,6 +295,7 @@ codeunit 73741177 "CSP Audit Get Impl ori" implements "Msg Interface ori", "Msg 
                 Entry.Add('entryNo', Audit."Entry No.");
                 Entry.Add('auditEvent', Audit."Audit Event".Names.Get(Audit."Audit Event".Ordinals.IndexOf(Audit."Audit Event".AsInteger())));
                 Entry.Add('userId', Audit."User Id");
+                Entry.Add('userDisplayName', RequestGet.UserDisplayName(Audit."User Id"));
                 Entry.Add('loggedAt', Format(Audit."Logged At", 0, 9));
                 Entry.Add('detail', Audit.Detail);
                 Entry.Add('gateRoute', Audit."Gate Route");

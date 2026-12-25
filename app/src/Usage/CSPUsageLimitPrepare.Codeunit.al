@@ -68,6 +68,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         TempLines: Record "CSP Change Line ori" temporary;
         Gate: Codeunit "CSP Gate ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestGet: Codeunit "CSP Request Get Impl ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         ResponseJson: JsonObject;
@@ -76,14 +77,16 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         NoArgs: List of [Text];
         RequestId: Guid;
         ConfirmUrl: Text;
+        RefusedKey: Text;
+        ReceivedValue: Text;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
             exit;
         RequestJson := Argument.GetRequestJson();
-        if not TryBuild(RequestJson, Payload) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), '', '', ExpectedTxt, NextStepTxt);
+        if not TryBuild(RequestJson, Payload, RefusedKey, ReceivedValue) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), RefusedKey, CopyStr(ReceivedValue, 1, 250), ExpectedTxt, NextStepTxt);
             exit;
         end;
         RequestId := Mgt.Create("CSP Change Type ori"::UsageLimit, Payload, "CSP Target Kind ori"::UsageLimits, NoArgs, false, ConfirmUrl);
@@ -99,7 +102,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
                 Preview.Add(Line);
             until TempLines.Next() = 0;
         ResponseJson.Add('requestId', Format(RequestId, 0, 4));
-        ResponseJson.Add('requestStatus', Format(Request.Status));
+        ResponseJson.Add('requestStatus', RequestGet.StatusName(Request.Status));
         ResponseJson.Add('confirmUrl', ConfirmUrl);
         ResponseJson.Add('expiresAt', Request."Expires At");
         ResponseJson.Add('highRisk', false);
@@ -188,7 +191,8 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Ask a user administrator to assign BIFROST CSP ori or BIFROST CSPFull ori, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'No quota is named, a quota is negative or not an integer, the user id is missing or unknown, or a property is not part of this type.', 'Send 0 or a positive integer for at least one quota and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'No quota is named, a quota is negative or not an integer, or the user id is missing or unknown.', 'Send 0 or a positive integer for at least one quota and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
 
@@ -278,10 +282,10 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     end;
 
     [TryFunction]
-    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject)
+    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
     var
         Applier: Codeunit "CSP Usage Limit Applier ori";
     begin
-        Applier.BuildPayload(RequestJson, Payload);
+        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
     end;
 }

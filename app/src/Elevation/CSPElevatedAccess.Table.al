@@ -33,17 +33,17 @@ table 73741100 "CSP Elevated Access ori"
         field(4; "Role ID"; Code[20])
         {
             Caption = 'Role ID', Comment = 'is-IS=Auðkenni hlutverks';
-            ToolTip = 'Specifies the permission set that was granted.', Comment = 'is-IS=Tilgreinir heimildasettið sem var veitt.';
+            ToolTip = 'Specifies the permission set that was granted.', Comment = 'is-IS=Tilgreinir heimildasamstæðuna sem var veitt.';
         }
         field(5; "App ID"; Guid)
         {
             Caption = 'App ID', Comment = 'is-IS=Auðkenni forrits';
-            ToolTip = 'Specifies the app that ships the permission set.', Comment = 'is-IS=Tilgreinir forritið sem inniheldur heimildasettið.';
+            ToolTip = 'Specifies the app that ships the permission set.', Comment = 'is-IS=Tilgreinir forritið sem inniheldur heimildasamstæðuna.';
         }
         field(6; Scope; Option)
         {
             Caption = 'Scope', Comment = 'is-IS=Umfang';
-            ToolTip = 'Specifies whether the permission set is a System or a Tenant permission set.', Comment = 'is-IS=Tilgreinir hvort heimildasettið er kerfis- eða leigjandaheimildasett.';
+            ToolTip = 'Specifies whether the permission set is a System or a Tenant permission set.', Comment = 'is-IS=Tilgreinir hvort heimildasamstæðan er kerfis- eða leigjandaheimildasamstæða.';
             OptionMembers = System,Tenant;
             OptionCaption = 'System,Tenant', Comment = 'is-IS=Kerfi,Leigjandi';
         }

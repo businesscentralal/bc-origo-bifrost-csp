@@ -22,17 +22,19 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         BadActionErr: Label 'The action must be Add, Remove or Extend.', Comment = 'is-IS=Aðgerðin verður að vera Add, Remove eða Extend.';
         MissingErr: Label 'The payload must contain %1.', Comment = '%1 = the property name, is-IS=Gögnin verða að innihalda %1.';
         NoUserErr: Label 'The user does not exist.', Comment = 'is-IS=Notandinn er ekki til.';
-        AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þetta heimildasett.';
-        NotAssignedErr: Label 'The user does not have this permission set.', Comment = 'is-IS=Notandinn er ekki með þetta heimildasett.';
+        AlreadyErr: Label 'The user already has this permission set.', Comment = 'is-IS=Notandinn er þegar með þessa heimildasamstæðu.';
+        NotAssignedErr: Label 'The user does not have this permission set.', Comment = 'is-IS=Notandinn er ekki með þessa heimildasamstæðu.';
         LastSuperErr: Label 'The last enabled SUPER user cannot lose SUPER.', Comment = 'is-IS=Síðasti virki SUPER notandinn getur ekki misst SUPER.';
         NotTimeBoundErr: Label 'SUPER and SECURITY can only be granted time-bound: send reason and approveAutoRevoke (true); the access ends 2 hours after Apply, at most 8 hours after the first grant.', Comment = 'is-IS=SUPER og SECURITY er aðeins veitt tímabundið: sendu reason og approveAutoRevoke (true); aðgangur endar 2 klukkustundum eftir að beiðnin er framkvæmd, í mesta lagi 8 klukkustundum eftir fyrstu veitingu.';
-        NoPermissionErr: Label 'You need permission to change user permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasettum notenda.';
-        DescriptionLbl: Label 'Permission set %1 for user %2', Comment = '%1 = role id, %2 = user name, is-IS=Heimildasett %1 fyrir notandann %2';
+        NoPermissionErr: Label 'You need permission to change user permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasamstæðum notenda.';
+        DescriptionLbl: Label 'Permission set %1 for user %2', Comment = '%1 = role id, %2 = user name, is-IS=Heimildasamstæða %1 fyrir notandann %2';
         AssignedLbl: Label 'Assigned', Comment = 'is-IS=Úthlutað';
         NotAssignedLbl: Label 'Not assigned', Comment = 'is-IS=Ekki úthlutað';
         WarningLbl: Label 'WARNING: this grants full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir full yfirráð (%1).';
         RemoveWarningLbl: Label 'WARNING: this removes full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta fjarlægir full yfirráð (%1).';
         UserLbl: Label 'User', Comment = 'is-IS=Notandi';
+        CompanyLbl: Label 'Company', Comment = 'is-IS=Fyrirtæki';
+        AllCompaniesLbl: Label 'All companies', Comment = 'is-IS=Öll fyrirtæki';
         DefaultEndLbl: Label '2 hours after Apply', Comment = 'is-IS=2 klukkustundir eftir að beiðnin er framkvæmd';
         LatestEndAddLbl: Label '8 hours after Apply', Comment = 'is-IS=8 klukkustundir eftir að beiðnin er framkvæmd';
         LatestEndLbl: Label 'Latest possible end', Comment = 'is-IS=Síðasti mögulegi lokatími';
@@ -125,6 +127,7 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
         IsAdd: Boolean;
         IsExtend: Boolean;
         UserName: Text;
+        CompanyText: Text;
     begin
         Payload := Request.GetPayload();
         UserSid := GetUserSid(Payload);
@@ -143,6 +146,10 @@ codeunit 73741113 "CSP AccessControl Applier ori" implements "CSP Change Applier
             else
                 Lines.AddLine(StrSubstNo(DescriptionLbl, RoleId, UserName), AssignedLbl, NotAssignedLbl, false);
         end;
+        CompanyText := GetText(Payload, 'companyName', false);
+        if CompanyText = '' then
+            CompanyText := AllCompaniesLbl;
+        Lines.AddLine(CompanyLbl, CompanyText, CompanyText, false);
         if ElevationMgt.IsTimeBound(Payload) then begin
             if ElevationMgt.UsesDefaultEnd(Payload) then
                 Lines.AddLine(ExpiresLbl, '', DefaultEndLbl, false)

@@ -23,6 +23,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         ChangeRequestMgt: Codeunit "CSP Change Request Mgt ori";
         LastResponse: Text;
         PlainRoleTok: Label 'D365 BASIC', Locked = true;
+        CspRoleTok: Label 'BIFROST CSP ORI', Locked = true;
         AutoRevokeTok: Label 'auto-revoke by pre-approval', Locked = true;
 
     /// <summary>A time-bound grant is staged, applied only on confirm and recorded as Active, English.</summary>
@@ -329,6 +330,48 @@ codeunit 98424 "CSP Elevation Tst ori"
         Cleanup();
     end;
 
+    /// <summary>A refused Add names the key to correct and creates no request, English.</summary>
+    [Test]
+    procedure Scenario_125_AC01_AC04_AddNamesKey1033()
+    begin
+        VerifyAddRefusedKeys(1033);
+    end;
+
+    /// <summary>A refused Add names the key to correct and creates no request, Icelandic.</summary>
+    [Test]
+    procedure Scenario_125_AC01_AC04_AddNamesKey1039()
+    begin
+        VerifyAddRefusedKeys(1039);
+    end;
+
+    /// <summary>A refused Extend names the key to correct and creates no request, English.</summary>
+    [Test]
+    procedure Scenario_125_AC04_AC05_ExtendNamesKey1033()
+    begin
+        VerifyExtendRefusedKeys(1033);
+    end;
+
+    /// <summary>A refused Extend names the key to correct and creates no request, Icelandic.</summary>
+    [Test]
+    procedure Scenario_125_AC04_AC05_ExtendNamesKey1039()
+    begin
+        VerifyExtendRefusedKeys(1039);
+    end;
+
+    /// <summary>A refusal about the assignment itself names action and creates no request, English.</summary>
+    [Test]
+    procedure Scenario_125_AC05_AssignmentNamesAction1033()
+    begin
+        VerifyAssignmentRefusedKeys(1033);
+    end;
+
+    /// <summary>A refusal about the assignment itself names action and creates no request, Icelandic.</summary>
+    [Test]
+    procedure Scenario_125_AC05_AssignmentNamesAction1039()
+    begin
+        VerifyAssignmentRefusedKeys(1039);
+    end;
+
     local procedure VerifyDefaultGrant(LanguageId: Integer; RoleId: Text)
     var
         Elevated: Record "CSP Elevated Access ori";
@@ -417,7 +460,6 @@ codeunit 98424 "CSP Elevation Tst ori"
         Assert.AreEqual(Clock() + 3 * 3600000, Elevated."Granted At", 'Granted At is the own time of the record.');
         Request.ReadFrom('{}');
         Request.Add('userSecurityId', Format(UserSid, 0, 4));
-        Request.Add('status', 'Active');
         Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
         Item := FirstRecord(Data);
         Assert.AreEqual(Format(Clock(), 0, 9), GetText(Item, 'firstGrantedAt'), 'The list returns the first grant.');
@@ -594,7 +636,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         Request := BaseRequest('Extend', UserSid);
         AddElevation(Request, NewEnd);
         Data := VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId));
-        Assert.IsTrue(GetText(Data, 'summary').Contains(LanguageText(LanguageId, 'Extend permission set', 'Framlengja heimildasettið')), 'The summary names the extension. ' + LastResponse);
+        Assert.IsTrue(GetText(Data, 'summary').Contains(LanguageText(LanguageId, 'Extend permission set', 'Framlengja heimildasamstæðuna')), 'The summary names the extension. ' + LastResponse);
         Evaluate(RequestId, GetText(Data, 'requestId'));
         Assert.IsTrue(ChangeRequestMgt.Confirm(RequestId, ResultText), 'Confirm should apply: ' + ResultText);
         Elevated.SetRange("User Security ID", UserSid);
@@ -638,7 +680,6 @@ codeunit 98424 "CSP Elevation Tst ori"
 
     local procedure VerifyLastSuper()
     var
-        AccessControl: Record "Access Control";
         Elevated: Record "CSP Elevated Access ori";
         TempSaved: Record "Access Control" temporary;
         UserSid: Guid;
@@ -649,13 +690,7 @@ codeunit 98424 "CSP Elevation Tst ori"
     begin
         Initialize();
         // The grant itself is staged directly: SUPER needs a second person on the message path, not on the guard under test.
-        AccessControl.SetRange("Role ID", 'SUPER');
-        if AccessControl.FindSet() then
-            repeat
-                TempSaved := AccessControl;
-                TempSaved.Insert();
-            until AccessControl.Next() = 0;
-        AccessControl.DeleteAll(false);
+        TakeSupers(TempSaved);
         UserSid := NewUser();
         Payload.Add('action', 'Add');
         Payload.Add('userSecurityId', Format(UserSid, 0, 4));
@@ -673,15 +708,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         Assert.AreEqual(0, ElevationMgt.ExpireDue(), 'A second run revokes nothing.');
         Assert.AreEqual(1, CountAudit(RequestId, "CSP Audit Event ori"::Refused), 'One finding row, not one per run.');
         Cleanup();
-        // Restores the saved SUPER rows without triggers: the test runner validates that a SUPER user exists.
-        AccessControl.Reset();
-        AccessControl.SetRange("Role ID", 'SUPER');
-        AccessControl.DeleteAll(false);
-        if TempSaved.FindSet() then
-            repeat
-                AccessControl := TempSaved;
-                AccessControl.Insert();
-            until TempSaved.Next() = 0;
+        RestoreSupers(TempSaved);
     end;
 
     local procedure VerifyInvalid(LanguageId: Integer)
@@ -709,11 +736,154 @@ codeunit 98424 "CSP Elevation Tst ori"
         VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'InvalidParameterFormat', 'validUntil');
         Request := BaseRequest('Extend', UserSid);
         AddElevation(Request, Clock() + 3600000);
-        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þetta heimildasett'));
+        VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'PreconditionFailed', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
         Request := BaseRequest('Extend', UserSid);
         VerifyError(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId), 'MissingParameter', 'validUntil');
         Assert.AreEqual(Before, CountRequests(), 'Nothing is written for refused input.');
         Cleanup();
+    end;
+
+    local procedure VerifyAddRefusedKeys(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        UserSid: Guid;
+        Role: Text;
+        Before: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        Before := CountRequests();
+        foreach Role in 'SUPER,SECURITY'.Split(',') do begin
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Remove('reason');
+            VerifyRefusedKey(Request, LanguageId, 'reason', LanguageText(LanguageId, 'reason is required', 'reason er áskilið'));
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Replace('reason', '');
+            VerifyRefusedKey(Request, LanguageId, 'reason', LanguageText(LanguageId, 'reason is required', 'reason er áskilið'));
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Remove('approveAutoRevoke');
+            VerifyRefusedKey(Request, LanguageId, 'approveAutoRevoke', LanguageText(LanguageId, 'approveAutoRevoke must be true', 'approveAutoRevoke verður að vera true'));
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Replace('approveAutoRevoke', false);
+            VerifyRefusedKey(Request, LanguageId, 'approveAutoRevoke', LanguageText(LanguageId, 'approveAutoRevoke must be true', 'approveAutoRevoke verður að vera true'));
+            Request := PrivilegedRequest('Add', UserSid, Role, 0DT);
+            Request.Add('reminderMinutes', -1);
+            VerifyRefusedKey(Request, LanguageId, 'reminderMinutes', LanguageText(LanguageId, 'reminderMinutes must be between', 'reminderMinutes verður að vera á bilinu'));
+            Request.Replace('reminderMinutes', 10081);
+            VerifyRefusedKey(Request, LanguageId, 'reminderMinutes', LanguageText(LanguageId, 'reminderMinutes must be between', 'reminderMinutes verður að vera á bilinu'));
+            Request := PrivilegedRequest('Add', UserSid, Role, Clock() - 1000);
+            VerifyRefusedKey(Request, LanguageId, 'validUntil', LanguageText(LanguageId, 'validUntil must be in the future', 'validUntil verður að vera í framtíðinni'));
+            Request := PrivilegedRequest('Add', UserSid, Role, Clock() + 8 * 3600000 + 1000);
+            VerifyRefusedKey(Request, LanguageId, 'validUntil', LanguageText(LanguageId, '8 hours', '8 klukkustundir'));
+            // Several wrong keys: the first check that fails decides.
+            Request.Replace('reason', '');
+            Request.Replace('approveAutoRevoke', false);
+            VerifyRefusedKey(Request, LanguageId, 'validUntil', '');
+        end;
+        // A permission set that is not privileged follows the same rules once it is time-bound.
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('reason', '');
+        VerifyRefusedKey(Request, LanguageId, 'reason', '');
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure VerifyExtendRefusedKeys(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        UserSid: Guid;
+        OtherSid: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        OtherSid := NewUser();
+        GrantPrivileged(LanguageId, UserSid, 'SECURITY', Clock() + 7200000, Clock());
+        AssignRole(OtherSid, 'SECURITY');
+        Before := CountRequests();
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() + 7200000);
+        VerifyRefusedKey(Request, LanguageId, 'validUntil', LanguageText(LanguageId, 'must be later than the current end time', 'verður að vera síðar en núverandi lokatími'));
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() + 8 * 3600000 + 1000);
+        VerifyRefusedKey(Request, LanguageId, 'validUntil', LanguageText(LanguageId, 'at most 8 hours after the first grant', 'í mesta lagi í 8 klukkustundir frá fyrstu veitingu'));
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() - 1000);
+        VerifyRefusedKey(Request, LanguageId, 'validUntil', LanguageText(LanguageId, 'validUntil must be in the future', 'validUntil verður að vera í framtíðinni'));
+        Request := PrivilegedRequest('Extend', UserSid, 'SECURITY', Clock() + 3 * 3600000);
+        Request.Remove('reason');
+        VerifyRefusedKey(Request, LanguageId, 'reason', LanguageText(LanguageId, 'reason is required', 'reason er áskilið'));
+        // Assigned, but not time-bound: the refusal concerns the assignment.
+        Request := PrivilegedRequest('Extend', OtherSid, 'SECURITY', Clock() + 3 * 3600000);
+        VerifyRefusedKey(Request, LanguageId, 'action', LanguageText(LanguageId, 'no active elevated access record', 'ekki með virka færslu hækkaðs aðgangs'));
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure VerifyAssignmentRefusedKeys(LanguageId: Integer)
+    var
+        TempSaved: Record "Access Control" temporary;
+        Request: JsonObject;
+        UserSid: Guid;
+        OtherSid: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        OtherSid := NewUser();
+        AssignRole(UserSid, PlainRoleTok);
+        Before := CountRequests();
+        // A refused key of an earlier call must not leak into a refusal about the assignment.
+        VerifyRefusedKey(ElevatedRequest(OtherSid, Clock() - 1000), LanguageId, 'validUntil', '');
+        VerifyRefusedKey(BaseRequest('Add', UserSid), LanguageId, 'action', LanguageText(LanguageId, 'already has this permission set', 'er þegar með þessa heimildasamstæðu'));
+        VerifyRefusedKey(BaseRequest('Remove', OtherSid), LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
+        Request := BaseRequest('Extend', OtherSid);
+        AddElevation(Request, Clock() + 3600000);
+        VerifyRefusedKey(Request, LanguageId, 'action', LanguageText(LanguageId, 'does not have this permission set', 'er ekki með þessa heimildasamstæðu'));
+        // The caller keeps access through the CSP permission set while no other SUPER user exists.
+        if not HasRole(UserSecurityId(), CspRoleTok) then
+            AssignRole(UserSecurityId(), CspRoleTok);
+        TakeSupers(TempSaved);
+        AssignRole(UserSid, 'SUPER');
+        Request := BaseRequest('Remove', UserSid);
+        Request.Replace('roleId', 'SUPER');
+        VerifyRefusedKey(Request, LanguageId, 'action', LanguageText(LanguageId, 'last enabled SUPER user', 'Síðasti virki SUPER notandinn'));
+        RestoreSupers(TempSaved);
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure VerifyRefusedKey(Request: JsonObject; LanguageId: Integer; ExpectedKey: Text; ExpectedText: Text)
+    var
+        Response: JsonObject;
+    begin
+        Response := Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId);
+        VerifyError(Response, 'PreconditionFailed', ExpectedText);
+        Assert.AreEqual(ExpectedKey, GetText(Response, 'parameter'), 'The refusal must name the key to correct. ' + LastResponse);
+    end;
+
+    local procedure TakeSupers(var TempSaved: Record "Access Control" temporary)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("Role ID", 'SUPER');
+        if AccessControl.FindSet() then
+            repeat
+                TempSaved := AccessControl;
+                TempSaved.Insert();
+            until AccessControl.Next() = 0;
+        AccessControl.DeleteAll(false);
+    end;
+
+    local procedure RestoreSupers(var TempSaved: Record "Access Control" temporary)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        // Restores the saved SUPER rows without triggers: the test runner validates that a SUPER user exists.
+        AccessControl.SetRange("Role ID", 'SUPER');
+        AccessControl.DeleteAll(false);
+        if TempSaved.FindSet() then
+            repeat
+                AccessControl := TempSaved;
+                AccessControl.Insert();
+            until TempSaved.Next() = 0;
     end;
 
     local procedure VerifyList(LanguageId: Integer)

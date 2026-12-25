@@ -9,7 +9,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
     Access = Internal;
     Permissions = tabledata "CSP Recording Entry ori" = r;
     var
-        IncompleteErr: Label 'Permission metadata is incomplete or this task exceeds the analysis bound (100 missing object rights, 200 candidate sets). Record a smaller task or restore source access before proposing changes.', Comment = 'is-IS=Lýsigögn heimilda eru ófullnægjandi eða verkefnið fer yfir greiningarmörk (100 hlutaheimildir sem vantar, 200 heimildasett). Taktu upp minna verkefni eða endurheimtu aðgang að uppruna áður en þú leggur til breytingar.';
+        IncompleteErr: Label 'Permission metadata is incomplete or this task exceeds the analysis bound (100 missing object rights, 200 candidate sets). Record a smaller task or restore source access before proposing changes.', Comment = 'is-IS=Lýsigögn heimilda eru ófullnægjandi eða verkefnið fer yfir greiningarmörk (100 hlutaheimildir sem vantar, 200 heimildasamstæður). Taktu upp minna verkefni eða endurheimtu aðgang að uppruna áður en þú leggur til breytingar.';
         StateErr: Label 'Only a completed recording can be analysed.', Comment = 'is-IS=Aðeins er hægt að greina lokið upptöku.';
         GateErr: Label 'A CSP role is required to analyse a recording.', Comment = 'is-IS=CSP hlutverk þarf til að greina upptöku.';
 

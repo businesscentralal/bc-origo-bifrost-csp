@@ -12,15 +12,15 @@ codeunit 73741155 "CSP Target Text ori"
     var
         RetentionLbl: Label 'Retention policy for table %1', Comment = '%1 = the table number, is-IS=Varðveislustefna fyrir töflu %1';
         FeatureLbl: Label 'Feature %1', Comment = '%1 = the feature id, is-IS=Eiginleiki %1';
-        AccessAddLbl: Label 'Add permission set %1 to user %2', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2';
-        AccessRemoveLbl: Label 'Remove permission set %1 from user %2', Comment = '%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasettið %1 af notandanum %2';
-        AccessExtendLbl: Label 'Extend permission set %1 for user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasettið %1 fyrir notandann %2 til %3';
-        AccessAddDefaultLbl: Label 'Add permission set %1 to user %2 for 2 hours after Apply', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd';
-        AccessAddUntilLbl: Label 'Add permission set %1 to user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasettinu %1 við notandann %2 til %3';
+        AccessAddLbl: Label 'Add permission set %1 to user %2', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasamstæðunni %1 við notandann %2';
+        AccessRemoveLbl: Label 'Remove permission set %1 from user %2', Comment = '%1 = role id, %2 = user name, is-IS=Fjarlægja heimildasamstæðuna %1 af notandanum %2';
+        AccessExtendLbl: Label 'Extend permission set %1 for user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = new end time, is-IS=Framlengja heimildasamstæðuna %1 fyrir notandann %2 til %3';
+        AccessAddDefaultLbl: Label 'Add permission set %1 to user %2 for 2 hours after Apply', Comment = '%1 = role id, %2 = user name, is-IS=Bæta heimildasamstæðunni %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd';
+        AccessAddUntilLbl: Label 'Add permission set %1 to user %2 until %3', Comment = '%1 = role id, %2 = user name, %3 = end time, is-IS=Bæta heimildasamstæðunni %1 við notandann %2 til %3';
         RoleTemplateLbl: Label 'Role template %1', Comment = '%1 = template code, is-IS=Hlutverkasniðmát %1';
         CleanupLbl: Label 'Permission clean-up', Comment = 'is-IS=Hreinsun heimilda';
-        CompareLbl: Label 'Permission sets aligned with another user', Comment = 'is-IS=Heimildasett samræmd við annan notanda';
-        TenantPermissionSetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
+        CompareLbl: Label 'Permission sets aligned with another user', Comment = 'is-IS=Heimildasamstæður samræmdar við annan notanda';
+        TenantPermissionSetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasamstæða leigjanda %1';
         UsageLimitsLbl: Label 'Usage limits', Comment = 'is-IS=Notkunarmörk';
         M365SyncLbl: Label 'Stage a Microsoft 365 user update for review and application in Business Central.', Comment = 'is-IS=Undirbúa uppfærslu Microsoft 365 notenda til yfirferðar og framkvæmdar í Business Central.';
         UserStateTargetLbl: Label 'User state', Comment = 'is-IS=Staða notanda';

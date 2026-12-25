@@ -34,7 +34,7 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Returns the localized catalogue description.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionTxt: Label 'Read a user''s effective permissions in a company, with the permission sets and entitlements for a selected object.', Comment = 'is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt aðgangsmengjum og réttindum fyrir valinn hlut.';
+        DescriptionTxt: Label 'Read a user''s effective permissions in a company, with the permission sets and entitlements for a selected object.', Comment = 'is-IS=Lesa virkar heimildir notanda í fyrirtæki, ásamt heimildasamstæðum og réttindum fyrir valinn hlut.';
     begin
         exit(DescriptionTxt);
     end;
@@ -48,7 +48,7 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
     /// <summary>Returns localized permission troubleshooting terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, aðgangsmengi, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
+        KeywordsLbl: Label 'effective permissions, user permissions, permission source, permission sets, entitlements, access denied, security groups, object permissions', Comment = 'is-IS=virkar heimildir, notandaheimildir, uppruni heimilda, heimildasamstæður, réttindi, aðgangi hafnað, öryggishópar, hlutaheimildir';
     begin
         exit(KeywordsLbl);
     end;
@@ -65,6 +65,7 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
         TargetUser: Record User;
         Gate: Codeunit "CSP Gate ori";
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         Permissions: JsonArray;
@@ -78,6 +79,9 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not ResolveUser(Request, Argument, TargetUser) then
@@ -353,8 +357,11 @@ codeunit 73741130 "CSP User Permissions Get ori" implements "Msg Interface ori",
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"error":"Microsoft admin permission error","when":"Caller cannot manage users and requests another user.","fix":"Ask a SUPER or SECURITY administrator, or read your own permissions."},{"code":"MissingParameter","when":"No user identifier is supplied.","fix":"Supply userSecurityId, userName or subject."},{"code":"InvalidParameterFormat","when":"An identifier, JSON type or filter is invalid or outside its bounds.","fix":"Follow the parameter contract."},{"code":"RecordNotFound","when":"The selected user, company or single object is absent.","fix":"Use an existing identifier."},{"error":"Unsupported version","when":"The message version is not 1.0.","fix":"Use version 1.0."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

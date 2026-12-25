@@ -52,7 +52,8 @@ Example error: `{"status":"Error","code":"InvalidParameter"}` for `{"top":0}`. A
 Finds permission sets for an object and required operations. Supply a positive `objectId` or an exact, unambiguous
 `objectName` with `objectType`; alternatively supply an English or Icelandic `errorText`, such as
 `You do not have the following permissions on TableData 18 Customer: Read` or
-`Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`.
+`Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`. The Icelandic insert right is
+`Setja inn`; several rights are separated by commas, for example `Lesa, Setja inn`.
 Unrecognized text or invalid parameter types return `InvalidParameter`.
 
 `permissionSets` contains direct candidates; `indirectPermissionSets` separates grants that require authorized code.
@@ -164,9 +165,9 @@ Framework exclusions are read-only TableData access to `AllObj`, `AllObjWithCapt
 {"type":"CSP.PermissionRecording.Analyse","data":{"recordingId":"11111111-1111-4111-8111-111111111111"}}
 ```
 
-Stoðþjónusta undirbýr verkefnið. Umbeðinn notandi með `BIFROST CSPRec ori` opnar tengilinn í réttu fyrirtæki, velur **Hefja upptöku**, framkvæmir verkefnið í sömu setu og velur **Stöðva upptöku**. Heimildasett upptökunnar er ekki úthlutað; aðeins hlutir og heimildir eru skráð. `Get` birtir gögnin og `Analyse` ber þau saman við virkar heimildir, finnur þröng staðlað mengi og leggur annars til lágmarksheimildasett. Beinum og óbeinum heimildum er haldið aðgreindum.
+Stoðþjónusta undirbýr verkefnið. Umbeðinn notandi með `BIFROST CSPRec ori` opnar tengilinn í réttu fyrirtæki, velur **Hefja upptöku**, framkvæmir verkefnið í sömu setu og velur **Stöðva upptöku**. Heimildasamstæðu upptökunnar er ekki úthlutað; aðeins hlutir og heimildir eru skráð. `Get` birtir gögnin og `Analyse` ber þau saman við virkar heimildir, finnur þröngar staðlaðar samstæður og leggur annars til lágmarksheimildasamstæðu. Beinum og óbeinum heimildum er haldið aðgreindum.
 
-Veldu **Undirbúa tillögu** eftir yfirferð. Stjórnandi staðfestir síðan breytinguna sérstaklega á CSP staðfestingarsíðunni. Upptaka eða skilaboð beita aldrei úthlutun. Drög eru varðveitt sem gögn. Taktu verkefnið upp aftur til að sannreyna niðurstöðuna. Ónotuð mengi eru aðeins tillögur til skoðunar; engar heimildir eru fjarlægðar sjálfvirkt og SUPER/SECURITY eru aldrei lögð til. Greining hafnar ófullnægjandi lýsigögnum og verkefnum yfir skjalfestum mörkum; taka þarf upp minna verkefni.
+Veldu **Undirbúa tillögu** eftir yfirferð. Stjórnandi staðfestir síðan breytinguna sérstaklega á CSP staðfestingarsíðunni. Upptaka eða skilaboð beita aldrei úthlutun. Drög eru varðveitt sem gögn. Taktu verkefnið upp aftur til að sannreyna niðurstöðuna. Ónotaðar samstæður eru aðeins tillögur til skoðunar; engar heimildir eru fjarlægðar sjálfvirkt og SUPER/SECURITY eru aldrei lögð til. Greining hafnar ófullnægjandi lýsigögnum og verkefnum yfir skjalfestum mörkum; taka þarf upp minna verkefni.
 
 ## Stage an update of users from Microsoft 365
 

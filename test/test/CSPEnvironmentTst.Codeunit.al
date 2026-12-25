@@ -113,6 +113,25 @@ codeunit 98423 "CSP Environment Tst ori"
         VerifyInvalidInputs(1039);
     end;
 
+    /// <summary>The refusal texts follow the call language while the refused key and value do not change.</summary>
+    [Test]
+    procedure Scenario_AC05_RefusalFollowsCallLanguage()
+    var
+        Request: JsonObject;
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        InitializeCsp();
+        Request.Add('top', 101);
+        English := Call("Message Type ori"::"CSP.Apps.List", Request, 1033);
+        Icelandic := Call("Message Type ori"::"CSP.Apps.List", Request, 1039);
+        Assert.AreNotEqual(TextAt(English, 'error'), TextAt(Icelandic, 'error'), 'The error text must follow the call language.');
+        Assert.AreNotEqual(TextAt(English, 'expected'), TextAt(Icelandic, 'expected'), 'The expected text must follow the call language.');
+        Assert.AreNotEqual(TextAt(English, 'nextStep'), TextAt(Icelandic, 'nextStep'), 'The next step must follow the call language.');
+        Assert.AreEqual(TextAt(English, 'parameter'), TextAt(Icelandic, 'parameter'), 'The refused key must not be translated.');
+        Assert.AreEqual(TextAt(English, 'received'), TextAt(Icelandic, 'received'), 'The received value must not be translated.');
+    end;
+
     /// <summary>Empty results are complete; the maximum supported page bounds are accepted.</summary>
     [Test]
     procedure Scenario_AC01_EmptyAndBounds()
@@ -231,27 +250,44 @@ codeunit 98423 "CSP Environment Tst ori"
     end;
 
     local procedure VerifyInvalidInputs(LanguageId: Integer)
+    begin
+        InitializeCsp();
+        VerifyInvalidInputs("Message Type ori"::"CSP.Apps.List", LanguageId);
+        VerifyInvalidInputs("Message Type ori"::"CSP.Companies.List", LanguageId);
+    end;
+
+    local procedure VerifyInvalidInputs(MessageType: Enum "Message Type ori"; LanguageId: Integer)
+    begin
+        VerifyRefused(MessageType, '{"top":0}', LanguageId, 'top', '0');
+        VerifyRefused(MessageType, '{"top":101}', LanguageId, 'top', '101');
+        VerifyRefused(MessageType, '{"top":1.5}', LanguageId, 'top', '1.5');
+        VerifyRefused(MessageType, '{"top":"2"}', LanguageId, 'top', '2');
+        VerifyRefused(MessageType, '{"top":null}', LanguageId, 'top', 'null');
+        VerifyRefused(MessageType, '{"top":[1]}', LanguageId, 'top', '[1]');
+        VerifyRefused(MessageType, '{"offset":-1}', LanguageId, 'offset', '-1');
+        VerifyRefused(MessageType, '{"offset":100001}', LanguageId, 'offset', '100001');
+        VerifyRefused(MessageType, '{"nameFilter":5}', LanguageId, 'nameFilter', '5');
+        VerifyRefused(MessageType, '{"nameFilter":"' + PadStr('', 251, 'X') + '"}', LanguageId, 'nameFilter', PadStr('', 250, 'X'));
+        VerifyRefused(MessageType, '{"nameFilter":"("}', LanguageId, 'nameFilter', '(');
+        VerifyRefused(MessageType, '{"company":5}', LanguageId, 'company', '5');
+        VerifyRefused(MessageType, '{"company":""}', LanguageId, 'company', '');
+        VerifyRefused(MessageType, '{"company":"X-NONEXISTENT-CSP22"}', LanguageId, 'company', 'X-NONEXISTENT-CSP22');
+        // Only the first refused key is reported, in the fixed validation order.
+        VerifyRefused(MessageType, '{"offset":-1,"top":0}', LanguageId, 'top', '0');
+        VerifyRefused(MessageType, '{"nameFilter":"(","company":"X-NONEXISTENT-CSP22"}', LanguageId, 'company', 'X-NONEXISTENT-CSP22');
+    end;
+
+    local procedure VerifyRefused(MessageType: Enum "Message Type ori"; Input: Text; LanguageId: Integer; ExpectedParameter: Text; ExpectedReceived: Text)
     var
-        Inputs: List of [Text];
-        Input: Text;
         Request: JsonObject;
         Response: JsonObject;
     begin
-        InitializeCsp();
-        Inputs.Add('{"top":0}');
-        Inputs.Add('{"top":101}');
-        Inputs.Add('{"top":1.5}');
-        Inputs.Add('{"top":"2"}');
-        Inputs.Add('{"offset":-1}');
-        Inputs.Add('{"offset":100001}');
-        Inputs.Add('{"company":"X-NONEXISTENT-CSP22"}');
-        foreach Input in Inputs do begin
-            Clear(Request);
-            Request.ReadFrom(Input);
-            Response := Call("Message Type ori"::"CSP.Companies.List", Request, LanguageId);
-            Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'Invalid input: ' + Input);
-            Assert.IsTrue(Response.Contains('nextStep'), 'Errors must explain the next step.');
-        end;
+        Request.ReadFrom(Input);
+        Response := Call(MessageType, Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'Invalid input: ' + Input);
+        Assert.AreEqual(ExpectedParameter, TextAt(Response, 'parameter'), 'The refused key must be named: ' + Input);
+        Assert.AreEqual(ExpectedReceived, OptionalTextAt(Response, 'received'), 'The sent value must be returned: ' + Input);
+        Assert.AreNotEqual('', TextAt(Response, 'nextStep'), 'Errors must explain the next step.');
     end;
 
     local procedure InitializeCsp()
@@ -335,6 +371,13 @@ codeunit 98423 "CSP Environment Tst ori"
     begin
         Assert.IsTrue(Value.Get(Name, Token), 'Missing field: ' + Name);
         exit(Token.AsValue().AsText());
+    end;
+
+    local procedure OptionalTextAt(Value: JsonObject; Name: Text): Text
+    begin
+        if not Value.Contains(Name) then
+            exit('');
+        exit(TextAt(Value, Name));
     end;
 
     local procedure BooleanAt(Value: JsonObject; Name: Text): Boolean

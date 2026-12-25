@@ -28,20 +28,23 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         UserQuotaRequestTok: Label '{"userSecurityId":"%1","userQuota":4}', Locked = true;
         InitialAndUserRequestTok: Label '{"initialUserQuota":%1,"userSecurityId":"%2","userQuota":%3}', Locked = true;
         UserGetRequestTok: Label '{"userSecurityId":"%1"}', Locked = true;
+        UserAndQuotaRequestTok: Label '{"userSecurityId":"%1","userQuota":%2}', Locked = true;
+        OneValueRequestTok: Label '{"%1":%2}', Locked = true;
+        TestSetTok: Label 'CSP Setup Test ori', Locked = true;
         CompanyRequestTok: Label '{"companyQuota":%1}', Locked = true;
 
     /// <summary>A CSP user stages a company quota above the current count and Apply writes it.</summary>
     [Test]
     procedure Scenario_Happy_CompanyQuota_1033()
     begin
-        VerifyCompanyQuota(1033, 'confirmUrl');
+        VerifyCompanyQuota(1033, 'Open confirmUrl', 'Company monthly quota');
     end;
 
     /// <summary>The same apply flow returns the Icelandic next step.</summary>
     [Test]
     procedure Scenario_Happy_CompanyQuota_1039()
     begin
-        VerifyCompanyQuota(1039, 'Opnaðu confirmUrl');
+        VerifyCompanyQuota(1039, 'Opnaðu confirmUrl', 'Mánaðarlegur kvóti fyrirtækis');
     end;
 
     /// <summary>A negative quota is refused and the stored quota stays unchanged.</summary>
@@ -56,6 +59,118 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     procedure Scenario_Invalid_Negative_1039()
     begin
         VerifyNegative(1039, 'má ekki vera neikvæður');
+    end;
+
+    /// <summary>A negative quota names its key and the sent value (AC1). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_Negative_1033()
+    begin
+        VerifyNegativeKeys(1033);
+    end;
+
+    /// <summary>A negative quota names its key and the sent value (AC1). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_Negative_1039()
+    begin
+        VerifyNegativeKeys(1039);
+    end;
+
+    /// <summary>A fraction, a text, a null, an array and an object name the key (AC2). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_NotInteger_1033()
+    begin
+        VerifyNotIntegerKeys(1033);
+    end;
+
+    /// <summary>A fraction, a text, a null, an array and an object name the key (AC2). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_NotInteger_1039()
+    begin
+        VerifyNotIntegerKeys(1039);
+    end;
+
+    /// <summary>With one valid and one invalid quota only the invalid key is named (AC3). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_OnlyInvalidKey_1033()
+    begin
+        VerifyOnlyInvalidKey(1033);
+    end;
+
+    /// <summary>With one valid and one invalid quota only the invalid key is named (AC3). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_OnlyInvalidKey_1039()
+    begin
+        VerifyOnlyInvalidKey(1039);
+    end;
+
+    /// <summary>An invalid, unknown or missing user, and a missing user quota, name the key (AC4). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_User_1033()
+    begin
+        VerifyUserKeys(1033);
+    end;
+
+    /// <summary>An invalid, unknown or missing user, and a missing user quota, name the key (AC4). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_User_1039()
+    begin
+        VerifyUserKeys(1039);
+    end;
+
+    /// <summary>An unknown key is named and its value is not echoed (AC5). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_UnknownKey_1033()
+    begin
+        VerifyUnknownKey(1033);
+    end;
+
+    /// <summary>An unknown key is named and its value is not echoed (AC5). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_UnknownKey_1039()
+    begin
+        VerifyUnknownKey(1039);
+    end;
+
+    /// <summary>An empty request names no key (AC6). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_Empty_1033()
+    begin
+        VerifyEmptyRequest(1033);
+    end;
+
+    /// <summary>An empty request names no key (AC6). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_Empty_1039()
+    begin
+        VerifyEmptyRequest(1039);
+    end;
+
+    /// <summary>Only the first failure is reported, in a fixed order (Clarifications 2). Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_Order_1033()
+    begin
+        VerifyRefusalOrder(1033);
+    end;
+
+    /// <summary>Only the first failure is reported, in a fixed order (Clarifications 2). Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_Order_1039()
+    begin
+        VerifyRefusalOrder(1039);
+    end;
+
+    /// <summary>A refusal works with only the CSP permission set. Call language 1033.</summary>
+    [Test]
+    procedure Scenario_Refused_CspSetOnly_1033()
+    begin
+        VerifyRefusedCspSetOnly(1033);
+    end;
+
+    /// <summary>A refusal works with only the CSP permission set. Call language 1039.</summary>
+    [Test]
+    procedure Scenario_Refused_CspSetOnly_1039()
+    begin
+        VerifyRefusedCspSetOnly(1039);
     end;
 
     /// <summary>Zero is stored as unlimited and a chargeable read still succeeds.</summary>
@@ -195,15 +310,22 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         Finish();
     end;
 
-    local procedure VerifyCompanyQuota(LanguageId: Integer; ExpectedText: Text)
+    local procedure VerifyCompanyQuota(LanguageId: Integer; ExpectedText: Text; ExpectedPreview: Text)
     var
         Response: JsonObject;
+        PreviewToken: JsonToken;
+        LineToken: JsonToken;
         Marker: Integer;
     begin
         PrepareScenario();
         Marker := CompanyCount() + 40;
         Response := ApplyCompanyQuota(LanguageId, Marker);
         Assert.IsTrue(TextAt(Response, 'nextStep').Contains(ExpectedText), 'Unexpected next step. ' + TextAt(Response, 'nextStep'));
+        Assert.AreEqual('Pending', TextAt(Response, 'requestStatus'), 'The status is the contract name in every language.');
+        Assert.IsTrue(Response.Get('preview', PreviewToken), 'Prepare must return the preview.');
+        Assert.AreEqual(1, PreviewToken.AsArray().Count(), 'One quota gives one preview line.');
+        PreviewToken.AsArray().Get(0, LineToken);
+        Assert.AreEqual(ExpectedPreview, TextAt(LineToken.AsObject(), 'description'), 'The preview must be in the call language.');
         Assert.AreEqual(Marker, CompanyQuota(), 'Apply must write the company quota through the facade.');
         Response := Call("Message Type ori"::"CSP.UsageLimit.Get", LanguageId, '{}');
         Assert.AreEqual(Marker, IntegerAt(DataAt(Response), 'companyQuota'), 'Get must return the applied quota.');
@@ -221,9 +343,204 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         Assert.AreEqual('Error', TextAt(Response, 'status'), 'A negative quota must be an error.');
         Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'The refusal must be InvalidParameter.');
         Assert.IsTrue(TextAt(Response, 'error').Contains(ExpectedText), 'Unexpected error. ' + TextAt(Response, 'error'));
+        Assert.AreEqual('companyQuota', TextAt(Response, 'parameter'), 'The refusal must name the refused key.');
+        Assert.AreEqual('-1', TextAt(Response, 'received'), 'The refusal must return the sent value.');
         Assert.IsTrue(Response.Contains('nextStep'), 'The refusal must include a next step.');
         Assert.AreEqual(Saved, CompanyQuota(), 'A refusal must not change the quota.');
         Finish();
+    end;
+
+    local procedure VerifyNegativeKeys(LanguageId: Integer)
+    begin
+        PrepareScenario();
+        VerifyRefusal(LanguageId, '{"companyQuota":-1}', 'companyQuota', '-1', NegativeText(LanguageId, 'companyQuota'));
+        VerifyRefusal(LanguageId, '{"initialUserQuota":-2}', 'initialUserQuota', '-2', NegativeText(LanguageId, 'initialUserQuota'));
+        VerifyRefusal(LanguageId, StrSubstNo(UserAndQuotaRequestTok, Format(UserSecurityId(), 0, 4), '-3'),
+            'userQuota', '-3', NegativeText(LanguageId, 'userQuota'));
+        Finish();
+    end;
+
+    local procedure VerifyNotIntegerKeys(LanguageId: Integer)
+    var
+        LongText: Text;
+        KeyName: Text;
+    begin
+        PrepareScenario();
+        LongText := PadStr('', 300, 'x');
+        foreach KeyName in QuotaKeys() do begin
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '1.5'), KeyName, '1.5', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '"abc"'), KeyName, 'abc', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '""'), KeyName, '', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, 'null'), KeyName, '', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '[1, 2]'), KeyName, '[1,2]', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '{"a": 1}'), KeyName, '{"a":1}', IntegerText(LanguageId, KeyName));
+            VerifyRefusal(LanguageId, StrSubstNo(OneValueRequestTok, KeyName, '"' + LongText + '"'), KeyName,
+                CopyStr(LongText, 1, 250), IntegerText(LanguageId, KeyName));
+        end;
+        Finish();
+    end;
+
+    local procedure VerifyOnlyInvalidKey(LanguageId: Integer)
+    begin
+        PrepareScenario();
+        VerifyRefusal(LanguageId, '{"companyQuota":5,"initialUserQuota":-1}', 'initialUserQuota', '-1', NegativeText(LanguageId, 'initialUserQuota'));
+        VerifyRefusal(LanguageId, '{"companyQuota":1.5,"initialUserQuota":5}', 'companyQuota', '1.5', IntegerText(LanguageId, 'companyQuota'));
+        Finish();
+    end;
+
+    local procedure VerifyUserKeys(LanguageId: Integer)
+    var
+        UnknownUser: Text;
+    begin
+        PrepareScenario();
+        UnknownUser := Format(CreateGuid(), 0, 4);
+        VerifyRefusal(LanguageId, StrSubstNo(UserAndQuotaRequestTok, 'abc', '4'), 'userSecurityId', 'abc',
+            ByLanguage(LanguageId, 'must be the security id of a user', 'verður að vera öryggisauðkenni notanda'));
+        VerifyRefusal(LanguageId, StrSubstNo(UserAndQuotaRequestTok, UnknownUser, '4'), 'userSecurityId', UnknownUser,
+            ByLanguage(LanguageId, 'does not exist', 'er ekki til'));
+        VerifyRefusal(LanguageId, '{"userQuota":4}', 'userSecurityId', '', PairText(LanguageId));
+        VerifyRefusal(LanguageId, '{"userSecurityId":null,"userQuota":4}', 'userSecurityId', '', PairText(LanguageId));
+        VerifyRefusal(LanguageId, '{"userSecurityId":["a"],"userQuota":4}', 'userSecurityId', '["a"]', PairText(LanguageId));
+        VerifyRefusal(LanguageId, StrSubstNo(UserGetRequestTok, Format(UserSecurityId(), 0, 4)), 'userQuota', '', PairText(LanguageId));
+        Finish();
+    end;
+
+    local procedure VerifyUnknownKey(LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        PrepareScenario();
+        // The Foundation dispatcher refuses an undeclared key of a write type before the CSP code runs.
+        Response := VerifyDispatcherUnknownKey(LanguageId, '{"companyQuota":5,"monthlyQuota":7}', 'monthlyQuota');
+        Assert.AreEqual('monthlyQuota', TextAt(Response, 'parameter'), 'The refusal must name the unknown key.');
+        VerifyDispatcherUnknownKey(LanguageId, '{"companyQuota":-1,"second":1,"first":1}', 'second');
+        // The CSP check behind it names the key and does not echo the value.
+        VerifyBuilderUnknownKey(LanguageId, '{"companyQuota":5,"monthlyQuota":7}', 'monthlyQuota');
+        Finish();
+    end;
+
+    local procedure VerifyDispatcherUnknownKey(LanguageId: Integer; RequestText: Text; ExpectedKey: Text) Response: JsonObject
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        RequestsBefore: Integer;
+    begin
+        RequestsBefore := ChangeRequest.Count();
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, RequestText);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'An unknown key must be refused: ' + RequestText);
+        Assert.AreEqual('UnknownParameter', TextAt(Response, 'code'), 'The dispatcher must refuse the unknown key: ' + RequestText);
+        Assert.IsTrue(TextAt(Response, 'error').Contains(ByLanguage(LanguageId, 'Nothing was executed', 'Ekkert var keyrt')),
+            'The refusal must follow the call language. ' + TextAt(Response, 'error'));
+        Assert.IsTrue(TextAt(Response, 'error').Contains(ExpectedKey), 'The text must name the unknown key. ' + TextAt(Response, 'error'));
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'A refusal must not create a change request: ' + RequestText);
+    end;
+
+    local procedure VerifyBuilderUnknownKey(LanguageId: Integer; RequestText: Text; ExpectedKey: Text)
+    var
+        RequestJson: JsonObject;
+        RefusedKey: Text;
+        ReceivedValue: Text;
+        SavedLanguage: Integer;
+        Built: Boolean;
+    begin
+        RequestJson.ReadFrom(RequestText);
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Built := TryBuildPayload(RequestJson, RefusedKey, ReceivedValue);
+        GlobalLanguage(SavedLanguage);
+        Assert.IsFalse(Built, 'An unknown key must be refused: ' + RequestText);
+        Assert.AreEqual(ExpectedKey, RefusedKey, 'Unexpected refused key for ' + RequestText);
+        Assert.AreEqual('', ReceivedValue, 'The value of an unknown key must not be echoed: ' + RequestText);
+        Assert.IsTrue(GetLastErrorText().Contains(ByLanguage(LanguageId, 'is not a parameter of this change', 'er ekki færibreyta þessarar breytingar')),
+            'Unexpected error. ' + GetLastErrorText());
+    end;
+
+    [TryFunction]
+    local procedure TryBuildPayload(RequestJson: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
+    var
+        Applier: Codeunit "CSP Usage Limit Applier ori";
+        Payload: JsonObject;
+    begin
+        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
+    end;
+
+    local procedure VerifyEmptyRequest(LanguageId: Integer)
+    begin
+        PrepareScenario();
+        VerifyRefusal(LanguageId, '{}', '', '', ByLanguage(LanguageId, 'Name at least one of', 'Nefndu að minnsta kosti eitt'));
+        Finish();
+    end;
+
+    local procedure VerifyRefusalOrder(LanguageId: Integer)
+    var
+        UnknownUser: Text;
+    begin
+        PrepareScenario();
+        UnknownUser := Format(CreateGuid(), 0, 4);
+        VerifyBuilderUnknownKey(LanguageId, '{"companyQuota":-1,"second":1,"first":1}', 'second');
+        VerifyRefusal(LanguageId, '{"userQuota":-3,"initialUserQuota":1.5,"companyQuota":-1}', 'companyQuota', '-1', NegativeText(LanguageId, 'companyQuota'));
+        VerifyRefusal(LanguageId, '{"userQuota":-3,"initialUserQuota":1.5}', 'initialUserQuota', '1.5', IntegerText(LanguageId, 'initialUserQuota'));
+        VerifyRefusal(LanguageId, '{"userQuota":-3}', 'userQuota', '-3', NegativeText(LanguageId, 'userQuota'));
+        VerifyRefusal(LanguageId, StrSubstNo(UserAndQuotaRequestTok, 'abc', '-3'), 'userQuota', '-3', NegativeText(LanguageId, 'userQuota'));
+        VerifyRefusal(LanguageId, StrSubstNo(UserGetRequestTok, 'abc'), 'userSecurityId', 'abc',
+            ByLanguage(LanguageId, 'must be the security id of a user', 'verður að vera öryggisauðkenni notanda'));
+        VerifyRefusal(LanguageId, StrSubstNo(UserGetRequestTok, UnknownUser), 'userQuota', '', PairText(LanguageId));
+        Finish();
+    end;
+
+    local procedure VerifyRefusedCspSetOnly(LanguageId: Integer)
+    begin
+        PrepareScenario();
+        PermissionsMock.Set(CspRoleTok);
+        PermissionsMock.Assign(TestSetTok);
+        VerifyRefusal(LanguageId, '{"companyQuota":-1}', 'companyQuota', '-1', NegativeText(LanguageId, 'companyQuota'));
+        PermissionsMock.Set('SUPER');
+        Finish();
+    end;
+
+    local procedure VerifyRefusal(LanguageId: Integer; RequestText: Text; ExpectedKey: Text; ExpectedReceived: Text; ExpectedText: Text)
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        Response: JsonObject;
+        RequestsBefore: Integer;
+    begin
+        RequestsBefore := ChangeRequest.Count();
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, RequestText);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'The request must be refused: ' + RequestText);
+        Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'Unexpected code for ' + RequestText);
+        Assert.AreEqual(ExpectedKey, TextAt(Response, 'parameter'), 'Unexpected parameter for ' + RequestText);
+        Assert.AreEqual(ExpectedReceived, TextAt(Response, 'received'), 'Unexpected received for ' + RequestText);
+        Assert.AreEqual(ExpectedReceived <> '', Response.Contains('received'), 'received must be left out when it is empty: ' + RequestText);
+        Assert.IsTrue(TextAt(Response, 'error').Contains(ExpectedText), 'Unexpected error for ' + RequestText + ' ' + TextAt(Response, 'error'));
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'A refusal must not create a change request: ' + RequestText);
+    end;
+
+    local procedure QuotaKeys() Keys: List of [Text]
+    begin
+        Keys.Add('companyQuota');
+        Keys.Add('initialUserQuota');
+        Keys.Add('userQuota');
+    end;
+
+    local procedure NegativeText(LanguageId: Integer; KeyName: Text): Text
+    begin
+        exit(KeyName + ' ' + ByLanguage(LanguageId, 'cannot be negative', 'má ekki vera neikvæður'));
+    end;
+
+    local procedure IntegerText(LanguageId: Integer; KeyName: Text): Text
+    begin
+        exit(KeyName + ' ' + ByLanguage(LanguageId, 'must be an integer', 'verður að vera heiltala'));
+    end;
+
+    local procedure PairText(LanguageId: Integer): Text
+    begin
+        exit(ByLanguage(LanguageId, 'must be sent together', 'verða að fylgjast að'));
+    end;
+
+    local procedure ByLanguage(LanguageId: Integer; EnglishText: Text; IcelandicText: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(IcelandicText);
+        exit(EnglishText);
     end;
 
     local procedure VerifyRefused(LanguageId: Integer; ExpectedText: Text)

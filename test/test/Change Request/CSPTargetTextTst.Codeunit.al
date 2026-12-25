@@ -6,6 +6,7 @@ using Origo.Bifrost.CSP;
 using System.DataAdministration;
 using System.Environment.Configuration;
 using System.Security.AccessControl;
+using System.Text;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 using System.Utilities;
@@ -259,7 +260,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         Request.Get(RequestId);
         Assert.AreEqual(StrSubstNo('Add permission set %1 to user %2', Role, UserName), Request.GetTargetText(), 'No truncation or loss.');
         GlobalLanguage(1039);
-        Assert.AreEqual(StrSubstNo('Bæta heimildasettinu %1 við notandann %2', Role, UserName), Request.GetTargetText(), 'Icelandic, no truncation or loss.');
+        Assert.AreEqual(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2', Role, UserName), Request.GetTargetText(), 'Icelandic, no truncation or loss.');
         GlobalLanguage(1033);
         Mgt.Cancel(RequestId, ConfirmUrl);
     end;
@@ -434,7 +435,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         GlobalLanguage(1033);
     end;
 
-    /// <summary>Regression: a fractional-second validUntil keeps the normalized text in the summary, the audit text and Blob argument 3.</summary>
+    /// <summary>Regression: a fractional-second validUntil keeps the normalized text in the response, the payload, the summary, the audit text, Blob argument 3 and the Get and List message types.</summary>
     [Test]
     procedure Scenario_FractionalValidUntil_NormalizedEverywhere()
     var
@@ -448,6 +449,8 @@ codeunit 98449 "CSP Target Text Tst ori"
         UserSid: Guid;
         RequestId: Guid;
         ValidUntil: Text;
+        ExpectedValidUntil: Text;
+        ExpectedSummary: Text;
     begin
         Initialize();
         UserSid := NewUser();
@@ -460,11 +463,17 @@ codeunit 98449 "CSP Target Text Tst ori"
         Data := Token.AsObject();
         Data.Get('validUntil', Token);
         ValidUntil := Token.AsValue().AsText();
-        Assert.IsFalse(ValidUntil.Contains('.567'), 'The response carries the normalized value.');
+        ExpectedValidUntil := Format(Clock() + 3600000, 0, 9);
+        Assert.AreEqual(ExpectedValidUntil, ValidUntil, 'The response carries the normalized value.');
         Data.Get('requestId', Token);
         Evaluate(RequestId, Token.AsValue().AsText());
         Request.Get(RequestId);
-        Assert.AreEqual(StrSubstNo('Add permission set D365 BASIC to user %1 until %2', UserNameOf(UserSid), ValidUntil), Request."Target Summary", 'The stored summary as on main.');
+        Request.GetPayload().Get('validUntil', Token);
+        Assert.AreEqual(ExpectedValidUntil, Token.AsValue().AsText(), 'The stored payload validUntil.');
+        ExpectedSummary := StrSubstNo('Add permission set D365 BASIC to user %1 until %2', UserNameOf(UserSid), ExpectedValidUntil);
+        Assert.AreEqual(ExpectedSummary, Request."Target Summary", 'The stored summary as on main.');
+        Assert.AreEqual(ExpectedSummary, GetTargetSummary(RequestId), 'CSP.ChangeRequest.Get targetSummary.');
+        Assert.AreEqual(ExpectedSummary, ListTargetSummary(RequestId), 'CSP.ChangeRequests.List targetSummary.');
         Data.Get('summary', Token);
         Assert.AreEqual(Request."Target Summary", Token.AsValue().AsText(), 'The Prepare summary.');
         Audit.SetRange("Request Id", RequestId);
@@ -484,32 +493,28 @@ codeunit 98449 "CSP Target Text Tst ori"
         VerifyFingerprint(1039, 1033);
     end;
 
-    /// <summary>AC27: rendering writes nothing and starts no provider call.</summary>
+    /// <summary>AC27: rendering the text, the request list and the request card writes nothing and starts no provider call.</summary>
     [Test]
     procedure Scenario_RenderNoWrites()
     var
         Request: Record "CSP Change Request ori";
-        Audit: Record "CSP Change Audit ori";
-        Args: List of [Text];
+        Payload: JsonObject;
+        NoArgs: List of [Text];
         ConfirmUrl: Text;
         RequestId: Guid;
-        Before: Text;
-        Requests: Integer;
-        AuditRows: Integer;
     begin
         Initialize();
-        RequestId := Mgt.Create("CSP Change Type ori"::TestChange, TestPayload(), "CSP Target Kind ori"::M365Sync, Args, false, ConfirmUrl);
+        Mock.Configure(true, false, false, false, false);
+        M365Session.Set(Mock);
+        RequestId := Mgt.Create("CSP Change Type ori"::UserSyncM365, Payload, "CSP Target Kind ori"::M365Sync, NoArgs, false, ConfirmUrl);
         Request.Get(RequestId);
-        Before := Snapshot(Request);
-        Requests := Request.Count();
-        AuditRows := Audit.Count();
-        GlobalLanguage(1039);
-        Assert.AreNotEqual('', Request.GetTargetText(), 'Rendered.');
-        GlobalLanguage(1033);
-        Assert.AreEqual(Before, Snapshot(Request), 'The row is unchanged.');
-        Assert.AreEqual(Requests, Request.Count(), 'No request added.');
-        Assert.AreEqual(AuditRows, Audit.Count(), 'No audit row added.');
-        Assert.AreEqual(0, Mock.WizardRuns(), 'No provider invocation.');
+
+        VerifyRenderedTextWritesNothing(Request, 1039);
+        VerifyListWritesNothing(Request, 1033);
+        VerifyListWritesNothing(Request, 1039);
+        VerifyCardWritesNothing(Request, 1033);
+        VerifyCardWritesNothing(Request, 1039);
+        M365Session.Reset();
     end;
 
     /// <summary>AC28: with only the CSP read role the Change Requests page renders the Target in the viewer's language.</summary>
@@ -531,7 +536,7 @@ codeunit 98449 "CSP Target Text Tst ori"
         ChangeRequests.OpenView();
         ChangeRequests.Filter.SetFilter(Status, '*');
         ChangeRequests.GoToKey(RequestId);
-        Assert.AreEqual('Bæta heimildasettinu XROLE við notandann XUSER', ChangeRequests."Target Summary".Value(), 'The read role sees the Icelandic Target.');
+        Assert.AreEqual('Bæta heimildasamstæðunni XROLE við notandann XUSER', ChangeRequests."Target Summary".Value(), 'The read role sees the Icelandic Target.');
         ChangeRequests.Close();
         GlobalLanguage(1033);
         LowerPermissions.SetOutsideO365Scope();
@@ -828,23 +833,23 @@ codeunit 98449 "CSP Target Text Tst ori"
                 Kind::Feature:
                     exit(StrSubstNo('Eiginleiki %1', A1));
                 Kind::AccessAdd:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2', A1, A2));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2', A1, A2));
                 Kind::AccessRemove:
-                    exit(StrSubstNo('Fjarlægja heimildasettið %1 af notandanum %2', A1, A2));
+                    exit(StrSubstNo('Fjarlægja heimildasamstæðuna %1 af notandanum %2', A1, A2));
                 Kind::AccessExtend:
-                    exit(StrSubstNo('Framlengja heimildasettið %1 fyrir notandann %2 til %3', A1, A2, A3));
+                    exit(StrSubstNo('Framlengja heimildasamstæðuna %1 fyrir notandann %2 til %3', A1, A2, A3));
                 Kind::AccessAddDefault:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd', A1, A2));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2 í 2 klukkustundir eftir að beiðnin er framkvæmd', A1, A2));
                 Kind::AccessAddUntil:
-                    exit(StrSubstNo('Bæta heimildasettinu %1 við notandann %2 til %3', A1, A2, A3));
+                    exit(StrSubstNo('Bæta heimildasamstæðunni %1 við notandann %2 til %3', A1, A2, A3));
                 Kind::RoleTemplate:
                     exit(StrSubstNo('Hlutverkasniðmát %1', A1));
                 Kind::PermissionCleanup:
                     exit('Hreinsun heimilda');
                 Kind::PermissionCompare:
-                    exit('Heimildasett samræmd við annan notanda');
+                    exit('Heimildasamstæður samræmdar við annan notanda');
                 Kind::TenantPermissionSet:
-                    exit(StrSubstNo('Heimildasett leigjanda %1', A1));
+                    exit(StrSubstNo('Heimildasamstæða leigjanda %1', A1));
                 Kind::UsageLimits:
                     exit('Notkunarmörk');
                 Kind::M365Sync:
@@ -1008,29 +1013,154 @@ codeunit 98449 "CSP Target Text Tst ori"
         Request.Get(Request.Id);
     end;
 
+    local procedure VerifyRenderedTextWritesNothing(var Request: Record "CSP Change Request ori"; LanguageId: Integer)
+    var
+        Before: Text;
+    begin
+        Before := TablesSnapshot(Request);
+        GlobalLanguage(LanguageId);
+        Assert.AreNotEqual('', Request.GetTargetText(), 'Rendered.');
+        GlobalLanguage(1033);
+        AssertNothingHappened(Request, Before, 'GetTargetText');
+    end;
+
+    local procedure VerifyListWritesNothing(var Request: Record "CSP Change Request ori"; LanguageId: Integer)
+    var
+        OnlyRequest: Record "CSP Change Request ori";
+        ChangeRequests: TestPage "CSP Change Requests ori";
+        Before: Text;
+    begin
+        Mock.Configure(true, false, false, false, false);
+        M365Session.Set(Mock);
+        Before := TablesSnapshot(Request);
+        GlobalLanguage(LanguageId);
+        // Filtered to this request: the page must not depend on rows that other tests left behind.
+        ChangeRequests.Trap();
+        OnlyRequest.SetRange(Id, Request.Id);
+        Page.Run(Page::"CSP Change Requests ori", OnlyRequest);
+        Assert.AreEqual(Request.GetTargetText(), ChangeRequests."Target Summary".Value(), 'The list renders the Target.');
+        ChangeRequests.Close();
+        GlobalLanguage(1033);
+        AssertNothingHappened(Request, Before, StrSubstNo('List %1', LanguageId));
+    end;
+
+    local procedure VerifyCardWritesNothing(var Request: Record "CSP Change Request ori"; LanguageId: Integer)
+    var
+        OnlyRequest: Record "CSP Change Request ori";
+        ChangeConfirm: TestPage "CSP Change Confirm ori";
+        Before: Text;
+    begin
+        Mock.Configure(true, false, false, false, false);
+        M365Session.Set(Mock);
+        Before := TablesSnapshot(Request);
+        GlobalLanguage(LanguageId);
+        // Filtered to this request: the page must not depend on rows that other tests left behind.
+        ChangeConfirm.Trap();
+        OnlyRequest.SetRange(Id, Request.Id);
+        Page.Run(Page::"CSP Change Confirm ori", OnlyRequest);
+        Assert.AreEqual(Request.GetTargetText(), ChangeConfirm."Target Summary".Value(), 'The card renders the Target.');
+        ChangeConfirm.Close();
+        GlobalLanguage(1033);
+        AssertNothingHappened(Request, Before, StrSubstNo('Card %1', LanguageId));
+    end;
+
+    local procedure AssertNothingHappened(var Request: Record "CSP Change Request ori"; Before: Text; Surface: Text)
+    begin
+        Assert.AreEqual(Before, TablesSnapshot(Request), Surface + ': no write.');
+        Assert.AreEqual(0, Mock.WizardRuns(), Surface + ': no wizard run.');
+        Assert.AreEqual(0, Mock.Reads(), Surface + ': no count read.');
+    end;
+
+    /// <summary>The row counts of the request and audit tables, the request row and its audit rows.</summary>
+    local procedure TablesSnapshot(var Request: Record "CSP Change Request ori") Result: Text
+    var
+        AllRequests: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RecRef: RecordRef;
+    begin
+        Result := StrSubstNo('%1|%2|', AllRequests.Count(), Audit.Count()) + Snapshot(Request);
+        Audit.SetRange("Request Id", Request.Id);
+        if Audit.FindSet() then
+            repeat
+                RecRef.GetTable(Audit);
+                Result += RowText(RecRef);
+                RecRef.Close();
+            until Audit.Next() = 0;
+    end;
+
     local procedure Snapshot(var Request: Record "CSP Change Request ori"): Text
     var
         Fresh: Record "CSP Change Request ori";
+        RecRef: RecordRef;
     begin
         Fresh.Get(Request.Id);
-        exit(Format(Fresh.Id) + '|' + Fresh."Target Summary" + '|' + Format(Fresh."Target Kind".AsInteger()) + '|' + Format(Fresh.Status.AsInteger()) + '|' + ReadRaw(Fresh) + '|' + Format(Fresh."Target Args".HasValue()));
+        RecRef.GetTable(Fresh);
+        exit(RowText(RecRef));
     end;
 
-    local procedure ReadRaw(var Request: Record "CSP Change Request ori"): Text
+    /// <summary>Every normal field of the row, the system fields and the contents of its Blobs.</summary>
+    local procedure RowText(var RecRef: RecordRef) Result: Text
     var
-        InStr: InStream;
-        Text: Text;
-        Total: Text;
+        Field: FieldRef;
+        Index: Integer;
     begin
-        Request.CalcFields("Target Args");
-        if not Request."Target Args".HasValue() then
-            exit('<none>');
-        Request."Target Args".CreateInStream(InStr, TextEncoding::Windows);
-        while not InStr.EOS() do begin
-            InStr.ReadText(Text);
-            Total += Text;
+        for Index := 1 to RecRef.FieldCount() do begin
+            Field := RecRef.FieldIndex(Index);
+            if Field.Class() = FieldClass::Normal then
+                Result += FieldText(Field);
         end;
-        exit(Total);
+        Result += FieldText(RecRef.Field(RecRef.SystemIdNo()));
+        Result += FieldText(RecRef.Field(RecRef.SystemCreatedAtNo()));
+        Result += FieldText(RecRef.Field(RecRef.SystemCreatedByNo()));
+        Result += FieldText(RecRef.Field(RecRef.SystemModifiedAtNo()));
+        Result += FieldText(RecRef.Field(RecRef.SystemModifiedByNo()));
+    end;
+
+    local procedure FieldText(Field: FieldRef): Text
+    var
+        TempBlob: Codeunit "Temp Blob";
+        Base64Convert: Codeunit "Base64 Convert";
+        InStr: InStream;
+        Value: Text;
+    begin
+        if Field.Type() <> FieldType::Blob then
+            exit(StrSubstNo('%1=%2|', Field.Name(), Format(Field.Value(), 0, 9)));
+        Field.CalcField();
+        TempBlob.FromFieldRef(Field);
+        if TempBlob.HasValue() then begin
+            TempBlob.CreateInStream(InStr);
+            Value := Base64Convert.ToBase64(InStr);
+        end;
+        exit(StrSubstNo('%1=', Field.Name()) + Value + '|');
+    end;
+
+    local procedure GetTargetSummary(RequestId: Guid): Text
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Response := Call("Message Type ori"::"CSP.ChangeRequest.Get", StrSubstNo('{"requestId":"%1"}', LowerCase(Format(RequestId, 0, 4))), 1033);
+        Assert.IsTrue(Response.Get('targetSummary', Token), 'Get must answer targetSummary. ' + LastResponse);
+        exit(Token.AsValue().AsText());
+    end;
+
+    local procedure ListTargetSummary(RequestId: Guid): Text
+    var
+        Response: JsonObject;
+        Requests: JsonToken;
+        Entry: JsonToken;
+        Token: JsonToken;
+    begin
+        Response := Call("Message Type ori"::"CSP.ChangeRequests.List", StrSubstNo('{"requestedBy":"%1","limit":500}', UserId()), 1033);
+        Assert.IsTrue(Response.Get('requests', Requests), 'List must answer requests. ' + LastResponse);
+        foreach Entry in Requests.AsArray() do begin
+            Entry.AsObject().Get('requestId', Token);
+            if Token.AsValue().AsText() = LowerCase(Format(RequestId, 0, 4)) then begin
+                Entry.AsObject().Get('targetSummary', Token);
+                exit(Token.AsValue().AsText());
+            end;
+        end;
+        Assert.Fail('The List has no entry for the request. ' + CopyStr(LastResponse, 1, 300));
     end;
 
     local procedure ReadArgs(var Request: Record "CSP Change Request ori"): Text

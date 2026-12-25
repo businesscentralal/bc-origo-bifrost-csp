@@ -34,8 +34,8 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         BadGuidErr: Label 'The parameter %1 must be a GUID.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera GUID.';
         BadBooleanErr: Label 'The parameter %1 must be true or false.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera true eða false.';
         UserNotFoundErr: Label 'The user %1 does not exist.', Comment = '%1 = the user name or id as sent, is-IS=Notandinn %1 er ekki til.';
-        RoleNotFoundErr: Label 'The permission set %1 does not exist.', Comment = '%1 = the role id, is-IS=Heimildasettið %1 er ekki til.';
-        RoleAmbiguousErr: Label 'More than one permission set has the id %1. Send appId and scope to choose one.', Comment = '%1 = the role id, is-IS=Fleiri en eitt heimildasett hefur auðkennið %1. Sendu appId og scope til að velja eitt.';
+        RoleNotFoundErr: Label 'The permission set %1 does not exist.', Comment = '%1 = the role id, is-IS=Heimildasamstæðan %1 er ekki til.';
+        RoleAmbiguousErr: Label 'More than one permission set has the id %1. Send appId and scope to choose one.', Comment = '%1 = the role id, is-IS=Fleiri en ein heimildasamstæða hefur auðkennið %1. Sendu appId og scope til að velja eina.';
         CompanyNotFoundErr: Label 'The company %1 does not exist.', Comment = '%1 = the company name, is-IS=Fyrirtækið %1 er ekki til.';
         NotPossibleErr: Label 'The change cannot be prepared: %1', Comment = '%1 = the reason, is-IS=Ekki er hægt að undirbúa breytinguna: %1';
         NextStepLbl: Label 'Open confirmUrl in Business Central and choose Apply before expiresAt. Nothing changes until then.', Comment = 'is-IS=Opnaðu confirmUrl í Business Central og veldu Framkvæma fyrir expiresAt. Engu er breytt fyrr en þá.';
@@ -46,9 +46,9 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         AppIdAndScopeLbl: Label 'appId and scope', Comment = 'is-IS=appId og scope';
         UserIdOrNameLbl: Label 'userSecurityId or userName', Comment = 'is-IS=userSecurityId eða userName';
         FixUserLbl: Label 'Check the user name or security id in the Users list, then repeat the call.', Comment = 'is-IS=Athugaðu notandanafnið eða öryggisauðkennið í notendalistanum og endurtaktu kallið.';
-        FixRoleLbl: Label 'Check the permission set id in the Permission Sets list, then repeat the call.', Comment = 'is-IS=Athugaðu auðkenni heimildasettsins í lista yfir heimildasett og endurtaktu kallið.';
+        FixRoleLbl: Label 'Check the permission set id in the Permission Sets list, then repeat the call.', Comment = 'is-IS=Athugaðu auðkenni heimildasamstæðunnar í lista yfir heimildasamstæður og endurtaktu kallið.';
         FixCompanyLbl: Label 'Send an existing company name, or leave companyName out for all companies.', Comment = 'is-IS=Sendu heiti fyrirtækis sem er til, eða slepptu companyName fyrir öll fyrirtæki.';
-        FixPreconditionLbl: Label 'Check the current permission sets of the user, then prepare a change that is still needed.', Comment = 'is-IS=Athugaðu núverandi heimildasett notandans og undirbúðu breytingu sem enn er þörf á.';
+        FixPreconditionLbl: Label 'Check the current permission sets of the user, then prepare a change that is still needed.', Comment = 'is-IS=Athugaðu núverandi heimildasamstæður notandans og undirbúðu breytingu sem enn er þörf á.';
         FixInputLbl: Label 'Correct the parameter and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu kallið.';
         BadDateTimeErr: Label 'The parameter %1 must be a date and time in ISO 8601 format, for example 2026-12-05T16:00:00Z.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z.';
         BadIntegerErr: Label 'The parameter %1 must be a whole number.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.';
@@ -78,7 +78,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     /// <returns>The description in the current language.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Prepares adding or removing a permission set for a user as a change request and returns the link where a person confirms it. Changes no permissions itself.', Comment = 'is-IS=Undirbýr að bæta heimildasetti við notanda eða fjarlægja það sem breytingarbeiðni og skilar tenglinum þar sem einstaklingur staðfestir hana. Breytir sjálf engum heimildum.';
+        DescriptionLbl: Label 'Prepares adding or removing a permission set for a user as a change request and returns the link where a person confirms it. Changes no permissions itself.', Comment = 'is-IS=Undirbýr að bæta heimildasamstæðu við notanda eða fjarlægja hana sem breytingarbeiðni og skilar tenglinum þar sem einstaklingur staðfestir hana. Breytir sjálf engum heimildum.';
     begin
         exit(CopyStr(DescriptionLbl, 1, 250));
     end;
@@ -87,7 +87,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     /// <returns>Comma-separated keywords in the current language.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'grant permission set, revoke permission set, assign role to user, remove role from user, access control change request, CSP permission change', Comment = 'is-IS=veita heimildasett, afturkalla heimildasett, úthluta hlutverki á notanda, fjarlægja hlutverk af notanda, breytingarbeiðni aðgangsstýringar, CSP heimildabreyting';
+        KeywordsLbl: Label 'grant permission set, revoke permission set, assign role to user, remove role from user, access control change request, CSP permission change', Comment = 'is-IS=veita heimildasamstæðu, afturkalla heimildasamstæðu, úthluta hlutverki á notanda, fjarlægja hlutverk af notanda, breytingarbeiðni aðgangsstýringar, CSP heimildabreyting';
     begin
         exit(KeywordsLbl);
     end;
@@ -96,7 +96,7 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     /// <returns>The selection description in the current language.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Use to stage a permission set grant or removal for a user; a person applies it from the returned link.', Comment = 'is-IS=Notaðu til að undirbúa veitingu eða fjarlægingu heimildasetts fyrir notanda; einstaklingur framkvæmir hana úr tenglinum sem er skilað.';
+        SelectionLbl: Label 'Use to stage a permission set grant or removal for a user; a person applies it from the returned link.', Comment = 'is-IS=Notaðu til að undirbúa veitingu eða fjarlægingu heimildasamstæðu fyrir notanda; einstaklingur framkvæmir hana úr tenglinum sem er skilað.';
     begin
         exit(SelectionLbl);
     end;
@@ -568,16 +568,23 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
     local procedure CheckApplicable(var Argument: Record "Message Argument ori"; Payload: JsonObject): Boolean
     var
         TempRequest: Record "CSP Change Request ori" temporary;
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Applier: Interface "CSP Change Applier ori";
+        RefusedParameter: Text;
     begin
         TempRequest.Init();
         TempRequest.Type := "CSP Change Type ori"::AccessControl;
         TempRequest.SetPayload(Payload);
         TempRequest.Insert();
         Applier := TempRequest.Type;
+        ElevationMgt.ClearRefusedParameter();
         if TryValidate(Applier, TempRequest) then
             exit(true);
-        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), 'action', '', '', FixPreconditionLbl);
+        // A refusal without a key concerns the assignment itself, so action is the parameter to correct.
+        RefusedParameter := ElevationMgt.GetRefusedParameter();
+        if RefusedParameter = '' then
+            RefusedParameter := 'action';
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), RefusedParameter, '', '', FixPreconditionLbl);
         exit(false);
     end;
 

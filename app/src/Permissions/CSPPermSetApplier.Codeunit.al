@@ -32,27 +32,27 @@ codeunit 73741157 "CSP PermSet Applier ori" implements "CSP Change Applier ori"
         BadActionErr: Label 'The action must be Create, Clone or Edit.', Comment = 'is-IS=Aðgerðin verður að vera Create, Clone eða Edit.';
         MissingErr: Label 'The payload must contain %1.', Comment = '%1 = the property name, is-IS=Gögnin verða að innihalda %1.';
         BadValueErr: Label 'The value of %1 is not valid: %2.', Comment = '%1 = the property name, %2 = the value, is-IS=Gildið á %1 er ekki gilt: %2.';
-        TooLongErr: Label 'The permission set id can have at most 20 characters.', Comment = 'is-IS=Auðkenni heimildasetts má vera í mesta lagi 20 stafir.';
-        ExistsErr: Label 'A permission set with the id %1 already exists.', Comment = '%1 = role id, is-IS=Heimildasett með auðkennið %1 er þegar til.';
-        NotTenantErr: Label 'Permission set %1 is a system or extension permission set and cannot be edited. Only tenant permission sets can be edited; clone it to a tenant set first.', Comment = '%1 = role id, is-IS=Heimildasett %1 er kerfis- eða viðbótarheimildasett og því er ekki hægt að breyta. Aðeins er hægt að breyta heimildasettum leigjanda; afritaðu það fyrst í heimildasett leigjanda.';
-        NotFoundErr: Label 'The permission set %1 does not exist.', Comment = '%1 = role id, is-IS=Heimildasettið %1 er ekki til.';
-        NoLineErr: Label 'Permission set %1 has no permission for %2 %3.', Comment = '%1 = role id, %2 = object type, %3 = object id, is-IS=Heimildasett %1 hefur enga heimild fyrir %2 %3.';
-        ExcludedErr: Label 'Permission set %1 excludes %2. Remove the exclusion before preparing an include.', Comment = '%1 = role id, %2 = excluded role id, is-IS=Heimildasett %1 útilokar %2. Fjarlægðu útilokunina áður en þú undirbýrð innifalið sett.';
-        NotIncludedErr: Label 'Permission set %1 does not include %2.', Comment = '%1 = role id, %2 = included role id, is-IS=Heimildasett %1 inniheldur ekki %2.';
-        SelfIncludeErr: Label 'A permission set cannot include itself.', Comment = 'is-IS=Heimildasett getur ekki innihaldið sjálft sig.';
-        NothingErr: Label 'An Edit must add or remove at least one permission or included set.', Comment = 'is-IS=Breyting verður að bæta við eða fjarlægja að minnsta kosti eina heimild eða innifalið sett.';
-        NoPermissionErr: Label 'You need permission to change tenant permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasettum leigjanda.';
-        SetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasett leigjanda %1';
+        TooLongErr: Label 'The permission set id can have at most 20 characters.', Comment = 'is-IS=Auðkenni heimildasamstæðu má vera í mesta lagi 20 stafir.';
+        ExistsErr: Label 'A permission set with the id %1 already exists.', Comment = '%1 = role id, is-IS=Heimildasamstæða með auðkennið %1 er þegar til.';
+        NotTenantErr: Label 'Permission set %1 is a system or extension permission set and cannot be edited. Only tenant permission sets can be edited; clone it to a tenant set first.', Comment = '%1 = role id, is-IS=Heimildasamstæða %1 er kerfis- eða viðbótarheimildasamstæða og henni er ekki hægt að breyta. Aðeins er hægt að breyta heimildasamstæðum leigjanda; afritaðu hana fyrst í heimildasamstæðu leigjanda.';
+        NotFoundErr: Label 'The permission set %1 does not exist.', Comment = '%1 = role id, is-IS=Heimildasamstæðan %1 er ekki til.';
+        NoLineErr: Label 'Permission set %1 has no permission for %2 %3.', Comment = '%1 = role id, %2 = object type, %3 = object id, is-IS=Heimildasamstæða %1 hefur enga heimild fyrir %2 %3.';
+        ExcludedErr: Label 'Permission set %1 excludes %2. Remove the exclusion before preparing an include.', Comment = '%1 = role id, %2 = excluded role id, is-IS=Heimildasamstæða %1 útilokar %2. Fjarlægðu útilokunina áður en þú undirbýrð innifalda samstæðu.';
+        NotIncludedErr: Label 'Permission set %1 does not include %2.', Comment = '%1 = role id, %2 = included role id, is-IS=Heimildasamstæða %1 inniheldur ekki %2.';
+        SelfIncludeErr: Label 'A permission set cannot include itself.', Comment = 'is-IS=Heimildasamstæða getur ekki innihaldið sjálfa sig.';
+        NothingErr: Label 'An Edit must add or remove at least one permission or included set.', Comment = 'is-IS=Breyting verður að bæta við eða fjarlægja að minnsta kosti eina heimild eða innifalda samstæðu.';
+        NoPermissionErr: Label 'You need permission to change tenant permission sets.', Comment = 'is-IS=Þú þarft heimild til að breyta heimildasamstæðum leigjanda.';
+        SetLbl: Label 'Tenant permission set %1', Comment = '%1 = role id, is-IS=Heimildasamstæða leigjanda %1';
         ExistsLbl: Label 'Exists', Comment = 'is-IS=Til';
         NotExistsLbl: Label 'Does not exist', Comment = 'is-IS=Ekki til';
         CopyLbl: Label 'Copied from %1', Comment = '%1 = source role id, is-IS=Afritað úr %1';
         CopyCountLbl: Label '%1 permissions', Comment = '%1 = number of permissions, is-IS=%1 heimildir';
         PermissionLbl: Label 'Permission %1 %2', Comment = '%1 = object type, %2 = object id, is-IS=Heimild %1 %2';
-        IncludedLbl: Label 'Included set %1', Comment = '%1 = role id, is-IS=Innifalið sett %1';
+        IncludedLbl: Label 'Included set %1', Comment = '%1 = role id, is-IS=Innifalin samstæða %1';
         NoneLbl: Label 'None', Comment = 'is-IS=Engin';
-        IncludedYesLbl: Label 'Included', Comment = 'is-IS=Innifalið';
+        IncludedYesLbl: Label 'Included', Comment = 'is-IS=Innifalin';
         RwxLbl: Label 'R=%1 I=%2 M=%3 D=%4 X=%5', Comment = '%1..%5 = the permission values, is-IS=R=%1 I=%2 M=%3 D=%4 X=%5';
-        WarningLbl: Label 'WARNING: this gives the tenant set full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir heimildasetti leigjanda full yfirráð (%1).';
+        WarningLbl: Label 'WARNING: this gives the tenant set full control (%1).', Comment = '%1 = SUPER or SECURITY, is-IS=VIÐVÖRUN: þetta veitir heimildasamstæðu leigjanda full yfirráð (%1).';
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")

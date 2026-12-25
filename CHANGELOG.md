@@ -4,6 +4,77 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#153: the user list help says where the app reports its status
+
+- The notes of `CSP.Users.List` now say that Bifrost CSP reports its status through `Help.Apps.Get`, needs no setup and is ready once it is installed. English-only (Locked). The status answer itself is unchanged. Existing codeunit 73741105 and test codeunit 98416 updated; new object IDs: none. No docs impact: help text only.
+### Tests — CSP#154: three Target text checks prove what their names say
+
+- Test codeunit 98449: the fractional `validUntil` test also reads the stored payload and `targetSummary` from `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`; the rendering test opens the request list and card in 1033 and 1039 and checks for no write, no wizard run and no count read; the row snapshot covers every normal field, the system fields and both Blobs. Mock codeunit 98447 counts reads. No app change; new object IDs: none. No docs impact.
+
+### Fixed — CSP#152: a permission set ID that contains `|` stays whole
+
+- `CSP.PermissionDiff.Get` returns the whole permission set ID in `onlyInA`, `onlyInB`, `inBoth` and the `CSP.AccessControl.Prepare` proposal, and compares the objects of that set. `CSP.PermissionSets.List` with `includeTree` follows such a set and names it in full in `allIncludedSets`. Before, everything after the first `|` in the ID was lost, so the proposal could name a different set.
+- IDs without `|` give the same answer as before. Changed codeunits 73741170, 73741171 and 73741173; tests in 98463. New object IDs: none. No docs impact: the response format is unchanged.
+
+### Changed — CSP#150: one Icelandic word for permission set
+
+- Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.
+- Expected Icelandic texts updated in test codeunits 98413, 98421, 98424, 98443, 98449 and 98450. New object IDs: none. Docs site: bifrost#648.
+
+### Fixed — CSP#129: the change-request read describes who closed a request
+
+- `CSP.ChangeRequest.Get` help: `confirmedBy` and `confirmedAt` describe the action that closed the request (applied, rejected, cancelled, expired or failed). Response, workflow, notes and keywords list all seven statuses. The notes are now English-only (Locked). Response fields and values are unchanged. Existing codeunit 73741118 and test codeunit 98409 updated; new object IDs: none. No docs impact: help text only.
+
+### Fixed — CSP#126: requestStatus is the contract name in every language
+
+- `CSP.PermissionSets.Prepare`, `CSP.Maintenance.Prepare`, `CSP.UsageLimit.Prepare` and `CSP.Users.Prepare` answer `requestStatus` = `Pending` in every call language, as their help says. In Icelandic they returned the translated caption. Preview lines, `nextStep` and page captions stay translated.
+- Existing codeunits 73741124, 73741142, 73741156 and 73741191 use the shared status name of `CSP.ChangeRequest.Get`; tests in 98431, 98441, 98450 and 98471 assert the exact value in 1033 and 1039. New object IDs: none. No docs impact.
+
+### Fixed — CSP#123: user reads name the refused parameter
+
+- `CSP.Users.List`, `CSP.Users.Get` and `CSP.DormantUsers.Get` return the first refused key in `parameter`, the sent value in `received` and that key's own rule in `expected` (range, boolean or maximum length) instead of `parameter` = `data`. The code `InvalidParameter`, the bounds, the validation order and unknown-key handling are unchanged. Changed objects: codeunit 73741104 `CSP User Reader ori`, test codeunit 98416. New object IDs: none.
+
+### Fixed — CSP#125: a refused access request names the parameter to correct
+
+- `CSP.AccessControl.Prepare` answers `PreconditionFailed` with `parameter` = `reason`, `approveAutoRevoke`, `reminderMinutes` or `validUntil` when that key is refused; it was always `action`. Refusals about the assignment itself (already assigned, not assigned, no active time-bound access, last SUPER) keep `action`. Error code, texts, next step and check order are unchanged.
+- Codeunits 73741114 and 73741121, tests in 98424. New object IDs: none. No docs impact.
+### Added — CSP#135: display names beside the requester, confirmer and audit user
+
+- `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List` return `requestedByDisplayName` and `confirmedByDisplayName`; each `CSP.ChangeAudit.Get` entry returns `userDisplayName`. CSP Change Requests and CSP Change Confirmation show the same names.
+- The value is the user's full name, read when the answer or page is built and never stored. It is empty when there is no name, no user record or no read access to users. No `User` permission is added. The names are personal data. Stored identifiers, cancel and the second-person check are unchanged. New object IDs: none.
+### Fixed — CSP#128: the change request shows which company a permission set covers
+
+- `CSP.ChangeRequest.Preview`, the CSP Change Confirmation page and the CSP Change Requests page show a `Company` line for a permission set Add, Remove or Extend: the company name, or `All companies` (is-IS `Fyrirtæki`, `Öll fyrirtæki`). AccessControl steps in bulk requests and bundles show it too. `lineCount` includes the line; it is not a warning.
+- The fingerprint is unchanged, so requests prepared before this version still validate and apply.
+- Changed object: codeunit 73741113 `CSP AccessControl Applier ori`; tests in existing codeunits 98406, 98412, 98414 and 98431. New object IDs: none. No docs impact: the response format is unchanged.
+
+### Fixed — CSP#134: access explanations follow the call language
+
+- `CSP.EffectivePermissions.Check` returns the `detail` text of each reason and of the suggested fix in the language of the call (en-US or is-IS); the user diagnosis of `CSP.PermissionSets.Find` does the same. `reason`, `action`, `messageType`, `permission` and `effectiveRight` stay invariant. `detail` is for people and must not be parsed. New object IDs: none.
+### Changed — CSP#132: every CSP read type refuses an unknown parameter
+
+- 27 read types, plus ChangeRequest.Preview, a write type that Foundation refuses ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/143#issuecomment-7979241877)). All 28 answer a `data` key they do not declare with `UnknownParameter` (`parameter` = the first unknown key, `expected` = the allowed names, `nextStep`; ChangeRequest.Preview is refused by Foundation as a write type, whose `expected` does not list the names), before anything is read: Environment.Get, Apps.List, Companies.List, Features.List, RetentionPolicies.List, TableSizes.Get, License.Get, Users.List, Users.Get, DormantUsers.Get, UsageLimit.Get, PermissionSets.Find, PermissionSets.List, PermissionSetAssignments.List, UserPermissions.Get, EffectivePermissions.Check, SuperUsers.Get, PermissionDiff.Get, ElevatedAccess.List, PermissionRecording.Get, PermissionRecording.Analyse, ChangeRequests.List, ChangeRequest.Get, ChangeRequest.Preview, ChangeAudit.Get, Sessions.Get, MissingIndexes.Get, DatabaseLocks.Get.
+- Callers that sent extra keys (for example `status` to ElevatedAccess.List) were answered before and are now refused. With root `strict: true` Foundation still refuses first. Write types are unchanged.
+- Errors chapters name the refusal. New object IDs: test codeunit 98472 only. No docs repository change: the refusal is in the message type help.
+
+### Fixed — CSP#122: environment reads name the refused parameter
+
+- The seven environment reads (`CSP.Environment.Get`, `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get`, `CSP.License.Get`) now return the first refused key in `parameter` and the sent value in `received` when they answer `InvalidParameter`. The code, texts, limits and validation order are unchanged. Changed object: codeunit 73741148 `CSP Environment Reader ori`; tests in codeunit 98423. New object IDs: none. No docs impact.
+### Fixed — CSP#124: a refused quota names the parameter
+
+- `CSP.UsageLimit.Prepare` answers `InvalidParameter` with `parameter` = the refused key (`companyQuota`, `initialUserQuota`, `userQuota` or `userSecurityId`) and `received` = the sent value, at most 250 characters. The text for a negative quota names the key in English and Icelandic. The CSP check reports only the first failure. An empty request names no key. Foundation refuses undeclared keys before the CSP check, with its own code `UnknownParameter`, and lists every unknown key in `errors[]` ([ruling](https://github.com/businesscentralal/bc-origo-bifrost-csp/pull/138#issuecomment-7984435781)). The errors chapter of the help now has a row for `UnknownParameter`.
+- Accepted and refused values, the code `InvalidParameter` and the public `BuildPayload` signature are unchanged. Changed objects: codeunits 73741191 and 73741192; tests in codeunit 98471. New object IDs: none. No docs impact.
+
+### Fixed — CSP#127: the Icelandic right `Setja inn` is read as insert
+
+- `CSP.PermissionSets.Find` reads `Setja inn` in `errorText` and `permission` as insert, the same as `Insert`. An unknown right is still refused with `InvalidParameter`. The `errorText` help gives an insert example.
+- Changed codeunits 73741150 and 73741152; tests in codeunit 98413. New object IDs: none.
+
+### Fixed — [28.0.2.0], 2026-12-23: CSP#131 unambiguous maintenance preview dates
+
+- Retention cutoff dates use ISO `YYYY-MM-DD`; maintenance `validFrom` values use ISO 8601 UTC with `Z`. English and Icelandic preview labels remain localized across Prepare, Preview and confirmation.
+- Updated codeunits 73741125, 73741127 and tests in 98440. New object IDs: none. No docs impact: existing contracts and labels remain unchanged.
+
 ### Changed — [28.0.2.0], 2026-12-22: CSP#133 object type names in effective permission checks
 
 - `CSP.EffectivePermissions.Check` accepts the same case-insensitive object type names and aliases as `CSP.PermissionSets.Find`, in both languages. Numeric inputs and numeric response values remain supported; MenuSuite (7) stays number-only. Invalid object types list the accepted numbers and canonical names in translated `expected` guidance.
@@ -12,6 +83,10 @@ All notable changes to Bifrost CSP are documented here.
 
 - Bifrost CSP registers with `HttpRequired` = false, so the Bifrost Setup Wizard shows it as Not needed and does not ask for Allow HttpClient Requests. Evidence: no `HttpClient` in `app/src`.
 - Foundation floor raised to 28.0.26.0. New object IDs: none. No docs impact.
+
+### Fixed — CSP#130: the retention example no longer names a fixed period code
+
+- The `CSP.Maintenance.Prepare` retention example uses `<retention-period-code>`, and the help says that codes are company data and how to find them. Validation is unchanged. New object IDs: none.
 
 ### Fixed — CSP#82: validate upgrades after the first AppSource release
 

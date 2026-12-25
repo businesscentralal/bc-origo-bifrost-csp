@@ -21,7 +21,6 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         BadLimitErr: Label 'limit must be a whole number from 1 to 500.', Comment = 'is-IS=limit verður að vera heiltala frá 1 til 500.';
         ExpectedStatusTxt: Label 'One of Pending, Validated, Applied, Rejected, Expired, Failed or Cancelled.', Comment = 'is-IS=Eitt af Pending, Validated, Applied, Rejected, Expired, Failed eða Cancelled.';
         ExpectedLimitTxt: Label 'A whole number from 1 to 500.', Comment = 'is-IS=Heiltala frá 1 til 500.';
-        ExpectedKeysTxt: Label 'The keys status, requestedBy and limit.', Comment = 'is-IS=Lyklarnir status, requestedBy og limit.';
         NextStepStatusTxt: Label 'Send a status name from the list or leave status out.', Comment = 'is-IS=Sendu stöðuheiti af listanum eða slepptu status.';
         NextStepLimitTxt: Label 'Send a limit from 1 to 500 or leave it out for 100.', Comment = 'is-IS=Sendu limit frá 1 til 500 eða slepptu því til að fá 100.';
 
@@ -33,7 +32,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         LimitParameterTxt: Label 'Most requests to return, 1 to 500. Default 100.', Comment = 'is-IS=Hámarksfjöldi beiðna, 1 til 500. Sjálfgefið 100.';
         ListStatusTxt: Label 'Success when the list was read.', Comment = 'is-IS=Success þegar listinn var lesinn.';
         RequestCountTxt: Label 'Number of requests returned.', Comment = 'is-IS=Fjöldi beiðna sem er skilað.';
-        RequestsFieldTxt: Label 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText and confirmUrl. An open request past its expiry is reported as Expired.', Comment = 'is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedAt, expiresAt, confirmedBy, confirmedAt, resultText og confirmUrl. Opin beiðni sem er útrunnin er sýnd sem Expired.';
+        RequestsFieldTxt: Label 'Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText and confirmUrl. The display names contain personal data and are empty when none can be read. An open request past its expiry is reported as Expired.', Comment = 'is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Birtingarnöfnin innihalda persónuupplýsingar og eru tóm þegar ekkert nafn er hægt að lesa. Opin beiðni sem er útrunnin er sýnd sem Expired.';
         PermissionErrorTxt: Label 'The caller is not a Support/CSP user.', Comment = 'is-IS=Notandinn er ekki Support/CSP-notandi.';
         PermissionRecoveryTxt: Label 'Assign BIFROST CSP ori or BIFROST CSPFull ori.', Comment = 'is-IS=Úthlutaðu BIFROST CSP ori eða BIFROST CSPFull ori.';
         UnknownKeyErrorTxt: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund samþykkir ekki.';
@@ -49,7 +48,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         RelatedAuditTxt: Label 'Read the audit rows of a change request.', Comment = 'is-IS=Lestu skráningarfærslur breytingarbeiðni.';
 
         ExampleTitleTxt: Label 'List pending change requests', Comment = 'is-IS=Listaðu breytingarbeiðnir í bið';
-        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasett D365 BUS FULL ACCESS fyrir notandann ADELE';
+        ExampleTargetTxt: Label 'Permission set D365 BUS FULL ACCESS for user ADELE', Comment = 'is-IS=Heimildasamstæða D365 BUS FULL ACCESS fyrir notandann ADELE';
 
     /// <summary>The type is visible only to a Support/CSP user.</summary>
     procedure IsEnabled(): Boolean
@@ -207,9 +206,11 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Entry.Add('type', 'AccessControl');
         Entry.Add('targetSummary', ExampleTargetTxt);
         Entry.Add('requestedBy', 'SUPPORT');
+        Entry.Add('requestedByDisplayName', 'Alex Example');
         Entry.Add('requestedAt', '2026-12-02T10:00:00Z');
         Entry.Add('expiresAt', '2026-12-02T11:00:00Z');
         Entry.Add('confirmedBy', '');
+        Entry.Add('confirmedByDisplayName', '');
         Entry.Add('confirmedAt', '');
         Entry.Add('resultText', '');
         Entry.Add('confirmUrl', 'https://businesscentral.dynamics.com/');
@@ -273,11 +274,12 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
     var
         Request: Record "CSP Change Request ori";
         Mgt: Codeunit "CSP Change Request Mgt ori";
+        CspGate: Codeunit "CSP Gate ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Entry: JsonObject;
         Requests: JsonArray;
-        AllowedKeys: List of [Text];
+        DeclaredParameters: JsonArray;
         StatusFilter: Text;
         RequestedBy: Text;
         EffectiveName: Text;
@@ -285,10 +287,8 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         Count: Integer;
     begin
         RequestJson := Argument.GetRequestJson();
-        AllowedKeys.Add('status');
-        AllowedKeys.Add('requestedBy');
-        AllowedKeys.Add('limit');
-        if not RequestGet.RejectUnknownKeys(Argument, RequestJson, AllowedKeys, ExpectedKeysTxt) then
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         if not ReadStatusFilter(Argument, RequestJson, StatusFilter) then
             exit;

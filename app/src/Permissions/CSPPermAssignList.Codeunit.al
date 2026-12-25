@@ -17,8 +17,8 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
     var
         TempGroup: Record "Security Group Buffer" temporary;
         TempMember: Record "Security Group Member Buffer" temporary;
-        DescriptionTxt: Label 'List permission set assignments per user and company, direct or through a security group.', Comment = 'is-IS=Birta úthlutanir aðgangssetta á notendur og fyrirtæki, beint eða í gegnum öryggishóp.';
-        KeywordsTxt: Label 'support, permission set assignments, access control, user permissions, security groups', Comment = 'is-IS=stoðþjónusta, úthlutun aðgangssetta, aðgangsstýring, heimildir notanda, öryggishópar';
+        DescriptionTxt: Label 'List permission set assignments per user and company, direct or through a security group.', Comment = 'is-IS=Birta úthlutanir heimildasamstæðna á notendur og fyrirtæki, beint eða í gegnum öryggishóp.';
+        KeywordsTxt: Label 'support, permission set assignments, access control, user permissions, security groups', Comment = 'is-IS=stoðþjónusta, úthlutun heimildasamstæðna, aðgangsstýring, heimildir notanda, öryggishópar';
         Rows: JsonArray;
         NullGuid: Guid;
         PageLimit: Integer;
@@ -72,6 +72,7 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
         TargetUser: Record User;
         Gate: Codeunit "CSP Gate ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         RequestedCompany: Text;
@@ -83,6 +84,9 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not Helper.ReadText(Request, 'companyName', RequestedCompany, Argument) then
@@ -254,8 +258,11 @@ codeunit 73741172 "CSP Perm Assign List ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"InvalidParameterFormat","when":"A parameter has the wrong type or is outside its bounds.","fix":"Correct the named parameter."},{"code":"MissingParameter","when":"A required parameter is missing.","fix":"Send the named parameter."},{"code":"RecordNotFound","when":"A named user or company does not exist.","fix":"Use an existing user or company."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

@@ -23,7 +23,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         BooleanValuesLbl: Label 'true or false', Comment = 'is-IS=true eða false';
         GuidFormatLbl: Label 'A GUID, for example 00000000-0000-0000-0000-000000000000', Comment = 'is-IS=GUID, til dæmis 00000000-0000-0000-0000-000000000000';
         FixInputLbl: Label 'Correct the parameter and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu kallið.';
-        DescriptionLbl: Label 'Lists active and expiring time-bound elevated access records (who, which permission set, until when, why). Read only.', Comment = 'is-IS=Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasett, til hvenær, hvers vegna). Les eingöngu.';
+        DescriptionLbl: Label 'Lists active and expiring time-bound elevated access records (who, which permission set, until when, why). Read only.', Comment = 'is-IS=Birtir virkar og brátt útrunnar tímabundnar færslur hækkaðs aðgangs (hver, hvaða heimildasamstæða, til hvenær, hvers vegna). Les eingöngu.';
         KeywordsLbl: Label 'elevated access, temporary SUPER, expiring access, time-bound permission, access review, CSP', Comment = 'is-IS=hækkaður aðgangur, tímabundið SUPER, aðgangur að renna út, tímabundin heimild, yfirferð aðgangs, CSP';
         SelectionLbl: Label 'Use to see which users hold time-bound elevated access and when it ends.', Comment = 'is-IS=Notaðu til að sjá hvaða notendur eru með tímabundinn hækkaðan aðgang og hvenær hann endar.';
 
@@ -139,11 +139,13 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
     /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Gate: Codeunit "CSP Gate ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori, and no all-company SUPER).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'userSecurityId is not a GUID, includeClosed is not a boolean, or expiringWithinMinutes or limit is not a whole number.', 'Correct the parameter and repeat the call.'));
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
@@ -227,6 +229,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Elevated: Record "CSP Elevated Access ori";
         ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         CspGate: Codeunit "CSP Gate ori";
+        DeclaredParameters: JsonArray;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         Data: JsonObject;
@@ -244,6 +247,9 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
         if CspGate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if CspGate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         RequestJson := Argument.GetRequestJson();
         Limit := 100;

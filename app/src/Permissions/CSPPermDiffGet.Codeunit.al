@@ -20,8 +20,8 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
                   tabledata AllObj = r;
 
     var
-        DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: aðgangssett aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
-        KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, aðgangssett, raunverulegar heimildir, tillaga';
+        DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: heimildasamstæður aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
+        KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, heimildasamstæður, raunverulegar heimildir, tillaga';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean
@@ -69,6 +69,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Gate: Codeunit "CSP Gate ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
         EffectivePermissionsMgt: Codeunit "Effective Permissions Mgt.";
+        DeclaredParameters: JsonArray;
         Request: JsonObject;
         Result: JsonObject;
         OnlyA: JsonArray;
@@ -88,6 +89,9 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
+            exit;
+        GetParameters(DeclaredParameters);
+        if Gate.RefuseUnknownParameter(Argument, DeclaredParameters) then
             exit;
         Request := Argument.GetRequestJson();
         if not ResolveUsers(Request, Argument, UserA, UserB) then
@@ -184,12 +188,15 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     local procedure SetEntry(SetKey: Text; Source: Text; OtherSource: Text) Entry: JsonObject
     var
-        Parts: List of [Text];
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        SetScope: Text;
+        AppIdText: Text;
+        RoleId: Text;
     begin
-        Parts := SetKey.Split('|');
-        Entry.Add('roleId', Parts.Get(3));
-        Entry.Add('scope', Parts.Get(1));
-        Entry.Add('appId', Parts.Get(2));
+        Helper.ReadPermissionSetKey(SetKey, SetScope, AppIdText, RoleId);
+        Entry.Add('roleId', RoleId);
+        Entry.Add('scope', SetScope);
+        Entry.Add('appId', AppIdText);
         if OtherSource = '' then
             Entry.Add('source', Source)
         else begin
@@ -200,21 +207,24 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     local procedure BuildProposal(Donor: Dictionary of [Text, Text]; Receiver: Dictionary of [Text, Text]; Target: Record User; RequestedCompany: Text; var Proposal: JsonArray)
     var
+        Helper: Codeunit "CSP Perm Read Helper ori";
         Item: JsonObject;
         PrepareRequest: JsonObject;
-        Parts: List of [Text];
         DonorKey: Text;
+        SetScope: Text;
+        AppIdText: Text;
+        RoleId: Text;
     begin
         foreach DonorKey in Donor.Keys() do
             if not Receiver.ContainsKey(DonorKey) then begin
-                Parts := DonorKey.Split('|');
+                Helper.ReadPermissionSetKey(DonorKey, SetScope, AppIdText, RoleId);
                 Clear(Item);
                 Clear(PrepareRequest);
                 PrepareRequest.Add('action', 'Add');
                 PrepareRequest.Add('userSecurityId', Format(Target."User Security ID", 0, 4));
-                PrepareRequest.Add('roleId', Parts.Get(3));
-                PrepareRequest.Add('scope', Parts.Get(1));
-                PrepareRequest.Add('appId', Parts.Get(2));
+                PrepareRequest.Add('roleId', RoleId);
+                PrepareRequest.Add('scope', SetScope);
+                PrepareRequest.Add('appId', AppIdText);
                 PrepareRequest.Add('companyName', RequestedCompany);
                 Item.Add('messageType', 'CSP.AccessControl.Prepare');
                 Item.Add('request', PrepareRequest);
@@ -338,12 +348,15 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     local procedure AddSetObjects(SetKey: Text; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean; var Visited: List of [Text])
     var
-        Parts: List of [Text];
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        SetScope: Text;
+        AppIdText: Text;
+        RoleId: Text;
         AppId: Guid;
     begin
-        Parts := SetKey.Split('|');
-        Evaluate(AppId, Parts.Get(2));
-        AddRoleObjects(Parts.Get(1) = 'Tenant', AppId, CopyStr(Parts.Get(3), 1, 30), ObjectKeys, Capped, Incomplete, Visited, 0);
+        Helper.ReadPermissionSetKey(SetKey, SetScope, AppIdText, RoleId);
+        Evaluate(AppId, AppIdText);
+        AddRoleObjects(SetScope = 'Tenant', AppId, CopyStr(RoleId, 1, 30), ObjectKeys, Capped, Incomplete, Visited, 0);
     end;
 
     local procedure AddRoleObjects(IsTenant: Boolean; AppId: Guid; RoleId: Code[30]; var ObjectKeys: List of [Text]; var Capped: Boolean; var Incomplete: Boolean; var Visited: List of [Text]; Depth: Integer)
@@ -468,8 +481,11 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Documents validation and authorization failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        Gate: Codeunit "CSP Gate ori";
     begin
         Errors.ReadFrom('[{"code":"PermissionDenied","when":"Caller fails the shared CSP gate.","fix":"Assign BIFROST CSP ori, BIFROST CSPFull ori or SUPER (for all companies)."},{"code":"InvalidParameterFormat","when":"A parameter has the wrong type or is outside its bounds.","fix":"Correct the named parameter."},{"code":"MissingParameter","when":"A required parameter is missing.","fix":"Send the named parameter."},{"code":"RecordNotFound","when":"A named user or company does not exist.","fix":"Use an existing user or company."},{"error":"Microsoft admin permission error","when":"includeEffective is true and the caller cannot manage users.","fix":"Ask a SUPER or SECURITY administrator, or send includeEffective false."}]');
+        Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
