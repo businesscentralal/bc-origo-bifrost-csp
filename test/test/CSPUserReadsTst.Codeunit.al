@@ -389,6 +389,20 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyListOmitsLoginField(1039);
     end;
 
+    /// <summary>Issue 153: the Users.List notes say where the app reports its status. Language 1033.</summary>
+    [Test]
+    procedure Scenario_ListNotesNameAppStatus1033()
+    begin
+        VerifyListNotesNameAppStatus(1033);
+    end;
+
+    /// <summary>Issue 153: the Users.List notes say where the app reports its status, in English. Language 1039.</summary>
+    [Test]
+    procedure Scenario_ListNotesNameAppStatus1039()
+    begin
+        VerifyListNotesNameAppStatus(1039);
+    end;
+
     local procedure VerifyOldLogin(LanguageId: Integer)
     var
         A: Record User;
@@ -688,6 +702,29 @@ codeunit 98416 "CSP User Reads Tst ori"
         Response.WriteTo(Schema);
         Assert.IsTrue(Schema.Contains('lastLoginDateTime'), 'DormantUsers.Get publishes lastLoginDateTime.');
         GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyListNotesNameAppStatus(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        ListNotes: Text;
+        GetNotes: Text;
+        DormantNotes: Text;
+        SavedLanguage: Integer;
+        StatusSentenceTok: Label 'Bifrost CSP reports its status through Help.Apps.Get, needs no setup and is ready once it is installed.', Locked = true;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := "Message Type ori"::"CSP.Users.List";
+        Contract.GetNotes(ListNotes);
+        Contract := "Message Type ori"::"CSP.Users.Get";
+        Contract.GetNotes(GetNotes);
+        Contract := "Message Type ori"::"CSP.DormantUsers.Get";
+        Contract.GetNotes(DormantNotes);
+        GlobalLanguage(SavedLanguage);
+        Assert.IsTrue(ListNotes.Contains(StatusSentenceTok), 'The Users.List notes state where the app reports its status: ' + ListNotes);
+        Assert.IsFalse(GetNotes.Contains('Help.Apps.Get'), 'Only Users.List carries the status sentence, not Users.Get.');
+        Assert.IsFalse(DormantNotes.Contains('Help.Apps.Get'), 'Only Users.List carries the status sentence, not DormantUsers.Get.');
     end;
 
     /// <summary>A never signed in, B previous sign-in 200 days ago, C 10 days ago, D unreadable; all hold SUPER.</summary>
