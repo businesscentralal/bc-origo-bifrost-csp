@@ -4,6 +4,10 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#153: the user list help says where the app reports its status
+
+- The notes of `CSP.Users.List` now say that Bifrost CSP reports its status through `Help.Apps.Get`, needs no setup and is ready once it is installed. English-only (Locked). The status answer itself is unchanged. Existing codeunit 73741105 and test codeunit 98416 updated; new object IDs: none. No docs impact: help text only.
+
 ### Changed — CSP#150: one Icelandic word for permission set
 
 - Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.
