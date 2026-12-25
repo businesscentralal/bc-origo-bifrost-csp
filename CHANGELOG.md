@@ -8,6 +8,11 @@ All notable changes to Bifrost CSP are documented here.
 
 - The notes of `CSP.Users.List` now say that Bifrost CSP reports its status through `Help.Apps.Get`, needs no setup and is ready once it is installed. English-only (Locked). The status answer itself is unchanged. Existing codeunit 73741105 and test codeunit 98416 updated; new object IDs: none. No docs impact: help text only.
 
+### Fixed — CSP#152: a permission set ID that contains `|` stays whole
+
+- `CSP.PermissionDiff.Get` returns the whole permission set ID in `onlyInA`, `onlyInB`, `inBoth` and the `CSP.AccessControl.Prepare` proposal, and compares the objects of that set. `CSP.PermissionSets.List` with `includeTree` follows such a set and names it in full in `allIncludedSets`. Before, everything after the first `|` in the ID was lost, so the proposal could name a different set.
+- IDs without `|` give the same answer as before. Changed codeunits 73741170, 73741171 and 73741173; tests in 98463. New object IDs: none. No docs impact: the response format is unchanged.
+
 ### Changed — CSP#150: one Icelandic word for permission set
 
 - Icelandic texts use `heimildasamstæða` for permission set, the word Bifrost Foundation uses. It replaces three older words in 93 captions, tooltips, messages, catalogue texts and keyword lists. English texts, message contracts and behaviour are unchanged.
