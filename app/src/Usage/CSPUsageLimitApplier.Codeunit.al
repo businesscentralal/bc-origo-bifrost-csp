@@ -20,6 +20,7 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         BadIntegerErr: Label 'The property %1 must be an integer of 0 or more.', Comment = '%1 = property name, is-IS=Eigindin %1 verður að vera heiltala sem er 0 eða hærri.';
         BadUserErr: Label 'The property userSecurityId must be the security id of a user.', Comment = 'is-IS=Eigindin userSecurityId verður að vera öryggisauðkenni notanda.';
         UnknownUserErr: Label 'The user %1 does not exist.', Comment = '%1 = user security id, is-IS=Notandinn %1 er ekki til.';
+        UserSetupMissingErr: Label 'User %1 has no Bifrost user setup. Add the user in Bifrost User Setup first.', Comment = '%1 = user security id, is-IS=Notandi %1 er ekki með notandauppsetningu í Bifröst. Bættu notandanum fyrst við í Notandauppsetningu Bifröst.';
         UnknownKeyErr: Label 'The property %1 is not a parameter of this change.', Comment = '%1 = property name, is-IS=Eigindin %1 er ekki færibreyta þessarar breytingar.';
         CompanyLbl: Label 'Company monthly quota', Comment = 'is-IS=Mánaðarlegur kvóti fyrirtækis';
         InitialLbl: Label 'Initial user monthly quota', Comment = 'is-IS=Upphaflegur mánaðarlegur kvóti notanda';
@@ -34,8 +35,10 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
 
     /// <inheritdoc />
     procedure Validate(var Request: Record "CSP Change Request ori")
+    var
+        UserSetupMissing: Boolean;
     begin
-        CheckPayload(Request.GetPayload());
+        CheckPayload(Request.GetPayload(), UserSetupMissing);
     end;
 
     /// <inheritdoc />
@@ -127,8 +130,9 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
     var
         RefusedKey: Text;
         ReceivedValue: Text;
+        UserSetupMissing: Boolean;
     begin
-        BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
+        BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue, UserSetupMissing);
     end;
 
     /// <summary>
@@ -139,7 +143,8 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
     /// <param name="Payload">Receives companyQuota, initialUserQuota and or userSecurityId plus userQuota.</param>
     /// <param name="RefusedKey">Receives the refused property; empty when no single property is wrong.</param>
     /// <param name="ReceivedValue">Receives the sent value of the refused property; empty when it is missing, null or not a known property.</param>
-    internal procedure BuildPayload(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
+    /// <param name="UserSetupMissing">Receives true when the request is refused because the user has no Bifrost user setup.</param>
+    internal procedure BuildPayload(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text; var UserSetupMissing: Boolean)
     var
         UserSid: Guid;
         HasCompany: Boolean;
@@ -153,6 +158,7 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         Clear(Payload);
         RefusedKey := '';
         ReceivedValue := '';
+        UserSetupMissing := false;
         foreach KeyName in RequestJson.Keys() do
             if not (KeyName in [CompanyKeyTok, InitialKeyTok, UserKeyTok, UserQuotaKeyTok]) then begin
                 RefusedKey := KeyName;
@@ -180,8 +186,8 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
             end;
             Payload.Add(UserQuotaKeyTok, UserQuota);
         end;
-        // Every quota is checked above. What is left is an unknown user, or a request that names no quota.
-        CheckPayload(Payload);
+        // Every quota is checked above. What is left is an unknown user, a user without Bifrost user setup, or a request that names no quota.
+        CheckPayload(Payload, UserSetupMissing);
         RefusedKey := '';
         ReceivedValue := '';
     end;
@@ -193,8 +199,9 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
         exit(SummaryLbl);
     end;
 
-    local procedure CheckPayload(Payload: JsonObject)
+    local procedure CheckPayload(Payload: JsonObject; var UserSetupMissing: Boolean)
     var
+        Quota: Codeunit "Message Quota ori";
         UserSid: Guid;
         HasCompany: Boolean;
         HasInitial: Boolean;
@@ -214,6 +221,12 @@ codeunit 73741192 "CSP Usage Limit Applier ori" implements "CSP Change Applier o
             Error(NegativeErr, UserQuotaKeyTok);
         if HasUser and not UserExists(UserSid) then
             Error(UnknownUserErr, Format(UserSid, 0, 4));
+        // Apply needs the setup row. The caller may only ask Foundation for it, never read the table.
+        UserSetupMissing := false;
+        if HasUser then
+            UserSetupMissing := not Quota.HasUserSetup(UserSid);
+        if UserSetupMissing then
+            Error(UserSetupMissingErr, Format(UserSid, 0, 4));
     end;
 
     local procedure ReadPayload(Payload: JsonObject; var HasCompany: Boolean; var CompanyQuota: Integer; var HasInitial: Boolean; var InitialQuota: Integer; var HasUser: Boolean; var UserSid: Guid; var UserQuota: Integer)

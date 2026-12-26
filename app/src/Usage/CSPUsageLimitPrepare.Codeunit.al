@@ -12,6 +12,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         KeywordsTxt: Label 'support, usage, quota', Comment = 'is-IS=stoðþjónusta, notkun, kvóti';
         ExpectedTxt: Label 'One or more of companyQuota, initialUserQuota, and userSecurityId together with userQuota. Each quota is an integer of 0 or more.', Comment = 'is-IS=Eitt eða fleiri af companyQuota, initialUserQuota, og userSecurityId ásamt userQuota. Hver kvóti er heiltala sem er 0 eða hærri.';
         NextStepTxt: Label 'Send 0 for unlimited, or a positive integer, and repeat the call.', Comment = 'is-IS=Sendu 0 fyrir ótakmarkað, eða jákvæða heiltölu, og endurtaktu kallið.';
+        UserSetupNextStepTxt: Label 'Add the user in Bifrost User Setup, then repeat the call.', Comment = 'is-IS=Bættu notandanum við í Notandauppsetningu Bifröst og endurtaktu síðan kallið.';
         ApplyNextStepTxt: Label 'Open confirmUrl and choose Apply within 60 minutes. Nothing changes until then.', Comment = 'is-IS=Opnaðu confirmUrl og veldu Apply innan 60 mínútna. Ekkert breytist fyrr en þá.';
 
     /// <summary>Uses the shared CSP access gate for discovery.</summary>
@@ -54,7 +55,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Help.AppendLine();
         Help.AppendLine('Stages a change request that sets one or more of the company monthly quota, the initial-user monthly quota and one user''s monthly quota. Nothing is changed by this call. A person applies it on the CSP Change Confirmation page, opened from confirmUrl, within 60 minutes.');
         Help.AppendLine();
-        Help.AppendLine('0 means unlimited. A negative value is refused. userSecurityId and userQuota must be sent together. The user must already exist. A user without Bifrost user setup is refused when the request is applied. Applying writes through the Foundation quota facade. This type is chargeable and has no exemption.');
+        Help.AppendLine('0 means unlimited. A negative value is refused. userSecurityId and userQuota must be sent together. The user must already exist. A user without Bifrost user setup is refused and nothing is staged; add the user in Bifrost User Setup first. The same check runs again when the request is applied. Applying writes through the Foundation quota facade. This type is chargeable and has no exemption.');
         Help.AppendLine();
         Help.AppendLine('Response: requestId, requestStatus (Pending), confirmUrl, expiresAt, highRisk (false), reversible (true), preview and nextStep.');
         Argument.SetResponseMarkdown(Help.ToText());
@@ -79,14 +80,19 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         ConfirmUrl: Text;
         RefusedKey: Text;
         ReceivedValue: Text;
+        NextStep: Text;
+        UserSetupMissing: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Gate.RefuseIfNotCsp(Argument) then
             exit;
         RequestJson := Argument.GetRequestJson();
-        if not TryBuild(RequestJson, Payload, RefusedKey, ReceivedValue) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), RefusedKey, CopyStr(ReceivedValue, 1, 250), ExpectedTxt, NextStepTxt);
+        if not TryBuild(RequestJson, Payload, RefusedKey, ReceivedValue, UserSetupMissing) then begin
+            NextStep := NextStepTxt;
+            if UserSetupMissing then
+                NextStep := UserSetupNextStepTxt;
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, CopyStr(GetLastErrorText(), 1, 250), RefusedKey, CopyStr(ReceivedValue, 1, 250), ExpectedTxt, NextStep);
             exit;
         end;
         RequestId := Mgt.Create("CSP Change Type ori"::UsageLimit, Payload, "CSP Target Kind ori"::UsageLimits, NoArgs, false, ConfirmUrl);
@@ -152,7 +158,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Clear(Parameters);
         Parameters.Add(ContractMgt.Parameter('companyQuota', 'integer', false, 'Company monthly quota. 0 means unlimited. At least one quota is required.'));
         Parameters.Add(ContractMgt.Parameter('initialUserQuota', 'integer', false, 'Quota for a newly created Bifrost user. Existing user quotas stay unchanged. 0 means unlimited.'));
-        Parameters.Add(ContractMgt.Parameter('userSecurityId', 'string', false, 'Security id of the user whose quota changes. Required together with userQuota.'));
+        Parameters.Add(ContractMgt.Parameter('userSecurityId', 'string', false, 'Security id of the user whose quota changes. The user must have Bifrost user setup. Required together with userQuota.'));
         Parameters.Add(ContractMgt.Parameter('userQuota', 'integer', false, 'That user''s monthly quota. 0 means unlimited. Required together with userSecurityId.'));
         exit(true);
     end;
@@ -192,6 +198,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Ask a user administrator to assign BIFROST CSP ori or BIFROST CSPFull ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'No quota is named, a quota is negative or not an integer, or the user id is missing or unknown.', 'Send 0 or a positive integer for at least one quota and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The user in userSecurityId has no Bifrost user setup. Nothing is staged.', 'Add the user in Bifrost User Setup, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
@@ -210,6 +217,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Effect.Add('permissionSet', 'BIFROST CSP ori');
         Preconditions.Add('The caller holds BIFROST CSP ori or BIFROST CSPFull ori, or SUPER for all companies.');
         Preconditions.Add('At least one quota is an integer of 0 or more. 0 means unlimited.');
+        Preconditions.Add('With userSecurityId, the user has Bifrost user setup.');
         Effect.Add('preconditions', Preconditions);
         exit(true);
     end;
@@ -282,10 +290,10 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     end;
 
     [TryFunction]
-    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text)
+    local procedure TryBuild(RequestJson: JsonObject; var Payload: JsonObject; var RefusedKey: Text; var ReceivedValue: Text; var UserSetupMissing: Boolean)
     var
         Applier: Codeunit "CSP Usage Limit Applier ori";
     begin
-        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
+        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue, UserSetupMissing);
     end;
 }

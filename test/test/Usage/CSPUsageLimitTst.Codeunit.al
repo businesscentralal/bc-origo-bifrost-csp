@@ -25,7 +25,7 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         InitialKeyTok: Label 'csp50-initial', Locked = true;
         UserKeyTok: Label 'csp50-user', Locked = true;
         UserKnownKeyTok: Label 'csp50-user-known', Locked = true;
-        UserQuotaRequestTok: Label '{"userSecurityId":"%1","userQuota":4}', Locked = true;
+        CompanyAndUserRequestTok: Label '{"companyQuota":%1,"userSecurityId":"%2","userQuota":%3}', Locked = true;
         InitialAndUserRequestTok: Label '{"initialUserQuota":%1,"userSecurityId":"%2","userQuota":%3}', Locked = true;
         UserGetRequestTok: Label '{"userSecurityId":"%1"}', Locked = true;
         UserAndQuotaRequestTok: Label '{"userSecurityId":"%1","userQuota":%2}', Locked = true;
@@ -262,28 +262,81 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         Finish();
     end;
 
-    /// <summary>Applying a quota for a user without Bifrost user setup is refused and the company quota stays.</summary>
+    /// <summary>A user without Bifrost user setup is refused by Prepare and nothing is staged.</summary>
     [Test]
-    procedure Scenario_Edge_MissingUserSetup()
+    procedure Scenario_Edge_MissingUserSetup_1033()
+    begin
+        VerifyMissingUserSetup(1033, 'User %1 has no Bifrost user setup. Add the user in Bifrost User Setup first.',
+            'Add the user in Bifrost User Setup, then repeat the call.', 'Send 0 for unlimited');
+    end;
+
+    /// <summary>The refusal of a user without Bifrost user setup is Icelandic.</summary>
+    [Test]
+    procedure Scenario_Edge_MissingUserSetup_1039()
+    begin
+        VerifyMissingUserSetup(1039, 'Notandi %1 er ekki með notandauppsetningu í Bifröst. Bættu notandanum fyrst við í Notandauppsetningu Bifröst.',
+            'Bættu notandanum við í Notandauppsetningu Bifröst og endurtaktu síðan kallið.', 'Sendu 0 fyrir ótakmarkað');
+    end;
+
+    /// <summary>The CSP role alone, without rights to the Foundation user setup, tells missing setup from a quota of 0.</summary>
+    [Test]
+    procedure Scenario_Edge_UserSetup_CspSetOnly()
     var
-        Target: Record User;
-        Mgt: Codeunit "CSP Change Request Mgt ori";
-        RequestId: Guid;
-        Response: JsonObject;
-        ResultText: Text;
-        Saved: Integer;
+        WithoutSetup: Record User;
+        WithSetup: Record User;
     begin
         PrepareScenario();
-        Saved := CompanyQuota();
+        CreateDisabledUser(WithoutSetup);
+        CreateDisabledUser(WithSetup);
+        InsertUserSetup(WithSetup."User Security ID");
+        PermissionsMock.Set(CspRoleTok);
+        PermissionsMock.Assign(TestSetTok);
+        VerifyRefusal(1033, UserQuotaRequest(WithoutSetup), 'userSecurityId', Format(WithoutSetup."User Security ID", 0, 4), 'has no Bifrost user setup');
+        StageUserQuota(1033, UserQuotaRequest(WithSetup));
+        PermissionsMock.Set('SUPER');
+        DeleteUserAndSetup(WithoutSetup);
+        DeleteUserAndSetup(WithSetup);
+        Finish();
+    end;
+
+    /// <summary>A user whose setup has quota 0 (unlimited) is accepted, and Apply writes the new quota.</summary>
+    [Test]
+    procedure Scenario_Edge_SetupWithZeroQuota()
+    var
+        Target: Record User;
+        Quota: Codeunit "Message Quota ori";
+    begin
+        PrepareScenario();
         CreateDisabledUser(Target);
-        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", 1033,
-            StrSubstNo(UserQuotaRequestTok, Format(Target."User Security ID", 0, 4)));
-        Assert.AreEqual('Success', TextAt(Response, 'status'), 'Prepare must stage the request. ' + TextAt(Response, 'error'));
-        Evaluate(RequestId, TextAt(Response, 'requestId'));
-        Assert.IsFalse(Mgt.ConfirmAndRecord(RequestId, ResultText), 'Apply must refuse a user without Bifrost user setup. ' + ResultText);
-        Assert.AreEqual(Saved, CompanyQuota(), 'A refused user quota must not change the company quota.');
-        if Target.Get(Target."User Security ID") then
-            Target.Delete(true);
+        InsertUserSetup(Target."User Security ID");
+        Assert.AreEqual(0, Quota.GetUserMonthlyQuota(Target."User Security ID"), 'The user must start with quota 0.');
+        ApplyQuotas(1033, UserQuotaRequest(Target));
+        Assert.AreEqual(4, Quota.GetUserMonthlyQuota(Target."User Security ID"), 'Apply must write the user quota.');
+        DeleteUserAndSetup(Target);
+        Finish();
+    end;
+
+    /// <summary>Setup removed after Prepare ends the request as Failed, and the company quota in it is not written.</summary>
+    [Test]
+    procedure Scenario_Edge_SetupRemovedBeforeApply_1033()
+    begin
+        VerifySetupRemovedBeforeApply(1033, 'User %1 has no Bifrost user setup. Add the user in Bifrost User Setup first.');
+    end;
+
+    /// <summary>The recorded result of the failed request is Icelandic.</summary>
+    [Test]
+    procedure Scenario_Edge_SetupRemovedBeforeApply_1039()
+    begin
+        VerifySetupRemovedBeforeApply(1039, 'Notandi %1 er ekki með notandauppsetningu í Bifröst. Bættu notandanum fyrst við í Notandauppsetningu Bifröst.');
+    end;
+
+    /// <summary>The help names the user setup in the notes, errors, parameters and preconditions. It is English in every language.</summary>
+    [Test]
+    procedure Scenario_Help_NamesUserSetup()
+    begin
+        PrepareScenario();
+        VerifyHelpNamesUserSetup(1033);
+        VerifyHelpNamesUserSetup(1039);
         Finish();
     end;
 
@@ -308,6 +361,117 @@ codeunit 98471 "CSP Usage Limit Tst ori"
         Assert.AreEqual(Marker, IntegerAt(Data, 'initialUserQuota'), 'Initial quota must round-trip.');
         Assert.AreEqual(Marker + 1, IntegerAt(Data, 'userQuota'), 'User quota must round-trip.');
         Finish();
+    end;
+
+    local procedure VerifyMissingUserSetup(LanguageId: Integer; ExpectedText: Text; ExpectedNextStep: Text; QuotaNextStep: Text)
+    var
+        Target: Record User;
+        ChangeRequest: Record "CSP Change Request ori";
+        Response: JsonObject;
+        RequestText: Text;
+        SavedCompany: Integer;
+        RequestsBefore: Integer;
+    begin
+        PrepareScenario();
+        CreateDisabledUser(Target);
+        SavedCompany := CompanyQuota();
+        RequestsBefore := ChangeRequest.Count();
+        RequestText := UserQuotaRequest(Target);
+        VerifyRefusal(LanguageId, RequestText, 'userSecurityId', Format(Target."User Security ID", 0, 4), StrSubstNo(ExpectedText, Format(Target."User Security ID", 0, 4)));
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, RequestText);
+        Assert.AreEqual(ExpectedNextStep, TextAt(Response, 'nextStep'), 'The next step must name Bifrost User Setup.');
+        // A valid company quota in the same request is not staged either.
+        VerifyRefusal(LanguageId, StrSubstNo(CompanyAndUserRequestTok, SavedCompany + 7, Format(Target."User Security ID", 0, 4), 4),
+            'userSecurityId', Format(Target."User Security ID", 0, 4), StrSubstNo(ExpectedText, Format(Target."User Security ID", 0, 4)));
+        // A quota error is reported before the missing setup and keeps its own next step.
+        VerifyRefusal(LanguageId, StrSubstNo(UserAndQuotaRequestTok, Format(Target."User Security ID", 0, 4), -1), 'userQuota', '-1', NegativeText(LanguageId, 'userQuota'));
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, StrSubstNo(UserAndQuotaRequestTok, Format(CreateGuid(), 0, 4), 4));
+        Assert.IsTrue(TextAt(Response, 'nextStep').Contains(QuotaNextStep), 'An unknown user keeps the present next step. ' + TextAt(Response, 'nextStep'));
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'Nothing may be staged.');
+        Assert.AreEqual(SavedCompany, CompanyQuota(), 'The company quota must not change.');
+        DeleteUserAndSetup(Target);
+        Finish();
+    end;
+
+    local procedure VerifySetupRemovedBeforeApply(LanguageId: Integer; ExpectedText: Text)
+    var
+        Target: Record User;
+        UserSetup: Record "User Setup ori";
+        ChangeRequest: Record "CSP Change Request ori";
+        Mgt: Codeunit "CSP Change Request Mgt ori";
+        RequestId: Guid;
+        ResultText: Text;
+        SavedCompany: Integer;
+        SavedLanguage: Integer;
+        Applied: Boolean;
+    begin
+        PrepareScenario();
+        SavedCompany := CompanyQuota();
+        CreateDisabledUser(Target);
+        InsertUserSetup(Target."User Security ID");
+        RequestId := StageUserQuota(LanguageId, StrSubstNo(CompanyAndUserRequestTok, SavedCompany + 7, Format(Target."User Security ID", 0, 4), 4));
+        UserSetup.Get(Target."User Security ID");
+        UserSetup.Delete(false);
+        Commit();
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Applied := Mgt.ConfirmAndRecord(RequestId, ResultText);
+        GlobalLanguage(SavedLanguage);
+        Assert.IsFalse(Applied, 'Apply must refuse a user without Bifrost user setup. ' + ResultText);
+        Assert.IsTrue(ResultText.Contains(StrSubstNo(ExpectedText, Format(Target."User Security ID", 0, 4))), 'Unexpected result. ' + ResultText);
+        ChangeRequest.Get(RequestId);
+        Assert.AreEqual(ChangeRequest.Status::Failed, ChangeRequest.Status, 'The request must end as Failed.');
+        Assert.AreEqual(SavedCompany, CompanyQuota(), 'The company quota in the same request must not be written.');
+        ChangeRequest.Delete(false);
+        DeleteUserAndSetup(Target);
+        Finish();
+    end;
+
+    local procedure VerifyHelpNamesUserSetup(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        HelpText: Text;
+    begin
+        Response := Call("Message Type ori"::"Help.Implementation.Get", LanguageId, '{"messageTypes":["CSP.UsageLimit.Prepare"]}', 'CSP.UsageLimit.Prepare', false);
+        Response.WriteTo(HelpText);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'Help must succeed. ' + CopyStr(HelpText, 1, 300));
+        Assert.IsTrue(HelpText.Contains('A user without Bifrost user setup is refused and nothing is staged'), 'The notes must name the refusal.');
+        Assert.IsTrue(HelpText.Contains('The user in userSecurityId has no Bifrost user setup.'), 'The errors must name the refusal.');
+        Assert.IsTrue(HelpText.Contains('The user must have Bifrost user setup.'), 'The parameter must name the requirement.');
+        Assert.IsTrue(HelpText.Contains('With userSecurityId, the user has Bifrost user setup.'), 'The preconditions must name the requirement.');
+    end;
+
+    local procedure StageUserQuota(LanguageId: Integer; RequestText: Text) RequestId: Guid
+    var
+        Response: JsonObject;
+    begin
+        Response := Call("Message Type ori"::"CSP.UsageLimit.Prepare", LanguageId, RequestText);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'Prepare must accept a user with setup. ' + TextAt(Response, 'error'));
+        Evaluate(RequestId, TextAt(Response, 'requestId'));
+    end;
+
+    local procedure UserQuotaRequest(Target: Record User): Text
+    begin
+        exit(StrSubstNo(UserAndQuotaRequestTok, Format(Target."User Security ID", 0, 4), 4));
+    end;
+
+    local procedure InsertUserSetup(UserSid: Guid)
+    var
+        UserSetup: Record "User Setup ori";
+    begin
+        UserSetup.Init();
+        UserSetup."User Security ID" := UserSid;
+        UserSetup.Insert(false);
+    end;
+
+    local procedure DeleteUserAndSetup(var Target: Record User)
+    var
+        UserSetup: Record "User Setup ori";
+    begin
+        if UserSetup.Get(Target."User Security ID") then
+            UserSetup.Delete(false);
+        if Target.Get(Target."User Security ID") then
+            Target.Delete(true);
     end;
 
     local procedure VerifyCompanyQuota(LanguageId: Integer; ExpectedText: Text; ExpectedPreview: Text)
@@ -459,8 +623,9 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     var
         Applier: Codeunit "CSP Usage Limit Applier ori";
         Payload: JsonObject;
+        UserSetupMissing: Boolean;
     begin
-        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue);
+        Applier.BuildPayload(RequestJson, Payload, RefusedKey, ReceivedValue, UserSetupMissing);
     end;
 
     local procedure VerifyEmptyRequest(LanguageId: Integer)

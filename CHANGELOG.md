@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#161: a user quota for a user without Bifrost user setup is refused at once
+
+- `CSP.UsageLimit.Prepare` refuses a `userSecurityId` that has no Bifrost user setup, with `InvalidParameter`, and stages nothing, also when the request names a company or initial-user quota. `nextStep` says to add the user in Bifrost User Setup. Before, the request was staged and failed when a person chose Apply.
+- A user whose setup has quota 0 (unlimited) is accepted as before. The same check runs again on Apply, so setup removed after Prepare still ends the request as `Failed`, and nothing is written.
+- The help names the requirement in the notes, parameters, errors and preconditions.
+- The check uses the new `HasUserSetup` in Foundation `Message Quota ori` (core#2053). CI builds against the exact core `main` build `1.0.23.1024` (package 28.0.26.1024). The Foundation floor stays 28.0.26.0.
+- Changed codeunits 73741191 and 73741192; tests in 98471. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#162: the link of a retention policy request opens the request
 
 - The CSP Change Confirmation page and the CSP Change Requests list show a retention policy request at once. They used to count the expired records before they showed anything, which took 24-48 seconds or more for the Change Log (table 405), so the page stayed empty or on "Getting ready...". The count now runs in a page background task.
