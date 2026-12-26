@@ -284,18 +284,25 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     var
         WithoutSetup: Record User;
         WithSetup: Record User;
+        ChangeRequest: Record "CSP Change Request ori";
+        RequestId: Guid;
+        RequestsBefore: Integer;
     begin
         PrepareScenario();
+        RequestsBefore := ChangeRequest.Count();
         CreateDisabledUser(WithoutSetup);
         CreateDisabledUser(WithSetup);
         InsertUserSetup(WithSetup."User Security ID");
         PermissionsMock.Set(CspRoleTok);
         PermissionsMock.Assign(TestSetTok);
         VerifyRefusal(1033, UserQuotaRequest(WithoutSetup), 'userSecurityId', Format(WithoutSetup."User Security ID", 0, 4), 'has no Bifrost user setup');
-        StageUserQuota(1033, UserQuotaRequest(WithSetup));
+        RequestId := StageUserQuota(1033, UserQuotaRequest(WithSetup));
         PermissionsMock.Set('SUPER');
+        ChangeRequest.Get(RequestId);
+        ChangeRequest.Delete(false);
         DeleteUserAndSetup(WithoutSetup);
         DeleteUserAndSetup(WithSetup);
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'The test must remove its own change request.');
         Finish();
     end;
 
@@ -304,15 +311,24 @@ codeunit 98471 "CSP Usage Limit Tst ori"
     procedure Scenario_Edge_SetupWithZeroQuota()
     var
         Target: Record User;
+        ChangeRequest: Record "CSP Change Request ori";
         Quota: Codeunit "Message Quota ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        RequestsBefore: Integer;
     begin
         PrepareScenario();
+        RequestsBefore := ChangeRequest.Count();
         CreateDisabledUser(Target);
         InsertUserSetup(Target."User Security ID");
         Assert.AreEqual(0, Quota.GetUserMonthlyQuota(Target."User Security ID"), 'The user must start with quota 0.');
-        ApplyQuotas(1033, UserQuotaRequest(Target));
+        Response := ApplyQuotas(1033, UserQuotaRequest(Target));
+        Evaluate(RequestId, TextAt(Response, 'requestId'));
         Assert.AreEqual(4, Quota.GetUserMonthlyQuota(Target."User Security ID"), 'Apply must write the user quota.');
+        ChangeRequest.Get(RequestId);
+        ChangeRequest.Delete(false);
         DeleteUserAndSetup(Target);
+        Assert.AreEqual(RequestsBefore, ChangeRequest.Count(), 'The test must remove its own change request.');
         Finish();
     end;
 
