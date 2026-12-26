@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#162: the link of a retention policy request opens the request
+
+- The CSP Change Confirmation page and the CSP Change Requests list show a retention policy request at once. They used to count the expired records before they showed anything, which took 24-48 seconds or more for the Change Log (table 405), so the page stayed empty or on "Getting ready...". The count now runs in a page background task.
+- While the count runs, the preview says so, the high-risk warning and the text to type are already shown, and Apply is refused with a message. When the count ends, the preview and the warning show the number. When the records cannot be counted, the preview says so, the warning no longer names `-1` records, and Apply works as before.
+- `CSP.Maintenance.Prepare`, permissions, expiry, `validFrom`, the stale-state check, the typed confirmation and the audit row are unchanged.
+- New object ID: codeunit 73741128 `CSP Retention Count Task ori`. Changed: codeunits 73741112 and 73741125, page 73741114, the request list page, permission set `BIFROST CSP ori`; tests in 98440. No docs impact: same page, actions and message contract.
+
 ### Fixed — CSP#153: the user list help says where the app reports its status
 
 - The notes of `CSP.Users.List` now say that Bifrost CSP reports its status through `Help.Apps.Get`, needs no setup and is ready once it is installed. English-only (Locked). The status answer itself is unchanged. Existing codeunit 73741105 and test codeunit 98416 updated; new object IDs: none. No docs impact: help text only.

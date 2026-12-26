@@ -23,6 +23,7 @@ codeunit 98440 "CSP Maintenance Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         PolicyTableId: Integer;
         SeedNo: Integer;
+        TypedAnswer: Text;
 
     /// <summary>The preview counts the records the enabled policy would let the next run delete, and matches the platform count.</summary>
     [Test]
@@ -480,6 +481,354 @@ codeunit 98440 "CSP Maintenance Tst ori"
         if ExpectedAfter <> '' then
             Assert.AreEqual(ExpectedAfter, TempLines.After, 'The complete window value must use ISO 8601.');
         TempLines.Reset();
+    end;
+
+    /// <summary>CSP#162: the link of a retention request opens the request and its high-risk warning at once, without counting records, in both languages.</summary>
+    [Test]
+    procedure Scenario_AC01_AC03_ConfirmPage_Retention_OpensWithoutCounting()
+    begin
+        VerifyRetentionOpensWithoutCounting(1033);
+        VerifyRetentionOpensWithoutCounting(1039);
+    end;
+
+    /// <summary>CSP#162: selecting a retention request on the request list does not count records either.</summary>
+    [Test]
+    procedure Scenario_AC01_RequestList_Retention_OpensWithoutCounting()
+    var
+        Request: Record "CSP Change Request ori";
+        RequestList: TestPage "CSP Change Requests ori";
+        RequestId: Guid;
+        LogBefore: Integer;
+    begin
+        Initialize();
+        InitializePolicy();
+        SeedExpiredRecords(2);
+        RequestId := PrepareRetention(true, YearPeriod());
+        LogBefore := RetentionLogCount();
+        RequestList.Trap();
+        Request.SetRange(Id, RequestId);
+        Page.Run(Page::"CSP Change Requests ori", Request);
+        Assert.AreEqual(UserId(), RequestList."Requested By".Value(), 'The list must show the request.');
+        Assert.IsTrue(FindWarningLine(RequestList, Format(PolicyTableId)), 'The list preview must show the high-risk warning.');
+        Assert.AreEqual(LogBefore, RetentionLogCount(), 'The list must not count records when it opens.');
+        RequestList.Close();
+    end;
+
+    /// <summary>CSP#162: on the page a wrong or cancelled confirmation changes nothing; the right text applies and audits the change once.</summary>
+    [Test]
+    [HandlerFunctions('TypedConfirmHandler,ResultMessageHandler')]
+    procedure Scenario_AC02_ConfirmPage_Retention_ApplyFromPage()
+    var
+        Audit: Record "CSP Change Audit ori";
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+        Expected: Integer;
+    begin
+        Initialize();
+        InitializePolicy();
+        SeedExpiredRecords(2);
+        RequestId := PrepareRetention(true, YearPeriod());
+        Expected := PlatformExpiredCount(YearPeriod());
+        Commit(); // the confirmation dialog and the confirm runner need a closed transaction
+        OpenConfirmPage(ConfirmPage, RequestId);
+        WaitForCountToEnd(ConfirmPage, RequestId);
+
+        TypedAnswer := 'wrong';
+        asserterror ConfirmPage.Apply.Invoke();
+        TypedAnswer := '';
+        asserterror ConfirmPage.Apply.Invoke();
+        Assert.IsFalse(IsPolicyEnabled(), 'A wrong or cancelled confirmation must change nothing.');
+        Request.Get(RequestId);
+        Assert.IsTrue(Mgt.IsOpen(Request), 'A wrong or cancelled confirmation must keep the request open.');
+
+        TypedAnswer := Format(PolicyTableId);
+        ConfirmPage.Apply.Invoke();
+        ConfirmPage.Close();
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be applied.');
+        Assert.IsTrue(IsPolicyEnabled(), 'The policy must be enabled.');
+        Audit.SetRange("Request Id", RequestId);
+        Audit.SetRange("Audit Event", Audit."Audit Event"::Changed);
+        Assert.AreEqual(1, Audit.Count(), 'The change is audited once.');
+        Audit.FindFirst();
+        Assert.AreEqual(Expected, Audit."Expected Count", 'The audit row carries the count.');
+        SetPolicy(false, '');
+        Commit();
+    end;
+
+    /// <summary>CSP#162: disabling a policy deletes nothing, so the page neither counts nor asks for a typed confirmation.</summary>
+    [Test]
+    [HandlerFunctions('ResultMessageHandler')]
+    procedure Scenario_AC02_ConfirmPage_RetentionDisable_AppliesWithoutCount()
+    var
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+    begin
+        Initialize();
+        InitializePolicy();
+        SetPolicy(true, YearPeriod());
+        RequestId := PrepareRetention(false, '');
+        Commit(); // the confirm runner needs a closed transaction
+        OpenConfirmPage(ConfirmPage, RequestId);
+        ConfirmPage.Apply.Invoke();
+        ConfirmPage.Close();
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be applied.');
+        Assert.IsFalse(IsPolicyEnabled(), 'The policy must be disabled.');
+        SetPolicy(false, '');
+        Commit();
+    end;
+
+    /// <summary>CSP#162: a count that fails or is not allowed is shown as not counted, and Apply is no longer held back by it.</summary>
+    [Test]
+    [HandlerFunctions('TypedConfirmHandler')]
+    procedure Scenario_AC02_ConfirmPage_CountFails_ApplyIsReleased()
+    var
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+        StillCounting: Text;
+    begin
+        StillCounting := StillCountingText();
+        Initialize();
+        InitializePolicy();
+        RequestId := PrepareRetention(true, YearPeriod());
+        Commit(); // the confirmation dialog needs a closed transaction
+        OpenConfirmPage(ConfirmPage, RequestId);
+        WaitForCountToEnd(ConfirmPage, RequestId);
+        Assert.IsTrue(ConfirmPage.WarningField.Value().Contains(Format(PolicyTableId)), 'The high-risk warning must stay.');
+        TypedAnswer := 'wrong';
+        asserterror ConfirmPage.Apply.Invoke();
+        Assert.IsFalse(GetLastErrorText().Contains(StillCounting), 'Apply must reach the typed confirmation.');
+        Assert.IsFalse(IsPolicyEnabled(), 'Nothing may be applied.');
+        ConfirmPage.Close();
+    end;
+
+    /// <summary>CSP#162: Apply on a page is held back only while the count runs; the finished count reaches the preview and the warning, also when it is zero.</summary>
+    [Test]
+    procedure Scenario_AC02_Retention_FinishedCount_ShownInPreview()
+    begin
+        Initialize();
+        InitializePolicy();
+        VerifyFinishedCount('0', 0);
+        VerifyFinishedCount('1234', 1234);
+        VerifyFinishedCount('not a number', -1);
+        VerifyFinishedCount('', -1);
+        Mgt.CheckCounted(false);
+        asserterror Mgt.CheckCounted(true);
+        Assert.ExpectedErrorCode('Dialog');
+    end;
+
+    /// <summary>CSP#162: a CSP user without access to the table opens the request; the records are shown as not counted.</summary>
+    [Test]
+    procedure Scenario_AC01_ConfirmPage_CspUserOnly_Opens()
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        Applier: Codeunit "CSP Retention Applier ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+    begin
+        Initialize();
+        InitializePolicy();
+        RequestId := PrepareRetention(true, YearPeriod());
+        LowerPermissions.SetExactPermissionSet('BIFROST CSPFull ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        OpenConfirmPage(ConfirmPage, RequestId);
+        Assert.AreEqual(UserId(), ConfirmPage."Requested By".Value(), 'The page must show the request.');
+        ConfirmPage.Close();
+        Request.Get(RequestId);
+        Assert.AreEqual(-1, Applier.GetExpectedCount(Request), 'Records of a table the user may not read are not counted.');
+        Mgt.Describe(Request, TempLines);
+        TempLines.SetRange(After, CountLineText(RequestId, false));
+        Assert.IsFalse(TempLines.IsEmpty(), 'The preview must say that the records could not be counted.');
+        TempLines.SetRange(After);
+        TempLines.SetRange(Warning, true);
+        TempLines.FindFirst();
+        Assert.IsFalse(TempLines.Description.Contains('-1'), 'The warning must not name a count that is not known.');
+        PermissionsMock.Set('SUPER');
+    end;
+
+    /// <summary>CSP#162: a feature request opens and applies on the same page as before.</summary>
+    [Test]
+    [HandlerFunctions('ResultMessageHandler')]
+    procedure Scenario_AC04_ConfirmPage_Feature_OpensAndApplies()
+    var
+        FeatureKey: Record "Feature Key";
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+        FeatureId: Text[50];
+        WasOn: Boolean;
+    begin
+        Initialize();
+        FeatureKey.SetRange("Data Update Required", false);
+        FeatureKey.SetRange("Is One Way", false);
+        Assert.IsTrue(FeatureKey.FindFirst(), 'A toggleable feature is expected.');
+        FeatureId := FeatureKey.ID;
+        WasOn := FeatureKey.Enabled = FeatureKey.Enabled::"All Users";
+        RequestId := PrepareFeature(FeatureId, not WasOn);
+        Commit(); // the confirm runner needs a closed transaction
+        OpenConfirmPage(ConfirmPage, RequestId);
+        Assert.AreEqual(UserId(), ConfirmPage."Requested By".Value(), 'The page must show the request.');
+        ConfirmPage.Apply.Invoke();
+        ConfirmPage.Close();
+        Request.Get(RequestId);
+        RestoreFeature(FeatureId, WasOn);
+        Commit();
+        Assert.AreEqual(Request.Status::Applied, Request.Status, 'The request must be applied.');
+    end;
+
+    [ModalPageHandler]
+    procedure TypedConfirmHandler(var TypedConfirm: TestPage "CSP Typed Confirm ori")
+    begin
+        if TypedAnswer = '' then begin
+            TypedConfirm.Cancel().Invoke();
+            exit;
+        end;
+        TypedConfirm.TypedField.SetValue(TypedAnswer);
+        TypedConfirm.OK().Invoke();
+    end;
+
+    [MessageHandler]
+    procedure ResultMessageHandler(Message: Text[1024])
+    begin
+    end;
+
+    local procedure VerifyRetentionOpensWithoutCounting(LanguageId: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        ConfirmPage: TestPage "CSP Change Confirm ori";
+        RequestId: Guid;
+        SavedLanguage: Integer;
+        LogBefore: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        Initialize();
+        InitializePolicy();
+        SeedExpiredRecords(2);
+        RequestId := PrepareRetention(true, YearPeriod());
+        Request.Get(RequestId);
+        LogBefore := RetentionLogCount();
+        GlobalLanguage(LanguageId);
+        OpenConfirmPage(ConfirmPage, RequestId);
+        Assert.AreEqual(LogBefore, RetentionLogCount(), 'The page must not count records when it opens.');
+        Assert.AreEqual(Request.GetTargetText(), ConfirmPage."Target Summary".Value(), 'Target.');
+        Assert.AreEqual(UserId(), ConfirmPage."Requested By".Value(), 'Requester.');
+        Assert.AreEqual(Format(Request.Status), ConfirmPage.Status.Value(), 'Status.');
+        Assert.AreNotEqual('', ConfirmPage."Expires At".Value(), 'Expiry.');
+        Assert.IsTrue(ConfirmPage.Apply.Enabled(), 'Apply must be available.');
+        Assert.IsTrue(ConfirmPage.WarningField.Value().Contains(Format(PolicyTableId)), 'The high-risk warning names the text to type.');
+        Assert.IsTrue(FindCountLine(ConfirmPage, CountLineText(RequestId, true)), 'The preview must say that the count is running.');
+        ConfirmPage.Close();
+        GlobalLanguage(SavedLanguage);
+        Assert.IsFalse(IsPolicyEnabled(), 'Opening the page must change nothing.');
+    end;
+
+    local procedure VerifyFinishedCount(TaskResult: Text; Expected: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+        CountTask: Codeunit "CSP Retention Count Task ori";
+        Results: Dictionary of [Text, Text];
+        RequestId: Guid;
+    begin
+        if TaskResult <> '' then
+            Results.Add('expectedCount', TaskResult);
+        Assert.AreEqual(Expected, CountTask.GetExpectedCount(Results), 'The count of the task result.');
+        RequestId := PrepareRetention(true, YearPeriod());
+        Request.Get(RequestId);
+        Mgt.DescribeForPage(Request, TempLines, CountTask.GetExpectedCount(Results));
+        TempLines.SetRange(Warning, true);
+        Assert.AreEqual(1, TempLines.Count(), 'One high-risk warning is expected.');
+        TempLines.FindFirst();
+        Assert.IsTrue(TempLines.Description.Contains(Format(PolicyTableId)), 'The warning names the text to type.');
+        Assert.AreEqual(Expected >= 0, TempLines.Description.Contains(Format(Expected)), 'The warning names a known count only.');
+        TempLines.SetRange(Warning, false);
+        if Expected < 0 then
+            exit;
+        TempLines.SetRange(After, Format(Expected));
+        Assert.IsFalse(TempLines.IsEmpty(), 'The preview shows the count.');
+    end;
+
+    local procedure OpenConfirmPage(var ConfirmPage: TestPage "CSP Change Confirm ori"; RequestId: Guid)
+    var
+        Request: Record "CSP Change Request ori";
+    begin
+        ConfirmPage.Trap();
+        Request.SetRange(Id, RequestId);
+        Page.Run(Page::"CSP Change Confirm ori", Request);
+    end;
+
+    /// <summary>
+    /// Waits until the background count of the page has ended. The count runs in its own session, which cannot read the
+    /// rows of a test that the runner rolls back, so in a test it always ends as not counted.
+    /// </summary>
+    local procedure WaitForCountToEnd(var ConfirmPage: TestPage "CSP Change Confirm ori"; RequestId: Guid)
+    var
+        Deadline: DateTime;
+        NotCounted: Text;
+    begin
+        NotCounted := CountLineText(RequestId, false);
+        Deadline := CurrentDateTime() + 60000;
+        while not FindCountLine(ConfirmPage, NotCounted) do begin
+            Assert.IsTrue(CurrentDateTime() < Deadline, 'The count must end and the preview must say that the records could not be counted.');
+            Sleep(250);
+        end;
+    end;
+
+    local procedure FindCountLine(var ConfirmPage: TestPage "CSP Change Confirm ori"; ExpectedAfter: Text): Boolean
+    begin
+        if ConfirmPage.Lines.First() then
+            repeat
+                if ConfirmPage.Lines.After.Value() = ExpectedAfter then
+                    exit(true);
+            until not ConfirmPage.Lines.Next();
+        exit(false);
+    end;
+
+    local procedure FindWarningLine(var RequestList: TestPage "CSP Change Requests ori"; ConfirmationText: Text): Boolean
+    begin
+        if RequestList.Lines.First() then
+            repeat
+                if (RequestList.Lines.After.Value() = '') and RequestList.Lines.Description.Value().Contains(ConfirmationText) then
+                    exit(true);
+            until not RequestList.Lines.Next();
+        exit(false);
+    end;
+
+    local procedure RetentionLogCount(): Integer
+    var
+        RecRef: RecordRef;
+    begin
+        // Every platform count writes to the Retention Policy Log Entry table, which is internal to the System Application.
+        RecRef.Open(3905);
+        exit(RecRef.Count());
+    end;
+
+    /// <summary>The value of the count line in the current language, while the count runs or after it failed.</summary>
+    local procedure CountLineText(RequestId: Guid; IsCounting: Boolean): Text
+    var
+        Request: Record "CSP Change Request ori";
+        TempLines: Record "CSP Change Line ori" temporary;
+    begin
+        Request.Get(RequestId);
+        if IsCounting then
+            Assert.IsTrue(Mgt.DescribeForPage(Request, TempLines), 'The page must count this request in the background.')
+        else
+            Mgt.DescribeForPage(Request, TempLines, -1);
+        TempLines.SetRange(Before, '');
+        TempLines.SetFilter(After, '<>%1', '');
+        TempLines.FindFirst();
+        exit(TempLines.After);
+    end;
+
+    /// <summary>The refusal text in the current language.</summary>
+    local procedure StillCountingText(): Text
+    begin
+        asserterror Mgt.CheckCounted(true);
+        exit(GetLastErrorText());
     end;
 
     local procedure Initialize()

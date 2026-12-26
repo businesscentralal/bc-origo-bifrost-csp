@@ -121,6 +121,7 @@ page 73741120 "CSP Change Requests ori"
                     ResultText: Text;
                 begin
                     Mgt.Validate(Rec.Id, TempLines, ResultText);
+                    Clear(CountedRequestId);
                     Message(ResultText);
                     CurrPage.Update(false);
                 end;
@@ -248,6 +249,10 @@ page 73741120 "CSP Change Requests ori"
         ConfirmedByDisplayName: Text;
         CanDecide: Boolean;
         IsOpenRequest: Boolean;
+        IsCounting: Boolean;
+        CountTaskId: Integer;
+        CountedRequestId: Guid;
+        LastCount: Integer;
 
     trigger OnOpenPage()
     begin
@@ -279,14 +284,68 @@ page 73741120 "CSP Change Requests ori"
         TempLines: Record "CSP Change Line ori" temporary;
     begin
         IsOpenRequest := Rec.Status in [Rec.Status::Pending, Rec.Status::Validated];
+        StopCount();
         if CanDecide and IsOpenRequest and not IsNullGuid(Rec.Id) then
-            Mgt.Describe(Rec, TempLines);
+            // A finished count stays while the page shows the request: a refused Apply must not make the approver wait again.
+            if CountedRequestId = Rec.Id then
+                Mgt.DescribeForPage(Rec, TempLines, LastCount)
+            else
+                IsCounting := Mgt.DescribeForPage(Rec, TempLines);
+        CurrPage.Lines.Page.SetData(TempLines);
+        if IsCounting then
+            StartCount();
+    end;
+
+    trigger OnPageBackgroundTaskCompleted(TaskId: Integer; Results: Dictionary of [Text, Text])
+    var
+        CountTask: Codeunit "CSP Retention Count Task ori";
+    begin
+        if TaskId = CountTaskId then
+            ShowCount(CountTask.GetExpectedCount(Results));
+    end;
+
+    trigger OnPageBackgroundTaskError(TaskId: Integer; ErrorCode: Text; ErrorText: Text; ErrorCallStack: Text; var IsHandled: Boolean)
+    begin
+        if TaskId <> CountTaskId then
+            exit;
+        // The request stays usable: the preview says that the records could not be counted.
+        IsHandled := true;
+        ShowCount(-1);
+    end;
+
+    local procedure ShowCount(ExpectedCount: Integer)
+    var
+        TempLines: Record "CSP Change Line ori" temporary;
+    begin
+        IsCounting := false;
+        CountedRequestId := Rec.Id;
+        LastCount := ExpectedCount;
+        Mgt.DescribeForPage(Rec, TempLines, ExpectedCount);
         CurrPage.Lines.Page.SetData(TempLines);
     end;
+
+    local procedure StartCount()
+    var
+        CountTask: Codeunit "CSP Retention Count Task ori";
+        Parameters: Dictionary of [Text, Text];
+    begin
+        Parameters := CountTask.GetParameters(Rec.Id);
+        CurrPage.EnqueueBackgroundTask(CountTaskId, Codeunit::"CSP Retention Count Task ori", Parameters, CountTask.GetTimeout(), PageBackgroundTaskErrorLevel::Warning);
+    end;
+
+    local procedure StopCount()
+    begin
+        if IsCounting then
+            CurrPage.CancelBackgroundTask(CountTaskId);
+        IsCounting := false;
+        CountTaskId := 0;
+    end;
+
     local procedure ApplyRequest()
     var
         ResultText: Text;
     begin
+        Mgt.CheckCounted(IsCounting);
         Mgt.ApplyFromReview(Rec.Id, ResultText);
         Message(ResultText);
         CurrPage.Update(false);
