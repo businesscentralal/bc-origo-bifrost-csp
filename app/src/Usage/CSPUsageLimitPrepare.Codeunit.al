@@ -48,17 +48,8 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     /// <summary>Returns the help of the type.</summary>
     /// <param name="Argument">Receives the markdown help.</param>
     procedure GetMessageHelpAsMarkdownDocument(var Argument: Record "Message Argument ori")
-    var
-        Help: TextBuilder;
     begin
-        Help.AppendLine('# CSP.UsageLimit.Prepare');
-        Help.AppendLine();
-        Help.AppendLine('Stages a change request that sets one or more of the company monthly quota, the initial-user monthly quota and one user''s monthly quota. Nothing is changed by this call. A person applies it on the CSP Change Confirmation page, opened from confirmUrl, within 60 minutes.');
-        Help.AppendLine();
-        Help.AppendLine('0 means unlimited. A negative value is refused. userSecurityId and userQuota must be sent together. The user must already exist. A user without Bifrost user setup is refused and nothing is staged; add the user in Bifrost User Setup first. The same check runs again when the request is applied. Applying writes through the Foundation quota facade. This type is chargeable and has no exemption.');
-        Help.AppendLine();
-        Help.AppendLine('Response: requestId, requestStatus (Pending), confirmUrl, expiresAt, highRisk (false), reversible (true), preview and nextStep.');
-        Argument.SetResponseMarkdown(Help.ToText());
+        Argument.SetResponseMarkdown(HelpText());
     end;
 
     /// <summary>Prepares the change request.</summary>
@@ -281,12 +272,23 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has help.</returns>
     procedure GetNotes(var Notes: Text): Boolean
-    var
-        TempArgument: Record "Message Argument ori" temporary;
     begin
-        this.GetMessageHelpAsMarkdownDocument(TempArgument);
-        Notes := TempArgument.GetResponseText();
+        Notes := HelpText();
         exit(Notes <> '');
+    end;
+
+    local procedure HelpText(): Text
+    var
+        Help: TextBuilder;
+    begin
+        Help.AppendLine('# CSP.UsageLimit.Prepare');
+        Help.AppendLine();
+        Help.AppendLine('Stages a change request that sets one or more of the company monthly quota, the initial-user monthly quota and one user''s monthly quota. Nothing is changed by this call. A person applies it on the CSP Change Confirmation page, opened from confirmUrl, within 60 minutes.');
+        Help.AppendLine();
+        Help.AppendLine('0 means unlimited. A negative value is refused. userSecurityId and userQuota must be sent together. The user must already exist. A user without Bifrost user setup is refused and nothing is staged; add the user in Bifrost User Setup first. The same check runs again when the request is applied. Applying writes through the Foundation quota facade. This type is chargeable and has no exemption.');
+        Help.AppendLine();
+        Help.AppendLine('Response: requestId, requestStatus (Pending), confirmUrl, expiresAt, highRisk (false), reversible (true), preview and nextStep.');
+        exit(Help.ToText());
     end;
 
     [TryFunction]
