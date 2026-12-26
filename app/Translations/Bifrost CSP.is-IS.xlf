@@ -1809,6 +1809,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = the step, for example Step 2 of 3 (Access control), %2 = the error, is-IS=%1: %2</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType StepFailedTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1856995631 - NamedType 3366689108" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The records that this change lets the next retention policy run delete are still being counted. Wait until the preview shows the number, then choose Apply again.</source>
+          <target>Enn er verið að telja færslurnar sem næsta keyrsla varðveislustefnunnar eyðir eftir þessa breytingu. Bíddu þar til fjöldinn birtist í forskoðuninni og veldu þá Framkvæma aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Enn er verið að telja færslurnar sem næsta keyrsla varðveislustefnunnar eyðir eftir þessa breytingu. Bíddu þar til fjöldinn birtist í forskoðuninni og veldu þá Framkvæma aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Change Request Mgt ori - NamedType StillCountingErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1856995631 - NamedType 1630453182" size-unit="char" translate="yes" xml:space="preserve">
           <source>The dry-run passed with %1 lines and %2 warnings. Nothing was applied.</source>
           <target>Prufukeyrslan tókst með %1 línum og %2 viðvörunum. Engu var beitt.</target>
@@ -4359,6 +4365,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Eigindin tableId verður að vera töflunúmer.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType BadTableErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 3439457307" size-unit="char" translate="yes" xml:space="preserve">
+          <source>being counted...</source>
+          <target>talning stendur yfir...</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=talning stendur yfir...</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType CountingLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2157385805 - NamedType 2632500025" size-unit="char" translate="yes" xml:space="preserve">
           <source>Enabled</source>
           <target>Virk</target>
@@ -4382,6 +4394,12 @@
           <target>MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</target>
           <note from="Developer" annotates="general" priority="2">%1 = the record count, %2 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType HighRiskLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2157385805 - NamedType 1929593711" size-unit="char" translate="yes" xml:space="preserve">
+          <source>HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes the expired records. Type %1 to confirm.</source>
+          <target>MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum. Sláðu inn %1 til að staðfesta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum. Sláðu inn %1 til að staðfesta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Retention Applier ori - NamedType HighRiskNoCountLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2157385805 - NamedType 4282445667" size-unit="char" translate="yes" xml:space="preserve">
           <source>An enabled retention policy needs a retention period.</source>

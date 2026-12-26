@@ -126,6 +126,7 @@ Tests: 98400-98499
 | Codeunit | 73741125 | CSP Retention Applier ori (change type RetentionPolicy, value 20) |
 | Codeunit | 73741126 | CSP Feature Applier ori (change type FeatureToggle, value 21) |
 | Codeunit | 73741127 | CSP Maintenance Helper ori (internal) |
+| Codeunit | 73741128 | CSP Retention Count Task ori (page background task, internal, CSP#162) |
 | Page | 73741101 | CSP Typed Confirm ori |
 | Test codeunit | 98440 | CSP Maintenance Tst ori |
 | Test codeunit | 98441 | CSP Maintenance Msg Tst ori |

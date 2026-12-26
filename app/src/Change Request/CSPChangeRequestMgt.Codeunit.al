@@ -10,6 +10,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
     Access = Public;
 
     var
+        StillCountingErr: Label 'The records that this change lets the next retention policy run delete are still being counted. Wait until the preview shows the number, then choose Apply again.', Comment = 'is-IS=Enn er verið að telja færslurnar sem næsta keyrsla varðveislustefnunnar eyðir eftir þessa breytingu. Bíddu þar til fjöldinn birtist í forskoðuninni og veldu þá Framkvæma aftur.';
         ExpiryMinutesTok: Label '60', Locked = true;
         MaintenanceExpiryMinutesTok: Label '1440', Locked = true;
         NotPendingTxt: Label 'The request is %1 and cannot be confirmed again.', Comment = '%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að staðfesta hana aftur.';
@@ -356,6 +357,49 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Lines.DeleteAll();
         Applier := Request.Type;
         Applier.Describe(Request, Lines);
+    end;
+
+    /// <summary>
+    /// Describes a request for a page. A change whose preview counts records is described without the count, because
+    /// counting can take minutes and would keep the page from opening: the page then runs "CSP Retention Count Task ori".
+    /// </summary>
+    /// <param name="Request">The request.</param>
+    /// <param name="Lines">The lines.</param>
+    /// <returns>True when the page must count the records in the background.</returns>
+    internal procedure DescribeForPage(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary): Boolean
+    var
+        RetentionApplier: Codeunit "CSP Retention Applier ori";
+    begin
+        if Request.Type = Request.Type::RetentionPolicy then
+            if RetentionApplier.IsHighRisk(Request) then begin
+                Lines.Reset();
+                Lines.DeleteAll();
+                RetentionApplier.DescribeWhileCounting(Request, Lines);
+                exit(true);
+            end;
+        Describe(Request, Lines);
+        exit(false);
+    end;
+
+    /// <summary>Describes a retention request for a page when the background count has ended.</summary>
+    /// <param name="Request">The request.</param>
+    /// <param name="Lines">The lines.</param>
+    /// <param name="ExpectedCount">The count, or -1 when the records could not be counted.</param>
+    internal procedure DescribeForPage(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary; ExpectedCount: Integer)
+    var
+        RetentionApplier: Codeunit "CSP Retention Applier ori";
+    begin
+        Lines.Reset();
+        Lines.DeleteAll();
+        RetentionApplier.DescribeWithCount(Request, Lines, ExpectedCount);
+    end;
+
+    /// <summary>Refuses Apply on a page while the records are being counted: the approver must see the number first.</summary>
+    /// <param name="IsCounting">True while the background count runs.</param>
+    internal procedure CheckCounted(IsCounting: Boolean)
+    begin
+        if IsCounting then
+            Error(StillCountingErr);
     end;
 
     /// <summary>Returns the deep link that opens the confirmation page for one request.</summary>

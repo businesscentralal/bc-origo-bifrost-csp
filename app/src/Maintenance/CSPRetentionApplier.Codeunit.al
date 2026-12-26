@@ -29,6 +29,8 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
         ExpiredNoDateLbl: Label 'Records that the next policy run would delete (estimate)', Comment = 'is-IS=Færslur sem næsta keyrsla stefnunnar myndi eyða (áætlun)';
         NotCountedLbl: Label 'could not be counted', Comment = 'is-IS=ekki tókst að telja';
         HighRiskLbl: Label 'HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes about %1 records. Type %2 to confirm.', Comment = '%1 = the record count, %2 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar um %1 færslum. Sláðu inn %2 til að staðfesta.';
+        HighRiskNoCountLbl: Label 'HIGH RISK, cannot be reversed: after Apply the next retention policy run deletes the expired records. Type %1 to confirm.', Comment = '%1 = the table number, is-IS=MIKIL ÁHÆTTA, ekki afturkræft: eftir Framkvæma eyðir næsta keyrsla varðveislustefnunnar útrunnu færslunum. Sláðu inn %1 til að staðfesta.';
+        CountingLbl: Label 'being counted...', Comment = 'is-IS=talning stendur yfir...';
         ReversibleLbl: Label 'Reversible: a new request can enable the policy again.', Comment = 'is-IS=Afturkræft: ný beiðni getur gert stefnuna virka aftur.';
         StateTok: Label 'Enabled=%1;Period=%2', Locked = true;
         FingerprintTok: Label 'Enabled=%1;Period=%2;All=%3;DateField=%4;Manual=%5', Locked = true;
@@ -70,28 +72,46 @@ codeunit 73741125 "CSP Retention Applier ori" implements "CSP Change Applier ori
 
     /// <inheritdoc />
     procedure Describe(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary)
+    begin
+        DescribeWithCount(Request, Lines, GetExpectedCount(Request));
+    end;
+
+    /// <summary>Describes the change without counting records, so a page can open at once. The count line says that the count is running.</summary>
+    /// <param name="Request">The request.</param>
+    /// <param name="Lines">The lines.</param>
+    internal procedure DescribeWhileCounting(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary)
+    begin
+        AddLines(Request, Lines, CountingLbl, StrSubstNo(HighRiskNoCountLbl, GetConfirmationText(Request)));
+    end;
+
+    /// <summary>Describes the change with a count that is already known.</summary>
+    /// <param name="Request">The request.</param>
+    /// <param name="Lines">The lines.</param>
+    /// <param name="ExpectedCount">The number of records the next policy run would delete, or -1 when they could not be counted.</param>
+    internal procedure DescribeWithCount(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary; ExpectedCount: Integer)
+    begin
+        if ExpectedCount < 0 then
+            AddLines(Request, Lines, NotCountedLbl, StrSubstNo(HighRiskNoCountLbl, GetConfirmationText(Request)))
+        else
+            AddLines(Request, Lines, Format(ExpectedCount), StrSubstNo(HighRiskLbl, ExpectedCount, GetConfirmationText(Request)));
+    end;
+
+    local procedure AddLines(var Request: Record "CSP Change Request ori"; var Lines: Record "CSP Change Line ori" temporary; CountText: Text; WarningText: Text)
     var
         Setup: Record "Retention Policy Setup";
         NewEnabled: Boolean;
         NewPeriod: Code[20];
-        Cutoff: Date;
-        ExpectedCount: Integer;
     begin
         GetSetup(Request, Setup);
         GetNewState(Request, Setup, NewEnabled, NewPeriod);
         Lines.AddLine(PolicyLbl, StrSubstNo('%1 %2', Setup."Table Id", Setup."Table Caption"), StrSubstNo('%1 %2', Setup."Table Id", Setup."Table Caption"), false);
         Lines.AddLine(EnabledLbl, Format(Setup.Enabled), Format(NewEnabled), false);
         Lines.AddLine(PeriodLbl, Setup."Retention Period", NewPeriod, false);
-        if NewEnabled then begin
-            ExpectedCount := CountExpired(Setup, NewPeriod, Cutoff);
-            if ExpectedCount < 0 then
-                Lines.AddLine(ExpiredLineText(Cutoff), '', NotCountedLbl, false)
-            else
-                Lines.AddLine(ExpiredLineText(Cutoff), '', Format(ExpectedCount), false);
-        end;
+        if NewEnabled then
+            Lines.AddLine(ExpiredLineText(GetCutoff(NewPeriod)), '', CountText, false);
         Maintenance.DescribeWindow(Request, Lines);
-        if IsHighRisk(Request) then
-            Lines.AddLine(StrSubstNo(HighRiskLbl, ExpectedCount, GetConfirmationText(Request)), '', '', true)
+        if NewEnabled then
+            Lines.AddLine(WarningText, '', '', true)
         else
             Lines.AddLine(ReversibleLbl, '', '', false);
     end;

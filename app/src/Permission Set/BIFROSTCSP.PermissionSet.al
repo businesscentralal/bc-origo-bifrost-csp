@@ -104,6 +104,7 @@ permissionset 73741101 "BIFROST CSP ori"
         codeunit "CSP Maintenance Prepare ori" = X,
         codeunit "CSP Maintenance Helper ori" = X,
         codeunit "CSP Retention Applier ori" = X,
+        codeunit "CSP Retention Count Task ori" = X,
         codeunit "CSP Feature Applier ori" = X,
         page "CSP Typed Confirm ori" = X,
         table "CSP Change Step ori" = X,
