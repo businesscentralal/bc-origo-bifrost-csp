@@ -20,6 +20,9 @@ codeunit 73741104 "CSP User Reader ori"
         ExpectedBooleanTxt: Label 'A boolean, true or false.', Comment = 'is-IS=Rökgildi, true eða false.';
         ExpectedLengthTxt: Label 'Text of at most %1 characters.', Comment = '%1 = maximum number of characters. is-IS=Texti sem er mest %1 stafir.';
         NextTxt: Label 'Correct the parameter and repeat the read.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu lesturinn.';
+        MissingUserTxt: Label 'Neither userName nor userSecurityId was sent. One of them is required.', Comment = 'is-IS=Hvorki userName né userSecurityId var sent. Annað þeirra er áskilið.';
+        ExpectedUserTxt: Label 'userName (text of at most 50 characters) or userSecurityId (a GUID).', Comment = 'is-IS=userName (texti sem er mest 50 stafir) eða userSecurityId (GUID-auðkenni).';
+        NextUserTxt: Label 'Send userName or userSecurityId and repeat the read.', Comment = 'is-IS=Sendu userName eða userSecurityId og endurtaktu lesturinn.';
         NotFoundTxt: Label 'The requested user does not exist.', Comment = 'is-IS=Umbeðinn notandi er ekki til.';
 
     /// <summary>Dispatches one of the three approved reads after validating all input.</summary>
@@ -117,7 +120,11 @@ codeunit 73741104 "CSP User Reader ori"
                 exit;
         if MessageType = "Message Type ori"::"CSP.Users.Get" then
             if (UserName = '') and IsNullGuid(UserSid) then begin
-                Invalid('userName', '', ExpectedTxt, Argument);
+                // A selector that was sent without a usable value is invalid; only absent selectors are missing.
+                if Request.Contains('userName') or Request.Contains('userSecurityId') then
+                    Invalid('userName', '', ExpectedTxt, Argument)
+                else
+                    Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingUserTxt, 'userName', '', ExpectedUserTxt, NextUserTxt);
                 exit;
             end;
         if not TargetUser.ReadPermission() then
