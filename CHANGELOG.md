@@ -4,11 +4,18 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
+
+- `Data.Records.Set`, and every type that asks whether a table or field can be written, failed on all tables with "Sorry, the current permissions prevented the action" when the user had no execute right on codeunit 73741178 `CSP Staging Write Guard ori`. The codeunit now has inherent execute (`InherentPermissions = X`, `InherentEntitlements = X`), so it runs for every user.
+- The change request, audit and change step tables stay closed to generic writes and inserts for every user. The right covers execute only, not data. No permission set changes.
+- A test fails if a codeunit of this app with an automatic subscriber on `Message Argument ori` lacks the two properties.
+- Changed codeunit 73741178. New test objects: codeunits 98475 `CSP Guard Rights Tst ori` and 98476 `CSP No Right Probe ori`; permission sets 98475 `CSP Guard Excl ori` and 98476 `CSP Guard Caller ori`. No docs impact: the message contract is unchanged.
 ### Fixed — CSP#171: the help of CSP.TableSizes.Get and CSP.License.Get says which parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` of `CSP.TableSizes.Get`, and `company` of `CSP.License.Get`, are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type.
 - The help example of `CSP.TableSizes.Get` sends no data. No answer or refusal changes.
 - Changed codeunit 73741140; tests in 98423. New object IDs: none. No docs impact: the message contract is unchanged.
+
 
 ### Fixed — CSP#159: the help of CSP.ElevatedAccess.List says how limit is capped
 

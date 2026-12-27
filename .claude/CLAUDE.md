@@ -159,6 +159,9 @@ Tests: 98400-98499
 | Codeunit / message value | 73741191 | CSP Usage Limit Prepare ori / CSP.UsageLimit.Prepare (#50) |
 | Codeunit | 73741192 | CSP Usage Limit Applier ori (change type UsageLimit, value 22, #50) |
 | Test codeunit | 98471 | CSP Usage Limit Tst ori (#50) |
+| Test codeunit | 98475 | CSP Guard Rights Tst ori (#180) |
+| Test codeunit | 98476 | CSP No Right Probe ori (#180, control without inherent execute) |
+| Test permission sets | 98475–98476 | CSP Guard Excl / Guard Caller ori (#180) |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook
 (`origo_cloudevents_object_ranges.xlsx`, sheets Solution Allocations and Test App Ranges).
@@ -229,6 +232,7 @@ Before writing any AL code, load `origo-bc-al-coding-standards`, `origo-bc-test-
 - Namespace at the top of every file; XML documentation on every object and non-local procedure
 - Bilingual captions (en-US + is-IS) via `Comment = 'is-IS=...'`; regenerate `app/Translations/Bifrost CSP.is-IS.xlf` with `tools/Update-IcelandicXlf.ps1`; no en-US XLF
 - Implementation = code + tests + documentation (contract chapters of `Msg Contract ori`)
+- A codeunit with an automatic subscriber on Foundation's `Message Argument ori` needs `InherentPermissions = X` and `InherentEntitlements = X`: the events run in the caller's session (#180, checked by test codeunit 98475)
 
 ## Message Type Conventions
 - One enum extension of Foundation's `Message Type ori` (`CSP Message Type ori`); keys are the published API contract and are never renamed.
