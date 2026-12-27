@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#171: the help of CSP.TableSizes.Get and CSP.License.Get says which parameters have no effect
+
+- `top`, `offset`, `nameFilter` and `company` of `CSP.TableSizes.Get`, and `company` of `CSP.License.Get`, are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type.
+- The help example of `CSP.TableSizes.Get` sends no data. No answer or refusal changes.
+- Changed codeunit 73741140; tests in 98423. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#163: the help of the user types lists the codes they answer
 
 - The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
