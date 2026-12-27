@@ -32,8 +32,14 @@ codeunit 73741105 "CSP User Contract ori"
         PermissionFixTxt: Label 'Use an approved CSP role or all-companies SUPER.', Comment = 'is-IS=Notaðu samþykkt CSP-hlutverk eða SUPER í öllum fyrirtækjum.';
         InvalidWhenTxt: Label 'A parameter type, value or bound is invalid.', Comment = 'is-IS=Gerð, gildi eða mörk færibreytu eru ógild.';
         InvalidFixTxt: Label 'Correct the request using the parameter contract.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt færibreytulýsingu.';
-        MissingUserWhenTxt: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty.', Locked = true;
+        MissingUserWhenTxt: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty or null.', Locked = true;
         MissingUserFixTxt: Label 'Send userName or userSecurityId.', Locked = true;
+        MissingSidWhenTxt: Label 'userSecurityId is sent empty or null.', Locked = true;
+        MissingSidFixTxt: Label 'Send a user security GUID, or leave userSecurityId out.', Locked = true;
+        FormatWhenTxt: Label 'userSecurityId is not a GUID, for example other text, an object or an array, or cursor or plan is text within its length limit that is not a GUID.', Locked = true;
+        FormatFixTxt: Label 'Send a user security GUID in userSecurityId, the nextCursor value in cursor and a plan GUID in plan.', Locked = true;
+        NotFoundWhenTxt: Label 'No user matches userName, userSecurityId and the other filters sent.', Locked = true;
+        NotFoundFixTxt: Label 'Check the selector, for example with CSP.Users.List.', Locked = true;
         ExampleTxt: Label 'Read users', Comment = 'is-IS=Lesa notendur';
         WorkflowTxt: Label 'Inspect availability first. Use CSP.Sessions.Get with userId for sessions and CSP.UserPermissions.Get for effective permission details.', Comment = 'is-IS=Skoðaðu aðgengi fyrst. Notaðu CSP.Sessions.Get með userId fyrir lotur og CSP.UserPermissions.Get fyrir nákvæmar virkar heimildir.';
 
@@ -117,9 +123,14 @@ codeunit 73741105 "CSP User Contract ori"
         Entry.Add('when', InvalidWhenTxt);
         Entry.Add('fix', InvalidFixTxt);
         Errors.Add(Entry);
-        // Only Get needs a selector; List and DormantUsers accept a request without one.
-        if MessageType = "Message Type ori"::"CSP.Users.Get" then
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt, FormatFixTxt));
+        // All three reads answer MissingParameter for an empty or null userSecurityId. Only Get needs a selector,
+        // so only its texts ask for one; only Get answers RecordNotFound.
+        if MessageType = "Message Type ori"::"CSP.Users.Get" then begin
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingUserWhenTxt, MissingUserFixTxt));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt));
+        end else
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingSidWhenTxt, MissingSidFixTxt));
         Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);
     end;

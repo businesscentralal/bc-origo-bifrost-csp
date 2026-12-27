@@ -2811,6 +2811,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType ExpectedTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3164464346 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>users, disable user, enable user, user settings, copy user permissions</source>
+          <target>notendur, óvirkja notanda, virkja notanda, notandastillingar, afrita heimildir notanda</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=notendur, óvirkja notanda, virkja notanda, notandastillingar, afrita heimildir notanda</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Msg Users Prepare ori - NamedType KeywordsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3164464346 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>The request must contain changeType and payload.</source>
           <target>Beiðnin verður að innihalda changeType og payload.</target>

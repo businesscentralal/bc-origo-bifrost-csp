@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#163: the help of the user types lists the codes they answer
+
+- The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
+- `CSP.Users.Prepare` lists `InvalidParameter` beside `PermissionDenied`, describes its response fields, and has search keywords, so that "disable user" finds it. Its help example no longer shows a `nextStep` that the answer does not carry.
+- No change to what any request answers. Changed codeunits 73741105 and 73741142 and enum extension value `CSP.Users.Prepare`; tests in 98416. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#158: `CSP.Users.Get` without a selector says what to add
 
 - `CSP.Users.Get` with neither `userName` nor `userSecurityId` answers `MissingParameter` with `parameter` `userName`. The error, `expected` and `nextStep` name both selectors, in English and Icelandic. Before, the answer was `InvalidParameter` with a general text.
