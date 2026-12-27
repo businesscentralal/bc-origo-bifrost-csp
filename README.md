@@ -133,7 +133,7 @@ by the platform; this app does not substitute cumulative wait statistics for a l
 {"type":"CSP.DormantUsers.Get","data":{"days":90}}
 ```
 
-All three reads use the shared CSP gate and existing source permissions. Follow `nextCursor` with unchanged filters; it is an exclusive user security GUID in the server's primary-key order, not a snapshot. User names are exact matches; search and fullName are literal case-insensitive substrings. Plan filtering uses a GUID and the public local assignment API. Company filtering uses direct assignments for that company or all companies, not group-derived effective access. Session details remain in `CSP.Sessions.Get` with `userId`.
+All three reads use the shared CSP gate and existing source permissions. `CSP.Users.Get` requires `userName` or `userSecurityId`; without both it answers `MissingParameter`. Follow `nextCursor` with unchanged filters; it is an exclusive user security GUID in the server's primary-key order, not a snapshot. User names are exact matches; search and fullName are literal case-insensitive substrings. Plan filtering uses a GUID and the public local assignment API. Company filtering uses direct assignments for that company or all companies, not group-derived effective access. Session details remain in `CSP.Sessions.Get` with `userId`.
 
 The detail response includes user settings, direct permission assignments, recognized plan IDs, current session count, approval references. `partial` and `notAvailable` name sources that cannot be read. Missing data must not be treated as an empty source.
 

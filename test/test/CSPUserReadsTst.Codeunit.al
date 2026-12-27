@@ -114,6 +114,93 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyTranslatedRefusal('{"state":"missing"}');
     end;
 
+    /// <summary>Issue 158: a Users.Get request without a selector names both selectors. Language 1033.</summary>
+    [Test]
+    procedure Scenario_158_MissingSelector1033()
+    begin
+        VerifyMissingSelector(1033);
+    end;
+
+    /// <summary>Issue 158: a Users.Get request without a selector names both selectors. Language 1039.</summary>
+    [Test]
+    procedure Scenario_158_MissingSelector1039()
+    begin
+        VerifyMissingSelector(1039);
+    end;
+
+    /// <summary>Issue 158: each selector, and both together, still returns the user. Language 1033.</summary>
+    [Test]
+    procedure Scenario_158_SelectorsStillRead1033()
+    begin
+        VerifySelectorsStillRead(1033);
+    end;
+
+    /// <summary>Issue 158: each selector, and both together, still returns the user. Language 1039.</summary>
+    [Test]
+    procedure Scenario_158_SelectorsStillRead1039()
+    begin
+        VerifySelectorsStillRead(1039);
+    end;
+
+    /// <summary>Issue 158: a selector sent empty, an unknown key and an invalid value keep their answers. Language 1033.</summary>
+    [Test]
+    procedure Scenario_158_OtherRefusalsKept1033()
+    begin
+        VerifyOtherRefusalsKept(1033);
+    end;
+
+    /// <summary>Issue 158: a selector sent empty, an unknown key and an invalid value keep their answers. Language 1039.</summary>
+    [Test]
+    procedure Scenario_158_OtherRefusalsKept1039()
+    begin
+        VerifyOtherRefusalsKept(1039);
+    end;
+
+    /// <summary>Issue 158: a CSP caller without SUPER gets the same answer. Language 1033.</summary>
+    [Test]
+    procedure Scenario_158_RestrictedCaller1033()
+    begin
+        VerifyRestrictedCaller(1033);
+    end;
+
+    /// <summary>Issue 158: a CSP caller without SUPER gets the same answer. Language 1039.</summary>
+    [Test]
+    procedure Scenario_158_RestrictedCaller1039()
+    begin
+        VerifyRestrictedCaller(1039);
+    end;
+
+    /// <summary>Issue 158: only the Users.Get errors chapter lists MissingParameter. Language 1033.</summary>
+    [Test]
+    procedure Scenario_158_ErrorsChapter1033()
+    begin
+        VerifyErrorsChapter(1033);
+    end;
+
+    /// <summary>Issue 158: only the Users.Get errors chapter lists MissingParameter. Language 1039.</summary>
+    [Test]
+    procedure Scenario_158_ErrorsChapter1039()
+    begin
+        VerifyErrorsChapter(1039);
+    end;
+
+    /// <summary>Issue 158: the texts of the missing selector follow the call language; the parameter name does not.</summary>
+    [Test]
+    procedure Scenario_158_MissingSelectorFollowsCallLanguage()
+    var
+        Request: JsonObject;
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        Initialize();
+        English := Call("Message Type ori"::"CSP.Users.Get", Request, 1033);
+        Icelandic := Call("Message Type ori"::"CSP.Users.Get", Request, 1039);
+        Assert.AreNotEqual(TextAt(English, 'error'), TextAt(Icelandic, 'error'), 'The error text must follow the call language.');
+        Assert.AreNotEqual(TextAt(English, 'expected'), TextAt(Icelandic, 'expected'), 'The rule must follow the call language.');
+        Assert.AreNotEqual(TextAt(English, 'nextStep'), TextAt(Icelandic, 'nextStep'), 'The next step must follow the call language.');
+        Assert.AreEqual(TextAt(English, 'parameter'), TextAt(Icelandic, 'parameter'), 'The parameter name must not be translated.');
+    end;
+
     /// <summary>UnknownHistory through the real Dispatcher in LCID 1033.</summary>
     [Test]
     procedure Scenario_AC03_UnknownHistory1033()
@@ -1026,6 +1113,149 @@ codeunit 98416 "CSP User Reads Tst ori"
         Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
         Assert.AreEqual(1, IntegerAt(Response, 'count'), 'days 36500 returns a never-signed-in user.');
         EdgeUser.Delete(true);
+    end;
+
+    local procedure VerifyMissingSelector(LanguageId: Integer)
+    begin
+        Initialize();
+        VerifyMissingAnswer('{}', LanguageId);
+        // Other valid keys do not replace the selector.
+        VerifyMissingAnswer('{"top":5}', LanguageId);
+        VerifyMissingAnswer('{"search":"demo","state":"Enabled","isSuper":false,"days":30}', LanguageId);
+    end;
+
+    local procedure VerifyMissingAnswer(Input: Text; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.ReadFrom(Input);
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'A selector is required: ' + Input);
+        Assert.AreEqual('MissingParameter', TextAt(Response, 'code'), 'An absent selector is missing, not invalid: ' + Input);
+        Assert.AreEqual('userName', TextAt(Response, 'parameter'), 'The parameter is stable: ' + Input);
+        Assert.IsFalse(Response.Contains('received'), 'Nothing was sent, so received is omitted: ' + Input);
+        VerifyNamesSelectors(Response, 'error', Input);
+        VerifyNamesSelectors(Response, 'expected', Input);
+        VerifyNamesSelectors(Response, 'nextStep', Input);
+    end;
+
+    local procedure VerifyNamesSelectors(Response: JsonObject; FieldName: Text; Input: Text)
+    begin
+        Assert.IsTrue(HasWord(TextAt(Response, FieldName), 'userName'), FieldName + ' must name userName: ' + Input);
+        Assert.IsTrue(HasWord(TextAt(Response, FieldName), 'userSecurityId'), FieldName + ' must name userSecurityId: ' + Input);
+    end;
+
+    local procedure VerifySelectorsStillRead(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        OtherUser: Record User;
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '158 A');
+        NewUser(OtherUser, '158 B');
+        Request.Add('userName', TargetUser."User Name");
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual(TargetUser."User Name", TextAt(FirstItem(Response), 'userName'), 'userName alone selects the user.');
+        Clear(Request);
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual(TargetUser."User Name", TextAt(FirstItem(Response), 'userName'), 'userSecurityId alone selects the user.');
+        Request.Add('userName', '');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual(TargetUser."User Name", TextAt(FirstItem(Response), 'userName'), 'An empty userName next to a userSecurityId is ignored.');
+        Request.Replace('userName', TargetUser."User Name");
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual(TargetUser."User Name", TextAt(FirstItem(Response), 'userName'), 'Both selectors of one user select that user.');
+        Request.Replace('userName', OtherUser."User Name");
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('RecordNotFound', TextAt(Response, 'code'), 'Selectors of two different users match nobody.');
+        TargetUser.Delete(true);
+        OtherUser.Delete(true);
+    end;
+
+    local procedure VerifyOtherRefusalsKept(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Initialize();
+        Request.ReadFrom('{"userName":""}');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'An empty userName was sent, so it is invalid.');
+        Assert.AreEqual('userName', TextAt(Response, 'parameter'), 'The empty userName is named.');
+        Request.ReadFrom('{"userSecurityId":"00000000-0000-0000-0000-000000000000"}');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('InvalidParameter', TextAt(Response, 'code'), 'An empty GUID was sent, so it is invalid.');
+        // Foundation's shared ID check owns this refusal: it names the key that was sent empty.
+        Request.ReadFrom('{"userSecurityId":""}');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('MissingParameter', TextAt(Response, 'code'), 'An empty userSecurityId keeps the shared answer.');
+        Assert.AreEqual('userSecurityId', TextAt(Response, 'parameter'), 'The empty userSecurityId is named.');
+        VerifyRefusedId("Message Type ori"::"CSP.Users.Get", 'userSecurityId', LanguageId);
+        VerifyRefusedKey("Message Type ori"::"CSP.Users.Get", '{"userName":null}', LanguageId, 'userName', 'null', '50', '');
+        // An unknown key and an invalid value are refused before the selector is checked.
+        Request.ReadFrom('{"user":"DEMO"}');
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('UnknownParameter', TextAt(Response, 'code'), 'An unknown key is refused first.');
+        Assert.AreEqual('user', TextAt(Response, 'parameter'), 'The unknown key is named.');
+        VerifyRefusedKey("Message Type ori"::"CSP.Users.Get", '{"top":0}', LanguageId, 'top', '0', '1', '200');
+        // The other two reads need no selector.
+        Request.ReadFrom('{"search":"X-CSP16-NO-SUCH-USER"}');
+        Response := Call("Message Type ori"::"CSP.Users.List", Request, LanguageId);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'Users.List needs no selector.');
+        Response := Call("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'DormantUsers.Get needs no selector.');
+    end;
+
+    local procedure VerifyRestrictedCaller(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        Initialize();
+        LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        LowerPermissions.AddPermissionSet('CSP User Exec ori');
+        LowerPermissions.AddPermissionSet('CSP User Read ori');
+        Assert.IsFalse(AccessControl.WritePermission(), 'The caller does not run as SUPER.');
+        VerifyMissingAnswer('{}', LanguageId);
+        PermissionsMock.Set('SUPER');
+    end;
+
+    local procedure VerifyErrorsChapter(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        MessageType: Enum "Message Type ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        Found: Integer;
+        SavedLanguage: Integer;
+        WhenTok: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty.', Locked = true;
+        FixTok: Label 'Send userName or userSecurityId.', Locked = true;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        foreach MessageType in UserTypes() do begin
+            Contract := MessageType;
+            Clear(Errors);
+            Found := 0;
+            Assert.IsTrue(Contract.GetErrors(Errors), 'The errors chapter is supplied.');
+            foreach Entry in Errors do
+                if TextAt(Entry.AsObject(), 'code') = 'MissingParameter' then begin
+                    Found += 1;
+                    Assert.AreEqual(WhenTok, TextAt(Entry.AsObject(), 'when'), 'The help says when it is returned.');
+                    Assert.AreEqual(FixTok, TextAt(Entry.AsObject(), 'fix'), 'The help says how to correct it.');
+                end;
+            if MessageType = "Message Type ori"::"CSP.Users.Get" then
+                Assert.AreEqual(1, Found, 'Users.Get documents MissingParameter once.')
+            else
+                Assert.AreEqual(0, Found, 'The reads without a required selector do not document it.');
+        end;
+        GlobalLanguage(SavedLanguage);
     end;
 
     local procedure VerifyInvalidKeys(MessageType: Enum "Message Type ori"; LanguageId: Integer)

@@ -32,6 +32,8 @@ codeunit 73741105 "CSP User Contract ori"
         PermissionFixTxt: Label 'Use an approved CSP role or all-companies SUPER.', Comment = 'is-IS=Notaðu samþykkt CSP-hlutverk eða SUPER í öllum fyrirtækjum.';
         InvalidWhenTxt: Label 'A parameter type, value or bound is invalid.', Comment = 'is-IS=Gerð, gildi eða mörk færibreytu eru ógild.';
         InvalidFixTxt: Label 'Correct the request using the parameter contract.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt færibreytulýsingu.';
+        MissingUserWhenTxt: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty.', Locked = true;
+        MissingUserFixTxt: Label 'Send userName or userSecurityId.', Locked = true;
         ExampleTxt: Label 'Read users', Comment = 'is-IS=Lesa notendur';
         WorkflowTxt: Label 'Inspect availability first. Use CSP.Sessions.Get with userId for sessions and CSP.UserPermissions.Get for effective permission details.', Comment = 'is-IS=Skoðaðu aðgengi fyrst. Notaðu CSP.Sessions.Get með userId fyrir lotur og CSP.UserPermissions.Get fyrir nákvæmar virkar heimildir.';
 
@@ -102,6 +104,7 @@ codeunit 73741105 "CSP User Contract ori"
     /// <summary>Describes input and access errors.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
         Gate: Codeunit "CSP Gate ori";
         Entry: JsonObject;
     begin
@@ -114,6 +117,9 @@ codeunit 73741105 "CSP User Contract ori"
         Entry.Add('when', InvalidWhenTxt);
         Entry.Add('fix', InvalidFixTxt);
         Errors.Add(Entry);
+        // Only Get needs a selector; List and DormantUsers accept a request without one.
+        if MessageType = "Message Type ori"::"CSP.Users.Get" then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingUserWhenTxt, MissingUserFixTxt));
         Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);
     end;
