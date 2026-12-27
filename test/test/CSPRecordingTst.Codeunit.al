@@ -424,6 +424,168 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>The recorded permissions name each object type in English, on the recording page and on the list itself.</summary>
+    [Test]
+    procedure Scenario_ObjectTypeNames1033()
+    begin
+        Initialize();
+        VerifyObjectTypeNames(1033, 'Table Data,Table,2,Report,4,Codeunit,XMLport,MenuSuite,Page,Query,System');
+        Cleanup();
+    end;
+
+    /// <summary>The recorded permissions name each object type in Icelandic, on the recording page and on the list itself.</summary>
+    [Test]
+    procedure Scenario_ObjectTypeNames1039()
+    begin
+        Initialize();
+        VerifyObjectTypeNames(1039, 'Töflugögn,Tafla,2,Skýrsla,4,Kóðaeining,XMLport,MenuSuite,Síða,Fyrirspurn,Kerfi');
+        Cleanup();
+    end;
+
+    /// <summary>A type number the app does not know is shown as the number, never blank.</summary>
+    [Test]
+    procedure Scenario_ObjectTypeUnknownNumber()
+    var
+        Recording: Record "CSP Recording ori";
+        RecordingPage: TestPage "CSP Recording ori";
+    begin
+        Initialize();
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        AddTypedEntry(Recording.Id, 11, Page::"CSP Recording ori");
+        AddTypedEntry(Recording.Id, 99, Page::"CSP Recording ori");
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        RecordingPage.Entries.Last();
+        Assert.AreEqual('99', RecordingPage.Entries."Object Type".Value(), 'Type 99 has no name and shows its number.');
+        RecordingPage.Entries.Previous();
+        Assert.AreEqual('11', RecordingPage.Entries."Object Type".Value(), 'The first number after the known types shows its number.');
+        RecordingPage.Close();
+        Cleanup();
+    end;
+
+    /// <summary>A user with only the recording permission set sees the names in their own recording.</summary>
+    [Test]
+    procedure Scenario_ObjectTypeNames_RecorderSetOnly()
+    var
+        Recording: Record "CSP Recording ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        Initialize();
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        Recording."User Security ID" := UserSecurityId();
+        Recording.Modify();
+        AddTypedEntry(Recording.Id, 8, Page::"CSP Recording ori");
+        PreviousLanguage := GlobalLanguage(1033);
+        PermissionsMock.Set('BIFROST CSPRec ori');
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        RecordingPage.Entries.First();
+        Assert.AreEqual('Table Data', RecordingPage.Entries."Object Type".Value(), 'The owner sees the name of type 0.');
+        RecordingPage.Entries.Last();
+        Assert.AreEqual('Page', RecordingPage.Entries."Object Type".Value(), 'The owner sees the name of type 8.');
+        RecordingPage.Close();
+        PermissionsMock.Set('SUPER');
+        GlobalLanguage(PreviousLanguage);
+        Cleanup();
+    end;
+
+    /// <summary>The message types still return the object type as a number (1033).</summary>
+    [Test]
+    procedure Scenario_ObjectTypeNumberInMessages1033()
+    begin
+        Initialize();
+        VerifyObjectTypeNumbers(1033);
+        Cleanup();
+    end;
+
+    /// <summary>The message types still return the object type as a number (1039).</summary>
+    [Test]
+    procedure Scenario_ObjectTypeNumberInMessages1039()
+    begin
+        Initialize();
+        VerifyObjectTypeNumbers(1039);
+        Cleanup();
+    end;
+
+    local procedure VerifyObjectTypeNames(LanguageId: Integer; ExpectedNames: Text)
+    var
+        Recording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        EntriesPage: TestPage "CSP Recording Entries ori";
+        Names: List of [Text];
+        TypeNo: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A completed recording whose rows were stored directly, as before this change
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        for TypeNo := 1 to 10 do
+            AddTypedEntry(Recording.Id, TypeNo, Page::"CSP Recording ori");
+        Names := ExpectedNames.Split(',');
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        // [WHEN] The recording page and the list are opened
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        EntriesPage.OpenView();
+        // [THEN] Every row shows the name of its type, in key order
+        RecordingPage.Entries.First();
+        for TypeNo := 0 to 10 do begin
+            Assert.AreEqual(Names.Get(TypeNo + 1), RecordingPage.Entries."Object Type".Value(), StrSubstNo('Part, type %1.', TypeNo));
+            Entry.SetRange("Recording ID", Recording.Id);
+            Entry.SetRange("Object Type", TypeNo);
+            Entry.FindFirst();
+            EntriesPage.GoToRecord(Entry);
+            Assert.AreEqual(Names.Get(TypeNo + 1), EntriesPage."Object Type".Value(), StrSubstNo('List, type %1.', TypeNo));
+            Assert.AreEqual(TypeNo < 10, RecordingPage.Entries.Next(), 'The part has one row for each type.');
+        end;
+        EntriesPage.Close();
+        RecordingPage.Close();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyObjectTypeNumbers(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        AddTypedEntry(Recording.Id, 8, Page::"CSP Recording ori");
+        Request.Add('recordingId', Format(Recording.Id, 0, 4));
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        AssertObjectTypeNumbers(Response.GetArray('entries'));
+        Response := Analyse(Recording, LanguageId);
+        AssertObjectTypeNumbers(Response.GetArray('missing'));
+    end;
+
+    local procedure AssertObjectTypeNumbers(Rows: JsonArray)
+    var
+        RowToken: JsonToken;
+        TypeToken: JsonToken;
+        TypeText: Text;
+        Found: List of [Text];
+    begin
+        foreach RowToken in Rows do begin
+            RowToken.AsObject().Get('objectType', TypeToken);
+            TypeToken.WriteTo(TypeText);
+            Found.Add(TypeText);
+        end;
+        Assert.AreEqual(2, Found.Count(), LastResponse);
+        Assert.IsTrue(Found.Contains('0') and Found.Contains('8'), 'objectType is a JSON number. ' + LastResponse);
+    end;
+
+    local procedure AddTypedEntry(RecordingId: Guid; TypeNo: Integer; ObjectId: Integer)
+    var
+        Entry: Record "CSP Recording Entry ori";
+    begin
+        Entry."Recording ID" := RecordingId;
+        Entry."Object Type" := TypeNo;
+        Entry."Object ID" := ObjectId;
+        Entry."Execute Permission" := 1;
+        Entry.Insert();
+    end;
+
     local procedure VerifySplitRights(LanguageId: Integer)
     var
         Recording: Record "CSP Recording ori";

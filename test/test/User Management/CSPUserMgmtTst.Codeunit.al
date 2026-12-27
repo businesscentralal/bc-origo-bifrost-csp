@@ -591,6 +591,54 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         VerifyUsersHelp(1039);
     end;
 
+    /// <summary>CSP#163: every refusal of a request is listed in the errors chapter. Language 1033.</summary>
+    [Test]
+    procedure Scenario_163_PrepareCodes1033()
+    begin
+        Initialize();
+        VerifyPrepareCodes(1033);
+    end;
+
+    /// <summary>CSP#163: every refusal of a request is listed in the errors chapter. Language 1039.</summary>
+    [Test]
+    procedure Scenario_163_PrepareCodes1039()
+    begin
+        Initialize();
+        VerifyPrepareCodes(1039);
+    end;
+
+    /// <summary>CSP#163: the response chapter names the fields a real Prepare answers, and the example shows no other. Language 1033.</summary>
+    [Test]
+    procedure Scenario_163_PrepareResponse1033()
+    begin
+        Initialize();
+        VerifyPrepareResponse(1033);
+    end;
+
+    /// <summary>CSP#163: the response chapter names the fields a real Prepare answers, and the example shows no other. Language 1039.</summary>
+    [Test]
+    procedure Scenario_163_PrepareResponse1039()
+    begin
+        Initialize();
+        VerifyPrepareResponse(1039);
+    end;
+
+    /// <summary>CSP#163: the keywords find the type by "disable user". Language 1033.</summary>
+    [Test]
+    procedure Scenario_163_PrepareKeywords1033()
+    begin
+        Initialize();
+        VerifyPrepareKeywords(1033, 'disable user');
+    end;
+
+    /// <summary>CSP#163: the keywords follow the call language. Language 1039.</summary>
+    [Test]
+    procedure Scenario_163_PrepareKeywords1039()
+    begin
+        Initialize();
+        VerifyPrepareKeywords(1039, 'óvirkja notanda');
+    end;
+
     /// <summary>CSP#104 AC02. Replaying the example with a demo user and a different name stages Pending and changes nothing. Language 1033.</summary>
     [Test]
     procedure Scenario_AC02_UsersPending1033()
@@ -869,6 +917,7 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         PermissionsMock.Set('SUPER');
         Response.Get('code', Token);
         Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(PrepareListedCodes().Contains('PermissionDenied'), 'The help lists the refusal.');
         Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
     end;
 
@@ -1222,6 +1271,142 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'An unknown change type must be an error.');
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The error must be in the call language. ' + LastResponse);
+    end;
+
+    local procedure VerifyPrepareCodes(LanguageId: Integer)
+    var
+        Request: Record "CSP Change Request ori";
+        Inputs: List of [Text];
+        Input: Text;
+        Payload: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Before: Integer;
+    begin
+        AssignCspRole();
+        Before := Request.Count();
+        Inputs.Add('{}');
+        Inputs.Add('{"changeType":"UserState"}');
+        Inputs.Add('{"changeType":"UserState","payload":"x"}');
+        Inputs.Add('{"payload":{}}');
+        Inputs.Add('{"changeType":"x","payload":{}}');
+        Inputs.Add('{"changeType":{},"payload":{}}');
+        Inputs.Add('{"changeType":"UserState","payload":{}}');
+        Inputs.Add('{"changeType":"UserSettings","payload":{"userSecurityId":"11111111-2222-3333-4444-555555555555","fullName":"x"}}');
+        Inputs.Add('{"changeType":"UserCopy","payload":{}}');
+        Inputs.Add('{"changeType":"UserBulk","payload":{"steps":[]}}');
+        Inputs.Add('{"changeType":"UserBulk","payload":{"steps":[{"changeType":{},"payload":{}}]}}');
+        foreach Input in Inputs do begin
+            Clear(Payload);
+            Payload.ReadFrom(Input);
+            Response := Call(LanguageId, Payload);
+            Assert.IsTrue(Response.Get('code', Token), LastResponse);
+            Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), Input + ' ' + LastResponse);
+        end;
+        Assert.IsTrue(PrepareListedCodes().Contains('InvalidParameter'), 'The help lists the refusal.');
+        Assert.AreEqual(2, PrepareListedCodes().Count(), 'PermissionDenied and InvalidParameter, once each.');
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure PrepareListedCodes() Codes: List of [Text]
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        Token: JsonToken;
+    begin
+        Contract := "Message Type ori"::"CSP.Users.Prepare";
+        Assert.IsTrue(Contract.GetErrors(Errors), 'The errors chapter is supplied.');
+        foreach Entry in Errors do begin
+            Entry.AsObject().Get('code', Token);
+            Codes.Add(Token.AsValue().AsText());
+        end;
+    end;
+
+    local procedure VerifyPrepareResponse(LanguageId: Integer)
+    var
+        User: Record User;
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        Contract: Interface "Msg Contract ori";
+        Chapter: JsonObject;
+        Payload: JsonObject;
+        Response: JsonObject;
+        Examples: JsonArray;
+        Declared: List of [Text];
+        Fields: JsonToken;
+        Entry: JsonToken;
+        Token: JsonToken;
+        Example: JsonObject;
+        ExampleResponse: JsonObject;
+        FieldName: Text;
+        UserSid: Guid;
+        Outcome: Text;
+    begin
+        AssignCspRole();
+        UserSid := NewUser(false);
+        Contract := "Message Type ori"::"CSP.Users.Prepare";
+        Assert.IsTrue(Contract.GetResponse(Chapter), 'The response chapter is supplied.');
+        Chapter.Get('fields', Fields);
+        foreach Entry in Fields.AsArray() do begin
+            Entry.AsObject().Get('name', Token);
+            Declared.Add(Token.AsValue().AsText());
+        end;
+
+        Payload := PublishedExampleRequest('CSP.Users.Prepare', LanguageId, '<existing-demo-user-security-id>');
+        Substitute(Payload, '<existing-demo-user-security-id>', Format(UserSid, 0, 4));
+        Substitute(Payload, '<different-demo-name>', 'CSP Help Example');
+        Response := CallSubject(LanguageId, Payload, '');
+        Assert.IsTrue(Response.Get('requestId', Token), LastResponse);
+        Request.Get(Token.AsValue().AsText());
+        foreach FieldName in Response.Keys() do
+            if FieldName <> 'status' then
+                Assert.IsTrue(Declared.Contains(FieldName), 'Undocumented response field: ' + FieldName);
+        foreach FieldName in Declared do
+            Assert.IsTrue(Response.Contains(FieldName), 'Documented but not answered: ' + FieldName);
+
+        Assert.IsTrue(Contract.GetExamples(Examples), 'An example is supplied.');
+        Examples.Get(0, Entry);
+        Example := Entry.AsObject();
+        Assert.IsTrue(Example.Get('response', Token), 'The example shows a response.');
+        if Token.IsObject() then
+            ExampleResponse := Token.AsObject()
+        else
+            ExampleResponse.ReadFrom(Token.AsValue().AsText());
+        foreach FieldName in ExampleResponse.Keys() do
+            Assert.IsTrue(Response.Contains(FieldName), 'The example shows a field no answer carries: ' + FieldName);
+
+        Mgt.Cancel(Request.Id, Outcome);
+        Audit.SetRange("Request Id", Request.Id);
+        Audit.DeleteAll();
+        Request.Get(Request.Id);
+        Request.Delete();
+        User.Get(UserSid);
+        User.Delete(true);
+    end;
+
+    local procedure VerifyPrepareKeywords(LanguageId: Integer; Expected: Text)
+    var
+        ToolServer: Codeunit "MCP Tool Server ori";
+        Discovery: Interface "Msg Discovery ori";
+        Implementation: Interface "Msg Interface ori";
+        Arguments: JsonObject;
+        ResultText: Text;
+        IsError: Boolean;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Discovery := "Message Type ori"::"CSP.Users.Prepare";
+        Assert.IsTrue(Discovery.GetKeywords().Split(', ').Contains(Expected), Discovery.GetKeywords());
+        Implementation := "Message Type ori"::"CSP.Users.Prepare";
+        Assert.AreEqual(Implementation.GetDescription(), Discovery.GetSelectionDescription(), 'The selection text is the description.');
+        // The Foundation tool that ranks by keywords finds the type by the same words.
+        Arguments.Add('search', Expected);
+        Assert.IsTrue(ToolServer.CallTool('list_message_types', Arguments, ResultText, IsError), 'The search tool runs.');
+        Assert.IsFalse(IsError, ResultText);
+        Assert.IsTrue(ResultText.Contains('"CSP.Users.Prepare"'), 'The search must find the type: ' + CopyStr(ResultText, 1, 500));
+        GlobalLanguage(SavedLanguage);
     end;
 
     local procedure VerifyUsersHelp(LanguageId: Integer)

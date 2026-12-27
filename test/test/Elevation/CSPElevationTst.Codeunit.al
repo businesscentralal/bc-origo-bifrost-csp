@@ -372,6 +372,68 @@ codeunit 98424 "CSP Elevation Tst ori"
         VerifyAssignmentRefusedKeys(1039);
     end;
 
+    /// <summary>CSP#159: limit defaults to 100, below 1 is used as 1 and above 500 as 500, English.</summary>
+    [Test]
+    procedure Scenario_159_LimitCaps1033()
+    begin
+        VerifyLimitCaps(1033);
+    end;
+
+    /// <summary>CSP#159: limit defaults to 100, below 1 is used as 1 and above 500 as 500, Icelandic.</summary>
+    [Test]
+    procedure Scenario_159_LimitCaps1039()
+    begin
+        VerifyLimitCaps(1039);
+    end;
+
+    /// <summary>CSP#159: truncated is true only when more matching records exist than were returned, English.</summary>
+    [Test]
+    procedure Scenario_159_LimitTruncated1033()
+    begin
+        VerifyLimitTruncated(1033);
+    end;
+
+    /// <summary>CSP#159: truncated is true only when more matching records exist than were returned, Icelandic.</summary>
+    [Test]
+    procedure Scenario_159_LimitTruncated1039()
+    begin
+        VerifyLimitTruncated(1039);
+    end;
+
+    /// <summary>CSP#159: a limit that is not a whole number is still refused, English.</summary>
+    [Test]
+    procedure Scenario_159_LimitRefused1033()
+    begin
+        VerifyLimitRefused(1033);
+    end;
+
+    /// <summary>CSP#159: a limit that is not a whole number is still refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_159_LimitRefused1039()
+    begin
+        VerifyLimitRefused(1039);
+    end;
+
+    /// <summary>CSP#159: the help states the default and both caps in both languages.</summary>
+    [Test]
+    procedure Scenario_159_LimitHelp()
+    var
+        SavedLanguage: Integer;
+        EnglishHelp: Text;
+        IcelandicHelp: Text;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        EnglishHelp := LimitHelp();
+        GlobalLanguage(1039);
+        IcelandicHelp := LimitHelp();
+        GlobalLanguage(SavedLanguage);
+        Assert.IsTrue(EnglishHelp.Contains('Default 100.'), 'The default: ' + EnglishHelp);
+        Assert.IsTrue(EnglishHelp.Contains('below 1 is used as 1,'), 'The lower cap: ' + EnglishHelp);
+        Assert.IsTrue(EnglishHelp.Contains('above 500 is used as 500.'), 'The upper cap: ' + EnglishHelp);
+        Assert.AreEqual(EnglishHelp, IcelandicHelp, 'The help is English in both languages.');
+    end;
+
     local procedure VerifyDefaultGrant(LanguageId: Integer; RoleId: Text)
     var
         Elevated: Record "CSP Elevated Access ori";
@@ -936,6 +998,125 @@ codeunit 98424 "CSP Elevation Tst ori"
         Request.Add('limit', 'x');
         VerifyError(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId), 'InvalidParameterFormat', 'limit');
         Cleanup();
+    end;
+
+    local procedure VerifyLimitCaps(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        Request: JsonObject;
+    begin
+        Initialize();
+        InsertActiveRecords(CreateGuid(), 501);
+        // The read runs with the restricted CSP permission set, not with SUPER.
+        PermissionsMock.Set(CspRoleTok);
+        PermissionsMock.Assign('BIFROST Full ori');
+        PermissionsMock.Assign('CSP Setup Test ori');
+        Assert.IsFalse(AccessControl.WritePermission(), 'The caller must not have SUPER rights.');
+        VerifyListed(Request, LanguageId, 100, true);
+        Request.Add('limit', 1);
+        VerifyListed(Request, LanguageId, 1, true);
+        Request.Replace('limit', 500);
+        VerifyListed(Request, LanguageId, 500, true);
+        Request.Replace('limit', 0);
+        VerifyListed(Request, LanguageId, 1, true);
+        Request.Replace('limit', -1);
+        VerifyListed(Request, LanguageId, 1, true);
+        Request.Replace('limit', 501);
+        VerifyListed(Request, LanguageId, 500, true);
+        PermissionsMock.Set('SUPER');
+        Cleanup();
+    end;
+
+    local procedure VerifyLimitTruncated(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        UserSid: Guid;
+    begin
+        Initialize();
+        VerifyListed(Request, LanguageId, 0, false);
+        UserSid := CreateGuid();
+        InsertActiveRecords(UserSid, 100);
+        VerifyListed(Request, LanguageId, 100, false);
+        // A record of another user matches the open list but not the list of the first user.
+        InsertActiveRecords(CreateGuid(), 1);
+        VerifyListed(Request, LanguageId, 100, true);
+        Request.Add('userSecurityId', Format(UserSid, 0, 4));
+        VerifyListed(Request, LanguageId, 100, false);
+        Request.Add('limit', 99);
+        VerifyListed(Request, LanguageId, 99, true);
+        InsertActiveRecords(UserSid, 400);
+        Request.Replace('limit', 500);
+        VerifyListed(Request, LanguageId, 500, false);
+        Request.Replace('limit', 501);
+        VerifyListed(Request, LanguageId, 500, false);
+        Cleanup();
+    end;
+
+    local procedure VerifyLimitRefused(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        BadLimit: Text;
+        BadLimits: List of [Text];
+    begin
+        Initialize();
+        BadLimits.Add('x');
+        BadLimits.Add('');
+        BadLimits.Add('99999999999');
+        Request.Add('limit', '');
+        foreach BadLimit in BadLimits do begin
+            Request.Replace('limit', BadLimit);
+            Response := Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId);
+            Assert.AreEqual('Error', GetText(Response, 'status'), 'The limit must be refused: ' + BadLimit + '. ' + LastResponse);
+            Assert.AreEqual('InvalidParameterFormat', GetText(Response, 'code'), 'The error code. ' + LastResponse);
+            Assert.AreEqual('limit', GetText(Response, 'parameter'), 'The parameter. ' + LastResponse);
+        end;
+        Cleanup();
+    end;
+
+    local procedure VerifyListed(Request: JsonObject; LanguageId: Integer; ExpectedCount: Integer; ExpectedTruncated: Boolean)
+    var
+        Data: JsonObject;
+        Token: JsonToken;
+        RequestText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Data := VerifySuccess(Call("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId));
+        Assert.AreEqual(ExpectedCount, GetInt(Data, 'count'), 'The count of ' + RequestText);
+        Assert.IsTrue(Data.Get('records', Token), 'The response must contain records.');
+        Assert.AreEqual(ExpectedCount, Token.AsArray().Count(), 'The returned records of ' + RequestText);
+        Assert.AreEqual(ExpectedTruncated, GetBool(Data, 'truncated'), 'truncated of ' + RequestText);
+    end;
+
+    local procedure InsertActiveRecords(UserSid: Guid; NumberOfRecords: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Index: Integer;
+    begin
+        Elevated.Init();
+        Elevated."User Security ID" := UserSid;
+        Elevated."Role ID" := PlainRoleTok;
+        Elevated."Granted At" := Clock();
+        Elevated."Expires At" := Clock() + 3600000;
+        Elevated.Status := Elevated.Status::Active;
+        for Index := 1 to NumberOfRecords do begin
+            Elevated."Entry No." := 0;
+            Elevated.Insert();
+        end;
+    end;
+
+    local procedure LimitHelp(): Text
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+    begin
+        Contract := "Message Type ori"::"CSP.ElevatedAccess.List";
+        Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters must exist.');
+        foreach Parameter in Parameters do
+            if GetText(Parameter.AsObject(), 'name') = 'limit' then
+                exit(GetText(Parameter.AsObject(), 'description'));
+        Assert.Fail('limit must be declared.');
     end;
 
     local procedure VerifyRefused(LanguageId: Integer)

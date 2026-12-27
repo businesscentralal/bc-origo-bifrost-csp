@@ -12,6 +12,11 @@ codeunit 73741150 "CSP Permission Find Input ori"
         InvalidTxt: Label 'The value of %1 is invalid.', Comment = '%1 = parameter; is-IS=Gildi %1 er ógilt.';
         ShapeTxt: Label 'Supply objectType, a positive objectId or exact objectName, and permission; or an error ending in "TableData 18 Customer: Read". Supported permissions: read, insert, modify, delete, execute.', Comment = 'is-IS=Tilgreindu objectType, jákvætt objectId eða nákvæmt objectName, og permission; eða villu sem endar á "TableData 18 Viðskiptamaður: Lesa". Leyfðar heimildir: read, insert, modify, delete, execute.';
         FixTxt: Label 'Correct the parameter using Help.Implementation.Get for CSP.PermissionSets.Find.', Comment = 'is-IS=Leiðréttu færibreytuna samkvæmt Help.Implementation.Get fyrir CSP.PermissionSets.Find.';
+        MissingTxt: Label 'The parameter %1 is missing. It is required without errorText.', Comment = '%1 = parameter; is-IS=Færibreytuna %1 vantar. Hún er áskilin án errorText.';
+        MissingFixTxt: Label 'Send %1, or send only errorText instead of objectType, objectId, objectName and permission.', Comment = '%1 = parameter; is-IS=Sendu %1, eða sendu aðeins errorText í stað objectType, objectId, objectName og permission.';
+        ExpectedTypeTxt: Label 'TableData, Table, Page, Report, Codeunit, XMLport, Query or System.', Comment = 'is-IS=TableData, Table, Page, Report, Codeunit, XMLport, Query eða System.';
+        ExpectedObjectTxt: Label 'A positive objectId or an exact objectName, not both.', Comment = 'is-IS=Jákvætt objectId eða nákvæmt objectName, ekki bæði.';
+        ExpectedPermissionTxt: Label 'One or more of read, insert, modify, delete and execute. Objects other than TableData accept only execute.', Comment = 'is-IS=Eitt eða fleiri af read, insert, modify, delete og execute. Aðrir hlutir en TableData samþykkja aðeins execute.';
 
     /// <summary>Returns a verified object and a nonempty set of permission operations.</summary>
     procedure Parse(Request: JsonObject; var Object: Record AllObjWithCaption; var Rights: array[5] of Boolean; var Argument: Record "Message Argument ori"): Boolean
@@ -32,12 +37,16 @@ codeunit 73741150 "CSP Permission Find Input ori"
             if not ParseError(ErrorText, ObjectType, ObjectId, Rights) then
                 exit(Invalid('errorText', Argument));
         end else begin
+            if not Request.Contains('objectType') then
+                exit(Missing('objectType', ExpectedTypeTxt, Argument));
             if not ReadText(Request, 'objectType', TypeText, Argument) then
                 exit(false);
             ObjectType := TypeNumber(TypeText);
             if ObjectType < 0 then
                 exit(Invalid('objectType', Argument));
-            if Request.Contains('objectId') = Request.Contains('objectName') then
+            if not (Request.Contains('objectId') or Request.Contains('objectName')) then
+                exit(Missing('objectId/objectName', ExpectedObjectTxt, Argument));
+            if Request.Contains('objectId') and Request.Contains('objectName') then
                 exit(Invalid('objectId/objectName', Argument));
             if Request.Contains('objectName') then begin
                 if not ReadText(Request, 'objectName', NameText, Argument) then
@@ -55,7 +64,7 @@ codeunit 73741150 "CSP Permission Find Input ori"
                 if not ReadInteger(Request, 'objectId', ObjectId, 1, 2147483647, Argument) then
                     exit(false);
             if not Request.Get('permission', Token) then
-                exit(Invalid('permission', Argument));
+                exit(Missing('permission', ExpectedPermissionTxt, Argument));
             if not ParsePermissions(Token, Rights) then
                 exit(Invalid('permission', Argument));
         end;
@@ -126,6 +135,12 @@ codeunit 73741150 "CSP Permission Find Input ori"
     procedure Invalid(Name: Text; var Argument: Record "Message Argument ori"): Boolean
     begin
         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidTxt, Name), Name, '', ShapeTxt, FixTxt);
+        exit(false);
+    end;
+
+    local procedure Missing(Name: Text; Expected: Text; var Argument: Record "Message Argument ori"): Boolean
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingTxt, Name), Name, '', Expected, StrSubstNo(MissingFixTxt, Name));
         exit(false);
     end;
 
