@@ -12,7 +12,6 @@ codeunit 73741140 "CSP Environment Contract ori"
         PageSizeTxt: Label 'Maximum rows per collection, 1..100; default 20.', Comment = 'is-IS=Hámarksfjöldi færslna í hverju safni, 1..100; sjálfgefið 20.';
         OffsetTxt: Label 'Rows to skip in each collection, 0..100000; default 0.', Comment = 'is-IS=Fjöldi færslna sem sleppt er í hverju safni, 0..100000; sjálfgefið 0.';
         CompanyTxt: Label 'Existing company name; defaults to the current company. Permissions are never elevated.', Comment = 'is-IS=Heiti fyrirtækis sem er til; sjálfgefið er núverandi fyrirtæki. Aðgangsheimildir eru aldrei auknar.';
-        FilterTxt: Label 'BC text filter on name, description, feature ID or table name. Empty means all. Does not filter retention logs.', Comment = 'is-IS=BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.';
         NoChangesTxt: Label 'Reads only. No business records, settings, permissions or licenses are changed.', Comment = 'is-IS=Aðeins lestur. Engum viðskiptafærslum, stillingum, heimildum eða leyfum er breytt.';
         GateTxt: Label 'CSP Gate ori must admit the calling user. Source tables are read using that user''s existing permissions.', Comment = 'is-IS=CSP Gate ori verður að heimila aðgang notandans. Upprunatöflur eru lesnar með núverandi heimildum hans.';
         PartialTxt: Label 'partial is true when a source or field is unavailable. notAvailable lists paths and stable reason codes; an empty collection is not proof that no records exist when partial is true.', Comment = 'is-IS=partial er satt þegar uppruni eða reitur er óaðgengilegur. notAvailable birtir slóðir og stöðuga ástæðukóða; tómt safn sannar ekki að engar færslur séu til þegar partial er satt.';
@@ -29,6 +28,12 @@ codeunit 73741140 "CSP Environment Contract ori"
         NoEffectOffsetTxt: Label 'Integer 0..100000. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
         NoEffectCompanyTxt: Label 'Existing company name. Accepted, has no effect on this type: the answer is for the current company. An invalid value is refused.', Locked = true;
         NoEffectFilterTxt: Label 'BC text filter. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
+        AppsFilterTxt: Label 'BC text filter on the app name for items and on the description for operations.', Locked = true;
+        CompaniesFilterTxt: Label 'BC text filter on the company name. The display name is returned but not searched.', Locked = true;
+        FeaturesFilterTxt: Label 'BC text filter on the feature ID. The description is returned but not searched.', Locked = true;
+        RetentionFilterTxt: Label 'BC text filter on the table name. Logs are not filtered.', Locked = true;
+        PlansFilterTxt: Label 'BC text filter on the plan name.', Locked = true;
+        FilterSyntaxTxt: Label 'Omitted or empty returns all rows, within top and offset. Text without wildcards must match the whole value. * matches any text. Upper and lower case can matter; a leading @ ignores case. Example: @*accel* matches every value that contains accel in any case.', Locked = true;
         SingleHasMoreTxt: Label 'Does not apply to a single object; always false.', Locked = true;
         SingleOffsetTxt: Label 'Does not apply to a single object; returns the offset sent, or 0.', Locked = true;
         SingleTopTxt: Label 'Does not apply to a single object; returns the top sent, or 20.', Locked = true;
@@ -72,7 +77,7 @@ codeunit 73741140 "CSP Environment Contract ori"
         AddField(Parameters, 'top', 'integer', PageSizeTxt);
         AddField(Parameters, 'offset', 'integer', OffsetTxt);
         AddField(Parameters, 'company', 'string', CompanyTxt);
-        AddField(Parameters, 'nameFilter', 'string', FilterTxt);
+        AddField(Parameters, 'nameFilter', 'string', GetNameFilterHelp(MessageType));
         exit(true);
     end;
 
@@ -223,6 +228,24 @@ codeunit 73741140 "CSP Environment Contract ori"
     begin
         Notes := NotesTxt;
         exit(MessageType.AsInteger() <> 0);
+    end;
+
+    local procedure GetNameFilterHelp(MessageType: Enum "Message Type ori"): Text
+    begin
+        // Each reader filters one field per collection (issue 166). Keep these texts in step with CSP Environment Reader ori.
+        case MessageType of
+            "Message Type ori"::"CSP.Apps.List":
+                exit(AppsFilterTxt + ' ' + FilterSyntaxTxt);
+            "Message Type ori"::"CSP.Companies.List":
+                exit(CompaniesFilterTxt + ' ' + FilterSyntaxTxt);
+            "Message Type ori"::"CSP.Features.List":
+                exit(FeaturesFilterTxt + ' ' + FilterSyntaxTxt);
+            "Message Type ori"::"CSP.RetentionPolicies.List":
+                exit(RetentionFilterTxt + ' ' + FilterSyntaxTxt);
+            "Message Type ori"::"CSP.License.Get":
+                exit(PlansFilterTxt + ' ' + FilterSyntaxTxt);
+        end;
+        exit(NoEffectFilterTxt);
     end;
 
     local procedure AddField(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text)
