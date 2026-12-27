@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#159: the help of CSP.ElevatedAccess.List says how limit is capped
+
+- The help of `limit` now says that the default is 100, that a value below 1 is used as 1 and that a value above 500 is used as 500. Before, it said 1 to 500, as if other numbers were refused.
+- No answer changes: numbers outside 1 to 500 still answer `Success`, as in 28.0.1, and a `limit` that is not a whole number is still refused with `InvalidParameterFormat`.
+- Changed codeunit 73741115; tests in 98424. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#163: the help of the user types lists the codes they answer
 
 - The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
