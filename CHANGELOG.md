@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Tests — CSP#168: the CSP gate is proven on three more types
+
+- `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare` and `CSP.DatabaseLocks.Get` are called through the Dispatcher by a user without a CSP permission set and without SUPER for all companies. Each is refused with `PermissionDenied` and the text of the CSP gate, in English and Icelandic. The Prepare types stage nothing and write no audit row; the lock read returns no lock data.
+- Six tests in codeunit 98422. New object IDs: none. No product change and no docs impact.
+
 ### Fixed — CSP#163: the help of the user types lists the codes they answer
 
 - The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
@@ -14,6 +19,7 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.PermissionSets.Find` answers `MissingParameter` instead of `InvalidParameter` when `objectType`, both `objectId` and `objectName`, or `permission` is not sent and there is no `errorText`. `parameter` names the first missing one, and `expected` and `nextStep` say what to send. A value that is sent but cannot be used is still `InvalidParameter`.
 - The help says that `permission` is required without `errorText`, and its errors list `MissingParameter`.
 - Changed codeunits 73741150 and 73741152; tests in 98413. New object IDs: none. No docs impact: the accepted requests and the successful answers are unchanged.
+
 ### Fixed — CSP#166: the help of nameFilter names the field that each environment read filters
 
 - The parameter help of `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List` and `CSP.License.Get` now names the filtered field, for example the feature ID and not the description. It also says what an omitted or empty value does, that text without wildcards must match the whole value, that upper and lower case can matter, and that a leading `@` ignores case.
