@@ -5319,17 +5319,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu skráð færibreytuheiti, JSON-gerðir og mörk.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 227303105" size-unit="char" translate="yes" xml:space="preserve">
+          <source>userName (text of at most 50 characters) or userSecurityId (a GUID).</source>
+          <target>userName (texti sem er mest 50 stafir) eða userSecurityId (GUID-auðkenni).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=userName (texti sem er mest 50 stafir) eða userSecurityId (GUID-auðkenni).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType ExpectedUserTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 2799922619" size-unit="char" translate="yes" xml:space="preserve">
           <source>A user query parameter is invalid.</source>
           <target>Færibreyta í notandafyrirspurn er ógild.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Færibreyta í notandafyrirspurn er ógild.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType InvalidTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 1303207239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Neither userName nor userSecurityId was sent. One of them is required.</source>
+          <target>Hvorki userName né userSecurityId var sent. Annað þeirra er áskilið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki userName né userSecurityId var sent. Annað þeirra er áskilið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType MissingUserTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 3268343153" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the parameter and repeat the read.</source>
           <target>Leiðréttu færibreytuna og endurtaktu lesturinn.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu færibreytuna og endurtaktu lesturinn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType NextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 1848865522" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send userName or userSecurityId and repeat the read.</source>
+          <target>Sendu userName eða userSecurityId og endurtaktu lesturinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu userName eða userSecurityId og endurtaktu lesturinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType NextUserTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 3886226461" size-unit="char" translate="yes" xml:space="preserve">
           <source>The requested user does not exist.</source>

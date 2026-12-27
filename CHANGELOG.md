@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#158: `CSP.Users.Get` without a selector says what to add
+
+- `CSP.Users.Get` with neither `userName` nor `userSecurityId` answers `MissingParameter` with `parameter` `userName`. The error, `expected` and `nextStep` name both selectors, in English and Icelandic. Before, the answer was `InvalidParameter` with a general text.
+- A selector that is sent empty or malformed, an unknown key and any other invalid value keep their answers. `CSP.Users.List` and `CSP.DormantUsers.Get` are unchanged.
+- The errors chapter of `CSP.Users.Get` lists `MissingParameter`. Changed codeunits 73741104 and 73741105; tests in 98416. New object IDs: none. No docs impact: the parameters are unchanged.
+
 ### Fixed — CSP#161: a user quota for a user without Bifrost user setup is refused at once
 
 - `CSP.UsageLimit.Prepare` refuses a `userSecurityId` that has no Bifrost user setup, with `InvalidParameter`, and stages nothing, also when the request names a company or initial-user quota. `nextStep` says to add the user in Bifrost User Setup. Before, the request was staged and failed when a person chose Apply.
