@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#164: the help of the CSP.PermissionRecording types lists the fields where they are
+
+- The response help of `CSP.PermissionRecording.Prepare`, `.Get` and `.Analyse` said that the answer is under `data`. It now lists the fields of each type at the top level, with JSON types, nested fields and, for Get, whether the field needs `recordingId` in the request. The field descriptions are in English in every language.
+- The Prepare example shows `recordingId` and no longer shows `nextStep`, which was never returned. The Get and Analyse examples send a JSON object, not a text.
+- The answers and refusals are unchanged.
+- Changed codeunit 73741185; tests in 98464. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.

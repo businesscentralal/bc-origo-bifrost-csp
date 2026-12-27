@@ -14,7 +14,6 @@ codeunit 73741185 "CSP Recording Contract ori"
         TaskTxt: Label 'Task description, 1 to 250 characters. Do not include personal or business record data.', Comment = 'is-IS=Verkefnalýsing, 1 til 250 stafir. Ekki hafa persónuupplýsingar eða viðskiptagögn með.';
         IdTxt: Label 'Recording GUID. Required for Analyse. Get with an ID includes entries; without it lists recording headers.', Comment = 'is-IS=GUID upptöku. Áskilið fyrir Analyse. Get með auðkenni inniheldur færslur; án þess birtast hausar upptaka.';
         PagingTxt: Label 'List paging: limit 1 to 500 (default 100), offset 0 or greater.', Comment = 'is-IS=Síðuskipting lista: limit 1 til 500 (sjálfgefið 100), offset 0 eða meira.';
-        ResponseTxt: Label 'Recording identifiers, state, company, draftRoleId, entryCount and recordingUrl; Get by ID adds entries. Analyse returns missing, unusedSets, standardCover, fallbackPermissions and an unstaged bundle proposal.', Comment = 'is-IS=Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.';
         GateTxt: Label 'CSP Gate is required for all three messages. The recording page permits recording only by the requested user in the requested company.', Comment = 'is-IS=CSP Gate er áskilið fyrir allar þrjár skilaboðategundir. Upptökusíðan leyfir aðeins umbeðnum notanda að taka upp í umbeðnu fyrirtæki.';
         UnknownWhenTxt: Label 'The request contains a key that this message type does not declare.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi skilaboðategund skilgreinir ekki.';
         UnknownFixTxt: Label 'Remove the key. Help.Implementation.Get lists the declared parameters.', Comment = 'is-IS=Fjarlægðu lykilinn. Help.Implementation.Get telur upp skilgreindar færibreytur.';
@@ -63,19 +62,171 @@ codeunit 73741185 "CSP Recording Contract ori"
         end;
         exit(true);
     end;
-    /// <summary>Documents the response data.</summary>
+    /// <summary>Documents the fields each type returns at the top level of its answer.</summary>
     procedure GetResponse(MessageType: Enum "Message Type ori"; var Response: JsonObject): Boolean
     var
         Fields: JsonArray;
-        Item: JsonObject;
     begin
-        Item.Add('name', 'data');
-        Item.Add('type', 'object');
-        Item.Add('description', ResponseTxt);
-        Fields.Add(Item);
+        case MessageType of
+            MessageType::"CSP.PermissionRecording.Prepare":
+                AddHeaderFields(Fields, '');
+            MessageType::"CSP.PermissionRecording.Get":
+                AddGetFields(Fields);
+            MessageType::"CSP.PermissionRecording.Analyse":
+                AddAnalyseFields(Fields);
+        end;
         Response.Add('fields', Fields);
         exit(MessageType.AsInteger() <> 0);
     end;
+
+    local procedure AddHeaderFields(var Fields: JsonArray; Presence: Text)
+    begin
+        AddField(Fields, 'recordingId', 'string', Presence + 'Recording GUID. Send it to CSP.PermissionRecording.Get and CSP.PermissionRecording.Analyse.');
+        AddField(Fields, 'userSecurityId', 'string', Presence + 'Security ID of the user who must make the recording.');
+        AddField(Fields, 'companyName', 'string', Presence + 'Company in which the task is recorded.');
+        AddField(Fields, 'task', 'string', Presence + 'Task description from the request.');
+        AddField(Fields, 'state', 'string', Presence + 'requested, recording, recorded, applied or discarded; the same in all languages. Analyse needs recorded.');
+        AddField(Fields, 'draftRoleId', 'string', Presence + 'ID of the draft permission set that keeps the recorded permissions. It is never assigned.');
+        AddField(Fields, 'entryCount', 'integer', Presence + 'Number of recorded objects; 0 until the recording is stopped.');
+        AddField(Fields, 'recordingUrl', 'string', Presence + 'Link to the recording page. The requested user opens it to start and stop the recording.');
+        AddField(Fields, 'changeRequestId', 'string', Presence + 'GUID of the staged change request. The empty GUID (00000000-0000-0000-0000-000000000000) until a proposal is staged.');
+    end;
+
+    local procedure AddGetFields(var Fields: JsonArray)
+    var
+        Children: JsonArray;
+        WithIdTok: Label 'Only with recordingId in the request. ', Locked = true;
+        WithoutIdTok: Label 'Only without recordingId in the request. ', Locked = true;
+    begin
+        AddHeaderFields(Fields, WithIdTok);
+        AddRightsFields(Children, 'Recorded right: None, Yes or Indirect.');
+        AddParent(Fields, 'entries', 'array', WithIdTok + 'Recorded objects, without record data. An empty array when nothing is recorded.', Children);
+        Clear(Children);
+        AddHeaderFields(Children, '');
+        AddParent(Fields, 'recordings', 'array', WithoutIdTok + 'Recording headers of this page, without entries.', Children);
+        AddField(Fields, 'totalCount', 'integer', WithoutIdTok + 'Number of all recordings.');
+        AddField(Fields, 'count', 'integer', WithoutIdTok + 'Number of recordings in this answer.');
+        AddField(Fields, 'hasMore', 'boolean', WithoutIdTok + 'True when more recordings follow; repeat with offset + count.');
+    end;
+
+    local procedure AddAnalyseFields(var Fields: JsonArray)
+    var
+        Children: JsonArray;
+    begin
+        AddField(Fields, 'recordingId', 'string', 'GUID of the analysed recording.');
+        AddRightsFields(Children, 'Missing right: Yes or Indirect; None when this item is about another right.');
+        AddParent(Fields, 'missing', 'array', 'Recorded rights that the user does not have, one item per object and right.', Children);
+        Clear(Children);
+        AddRightsFields(Children, 'Recorded right: None, Yes or Indirect.');
+        AddParent(Fields, 'frameworkExcluded', 'array', 'Recorded reads of system and recorder tables that the analysis leaves out.', Children);
+        AddUnusedSets(Fields);
+        AddStandardCover(Fields);
+        Clear(Children);
+        AddRightsFields(Children, 'Right to grant: None, Yes or Indirect.');
+        AddParent(Fields, 'fallbackPermissions', 'array', 'Missing rights that standardCover does not give, one item per object. The proposal puts them in a new permission set.', Children);
+        AddProposal(Fields);
+        AddField(Fields, 'partial', 'boolean', 'Always false. An analysis that cannot be completed is refused.');
+    end;
+
+    local procedure AddUnusedSets(var Fields: JsonArray)
+    var
+        Children: JsonArray;
+    begin
+        AddField(Children, 'roleId', 'string', 'Permission set ID.');
+        AddField(Children, 'scope', 'string', 'System or Tenant.');
+        AddField(Children, 'appId', 'string', 'App ID of the permission set; the empty GUID when it belongs to no app.');
+        AddField(Children, 'source', 'string', 'Direct, or SecurityGroup: followed by the security group code.');
+        AddField(Children, 'protected', 'boolean', 'True for SUPER, SECURITY and other sets with security administration or wildcard table data access.');
+        AddField(Children, 'removeAutomatically', 'boolean', 'Always false. Nothing is removed automatically.');
+        AddParent(Fields, 'unusedSets', 'array', 'Assigned permission sets that this recording did not use. Not a sign that they are safe to remove.', Children);
+    end;
+
+    local procedure AddStandardCover(var Fields: JsonArray)
+    var
+        App: JsonArray;
+        Children: JsonArray;
+        Entries: JsonArray;
+        Path: JsonArray;
+        Rights: JsonArray;
+        SetRightTok: Label 'None, Direct or Indirect.', Locked = true;
+    begin
+        AddRights(Rights, SetRightTok);
+        AddField(App, 'id', 'string', 'App ID.');
+        AddField(App, 'name', 'string', 'App name.');
+        AddField(App, 'publisher', 'string', 'App publisher.');
+        AddField(Path, 'roleId', 'string', 'Permission set ID.');
+        AddField(Path, 'appId', 'string', 'App ID of the permission set.');
+        AddField(Path, 'scope', 'string', 'System or Tenant.');
+        AddField(Path, 'excluded', 'boolean', 'True when this step is reached through an exclusion.');
+        AddField(Entries, 'objectId', 'integer', 'Object ID of the permission entry; 0 means all objects.');
+        AddField(Entries, 'wildcard', 'boolean', 'True when objectId is 0.');
+        AddField(Entries, 'excluded', 'boolean', 'True when the entry removes the right.');
+        AddParent(Entries, 'path', 'array', 'Permission sets from the suggested set to the set that has the entry.', Path);
+        AddParent(Entries, 'permissions', 'object', 'Rights in this entry.', Rights);
+
+        AddField(Children, 'roleId', 'string', 'Permission set ID.');
+        AddField(Children, 'name', 'string', 'Permission set name.');
+        AddField(Children, 'scope', 'string', 'Always System: only permission sets from apps are suggested.');
+        AddParent(Children, 'app', 'object', 'App that has the permission set.', App);
+        AddParent(Children, 'grantingEntries', 'array', 'Permission entries behind the right.', Entries);
+        AddField(Children, 'excluded', 'boolean', 'True when an exclusion removes the right.');
+        AddField(Children, 'indirectOnly', 'boolean', 'True when a requested right is only indirect.');
+        AddField(Children, 'objectCount', 'integer', 'Number of objects the permission set covers. Fewer is narrower.');
+        AddField(Children, 'broad', 'boolean', 'True for SUPER and SECURITY.');
+        AddParent(Children, 'effectivePermissions', 'object', 'Rights of the whole permission set on the object.', Rights);
+        AddParent(Fields, 'standardCover', 'array', 'At most two existing permission sets that together give the most missing rights. Empty when none fits.', Children);
+    end;
+
+    local procedure AddProposal(var Fields: JsonArray)
+    var
+        Children: JsonArray;
+        Messages: JsonArray;
+        Steps: JsonArray;
+    begin
+        AddField(Steps, 'type', 'integer', 'Change type: 0 = permission set assignment, 40 = new permission set.');
+        AddField(Steps, 'payload', 'object', 'Values of the step. Type 0: see the parameters of CSP.AccessControl.Prepare. Type 40: see payload in CSP.PermissionSets.Prepare.');
+        AddField(Messages, 'type', 'string', 'CSP.PermissionSets.Prepare or CSP.AccessControl.Prepare.');
+        AddField(Messages, 'data', 'object', 'Request data for that message type; its help describes the content.');
+        AddParent(Children, 'steps', 'array', 'Changes in the order in which they are applied. Empty when nothing is missing.', Steps);
+        AddParent(Children, 'messages', 'array', 'The same changes as requests, one per step.', Messages);
+        AddField(Children, 'requiresConfirmation', 'boolean', 'Always true. An administrator confirms the changes.');
+        AddField(Children, 'removals', 'array', 'Always an empty array. No assignment is removed.');
+        AddField(Children, 'retainsRecordingDraft', 'boolean', 'Always true. The draft permission set is kept as evidence.');
+        AddParent(Fields, 'proposal', 'object', 'Suggested changes. Nothing is staged or applied.', Children);
+    end;
+
+    local procedure AddRightsFields(var Fields: JsonArray; RightDescription: Text)
+    begin
+        AddField(Fields, 'objectType', 'integer', 'Object type number as in the permission tables, for example 0 = table data and 5 = codeunit.');
+        AddField(Fields, 'objectId', 'integer', 'Object ID.');
+        AddRights(Fields, RightDescription);
+    end;
+
+    local procedure AddRights(var Fields: JsonArray; RightDescription: Text)
+    var
+        Index: Integer;
+    begin
+        for Index := 1 to 5 do
+            AddField(Fields, SelectStr(Index, 'read,insert,modify,delete,execute'), 'string', RightDescription);
+    end;
+
+    local procedure AddField(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        Fields.Add(Contract.ResponseField(Name, JsonType, Description));
+    end;
+
+    local procedure AddParent(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text; Children: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        Item: JsonObject;
+    begin
+        Item := Contract.ResponseField(Name, JsonType, Description);
+        Item.Add('children', Children.Clone().AsArray());
+        Fields.Add(Item);
+    end;
+
     /// <summary>Documents the refusals each type can return.</summary>
     procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
@@ -152,10 +303,12 @@ codeunit 73741185 "CSP Recording Contract ori"
             Item.Add('title', 'Prepare a recording. Pass this object as data to CSP.PermissionRecording.Prepare, version 1.0. Substitute userName with an existing demo user. The answer includes recordingUrl for that user to open. Preparing does not grant permissions.');
             Request.ReadFrom('{"userName":"<existing-demo-user-name>","task":"Open the customer list"}');
             Item.Add('request', Request);
-            Response.ReadFrom('{"status":"Success","state":"requested","recordingUrl":"<recording page for the demo user>","nextStep":"The requested user opens recordingUrl. This call grants nothing."}');
+            Response.ReadFrom('{"status":"Success","recordingId":"11111111-1111-4111-8111-111111111111","state":"requested","recordingUrl":"<recording page for the demo user>"}');
             Item.Add('response', Response);
-        end else
-            Item.Add('request', '{"recordingId":"11111111-1111-4111-8111-111111111111"}');
+        end else begin
+            Request.ReadFrom('{"recordingId":"11111111-1111-4111-8111-111111111111"}');
+            Item.Add('request', Request);
+        end;
         Examples.Add(Item);
         exit(true);
     end;

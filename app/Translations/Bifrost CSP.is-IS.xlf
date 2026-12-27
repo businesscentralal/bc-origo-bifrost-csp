@@ -3411,12 +3411,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Engin upptaka hefur umbeðið recordingId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType RecordingNotFoundWhenTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3224807605 - NamedType 2263593789" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Recording identifiers, state, company, draftRoleId, entryCount and recordingUrl; Get by ID adds entries. Analyse returns missing, unusedSets, standardCover, fallbackPermissions and an unstaged bundle proposal.</source>
-          <target>Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni upptöku, staða, fyrirtæki, draftRoleId, entryCount og recordingUrl; Get eftir auðkenni bætir við entries. Analyse skilar missing, unusedSets, standardCover, fallbackPermissions og óundirbúinni samsettri tillögu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType ResponseTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 2733662436" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask the requested user to start and stop the task recording on recordingUrl, then analyse again.</source>
           <target>Biddu umbeðinn notanda að hefja og stöðva upptöku verkefnisins á recordingUrl og greindu svo aftur.</target>
