@@ -2103,12 +2103,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lesa fyrstu síðu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Environment Contract ori - NamedType ExampleTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3578505333 - NamedType 303728444" size-unit="char" translate="yes" xml:space="preserve">
-          <source>BC text filter on name, description, feature ID or table name. Empty means all. Does not filter retention logs.</source>
-          <target>BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Environment Contract ori - NamedType FilterTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3578505333 - NamedType 1234178121" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Gate ori must admit the calling user. Source tables are read using that user's existing permissions.</source>
           <target>CSP Gate ori verður að heimila aðgang notandans. Upprunatöflur eru lesnar með núverandi heimildum hans.</target>
@@ -3003,12 +2997,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Satt þegar ekki er hægt að lesa uppruna eða venslatré fer yfir leitarmörk; notAvailable tilgreinir upprunann sem vantar. Ófullkomnar niðurstöður sanna ekki að heimild sé engin.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType PartialTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1231763565 - NamedType 2091803237" size-unit="char" translate="yes" xml:space="preserve">
-          <source>One operation, a comma-separated string, or an array: read, insert, modify, delete, execute. Non-TableData objects accept execute only.</source>
-          <target>Ein aðgerð, strengur með kommum eða fylki: read, insert, modify, delete, execute. Aðrir hlutir en TableData samþykkja aðeins execute.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ein aðgerð, strengur með kommum eða fylki: read, insert, modify, delete, execute. Aðrir hlutir en TableData samþykkja aðeins execute.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType PermissionTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3812260238" size-unit="char" translate="yes" xml:space="preserve">
           <source>Optional system, extension or tenant. Extension means System scope with an app ID. Omission includes all.</source>
           <target>Valfrjálst system, extension eða tenant. Extension merkir System-gildissvið með forritsauðkenni. Sé því sleppt eru öll tekin með.</target>
@@ -3057,6 +3045,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=heimildir, aðgangi hafnað, heimildasamstæður, heimildaleit</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Impl ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2034997008 - NamedType 1396460949" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A positive objectId or an exact objectName, not both.</source>
+          <target>Jákvætt objectId eða nákvæmt objectName, ekki bæði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Jákvætt objectId eða nákvæmt objectName, ekki bæði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType ExpectedObjectTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2034997008 - NamedType 1614129439" size-unit="char" translate="yes" xml:space="preserve">
+          <source>One or more of read, insert, modify, delete and execute. Objects other than TableData accept only execute.</source>
+          <target>Eitt eða fleiri af read, insert, modify, delete og execute. Aðrir hlutir en TableData samþykkja aðeins execute.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eitt eða fleiri af read, insert, modify, delete og execute. Aðrir hlutir en TableData samþykkja aðeins execute.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType ExpectedPermissionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2034997008 - NamedType 1688019050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>TableData, Table, Page, Report, Codeunit, XMLport, Query or System.</source>
+          <target>TableData, Table, Page, Report, Codeunit, XMLport, Query eða System.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=TableData, Table, Page, Report, Codeunit, XMLport, Query eða System.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType ExpectedTypeTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2034997008 - NamedType 1419098945" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the parameter using Help.Implementation.Get for CSP.PermissionSets.Find.</source>
           <target>Leiðréttu færibreytuna samkvæmt Help.Implementation.Get fyrir CSP.PermissionSets.Find.</target>
@@ -3068,6 +3074,18 @@
           <target>Gildi %1 er ógilt.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter; is-IS=Gildi %1 er ógilt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType InvalidTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2034997008 - NamedType 3296111725" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1, or send only errorText instead of objectType, objectId, objectName and permission.</source>
+          <target>Sendu %1, eða sendu aðeins errorText í stað objectType, objectId, objectName og permission.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter; is-IS=Sendu %1, eða sendu aðeins errorText í stað objectType, objectId, objectName og permission.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType MissingFixTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2034997008 - NamedType 1164066600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter %1 is missing. It is required without errorText.</source>
+          <target>Færibreytuna %1 vantar. Hún er áskilin án errorText.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter; is-IS=Færibreytuna %1 vantar. Hún er áskilin án errorText.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Input ori - NamedType MissingTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2034997008 - NamedType 40949441" size-unit="char" translate="yes" xml:space="preserve">
           <source>Supply objectType, a positive objectId or exact objectName, and permission; or an error ending in "TableData 18 Customer: Read". Supported permissions: read, insert, modify, delete, execute.</source>
@@ -5792,6 +5810,24 @@
           <target>Skráðar heimildir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skráðar heimildir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies object type for this recording.</source>
+          <target>Tilgreinir hlutategund fyrir þessa upptöku.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hlutategund fyrir þessa upptöku.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Object Type</source>
+          <target>Hlutategund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hlutategund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 62802879" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Table Data,Table,2,Report,4,Codeunit,XMLport,MenuSuite,Page,Query,System</source>
+          <target>Töflugögn,Tafla,2,Skýrsla,4,Kóðaeining,XMLport,MenuSuite,Síða,Fyrirspurn,Kerfi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Töflugögn,Tafla,2,Skýrsla,4,Kóðaeining,XMLport,MenuSuite,Síða,Fyrirspurn,Kerfi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property OptionCaption</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Permission Recording</source>

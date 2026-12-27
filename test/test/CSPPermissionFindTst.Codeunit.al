@@ -263,6 +263,26 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Cleanup();
     end;
 
+    /// <summary>A missing selector or permission is reported as missing in language 1033.</summary>
+    [Test]
+    procedure Scenario_165_MissingInput1033()
+    begin
+        // [SCENARIO CSP#165] A parameter that is not sent is reported as missing, not as invalid.
+        Initialize();
+        VerifyMissingInput(1033);
+        Cleanup();
+    end;
+
+    /// <summary>A missing selector or permission is reported as missing in language 1039.</summary>
+    [Test]
+    procedure Scenario_165_MissingInput1039()
+    begin
+        // [SCENARIO CSP#165] A parameter that is not sent is reported as missing, not as invalid.
+        Initialize();
+        VerifyMissingInput(1039);
+        Cleanup();
+    end;
+
     /// <summary>Indirect in language 1033.</summary>
     [Test]
     procedure Scenario_AC04_Indirect1033()
@@ -728,7 +748,6 @@ codeunit 98413 "CSP Permission Find Tst ori"
         InvalidRequests: List of [Text];
         Serialized: Text;
     begin
-        InvalidRequests.Add('{}');
         InvalidRequests.Add('{"objectType":"TableData","objectName":"XPF No Such Object","permission":"read"}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"objectName":"Customer","permission":"read"}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":[["read"]]}');
@@ -739,6 +758,10 @@ codeunit 98413 "CSP Permission Find Tst ori"
         InvalidRequests.Add('{"objectType":"Page","objectId":22,"permission":"read"}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":[]}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":null}');
+        InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":""}');
+        InvalidRequests.Add('{"objectType":null,"objectId":18,"permission":"read"}');
+        InvalidRequests.Add('{"objectType":"","objectId":18,"permission":"read"}');
+        InvalidRequests.Add('{"errorText":"TableData 18 Customer: Read","permission":"read"}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":"18","permission":"read"}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":"read","take":0}');
         InvalidRequests.Add('{"objectType":"TableData","objectId":18,"permission":"read","take":101}');
@@ -750,6 +773,37 @@ codeunit 98413 "CSP Permission Find Tst ori"
             Request.ReadFrom(Serialized);
             Assert.AreEqual('InvalidParameter', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), 'Invalid request must be refused: ' + Serialized);
         end;
+    end;
+
+    local procedure VerifyMissingInput(LanguageId: Integer)
+    begin
+        // [WHEN] objectType, the object or permission is not sent [THEN] The first missing one is named.
+        AssertMissing('{}', 'objectType', 'TableData', LanguageId);
+        AssertMissing('{"objectId":18,"permission":"read"}', 'objectType', 'TableData', LanguageId);
+        AssertMissing('{"objectType":"TableData"}', 'objectId/objectName', 'objectName', LanguageId);
+        AssertMissing('{"objectType":"TableData","permission":"read"}', 'objectId/objectName', 'objectName', LanguageId);
+        AssertMissing('{"objectType":"TableData","objectId":18}', 'permission', 'execute', LanguageId);
+        AssertMissing('{"objectType":"TableData","objectName":"Customer"}', 'permission', 'execute', LanguageId);
+        AssertMissing('{"objectType":"Page","objectId":22}', 'permission', 'execute', LanguageId);
+    end;
+
+    local procedure AssertMissing(Serialized: Text; ParameterName: Text; ExpectedToken: Text; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        ErrorText: Text;
+    begin
+        Request.ReadFrom(Serialized);
+        Response := Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId);
+        Assert.AreEqual('MissingParameter', TextValue(Response, 'code'), 'A value that is not sent is missing: ' + Serialized);
+        Assert.AreEqual(ParameterName, TextValue(Response, 'parameter'), 'The missing parameter is named: ' + Serialized);
+        ErrorText := TextValue(Response, 'error');
+        if LanguageId = 1039 then
+            Assert.AreEqual('Færibreytuna ' + ParameterName + ' vantar. Hún er áskilin án errorText.', ErrorText, 'The error is Icelandic.')
+        else
+            Assert.AreEqual('The parameter ' + ParameterName + ' is missing. It is required without errorText.', ErrorText, 'The error is English.');
+        Assert.IsTrue(TextValue(Response, 'expected').Contains(ExpectedToken), 'expected lists the accepted values: ' + LastResponse);
+        Assert.IsTrue(TextValue(Response, 'nextStep').Contains(ParameterName), 'nextStep names the parameter to send: ' + LastResponse);
     end;
 
     local procedure VerifyGate(LanguageId: Integer)
@@ -805,7 +859,10 @@ codeunit 98413 "CSP Permission Find Tst ori"
         foreach Parameter in Parameters do begin
             Names.Add(TextValue(Parameter.AsObject(), 'name'));
             Assert.IsTrue(Parameter.AsObject().Contains('required'), 'Each parameter uses the canonical required flag.');
+            if TextValue(Parameter.AsObject(), 'name') = 'permission' then
+                Assert.IsTrue(TextValue(Parameter.AsObject(), 'description').Contains('Required without errorText.'), 'The help says when permission is required.');
         end;
+        Assert.IsTrue(LastResponse.Contains('"MissingParameter"'), 'The errors chapter lists MissingParameter.');
         Assert.AreEqual(11, Names.Count(), 'Every read key has an explicit contract entry.');
         Assert.IsTrue(Names.Contains('objectName'), 'Exact object names are documented.');
         Assert.IsTrue(Names.Contains('user'), 'The user input is documented.');

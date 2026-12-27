@@ -37,7 +37,7 @@ The environment reads use `CSP Gate ori` and the caller's permissions. No target
 | `CSP.TableSizes.Get` | Explicit `NotExposedToCloudAL` availability result |
 | `CSP.License.Get` | Plans and assigned user counts |
 
-Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). `CSP.Environment.Get` returns one object: it accepts and validates these four keys, but they have no effect on it, and the `top`, `offset` and `hasMore` fields of its answer do not apply. These are observations, not a transactionally consistent snapshot.
+Use `top` (1–100, default 20), `offset` (0–100000), `nameFilter` (BC filter syntax), and `company` (defaults to current company). `nameFilter` searches one field per collection: app name (`items`) and description (`operations`) in `CSP.Apps.List`, company name in `CSP.Companies.List`, feature ID in `CSP.Features.List`, table name in `CSP.RetentionPolicies.List` and plan name in `CSP.License.Get`; it has no effect on `CSP.TableSizes.Get`. Text without wildcards must match the whole value, and a leading `@` ignores case, for example `@*accel*`. `CSP.Environment.Get` returns one object: it accepts and validates these four keys, but they have no effect on it, and the `top`, `offset` and `hasMore` fields of its answer do not apply. These are observations, not a transactionally consistent snapshot.
 
 Check `partial` and `notAvailable` before interpreting an empty result. Cloud AL cannot reference the raw Table Information table, published-but-uninstalled apps, or retention log internals. Those values are explicitly unavailable. Admin Center-only region, tenant display name, database size and license limits are outside scope.
 
@@ -54,7 +54,8 @@ Finds permission sets for an object and required operations. Supply a positive `
 `You do not have the following permissions on TableData 18 Customer: Read` or
 `Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`. The Icelandic insert right is
 `Setja inn`; several rights are separated by commas, for example `Lesa, Setja inn`.
-Unrecognized text or invalid parameter types return `InvalidParameter`.
+`permission` and `objectType` are required without `errorText`. A missing `objectType`, object or `permission` returns
+`MissingParameter`; unrecognized text or an invalid value returns `InvalidParameter`.
 
 `permissionSets` contains direct candidates; `indirectPermissionSets` separates grants that require authorized code.
 Each candidate includes role, scope, app, raw granting entries with include/exclude paths, effective rights,
