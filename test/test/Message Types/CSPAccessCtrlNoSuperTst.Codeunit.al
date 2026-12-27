@@ -164,6 +164,22 @@ codeunit 98422 "CSP AccessCtrl NoSuper Tst ori"
         Response := Call(MessageType, RequestJson, LanguageId);
         Assert.AreEqual('Success', TextOf(Response, 'status'), 'The same request must be accepted from a user with a CSP route. ' + LastResponse);
         Assert.AreEqual(RequestCount + 1, CountRequests(), 'The accepted call must stage one change request.');
+        RemoveStagedRequest(TextOf(Response, 'requestId'));
+        Assert.AreEqual(RequestCount, CountRequests(), 'The test must remove the change request it staged.');
+        Assert.AreEqual(AuditCount, CountAudits(), 'The test must remove the audit rows it caused.');
+    end;
+
+    local procedure RemoveStagedRequest(RequestIdText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Audit: Record "CSP Change Audit ori";
+        RequestId: Guid;
+    begin
+        Evaluate(RequestId, RequestIdText);
+        Audit.SetRange("Request Id", RequestId);
+        Audit.DeleteAll();
+        Request.Get(RequestId);
+        Request.Delete();
     end;
 
     local procedure VerifyDatabaseLocksRefused(LanguageId: Integer)
