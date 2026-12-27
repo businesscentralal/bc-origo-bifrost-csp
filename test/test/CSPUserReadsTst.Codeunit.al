@@ -170,14 +170,28 @@ codeunit 98416 "CSP User Reads Tst ori"
         VerifyRestrictedCaller(1039);
     end;
 
-    /// <summary>Issue 158: only the Users.Get errors chapter lists MissingParameter. Language 1033.</summary>
+    /// <summary>CSP#163: the errors chapter of each read lists exactly the codes the read answers. Language 1033.</summary>
+    [Test]
+    procedure Scenario_163_ListedCodes1033()
+    begin
+        VerifyListedCodes(1033);
+    end;
+
+    /// <summary>CSP#163: the errors chapter of each read lists exactly the codes the read answers. Language 1039.</summary>
+    [Test]
+    procedure Scenario_163_ListedCodes1039()
+    begin
+        VerifyListedCodes(1039);
+    end;
+
+    /// <summary>Issues 158 and 163: each read lists MissingParameter once, with its own text. Language 1033.</summary>
     [Test]
     procedure Scenario_158_ErrorsChapter1033()
     begin
         VerifyErrorsChapter(1033);
     end;
 
-    /// <summary>Issue 158: only the Users.Get errors chapter lists MissingParameter. Language 1039.</summary>
+    /// <summary>Issues 158 and 163: each read lists MissingParameter once, with its own text. Language 1039.</summary>
     [Test]
     procedure Scenario_158_ErrorsChapter1039()
     begin
@@ -982,6 +996,7 @@ codeunit 98416 "CSP User Reads Tst ori"
             Response := Call(MessageType, Request, LanguageId);
             Assert.AreEqual('PermissionDenied', TextAt(Response, 'code'), 'Plain caller is refused before reading.');
             Assert.IsFalse(Response.Contains('items'), 'No data leaks through refusal.');
+            Assert.IsTrue(ListedCodes(MessageType).Contains('PermissionDenied'), 'The help lists the gate refusal.');
         end;
         // Dispatcher omits commit; restore the runner before returning to preserve native SUPER invariant.
         GateUser.EndSessionTest();
@@ -1234,8 +1249,10 @@ codeunit 98416 "CSP User Reads Tst ori"
         Entry: JsonToken;
         Found: Integer;
         SavedLanguage: Integer;
-        WhenTok: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty.', Locked = true;
+        WhenTok: Label 'Neither userName nor userSecurityId is sent, or userSecurityId is sent empty or null.', Locked = true;
         FixTok: Label 'Send userName or userSecurityId.', Locked = true;
+        SidWhenTok: Label 'userSecurityId is sent empty or null.', Locked = true;
+        SidFixTok: Label 'Send a user security GUID, or leave userSecurityId out.', Locked = true;
     begin
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
@@ -1247,15 +1264,73 @@ codeunit 98416 "CSP User Reads Tst ori"
             foreach Entry in Errors do
                 if TextAt(Entry.AsObject(), 'code') = 'MissingParameter' then begin
                     Found += 1;
-                    Assert.AreEqual(WhenTok, TextAt(Entry.AsObject(), 'when'), 'The help says when it is returned.');
-                    Assert.AreEqual(FixTok, TextAt(Entry.AsObject(), 'fix'), 'The help says how to correct it.');
+                    if MessageType = "Message Type ori"::"CSP.Users.Get" then begin
+                        Assert.AreEqual(WhenTok, TextAt(Entry.AsObject(), 'when'), 'The help says when it is returned.');
+                        Assert.AreEqual(FixTok, TextAt(Entry.AsObject(), 'fix'), 'The help says how to correct it.');
+                    end else begin
+                        Assert.AreEqual(SidWhenTok, TextAt(Entry.AsObject(), 'when'), 'No selector is required here.');
+                        Assert.AreEqual(SidFixTok, TextAt(Entry.AsObject(), 'fix'), 'The key may be left out.');
+                    end;
                 end;
-            if MessageType = "Message Type ori"::"CSP.Users.Get" then
-                Assert.AreEqual(1, Found, 'Users.Get documents MissingParameter once.')
-            else
-                Assert.AreEqual(0, Found, 'The reads without a required selector do not document it.');
+            Assert.AreEqual(1, Found, 'Each read documents MissingParameter once.');
         end;
         GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyListedCodes(LanguageId: Integer)
+    var
+        MessageType: Enum "Message Type ori";
+        Provoked: List of [Text];
+        Listed: List of [Text];
+        Code: Text;
+    begin
+        Initialize();
+        foreach MessageType in UserTypes() do begin
+            Clear(Provoked);
+            // Proven by the plain caller in VerifyRefused.
+            Provoked.Add('PermissionDenied');
+            VerifyCode(MessageType, '{"userSecurityId":"x"}', 'InvalidParameterFormat', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"userSecurityId":{}}', 'InvalidParameterFormat', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"userSecurityId":[]}', 'InvalidParameterFormat', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"cursor":"x"}', 'InvalidParameterFormat', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"plan":"x"}', 'InvalidParameterFormat', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"cursor":1}', 'InvalidParameter', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"top":0}', 'InvalidParameter', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"noSuchKey":1}', 'UnknownParameter', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"userSecurityId":""}', 'MissingParameter', LanguageId, Provoked);
+            VerifyCode(MessageType, '{"userSecurityId":null}', 'MissingParameter', LanguageId, Provoked);
+            if MessageType = "Message Type ori"::"CSP.Users.Get" then begin
+                VerifyCode(MessageType, '{}', 'MissingParameter', LanguageId, Provoked);
+                VerifyCode(MessageType, '{"userName":"NOSUCHUSER"}', 'RecordNotFound', LanguageId, Provoked);
+                VerifyCode(MessageType, '{"userSecurityId":"11111111-2222-3333-4444-555555555555"}', 'RecordNotFound', LanguageId, Provoked);
+            end;
+            Listed := ListedCodes(MessageType);
+            foreach Code in Provoked do
+                Assert.IsTrue(Listed.Contains(Code), Format(MessageType) + ' answers a code its help does not list: ' + Code);
+            Assert.AreEqual(Provoked.Count(), Listed.Count(), Format(MessageType) + ' lists a code it was not seen to answer, or lists one twice.');
+        end;
+    end;
+
+    local procedure VerifyCode(MessageType: Enum "Message Type ori"; Input: Text; ExpectedCode: Text; LanguageId: Integer; var Provoked: List of [Text])
+    var
+        Request: JsonObject;
+    begin
+        Request.ReadFrom(Input);
+        Assert.AreEqual(ExpectedCode, TextAt(Call(MessageType, Request, LanguageId), 'code'), Format(MessageType) + ' ' + Input);
+        if not Provoked.Contains(ExpectedCode) then
+            Provoked.Add(ExpectedCode);
+    end;
+
+    local procedure ListedCodes(MessageType: Enum "Message Type ori") Codes: List of [Text]
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+    begin
+        Contract := MessageType;
+        Assert.IsTrue(Contract.GetErrors(Errors), 'The errors chapter is supplied.');
+        foreach Entry in Errors do
+            Codes.Add(TextAt(Entry.AsObject(), 'code'));
     end;
 
     local procedure VerifyInvalidKeys(MessageType: Enum "Message Type ori"; LanguageId: Integer)

@@ -8,12 +8,17 @@ using System.Security.AccessControl;
 /// template user, or a bulk of those) as a change request. Nothing is changed until a person confirms the request
 /// on the CSP Change Confirmation page.
 /// </summary>
-codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "Msg Contract ori"
+codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
 
     var
         DescriptionTxt: Label 'Prepares a user change (enable/disable, settings, copy from template, bulk) as a change request to confirm in Business Central. Changes nothing itself.', Comment = 'is-IS=Undirbýr notandabreytingu (virkja/óvirkja, stillingar, afritun frá fyrirmynd, magn) sem breytingarbeiðni til staðfestingar í Business Central. Breytir engu sjálft.';
+        KeywordsLbl: Label 'users, disable user, enable user, user settings, copy user permissions', Comment = 'is-IS=notendur, óvirkja notanda, virkja notanda, notandastillingar, afrita heimildir notanda';
+        DeniedWhenTxt: Label 'The caller does not pass the shared CSP gate, or a copy that could grant SUPER or SECURITY was prepared by a caller without read access to Access Control and User (parameter payload).', Locked = true;
+        DeniedFixTxt: Label 'Use an approved CSP role or all-companies SUPER. For such a copy, ask for a role with read access to users and permission sets, then repeat the call.', Locked = true;
+        InvalidWhenTxt: Label 'payload is missing or not an object, changeType is missing or unknown, or the payload fails the validation of its change type, for example an unknown user or a change that would change nothing.', Locked = true;
+        InvalidFixTxt: Label 'Correct changeType or payload as the error text says, then repeat the call.', Locked = true;
         MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
         BadTypeErr: Label 'The change type must be one of UserState, UserSettings, UserCopy or UserBulk.', Comment = 'is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.';
         ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
@@ -50,6 +55,20 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     procedure GetMessageDirection(): Enum "Msg Direction ori"
     begin
         exit("Msg Direction ori"::Inbound);
+    end;
+
+    /// <summary>Returns localized discovery keywords.</summary>
+    /// <returns>The comma-separated keywords.</returns>
+    procedure GetKeywords(): Text
+    begin
+        exit(KeywordsLbl);
+    end;
+
+    /// <summary>Returns the distinguishing description.</summary>
+    /// <returns>The description.</returns>
+    procedure GetSelectionDescription(): Text
+    begin
+        exit(GetDescription());
     end;
 
     /// <summary>Returns the request and response contract as markdown.</summary>
@@ -245,22 +264,33 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         exit(true);
     end;
 
-    /// <summary>Not declared by this message type.</summary>
-    /// <param name="Response">Not used.</param>
-    /// <returns>False.</returns>
+    /// <summary>Declares the response fields, the same for every change type.</summary>
+    /// <param name="Response">Receives the response chapter.</param>
+    /// <returns>True.</returns>
     procedure GetResponse(var Response: JsonObject): Boolean
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Fields: JsonArray;
     begin
-        exit(false);
+        Fields.Add(ContractMgt.ResponseField('requestId', 'string', 'The id of the change request (GUID).'));
+        Fields.Add(ContractMgt.ResponseField('requestStatus', 'string', 'Pending.'));
+        Fields.Add(ContractMgt.ResponseField('confirmUrl', 'string', 'Opens the CSP Change Confirmation page for the request.'));
+        Fields.Add(ContractMgt.ResponseField('expiresAt', 'string', 'When the request expires (60 minutes, ISO 8601).'));
+        Fields.Add(ContractMgt.ResponseField('fourEyes', 'boolean', 'True when someone other than the requester must confirm, which applies when SUPER or SECURITY would be granted.'));
+        Response.Add('contentType', 'application/json');
+        Response.Add('fields', Fields);
+        exit(true);
     end;
 
-    /// <summary>Declares the PermissionDenied error of a copy that could grant SUPER or SECURITY.</summary>
+    /// <summary>Declares the errors the type answers.</summary>
     /// <param name="Errors">Receives the errors chapter.</param>
     /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'A copy that could grant SUPER or SECURITY was prepared by a caller without read access to Access Control and User (parameter payload).', 'Ask for a role with read access to users and permission sets, then repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenTxt, DeniedFixTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenTxt, InvalidFixTxt));
         exit(true);
     end;
 
@@ -307,7 +337,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         Examples.Add(ContractMgt.Example(
             'Prepare a UserSettings change. Pass this object as data to CSP.Users.Prepare, version 1.0. Substitute payload.userSecurityId with an existing demo user''s security ID and payload.fullName with a different demo name. The call stages a Pending request and does not change the user. Open confirmUrl to confirm.',
             '{"changeType":"UserSettings","payload":{"userSecurityId":"<existing-demo-user-security-id>","fullName":"<different-demo-name>"}}',
-            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","fourEyes":false,"nextStep":"Open confirmUrl. This call does not change the user."}'));
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","fourEyes":false}'));
         exit(true);
     end;
 
