@@ -2103,12 +2103,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lesa fyrstu síðu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Environment Contract ori - NamedType ExampleTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3578505333 - NamedType 303728444" size-unit="char" translate="yes" xml:space="preserve">
-          <source>BC text filter on name, description, feature ID or table name. Empty means all. Does not filter retention logs.</source>
-          <target>BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=BC-textasía á heiti, lýsingu, eiginleikaauðkenni eða töfluheiti. Tómt gildi merkir allt. Síar ekki varðveisluskrár.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Environment Contract ori - NamedType FilterTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3578505333 - NamedType 1234178121" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Gate ori must admit the calling user. Source tables are read using that user's existing permissions.</source>
           <target>CSP Gate ori verður að heimila aðgang notandans. Upprunatöflur eru lesnar með núverandi heimildum hans.</target>
