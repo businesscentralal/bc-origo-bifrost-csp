@@ -9,6 +9,11 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare` and `CSP.DatabaseLocks.Get` are called through the Dispatcher by a user without a CSP permission set and without SUPER for all companies. Each is refused with `PermissionDenied` and the text of the CSP gate, in English and Icelandic. The Prepare types stage nothing and write no audit row; the lock read returns no lock data.
 - Six tests in codeunit 98422. New object IDs: none. No product change and no docs impact.
 
+### Fixed — CSP#163: the help of the user types lists the codes they answer
+
+- The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
+- `CSP.Users.Prepare` lists `InvalidParameter` beside `PermissionDenied`, describes its response fields, and has search keywords, so that "disable user" finds it. Its help example no longer shows a `nextStep` that the answer does not carry.
+- No change to what any request answers. Changed codeunits 73741105 and 73741142 and enum extension value `CSP.Users.Prepare`; tests in 98416. New object IDs: none. No docs impact: the message contract is unchanged.
 ### Fixed — CSP#165: a missing permission is reported as missing
 
 - `CSP.PermissionSets.Find` answers `MissingParameter` instead of `InvalidParameter` when `objectType`, both `objectId` and `objectName`, or `permission` is not sent and there is no `errorText`. `parameter` names the first missing one, and `expected` and `nextStep` say what to send. A value that is sent but cannot be used is still `InvalidParameter`.
