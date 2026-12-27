@@ -8,7 +8,7 @@
   `BIFROST CSP ori`. These sets are not included in Foundation's `BIFROST Read ori` or `BIFROST Full ori`. Do not grant
   or read Foundation's `Setup ori` table directly.
 - Product and test app Foundation floor is 28.0.26.0 (the `AddApp` overload with `HttpRequired`, CSP#119). CI probes the core `main`
-  build `1.0.23.1014` (`latestBuild`), and the AppSource gate approves exactly its package, Foundation 28.0.26.1014. Before the CSP release both go back to the published Foundation 28.0.26.
+  build `1.0.23.1024` (`latestBuild`), and the AppSource gate approves exactly its package, Foundation 28.0.26.1024. Before the CSP release both go back to the published Foundation 28.0.26.
   `application` floor 28.0.0.0. CodeCop, UICop and AppSourceCop run on app and test app with `failOn: warning`.
 - App ID range: `73741100-73741199` (100 IDs; grows upward, ODBC holds 73741260-73741299); test ID range: `98400-98499`.
 

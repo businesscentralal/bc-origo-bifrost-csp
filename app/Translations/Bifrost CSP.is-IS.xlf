@@ -4875,6 +4875,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Mánaðarlegur kvóti notanda</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UserLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1755753345 - NamedType 1562162281" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User %1 has no Bifrost user setup. Add the user in Bifrost User Setup first.</source>
+          <target>Notandi %1 er ekki með notandauppsetningu í Bifröst. Bættu notandanum fyrst við í Notandauppsetningu Bifröst.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user security id, is-IS=Notandi %1 er ekki með notandauppsetningu í Bifröst. Bættu notandanum fyrst við í Notandauppsetningu Bifröst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Applier ori - NamedType UserSetupMissingErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3047372174 - NamedType 1032248133" size-unit="char" translate="yes" xml:space="preserve">
           <source>The property userSecurityId must be the security id of a user.</source>
           <target>Eigindin userSecurityId verður að vera öryggisauðkenni notanda.</target>
@@ -4946,6 +4952,12 @@
           <target>Sendu 0 fyrir ótakmarkað, eða jákvæða heiltölu, og endurtaktu kallið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu 0 fyrir ótakmarkað, eða jákvæða heiltölu, og endurtaktu kallið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2980918615 - NamedType 2511191733" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add the user in Bifrost User Setup, then repeat the call.</source>
+          <target>Bættu notandanum við í Notandauppsetningu Bifröst og endurtaktu síðan kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bættu notandanum við í Notandauppsetningu Bifröst og endurtaktu síðan kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Usage Limit Prepare ori - NamedType UserSetupNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 3428542116" size-unit="char" translate="yes" xml:space="preserve">
           <source>Step %1 is not valid: %2</source>
