@@ -6,10 +6,14 @@ using Origo.Bifrost;
 /// Closes the staging tables to the generic Data.Records write and insert paths. Change requests, their audit and their
 /// step outcomes change only through the CSP staging lifecycle (confirmation page and the CSP.ChangeRequest message
 /// types). Reads through the generic Data types stay open.
+/// Foundation raises these events in the session of the calling user, who may have no permission set of this app. The
+/// inherent execute right lets the guard run for every user; it gives no right to read or write data (CSP#180).
 /// </summary>
 codeunit 73741178 "CSP Staging Write Guard ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     /// <summary>Whether the generic Data.Records types may not write the table.</summary>
     /// <param name="TableNo">The table number.</param>
