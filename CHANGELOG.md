@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#159: the help of CSP.ElevatedAccess.List says how limit is capped
+
+- The help of `limit` now says that the default is 100, that a value below 1 is used as 1 and that a value above 500 is used as 500. Before, it said 1 to 500, as if other numbers were refused.
+- No answer changes: numbers outside 1 to 500 still answer `Success`, as in 28.0.1, and a `limit` that is not a whole number is still refused with `InvalidParameterFormat`.
+- Changed codeunit 73741115; tests in 98424. New object IDs: none. No docs impact: the message contract is unchanged.
 ### Tests — CSP#168: the CSP gate is proven on three more types
 
 - `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare` and `CSP.DatabaseLocks.Get` are called through the Dispatcher by a user without a CSP permission set and without SUPER for all companies. Each is refused with `PermissionDenied` and the text of the CSP gate, in English and Icelandic. The Prepare types stage nothing and write no audit row; the lock read returns no lock data.

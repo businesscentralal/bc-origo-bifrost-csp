@@ -109,7 +109,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Parameters.Add(ContractMgt.Parameter('userSecurityId', 'string', false, 'Only the records of this user.'));
         Parameters.Add(ContractMgt.Parameter('includeClosed', 'boolean', false, 'True also returns Expired, Revoked and Extended records. Default false: only Active records.'));
         Parameters.Add(ContractMgt.Parameter('expiringWithinMinutes', 'integer', false, 'Only Active records that end within this many minutes from now.'));
-        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, 'Maximum number of records, 1 to 500 (default 100).'));
+        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, 'Maximum number of records to return. Default 100. A value below 1 is used as 1, and a value above 500 is used as 500.'));
         exit(true);
     end;
 
