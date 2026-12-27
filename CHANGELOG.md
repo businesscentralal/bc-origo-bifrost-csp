@@ -4,6 +4,11 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Tests — CSP#168: the CSP gate is proven on three more types
+
+- `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare` and `CSP.DatabaseLocks.Get` are called through the Dispatcher by a user without a CSP permission set and without SUPER for all companies. Each is refused with `PermissionDenied` and the text of the CSP gate, in English and Icelandic. The Prepare types stage nothing and write no audit row; the lock read returns no lock data.
+- Six tests in codeunit 98422. New object IDs: none. No product change and no docs impact.
+
 ### Fixed — CSP#158: `CSP.Users.Get` without a selector says what to add
 
 - `CSP.Users.Get` with neither `userName` nor `userSecurityId` answers `MissingParameter` with `parameter` `userName`. The error, `expected` and `nextStep` name both selectors, in English and Icelandic. Before, the answer was `InvalidParameter` with a general text.
