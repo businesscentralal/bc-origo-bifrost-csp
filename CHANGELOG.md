@@ -10,6 +10,12 @@ All notable changes to Bifrost CSP are documented here.
 - A selector that is sent empty or malformed, an unknown key and any other invalid value keep their answers. `CSP.Users.List` and `CSP.DormantUsers.Get` are unchanged.
 - The errors chapter of `CSP.Users.Get` lists `MissingParameter`. Changed codeunits 73741104 and 73741105; tests in 98416. New object IDs: none. No docs impact: the parameters are unchanged.
 
+### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
+
+- `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.
+- The help example of this type sends no data. The other six environment reads are unchanged, and so is the answer of this one.
+- Changed codeunit 73741140; tests in 98423. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#161: a user quota for a user without Bifrost user setup is refused at once
 
 - `CSP.UsageLimit.Prepare` refuses a `userSecurityId` that has no Bifrost user setup, with `InvalidParameter`, and stages nothing, also when the request names a company or initial-user quota. `nextStep` says to add the user in Bifrost User Setup. Before, the request was staged and failed when a person chose Apply.
