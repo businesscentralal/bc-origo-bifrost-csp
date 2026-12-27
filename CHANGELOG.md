@@ -11,6 +11,12 @@ All notable changes to Bifrost CSP are documented here.
 - The answers and refusals are unchanged.
 - Changed codeunit 73741185; tests in 98464. New object IDs: none. No docs impact: the message contract is unchanged.
 
+### Fixed — CSP#158: `CSP.Users.Get` without a selector says what to add
+
+- `CSP.Users.Get` with neither `userName` nor `userSecurityId` answers `MissingParameter` with `parameter` `userName`. The error, `expected` and `nextStep` name both selectors, in English and Icelandic. Before, the answer was `InvalidParameter` with a general text.
+- A selector that is sent empty or malformed, an unknown key and any other invalid value keep their answers. `CSP.Users.List` and `CSP.DormantUsers.Get` are unchanged.
+- The errors chapter of `CSP.Users.Get` lists `MissingParameter`. Changed codeunits 73741104 and 73741105; tests in 98416. New object IDs: none. No docs impact: the parameters are unchanged.
+
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.
