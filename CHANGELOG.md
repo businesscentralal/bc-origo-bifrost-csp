@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
+
+- `Data.Records.Set`, and every type that asks whether a table or field can be written, failed on all tables with "Sorry, the current permissions prevented the action" when the user had no execute right on codeunit 73741178 `CSP Staging Write Guard ori`. The codeunit now has inherent execute (`InherentPermissions = X`, `InherentEntitlements = X`), so it runs for every user.
+- The change request, audit and change step tables stay closed to generic writes and inserts for every user. The right covers execute only, not data. No permission set changes.
+- A test fails if a codeunit of this app with an automatic subscriber on `Message Argument ori` lacks the two properties.
+- Changed codeunit 73741178. New test objects: codeunits 98475 `CSP Guard Rights Tst ori` and 98476 `CSP No Right Probe ori`; permission sets 98475 `CSP Guard Excl ori` and 98476 `CSP Guard Caller ori`. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#163: the help of the user types lists the codes they answer
 
 - The errors chapters of `CSP.Users.List`, `CSP.DormantUsers.Get` and `CSP.Users.Get` list `InvalidParameterFormat` and `MissingParameter` (`userSecurityId` sent empty or null); `CSP.Users.Get` also lists `RecordNotFound`.
