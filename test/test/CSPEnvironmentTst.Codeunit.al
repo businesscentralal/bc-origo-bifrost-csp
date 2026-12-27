@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Environment;
 using System.Security.AccessControl;
 using System.Threading;
 using System.TestLibraries.Utilities;
@@ -149,6 +150,152 @@ codeunit 98423 "CSP Environment Tst ori"
         Assert.IsFalse(BooleanAt(Response, 'partial'), 'A readable empty source is not partial.');
         Response.Get('items', Token);
         Assert.AreEqual(0, Token.AsArray().Count(), 'An unmatched filter has no rows.');
+    end;
+
+    /// <summary>Issue 160: the four accepted keys do not change the environment answer, in English.</summary>
+    [Test]
+    procedure Scenario_Env160_KeysHaveNoEffect1033()
+    begin
+        VerifyKeysHaveNoEffect(1033);
+    end;
+
+    /// <summary>Issue 160: the four accepted keys do not change the environment answer, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Env160_KeysHaveNoEffect1039()
+    begin
+        VerifyKeysHaveNoEffect(1039);
+    end;
+
+    /// <summary>Issue 160: invalid values of the four keys are still refused.</summary>
+    [Test]
+    procedure Scenario_Env160_InvalidValuesRefused1033()
+    begin
+        InitializeCsp();
+        VerifyInvalidInputs("Message Type ori"::"CSP.Environment.Get", 1033);
+    end;
+
+    /// <summary>Issue 160: invalid values of the four keys are still refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Env160_InvalidValuesRefused1039()
+    begin
+        InitializeCsp();
+        VerifyInvalidInputs("Message Type ori"::"CSP.Environment.Get", 1039);
+    end;
+
+    /// <summary>Issue 160: the help of CSP.Environment.Get says the keys have no effect; the other six reads are unchanged.</summary>
+    [Test]
+    procedure Scenario_Env160_HelpSaysNoEffect()
+    var
+        MessageType: Enum "Message Type ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        SavedLanguage: Integer;
+        LanguageId: Integer;
+        Languages: List of [Integer];
+    begin
+        SavedLanguage := GlobalLanguage();
+        MessageTypes := EnvironmentMessageTypes();
+        Languages.Add(1033);
+        Languages.Add(1039);
+        foreach LanguageId in Languages do begin
+            GlobalLanguage(LanguageId);
+            foreach MessageType in MessageTypes do
+                VerifyParameterHelp(MessageType, MessageType = "Message Type ori"::"CSP.Environment.Get");
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyParameterHelp(MessageType: Enum "Message Type ori"; NoEffect: Boolean)
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Examples: JsonArray;
+        Envelope: JsonObject;
+        ResponseChapter: JsonObject;
+        Parameter: JsonToken;
+        Example: JsonToken;
+        Token: JsonToken;
+        ChapterText: Text;
+        ExampleRequest: JsonObject;
+    begin
+        Contract := MessageType;
+        Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters must exist.');
+        Assert.AreEqual(4, Parameters.Count(), 'The released keys stay declared.');
+        foreach Parameter in Parameters do
+            Assert.AreEqual(NoEffect, TextAt(Parameter.AsObject(), 'description').Contains('has no effect on this type'), Format(MessageType) + ' ' + TextAt(Parameter.AsObject(), 'name'));
+
+        Assert.IsTrue(Contract.GetExamples(Examples), 'Examples must exist.');
+        Examples.Get(0, Example);
+        Example.AsObject().Get('request', Token);
+        ExampleRequest := Token.AsObject();
+        Assert.AreEqual(not NoEffect, ExampleRequest.Contains('data'), 'Example data of ' + Format(MessageType));
+
+        Assert.IsTrue(Contract.GetEnvelope(Envelope), 'Envelope must exist.');
+        Envelope.WriteTo(ChapterText);
+        Assert.AreEqual(NoEffect, ChapterText.Contains('takes no filters'), 'Subject text of ' + Format(MessageType));
+
+        Assert.IsTrue(Contract.GetResponse(ResponseChapter), 'Response chapter must exist.');
+        ResponseChapter.WriteTo(ChapterText);
+        Assert.AreEqual(NoEffect, ChapterText.Contains('Does not apply to a single object'), 'Paging fields of ' + Format(MessageType));
+    end;
+
+    local procedure VerifyKeysHaveNoEffect(LanguageId: Integer)
+    var
+        Company: Record Company;
+        Request: JsonObject;
+        Requests: List of [Text];
+        RequestText: Text;
+        Expected: Text;
+        OtherCompany: Text;
+    begin
+        InitializeCsp();
+        Expected := EnvironmentText('{}', LanguageId);
+        OtherCompany := CompanyName();
+        Company.SetFilter(Name, '<>%1', CompanyName());
+        if Company.FindFirst() then
+            OtherCompany := Company.Name;
+
+        Requests.Add('');
+        Requests.Add('{"top":1}');
+        Requests.Add('{"top":100}');
+        Requests.Add('{"offset":0}');
+        Requests.Add('{"offset":100000}');
+        Requests.Add('{"nameFilter":""}');
+        Requests.Add('{"nameFilter":"zzqq"}');
+        Request.Add('company', OtherCompany);
+        Request.WriteTo(RequestText);
+        Requests.Add(RequestText);
+        Request.Add('top', 1);
+        Request.Add('offset', 5);
+        Request.Add('nameFilter', 'zzqq');
+        Request.WriteTo(RequestText);
+        Requests.Add(RequestText);
+
+        foreach RequestText in Requests do
+            Assert.AreEqual(Expected, EnvironmentText(RequestText, LanguageId), 'Same environment as {} for: ' + RequestText);
+    end;
+
+    local procedure EnvironmentText(RequestText: Text; LanguageId: Integer) Result: Text
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        Response: JsonObject;
+        Environment: JsonToken;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseText: Text;
+    begin
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"CSP.Environment.Get", "Message Version ori"::"1.0", 'X-CSP160-test', '', '',
+            RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON.');
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'Accepted request: ' + RequestText);
+        Assert.IsFalse(BooleanAt(Response, 'hasMore'), 'A single object has no next page.');
+        Assert.IsTrue(Response.Get('environment', Environment), 'The environment object must be returned.');
+        Environment.WriteTo(Result);
     end;
 
     local procedure VerifyAllReads(LanguageId: Integer)

@@ -24,13 +24,26 @@ codeunit 73741140 "CSP Environment Contract ori"
         ExampleTxt: Label 'Read the first page', Comment = 'is-IS=Lesa fyrstu síðu';
         WorkflowTxt: Label 'Inspect the response and its availability markers before deciding on a separate staged change.', Comment = 'is-IS=Skoðaðu svarið og merkingar um aðgengi áður en ákvörðun er tekin um sérstaka undirbúna breytingu.';
 
+        SingleObjectSubjectTxt: Label 'Not used. This type takes no filters.', Locked = true;
+        NoEffectTopTxt: Label 'Integer 1..100. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
+        NoEffectOffsetTxt: Label 'Integer 0..100000. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
+        NoEffectCompanyTxt: Label 'Existing company name. Accepted, has no effect on this type: the answer is for the current company. An invalid value is refused.', Locked = true;
+        NoEffectFilterTxt: Label 'BC text filter. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
+        SingleHasMoreTxt: Label 'Does not apply to a single object; always false.', Locked = true;
+        SingleOffsetTxt: Label 'Does not apply to a single object; returns the offset sent, or 0.', Locked = true;
+        SingleTopTxt: Label 'Does not apply to a single object; returns the top sent, or 20.', Locked = true;
+        SingleExampleTxt: Label 'Read the environment', Locked = true;
+
     /// <summary>Describes the envelope.</summary>
     procedure GetEnvelope(MessageType: Enum "Message Type ori"; var Envelope: JsonObject): Boolean
     var
         Subject: JsonObject;
     begin
         Subject.Add('use', 'notUsed');
-        Subject.Add('description', SubjectTxt);
+        if MessageType = "Message Type ori"::"CSP.Environment.Get" then
+            Subject.Add('description', SingleObjectSubjectTxt)
+        else
+            Subject.Add('description', SubjectTxt);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', false);
         Envelope.Add('version', '1.0');
@@ -48,6 +61,14 @@ codeunit 73741140 "CSP Environment Contract ori"
     /// <summary>Describes supported paging, filtering and diagnostic parameters.</summary>
     procedure GetParameters(MessageType: Enum "Message Type ori"; var Parameters: JsonArray): Boolean
     begin
+        // CSP.Environment.Get returns one object. The keys stay declared because released callers send them (issue 160).
+        if MessageType = "Message Type ori"::"CSP.Environment.Get" then begin
+            AddField(Parameters, 'top', 'integer', NoEffectTopTxt);
+            AddField(Parameters, 'offset', 'integer', NoEffectOffsetTxt);
+            AddField(Parameters, 'company', 'string', NoEffectCompanyTxt);
+            AddField(Parameters, 'nameFilter', 'string', NoEffectFilterTxt);
+            exit(true);
+        end;
         AddField(Parameters, 'top', 'integer', PageSizeTxt);
         AddField(Parameters, 'offset', 'integer', OffsetTxt);
         AddField(Parameters, 'company', 'string', CompanyTxt);
@@ -65,9 +86,15 @@ codeunit 73741140 "CSP Environment Contract ori"
         AddField(Fields, 'partial', 'boolean', PartialTxt);
         AddField(Fields, 'notAvailable', 'array', PartialTxt);
         AddField(Fields, 'observedAt', 'string', 'UTC');
-        AddField(Fields, 'hasMore', 'boolean', PageSizeTxt);
-        AddField(Fields, 'offset', 'integer', OffsetTxt);
-        AddField(Fields, 'top', 'integer', PageSizeTxt);
+        if MessageType = "Message Type ori"::"CSP.Environment.Get" then begin
+            AddField(Fields, 'hasMore', 'boolean', SingleHasMoreTxt);
+            AddField(Fields, 'offset', 'integer', SingleOffsetTxt);
+            AddField(Fields, 'top', 'integer', SingleTopTxt);
+        end else begin
+            AddField(Fields, 'hasMore', 'boolean', PageSizeTxt);
+            AddField(Fields, 'offset', 'integer', OffsetTxt);
+            AddField(Fields, 'top', 'integer', PageSizeTxt);
+        end;
         AddSchema(Children, GetSchema(MessageType));
         if MessageType = "Message Type ori"::"CSP.Environment.Get" then begin
             Collection.Add('name', 'environment');
@@ -168,10 +195,14 @@ codeunit 73741140 "CSP Environment Contract ori"
         Request: JsonObject;
         Data: JsonObject;
     begin
-        Data.Add('top', 20);
         Request.Add('type', MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())));
-        Request.Add('data', Data);
-        Entry.Add('title', ExampleTxt);
+        if MessageType = "Message Type ori"::"CSP.Environment.Get" then
+            Entry.Add('title', SingleExampleTxt)
+        else begin
+            Data.Add('top', 20);
+            Request.Add('data', Data);
+            Entry.Add('title', ExampleTxt);
+        end;
         Entry.Add('request', Request);
         Examples.Add(Entry);
         exit(true);
