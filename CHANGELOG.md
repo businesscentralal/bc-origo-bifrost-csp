@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#166: the help of nameFilter names the field that each environment read filters
+
+- The parameter help of `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List` and `CSP.License.Get` now names the filtered field, for example the feature ID and not the description. It also says what an omitted or empty value does, that text without wildcards must match the whole value, that upper and lower case can matter, and that a leading `@` ignores case.
+- The help of `CSP.TableSizes.Get` says that `nameFilter` has no effect on that type. No answer changes: every filter returns the same rows as in 28.0.1.
+- Changed codeunit 73741140; tests in 98423. New object IDs: none. No docs impact: the message contract is unchanged.
+
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.

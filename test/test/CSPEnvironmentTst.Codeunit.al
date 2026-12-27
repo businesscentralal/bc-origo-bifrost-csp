@@ -2,7 +2,9 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.DataAdministration;
 using System.Environment;
+using System.Environment.Configuration;
 using System.Security.AccessControl;
 using System.Threading;
 using System.TestLibraries.Utilities;
@@ -204,6 +206,271 @@ codeunit 98423 "CSP Environment Tst ori"
         GlobalLanguage(SavedLanguage);
     end;
 
+    /// <summary>Issue 166: the nameFilter help names the one filtered field per type and the filter syntax, in both languages.</summary>
+    [Test]
+    procedure Scenario_Filter166_HelpNamesField()
+    var
+        SavedLanguage: Integer;
+        LanguageId: Integer;
+        Languages: List of [Integer];
+    begin
+        SavedLanguage := GlobalLanguage();
+        Languages.Add(1033);
+        Languages.Add(1039);
+        foreach LanguageId in Languages do begin
+            GlobalLanguage(LanguageId);
+            VerifyFilterHelp("Message Type ori"::"CSP.Apps.List", 'on the app name for items and on the description for operations');
+            VerifyFilterHelp("Message Type ori"::"CSP.Companies.List", 'on the company name. The display name is returned but not searched');
+            VerifyFilterHelp("Message Type ori"::"CSP.Features.List", 'on the feature ID. The description is returned but not searched');
+            VerifyFilterHelp("Message Type ori"::"CSP.RetentionPolicies.List", 'on the table name. Logs are not filtered');
+            VerifyFilterHelp("Message Type ori"::"CSP.License.Get", 'on the plan name');
+            Assert.IsFalse(NameFilterHelp("Message Type ori"::"CSP.TableSizes.Get").Contains('Example:'), 'A filter without effect needs no syntax help.');
+            Assert.IsFalse(NameFilterHelp("Message Type ori"::"CSP.Environment.Get").Contains('Example:'), 'The environment help is unchanged.');
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    /// <summary>Issue 166: CSP.Features.List filters the feature ID and not the description, in English.</summary>
+    [Test]
+    procedure Scenario_Filter166_FeatureIdOnly1033()
+    begin
+        InitializeCsp();
+        VerifyFeatureFilter(1033, false);
+    end;
+
+    /// <summary>Issue 166: CSP.Features.List filters the feature ID and not the description, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Filter166_FeatureIdOnly1039()
+    begin
+        InitializeCsp();
+        VerifyFeatureFilter(1039, false);
+    end;
+
+    /// <summary>Issue 166: the feature filter works for a caller with the CSP role and without SUPER.</summary>
+    [Test]
+    procedure Scenario_Filter166_RestrictedCaller()
+    var
+        AccessControl: Record "Access Control";
+    begin
+        InitializeCsp();
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('BIFROST CSP ori');
+        PermissionsMock.Assign('BIFROST Full ori');
+        PermissionsMock.Assign('CSP Setup Test ori');
+        PermissionsMock.Assign('CSP User Exec ori');
+        Assert.IsFalse(AccessControl.WritePermission(), 'The caller must not have SUPER rights.');
+        VerifyFeatureFilter(1033, true);
+        PermissionsMock.Stop();
+    end;
+
+    /// <summary>Issue 166: apps are filtered on the name and not on the publisher.</summary>
+    [Test]
+    procedure Scenario_Filter166_AppName()
+    var
+        MessageType: Enum "Message Type ori";
+    begin
+        InitializeCsp();
+        MessageType := "Message Type ori"::"CSP.Apps.List";
+        Assert.IsTrue(FilteredValues(MessageType, 'Bifrost CSP', 'name', 1033, false).Contains('Bifrost CSP'), 'The whole app name must match.');
+        Assert.AreEqual(1, FilteredValues(MessageType, 'Bifrost CSP', 'name', 1033, false).Count(), 'Text without wildcards must match the whole name.');
+        Assert.IsTrue(FilteredValues(MessageType, '@*bifrost csp*', 'name', 1039, false).Contains('Bifrost CSP'), 'A leading @ must ignore case.');
+        Assert.AreEqual(0, FilteredValues(MessageType, 'Origo', 'name', 1033, false).Count(), 'The publisher is not searched.');
+    end;
+
+    /// <summary>Issue 166: companies are filtered on the name and not on the display name.</summary>
+    [Test]
+    procedure Scenario_Filter166_CompanyName()
+    var
+        Company: Record Company;
+        MessageType: Enum "Message Type ori";
+        DisplayName: Text[250];
+    begin
+        InitializeCsp();
+        MessageType := "Message Type ori"::"CSP.Companies.List";
+        Company.Get(CompanyName());
+        DisplayName := Company."Display Name";
+        Company."Display Name" := 'X-CSP166-DISPLAY';
+        Company.Modify();
+        Assert.IsTrue(FilteredValues(MessageType, Exact(CompanyName()), 'name', 1033, false).Contains(CompanyName()), 'The company name must match.');
+        Assert.AreEqual(0, FilteredValues(MessageType, '@*x-csp166-display*', 'name', 1033, false).Count(), 'The display name is not searched.');
+        Company.Get(CompanyName());
+        Company."Display Name" := DisplayName;
+        Company.Modify();
+    end;
+
+    /// <summary>Issue 166: retention policies are filtered on the table name.</summary>
+    [Test]
+    procedure Scenario_Filter166_RetentionTableName()
+    var
+        RetentionPolicySetup: Record "Retention Policy Setup";
+        MessageType: Enum "Message Type ori";
+        Values: List of [Text];
+        Value: Text;
+    begin
+        InitializeCsp();
+        MessageType := "Message Type ori"::"CSP.RetentionPolicies.List";
+        RetentionPolicySetup.SetAutoCalcFields("Table Name");
+        Assert.IsTrue(RetentionPolicySetup.FindFirst(), 'The platform must supply a retention policy.');
+        Values := FilteredValues(MessageType, Exact(RetentionPolicySetup."Table Name"), 'tableName', 1033, false);
+        Assert.IsTrue(Values.Count() > 0, 'The table name must match.');
+        foreach Value in Values do
+            Assert.AreEqual(RetentionPolicySetup."Table Name", Value, 'Only the named table may be returned.');
+        Assert.AreEqual(0, FilteredValues(MessageType, Format(RetentionPolicySetup."Table Id", 0, 9), 'tableName', 1033, false).Count(), 'The table ID is not searched.');
+    end;
+
+    /// <summary>Issue 166: license plans are filtered on the plan name.</summary>
+    [Test]
+    procedure Scenario_Filter166_PlanName()
+    var
+        MessageType: Enum "Message Type ori";
+        Names: List of [Text];
+        Ids: List of [Text];
+        Values: List of [Text];
+        Value: Text;
+    begin
+        InitializeCsp();
+        MessageType := "Message Type ori"::"CSP.License.Get";
+        Names := FilteredValues(MessageType, '', 'name', 1033, false);
+        Ids := FilteredValues(MessageType, '', 'id', 1033, false);
+        Assert.IsTrue(Names.Count() > 0, 'The platform must supply a plan.');
+        Values := FilteredValues(MessageType, Exact(Names.Get(1)), 'name', 1033, false);
+        Assert.IsTrue(Values.Count() > 0, 'The plan name must match.');
+        foreach Value in Values do
+            Assert.AreEqual(Names.Get(1), Value, 'Only the named plan may be returned.');
+        Assert.AreEqual(0, FilteredValues(MessageType, Exact(Ids.Get(1)), 'name', 1033, false).Count(), 'The plan ID is not searched.');
+    end;
+
+    /// <summary>Issue 166: an omitted filter and an empty filter return the same rows, within top and offset.</summary>
+    [Test]
+    procedure Scenario_Filter166_OmittedEqualsEmpty()
+    var
+        Omitted: JsonObject;
+        Empty: JsonObject;
+        MessageType: Enum "Message Type ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+    begin
+        InitializeCsp();
+        Omitted.Add('top', 3);
+        Omitted.Add('offset', 1);
+        Empty.Add('top', 3);
+        Empty.Add('offset', 1);
+        Empty.Add('nameFilter', '');
+        MessageTypes := EnvironmentMessageTypes();
+        foreach MessageType in MessageTypes do
+            if MessageType <> "Message Type ori"::"CSP.Environment.Get" then
+                Assert.AreEqual(ItemsText(Call(MessageType, Omitted, 1033)), ItemsText(Call(MessageType, Empty, 1033)), 'An empty filter must return all rows: ' + Format(MessageType));
+    end;
+
+    local procedure VerifyFilterHelp(MessageType: Enum "Message Type ori"; FieldText: Text)
+    var
+        Description: Text;
+    begin
+        Description := NameFilterHelp(MessageType);
+        Assert.IsTrue(Description.Contains(FieldText), 'Filtered field of ' + Format(MessageType) + ': ' + Description);
+        Assert.IsTrue(Description.Contains('Omitted or empty returns all rows'), 'Omitted and empty: ' + Format(MessageType));
+        Assert.IsTrue(Description.Contains('Text without wildcards must match the whole value'), 'Whole value: ' + Format(MessageType));
+        Assert.IsTrue(Description.Contains('* matches any text'), 'Wildcard: ' + Format(MessageType));
+        Assert.IsTrue(Description.Contains('Upper and lower case can matter; a leading @ ignores case'), 'Case: ' + Format(MessageType));
+        Assert.IsTrue(Description.Contains('@*accel*'), 'Example: ' + Format(MessageType));
+    end;
+
+    local procedure NameFilterHelp(MessageType: Enum "Message Type ori"): Text
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+    begin
+        Contract := MessageType;
+        Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters must exist.');
+        foreach Parameter in Parameters do
+            if TextAt(Parameter.AsObject(), 'name') = 'nameFilter' then
+                exit(TextAt(Parameter.AsObject(), 'description'));
+        Assert.Fail('nameFilter must be declared: ' + Format(MessageType));
+    end;
+
+    local procedure VerifyFeatureFilter(LanguageId: Integer; NoCommit: Boolean)
+    var
+        MessageType: Enum "Message Type ori";
+        FeatureId: Text;
+        IdPart: Text;
+        DescriptionPart: Text;
+        All: List of [Text];
+        Others: List of [Text];
+    begin
+        MessageType := "Message Type ori"::"CSP.Features.List";
+        FindFeature(FeatureId, IdPart, DescriptionPart);
+        All := FilteredValues(MessageType, '', 'id', LanguageId, NoCommit);
+        Assert.IsTrue(All.Contains(FeatureId), 'An empty filter returns every feature.');
+        Assert.IsTrue(FilteredValues(MessageType, FeatureId, 'id', LanguageId, NoCommit).Contains(FeatureId), 'The whole ID must match.');
+        Assert.IsFalse(FilteredValues(MessageType, IdPart, 'id', LanguageId, NoCommit).Contains(FeatureId), 'Text without wildcards must not match a part.');
+        Assert.IsTrue(FilteredValues(MessageType, '*' + IdPart + '*', 'id', LanguageId, NoCommit).Contains(FeatureId), 'Wildcards must match a part of the ID.');
+        Assert.IsTrue(FilteredValues(MessageType, '@*' + IdPart.ToLower() + '*', 'id', LanguageId, NoCommit).Contains(FeatureId), 'A leading @ must ignore lower case.');
+        Assert.IsTrue(FilteredValues(MessageType, '@*' + IdPart.ToUpper() + '*', 'id', LanguageId, NoCommit).Contains(FeatureId), 'A leading @ must ignore upper case.');
+        Assert.IsFalse(FilteredValues(MessageType, '*' + DescriptionPart + '*', 'id', LanguageId, NoCommit).Contains(FeatureId), 'The description is not searched.');
+        Others := FilteredValues(MessageType, '<>' + FeatureId, 'id', LanguageId, NoCommit);
+        Assert.IsFalse(Others.Contains(FeatureId), 'An exclusion filter leaves the feature out.');
+        Assert.AreEqual(All.Count() - 1, Others.Count(), 'An exclusion filter keeps all other features.');
+    end;
+
+    /// <summary>Takes a feature from the platform table: the set of features differs between versions.</summary>
+    local procedure FindFeature(var FeatureId: Text; var IdPart: Text; var DescriptionPart: Text)
+    var
+        FeatureKey: Record "Feature Key";
+    begin
+        if FeatureKey.FindSet() then
+            repeat
+                FeatureId := FeatureKey.ID;
+                IdPart := CopyStr(FeatureId, 1, 5);
+                DescriptionPart := CopyStr(FeatureKey.Description, 1, 10);
+                if (StrLen(FeatureId) > 5) and (StrLen(DescriptionPart) = 10) and
+                   (DelChr(FeatureId + DescriptionPart, '=', '*?@<>=|&()''".') = FeatureId + DescriptionPart) and
+                   (IdPart.ToLower() <> IdPart.ToUpper()) and
+                   (not FeatureId.ToLower().Contains(DescriptionPart.ToLower()))
+                then
+                    exit;
+            until FeatureKey.Next() = 0;
+        Assert.Fail('The platform must supply a feature whose description differs from its ID.');
+    end;
+
+    /// <summary>Reads every page and returns one field of the items.</summary>
+    local procedure FilteredValues(MessageType: Enum "Message Type ori"; NameFilter: Text; FieldName: Text; LanguageId: Integer; NoCommit: Boolean) Values: List of [Text]
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Items: JsonToken;
+        Item: JsonToken;
+        Offset: Integer;
+    begin
+        Offset := 0;
+        repeat
+            Clear(Request);
+            Request.Add('top', 100);
+            Request.Add('offset', Offset);
+            Request.Add('nameFilter', NameFilter);
+            Response := Call(MessageType, Request, LanguageId, NoCommit);
+            Assert.AreEqual('Success', TextAt(Response, 'status'), 'The filter must be accepted: ' + NameFilter);
+            Response.Get('items', Items);
+            foreach Item in Items.AsArray() do
+                Values.Add(TextAt(Item.AsObject(), FieldName));
+            Offset += 100;
+        until (not BooleanAt(Response, 'hasMore')) or (Offset > 1000);
+    end;
+
+    local procedure ItemsText(Response: JsonObject) Result: Text
+    var
+        Items: JsonToken;
+    begin
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'The read must succeed.');
+        Response.Get('items', Items);
+        Items.WriteTo(Result);
+    end;
+
+    local procedure Exact(Value: Text): Text
+    begin
+        exit('''' + Value.Replace('''', '''''') + '''');
+    end;
+
     local procedure VerifyParameterHelp(MessageType: Enum "Message Type ori"; NoEffect: Boolean)
     var
         Contract: Interface "Msg Contract ori";
@@ -221,7 +488,9 @@ codeunit 98423 "CSP Environment Tst ori"
         Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters must exist.');
         Assert.AreEqual(4, Parameters.Count(), 'The released keys stay declared.');
         foreach Parameter in Parameters do
-            Assert.AreEqual(NoEffect, TextAt(Parameter.AsObject(), 'description').Contains('has no effect on this type'), Format(MessageType) + ' ' + TextAt(Parameter.AsObject(), 'name'));
+            Assert.AreEqual(
+                NoEffect or ((MessageType = "Message Type ori"::"CSP.TableSizes.Get") and (TextAt(Parameter.AsObject(), 'name') = 'nameFilter')),
+                TextAt(Parameter.AsObject(), 'description').Contains('has no effect on this type'), Format(MessageType) + ' ' + TextAt(Parameter.AsObject(), 'name'));
 
         Assert.IsTrue(Contract.GetExamples(Examples), 'Examples must exist.');
         Examples.Get(0, Example);
