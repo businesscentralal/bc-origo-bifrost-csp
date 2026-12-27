@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#167: recorded permissions show the object type by name
+
+- The Object Type column on Recorded Permissions, also inside CSP Permission Recording, shows Table Data, Table, Report, Codeunit, Page and so on instead of a number, in English and Icelandic. A number without a name is still shown as the number. Existing recordings show the names without a new recording.
+- The stored value and the answers of `CSP.PermissionRecording.Get` and `CSP.PermissionRecording.Analyse` still hold the number. The column can no longer be sorted or filtered from its header.
+- Changed page 73741181; tests in 98464. New object IDs: none. No docs impact: the help text does not describe the number.
+
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.

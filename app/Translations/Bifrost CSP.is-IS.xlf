@@ -5769,6 +5769,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skráðar heimildir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies object type for this recording.</source>
+          <target>Tilgreinir hlutategund fyrir þessa upptöku.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hlutategund fyrir þessa upptöku.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Object Type</source>
+          <target>Hlutategund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hlutategund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2692485757 - Control 1085746399 - Property 62802879" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Table Data,Table,2,Report,4,Codeunit,XMLport,MenuSuite,Page,Query,System</source>
+          <target>Töflugögn,Tafla,2,Skýrsla,4,Kóðaeining,XMLport,MenuSuite,Síða,Fyrirspurn,Kerfi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Töflugögn,Tafla,2,Skýrsla,4,Kóðaeining,XMLport,MenuSuite,Síða,Fyrirspurn,Kerfi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording Entries ori - Control Object Type - Property OptionCaption</note>
+        </trans-unit>
         <trans-unit id="Page 52706051 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Permission Recording</source>
           <target>CSP heimildaupptaka</target>
