@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#165: a missing permission is reported as missing
+
+- `CSP.PermissionSets.Find` answers `MissingParameter` instead of `InvalidParameter` when `objectType`, both `objectId` and `objectName`, or `permission` is not sent and there is no `errorText`. `parameter` names the first missing one, and `expected` and `nextStep` say what to send. A value that is sent but cannot be used is still `InvalidParameter`.
+- The help says that `permission` is required without `errorText`, and its errors list `MissingParameter`.
+- Changed codeunits 73741150 and 73741152; tests in 98413. New object IDs: none. No docs impact: the accepted requests and the successful answers are unchanged.
+
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
 - `top`, `offset`, `nameFilter` and `company` are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type, and that `top`, `offset` and `hasMore` in the answer do not apply to a single object.
