@@ -54,7 +54,8 @@ Finds permission sets for an object and required operations. Supply a positive `
 `You do not have the following permissions on TableData 18 Customer: Read` or
 `Þú hefur ekki eftirfarandi heimildir fyrir TableData 18 Viðskiptamaður: Lesa`. The Icelandic insert right is
 `Setja inn`; several rights are separated by commas, for example `Lesa, Setja inn`.
-Unrecognized text or invalid parameter types return `InvalidParameter`.
+`permission` and `objectType` are required without `errorText`. A missing `objectType`, object or `permission` returns
+`MissingParameter`; unrecognized text or an invalid value returns `InvalidParameter`.
 
 `permissionSets` contains direct candidates; `indirectPermissionSets` separates grants that require authorized code.
 Each candidate includes role, scope, app, raw granting entries with include/exclude paths, effective rights,

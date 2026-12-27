@@ -9,6 +9,12 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare` and `CSP.DatabaseLocks.Get` are called through the Dispatcher by a user without a CSP permission set and without SUPER for all companies. Each is refused with `PermissionDenied` and the text of the CSP gate, in English and Icelandic. The Prepare types stage nothing and write no audit row; the lock read returns no lock data.
 - Six tests in codeunit 98422. New object IDs: none. No product change and no docs impact.
 
+### Fixed — CSP#165: a missing permission is reported as missing
+
+- `CSP.PermissionSets.Find` answers `MissingParameter` instead of `InvalidParameter` when `objectType`, both `objectId` and `objectName`, or `permission` is not sent and there is no `errorText`. `parameter` names the first missing one, and `expected` and `nextStep` say what to send. A value that is sent but cannot be used is still `InvalidParameter`.
+- The help says that `permission` is required without `errorText`, and its errors list `MissingParameter`.
+- Changed codeunits 73741150 and 73741152; tests in 98413. New object IDs: none. No docs impact: the accepted requests and the successful answers are unchanged.
+
 ### Fixed — CSP#166: the help of nameFilter names the field that each environment read filters
 
 - The parameter help of `CSP.Apps.List`, `CSP.Companies.List`, `CSP.Features.List`, `CSP.RetentionPolicies.List` and `CSP.License.Get` now names the filtered field, for example the feature ID and not the description. It also says what an omitted or empty value does, that text without wildcards must match the whole value, that upper and lower case can matter, and that a leading `@` ignores case.
@@ -20,6 +26,11 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.Users.Get` with neither `userName` nor `userSecurityId` answers `MissingParameter` with `parameter` `userName`. The error, `expected` and `nextStep` name both selectors, in English and Icelandic. Before, the answer was `InvalidParameter` with a general text.
 - A selector that is sent empty or malformed, an unknown key and any other invalid value keep their answers. `CSP.Users.List` and `CSP.DormantUsers.Get` are unchanged.
 - The errors chapter of `CSP.Users.Get` lists `MissingParameter`. Changed codeunits 73741104 and 73741105; tests in 98416. New object IDs: none. No docs impact: the parameters are unchanged.
+### Fixed — CSP#167: recorded permissions show the object type by name
+
+- The Object Type column on Recorded Permissions, also inside CSP Permission Recording, shows Table Data, Table, Report, Codeunit, Page and so on instead of a number, in English and Icelandic. A number without a name is still shown as the number. Existing recordings show the names without a new recording.
+- The stored value and the answers of `CSP.PermissionRecording.Get` and `CSP.PermissionRecording.Analyse` still hold the number. The column can no longer be sorted or filtered from its header.
+- Changed page 73741181; tests in 98464. New object IDs: none. No docs impact: the help text does not describe the number.
 
 ### Fixed — CSP#160: the help of CSP.Environment.Get says that its four parameters have no effect
 
