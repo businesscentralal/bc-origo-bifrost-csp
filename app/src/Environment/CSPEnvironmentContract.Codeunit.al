@@ -27,6 +27,7 @@ codeunit 73741140 "CSP Environment Contract ori"
         NoEffectTopTxt: Label 'Integer 1..100. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
         NoEffectOffsetTxt: Label 'Integer 0..100000. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
         NoEffectCompanyTxt: Label 'Existing company name. Accepted, has no effect on this type: the answer is for the current company. An invalid value is refused.', Locked = true;
+        NoEffectAnyCompanyTxt: Label 'Existing company name. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
         NoEffectFilterTxt: Label 'BC text filter. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
         AppsFilterTxt: Label 'BC text filter on the app name for items and on the description for operations.', Locked = true;
         CompaniesFilterTxt: Label 'BC text filter on the company name. The display name is returned but not searched.', Locked = true;
@@ -38,6 +39,7 @@ codeunit 73741140 "CSP Environment Contract ori"
         SingleOffsetTxt: Label 'Does not apply to a single object; returns the offset sent, or 0.', Locked = true;
         SingleTopTxt: Label 'Does not apply to a single object; returns the top sent, or 20.', Locked = true;
         SingleExampleTxt: Label 'Read the environment', Locked = true;
+        TableSizesExampleTxt: Label 'Read the availability of table sizes', Locked = true;
 
     /// <summary>Describes the envelope.</summary>
     procedure GetEnvelope(MessageType: Enum "Message Type ori"; var Envelope: JsonObject): Boolean
@@ -74,9 +76,21 @@ codeunit 73741140 "CSP Environment Contract ori"
             AddField(Parameters, 'nameFilter', 'string', NoEffectFilterTxt);
             exit(true);
         end;
+        // CSP.TableSizes.Get always returns an empty list, so none of the released keys has an effect (issue 171).
+        if MessageType = "Message Type ori"::"CSP.TableSizes.Get" then begin
+            AddField(Parameters, 'top', 'integer', NoEffectTopTxt);
+            AddField(Parameters, 'offset', 'integer', NoEffectOffsetTxt);
+            AddField(Parameters, 'company', 'string', NoEffectAnyCompanyTxt);
+            AddField(Parameters, 'nameFilter', 'string', NoEffectFilterTxt);
+            exit(true);
+        end;
         AddField(Parameters, 'top', 'integer', PageSizeTxt);
         AddField(Parameters, 'offset', 'integer', OffsetTxt);
-        AddField(Parameters, 'company', 'string', CompanyTxt);
+        // Plans and their users are shared by all companies, so company does not change the license answer (issue 171).
+        if MessageType = "Message Type ori"::"CSP.License.Get" then
+            AddField(Parameters, 'company', 'string', NoEffectAnyCompanyTxt)
+        else
+            AddField(Parameters, 'company', 'string', CompanyTxt);
         AddField(Parameters, 'nameFilter', 'string', GetNameFilterHelp(MessageType));
         exit(true);
     end;
@@ -201,12 +215,16 @@ codeunit 73741140 "CSP Environment Contract ori"
         Data: JsonObject;
     begin
         Request.Add('type', MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())));
-        if MessageType = "Message Type ori"::"CSP.Environment.Get" then
-            Entry.Add('title', SingleExampleTxt)
-        else begin
-            Data.Add('top', 20);
-            Request.Add('data', Data);
-            Entry.Add('title', ExampleTxt);
+        case MessageType of
+            "Message Type ori"::"CSP.Environment.Get":
+                Entry.Add('title', SingleExampleTxt);
+            "Message Type ori"::"CSP.TableSizes.Get":
+                Entry.Add('title', TableSizesExampleTxt);
+            else begin
+                Data.Add('top', 20);
+                Request.Add('data', Data);
+                Entry.Add('title', ExampleTxt);
+            end;
         end;
         Entry.Add('request', Request);
         Examples.Add(Entry);

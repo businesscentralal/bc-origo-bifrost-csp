@@ -16,6 +16,11 @@ All notable changes to Bifrost CSP are documented here.
 - The Prepare example shows `recordingId` and no longer shows `nextStep`, which was never returned. The Get and Analyse examples send a JSON object, not a text.
 - The answers and refusals are unchanged.
 - Changed codeunit 73741185; tests in 98464. New object IDs: none. No docs impact: the message contract is unchanged.
+### Fixed — CSP#171: the help of CSP.TableSizes.Get and CSP.License.Get says which parameters have no effect
+
+- `top`, `offset`, `nameFilter` and `company` of `CSP.TableSizes.Get`, and `company` of `CSP.License.Get`, are still accepted and validated, as released in 28.0.1. The help now says for each that it has no effect on this type.
+- The help example of `CSP.TableSizes.Get` sends no data. No answer or refusal changes.
+- Changed codeunit 73741140; tests in 98423. New object IDs: none. No docs impact: the message contract is unchanged.
 
 
 ### Fixed — CSP#159: the help of CSP.ElevatedAccess.List says how limit is capped
