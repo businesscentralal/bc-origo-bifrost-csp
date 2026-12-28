@@ -364,6 +364,66 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>The response help of Prepare and Get lists exactly the fields of the answers (1033).</summary>
+    [Test]
+    procedure Scenario_ResponseHelpPrepareGet1033()
+    begin
+        // [SCENARIO CSP#164] The response help of Prepare and Get lists exactly the fields of the answers.
+        Initialize();
+        VerifyPrepareGetResponseHelp(1033);
+        Cleanup();
+    end;
+
+    /// <summary>The response help of Prepare and Get lists exactly the fields of the answers (1039).</summary>
+    [Test]
+    procedure Scenario_ResponseHelpPrepareGet1039()
+    begin
+        // [SCENARIO CSP#164] The response help of Prepare and Get lists exactly the fields of the answers.
+        Initialize();
+        VerifyPrepareGetResponseHelp(1039);
+        Cleanup();
+    end;
+
+    /// <summary>The response help of Analyse lists exactly the fields of the answer, at every level (1033).</summary>
+    [Test]
+    procedure Scenario_ResponseHelpAnalyse1033()
+    begin
+        // [SCENARIO CSP#164] The response help of Analyse lists exactly the fields of the answer, at every level.
+        Initialize();
+        VerifyAnalyseResponseHelp(1033);
+        Cleanup();
+    end;
+
+    /// <summary>The response help of Analyse lists exactly the fields of the answer, at every level (1039).</summary>
+    [Test]
+    procedure Scenario_ResponseHelpAnalyse1039()
+    begin
+        // [SCENARIO CSP#164] The response help of Analyse lists exactly the fields of the answer, at every level.
+        Initialize();
+        VerifyAnalyseResponseHelp(1039);
+        Cleanup();
+    end;
+
+    /// <summary>The examples send JSON objects and show recordingId without nextStep (1033).</summary>
+    [Test]
+    procedure Scenario_ExampleShapes1033()
+    begin
+        // [SCENARIO CSP#164] The examples send JSON objects and show recordingId without nextStep.
+        Initialize();
+        VerifyExampleShapes(1033);
+        Cleanup();
+    end;
+
+    /// <summary>The examples send JSON objects and show recordingId without nextStep (1039).</summary>
+    [Test]
+    procedure Scenario_ExampleShapes1039()
+    begin
+        // [SCENARIO CSP#164] The examples send JSON objects and show recordingId without nextStep.
+        Initialize();
+        VerifyExampleShapes(1039);
+        Cleanup();
+    end;
+
     /// <summary>The recorded permissions name each object type in English, on the recording page and on the list itself.</summary>
     [Test]
     procedure Scenario_ObjectTypeNames1033()
@@ -820,6 +880,171 @@ codeunit 98464 "CSP Recording Tst ori"
             Assert.IsTrue(LastResponse.Contains('uppt'), 'Icelandic help is present.')
         else
             Assert.IsTrue(LastResponse.Contains('recording'), 'English help is present.');
+    end;
+
+    local procedure VerifyPrepareGetResponseHelp(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Answer: JsonObject;
+        Request: JsonObject;
+        Fields: JsonArray;
+        RecordingId: Guid;
+    begin
+        // [GIVEN] The documented fields of Prepare. [WHEN] Prepare answers. [THEN] Both hold the same fields and types.
+        Fields := ResponseFields('CSP.PermissionRecording.Prepare', LanguageId);
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X task'), LanguageId);
+        Evaluate(RecordingId, Answer.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        CompareFields(Fields, Answer, 'Prepare');
+
+        // [WHEN] Get has the ID of a new request. [THEN] The fields for that shape match, and entries is an empty array.
+        Fields := ResponseFields('CSP.PermissionRecording.Get', LanguageId);
+        Request.Add('recordingId', Format(RecordingId, 0, 4));
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        CompareFields(FieldsOfShape(Fields, 'Only with recordingId'), Answer, 'Get new request');
+        Assert.AreEqual(0, Answer.GetArray('entries').Count(), LastResponse);
+        Assert.AreEqual('00000000-0000-0000-0000-000000000000', Answer.GetText('changeRequestId'), 'No proposal is staged.');
+
+        // [WHEN] The recording has an entry. [THEN] The fields of the entry match too.
+        SeedRecording(Recording, Database::"XREC Standard Tst ori", 1);
+        Clear(Request);
+        Request.Add('recordingId', Format(Recording.Id, 0, 4));
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.AreEqual(1, Answer.GetArray('entries').Count(), LastResponse);
+        CompareFields(FieldsOfShape(Fields, 'Only with recordingId'), Answer, 'Get by ID');
+
+        // [WHEN] Get has no ID. [THEN] The list fields match.
+        Clear(Request);
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
+        Assert.AreNotEqual(0, Answer.GetArray('recordings').Count(), LastResponse);
+        CompareFields(FieldsOfShape(Fields, 'Only without recordingId'), Answer, 'Get list');
+        Assert.AreEqual(Fields.Count(), FieldsOfShape(Fields, 'Only with recordingId').Count() + FieldsOfShape(Fields, 'Only without recordingId').Count(), 'Each Get field says when it is present.');
+    end;
+
+    local procedure VerifyAnalyseResponseHelp(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Answer: JsonObject;
+        Fields: JsonArray;
+        ArrayName: Text;
+    begin
+        // [GIVEN] A recording that fills every array: one covered right, one fallback, one framework read and one unused set.
+        SeedRecording(Recording, Database::"XREC Second Tst ori", 1);
+        AddEntry(Recording.Id, Database::"XREC Fallback Tst ori", 1);
+        AddEntry(Recording.Id, Database::"CSP Recording ori", 1);
+        Assign('XREC Narrow ori', false);
+
+        // [WHEN] Analyse answers.
+        Fields := ResponseFields('CSP.PermissionRecording.Analyse', LanguageId);
+        Answer := Analyse(Recording, LanguageId);
+
+        // [THEN] No array is empty, so every documented level is compared.
+        foreach ArrayName in 'missing,frameworkExcluded,unusedSets,standardCover,fallbackPermissions'.Split(',') do
+            Assert.AreNotEqual(0, Answer.GetArray(ArrayName).Count(), ArrayName + ': ' + LastResponse);
+        Assert.AreEqual(3, Answer.GetObject('proposal').GetArray('steps').Count(), LastResponse);
+        CompareFields(Fields, Answer, 'Analyse');
+    end;
+
+    local procedure VerifyExampleShapes(LanguageId: Integer)
+    var
+        Example: JsonObject;
+        Answer: JsonObject;
+    begin
+        Example := HelpChapter('CSP.PermissionRecording.Prepare', 'examples', LanguageId).AsArray().GetObject(0);
+        Assert.IsTrue(Example.GetObject('response').Contains('recordingId'), 'The example answer shows recordingId.');
+        Assert.IsFalse(Example.GetObject('response').Contains('nextStep'), 'Prepare returns no nextStep.');
+
+        // The example IDs do not exist, so a request that is read correctly ends as RecordNotFound.
+        Example := HelpChapter('CSP.PermissionRecording.Get', 'examples', LanguageId).AsArray().GetObject(0);
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Example.GetObject('request'), LanguageId);
+        Assert.AreEqual('RecordNotFound', Answer.GetText('code'), LastResponse);
+        Example := HelpChapter('CSP.PermissionRecording.Analyse', 'examples', LanguageId).AsArray().GetObject(0);
+        Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Analyse", Example.GetObject('request'), LanguageId);
+        Assert.AreEqual('RecordNotFound', Answer.GetText('code'), LastResponse);
+    end;
+
+    local procedure ResponseFields(MessageTypeName: Text; LanguageId: Integer): JsonArray
+    var
+        Chapter: JsonToken;
+        English: JsonToken;
+        ChapterText: Text;
+        EnglishText: Text;
+    begin
+        Chapter := HelpChapter(MessageTypeName, 'response', LanguageId);
+        English := HelpChapter(MessageTypeName, 'response', 1033);
+        Chapter.WriteTo(ChapterText);
+        English.WriteTo(EnglishText);
+        Assert.AreEqual(EnglishText, ChapterText, 'The response fields are described in English in every language.');
+        exit(Chapter.AsObject().GetArray('fields'));
+    end;
+
+    local procedure HelpChapter(MessageTypeName: Text; ChapterName: Text; LanguageId: Integer) Chapter: JsonToken
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        MessageTypes: JsonArray;
+        Chapters: JsonArray;
+    begin
+        MessageTypes.Add(MessageTypeName);
+        Chapters.Add(ChapterName);
+        Request.Add('messageTypes', MessageTypes);
+        Request.Add('chapters', Chapters);
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, LanguageId);
+        Assert.IsFalse(Response.Contains('code'), LastResponse);
+        Assert.IsTrue(Response.GetArray('result').GetObject(0).Get(ChapterName, Chapter), LastResponse);
+    end;
+
+    local procedure FieldsOfShape(Fields: JsonArray; Presence: Text) Result: JsonArray
+    var
+        Field: JsonToken;
+    begin
+        foreach Field in Fields do
+            if Field.AsObject().GetText('description').StartsWith(Presence) then
+                Result.Add(Field.Clone());
+    end;
+
+    /// <summary>Compares names and JSON types in both directions. Only "status", which Foundation adds, is left out.</summary>
+    local procedure CompareFields(Fields: JsonArray; Answer: JsonObject; Path: Text)
+    var
+        Field: JsonToken;
+        Value: JsonToken;
+        Element: JsonToken;
+        Documented: List of [Text];
+        FieldName: Text;
+    begin
+        foreach Field in Fields do begin
+            FieldName := Field.AsObject().GetText('name');
+            Assert.IsFalse(Documented.Contains(FieldName), Path + ' documents a field twice: ' + FieldName);
+            Documented.Add(FieldName);
+            Assert.AreNotEqual('', Field.AsObject().GetText('description'), Path + ' describes ' + FieldName);
+            Assert.IsTrue(Answer.Get(FieldName, Value), Path + ' documents a field that is not returned: ' + FieldName);
+            Assert.AreEqual(JsonTypeOf(Value), Field.AsObject().GetText('type'), Path + ' type of ' + FieldName);
+            if Field.AsObject().Contains('children') then
+                if Value.IsArray() then
+                    foreach Element in Value.AsArray() do
+                        CompareFields(Field.AsObject().GetArray('children'), Element.AsObject(), Path + '.' + FieldName)
+                else
+                    CompareFields(Field.AsObject().GetArray('children'), Value.AsObject(), Path + '.' + FieldName);
+        end;
+        foreach FieldName in Answer.Keys() do
+            if FieldName <> 'status' then
+                Assert.IsTrue(Documented.Contains(FieldName), Path + ' returns a field that is not documented: ' + FieldName);
+    end;
+
+    local procedure JsonTypeOf(Value: JsonToken): Text
+    var
+        ValueText: Text;
+    begin
+        if Value.IsArray() then
+            exit('array');
+        if Value.IsObject() then
+            exit('object');
+        Value.WriteTo(ValueText);
+        if ValueText.StartsWith('"') then
+            exit('string');
+        if ValueText in ['true', 'false'] then
+            exit('boolean');
+        exit('integer');
     end;
 
     local procedure VerifyInvalidInput(LanguageId: Integer)
