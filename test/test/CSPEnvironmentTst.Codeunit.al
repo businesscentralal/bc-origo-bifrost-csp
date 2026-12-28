@@ -184,7 +184,7 @@ codeunit 98423 "CSP Environment Tst ori"
         VerifyInvalidInputs("Message Type ori"::"CSP.Environment.Get", 1039);
     end;
 
-    /// <summary>Issue 160: the help of CSP.Environment.Get says the keys have no effect; the other six reads are unchanged.</summary>
+    /// <summary>Issue 160: the help of CSP.Environment.Get says the keys have no effect; the paging and subject help of the other six reads is unchanged.</summary>
     [Test]
     procedure Scenario_Env160_HelpSaysNoEffect()
     var
@@ -202,6 +202,72 @@ codeunit 98423 "CSP Environment Tst ori"
             GlobalLanguage(LanguageId);
             foreach MessageType in MessageTypes do
                 VerifyParameterHelp(MessageType, MessageType = "Message Type ori"::"CSP.Environment.Get");
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    /// <summary>Issue 171: the accepted keys without effect do not change the table size and license answers, in English.</summary>
+    [Test]
+    procedure Scenario_NoEffect171_SameAnswer1033()
+    begin
+        InitializeCsp();
+        VerifyTableSizesAnswer(1033);
+        VerifyLicenseCompany(1033);
+    end;
+
+    /// <summary>Issue 171: the accepted keys without effect do not change the table size and license answers, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_NoEffect171_SameAnswer1039()
+    begin
+        InitializeCsp();
+        VerifyTableSizesAnswer(1039);
+        VerifyLicenseCompany(1039);
+    end;
+
+    /// <summary>Issue 171: invalid values are still refused.</summary>
+    [Test]
+    procedure Scenario_NoEffect171_InvalidValuesRefused1033()
+    begin
+        InitializeCsp();
+        VerifyInvalidInputs("Message Type ori"::"CSP.TableSizes.Get", 1033);
+        VerifyInvalidInputs("Message Type ori"::"CSP.License.Get", 1033);
+    end;
+
+    /// <summary>Issue 171: invalid values are still refused in Icelandic.</summary>
+    [Test]
+    procedure Scenario_NoEffect171_InvalidValuesRefused1039()
+    begin
+        InitializeCsp();
+        VerifyInvalidInputs("Message Type ori"::"CSP.TableSizes.Get", 1039);
+        VerifyInvalidInputs("Message Type ori"::"CSP.License.Get", 1039);
+    end;
+
+    /// <summary>Issue 171: the company help says "no effect" for the table sizes and the license, and never promises the current company.</summary>
+    [Test]
+    procedure Scenario_NoEffect171_CompanyHelp()
+    var
+        MessageType: Enum "Message Type ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        SavedLanguage: Integer;
+        LanguageId: Integer;
+        Languages: List of [Integer];
+        NoEffectTok: Label 'Existing company name. Accepted, has no effect on this type. An invalid value is refused.', Locked = true;
+    begin
+        SavedLanguage := GlobalLanguage();
+        MessageTypes := EnvironmentMessageTypes();
+        Languages.Add(1033);
+        Languages.Add(1039);
+        foreach LanguageId in Languages do begin
+            GlobalLanguage(LanguageId);
+            foreach MessageType in MessageTypes do
+                case MessageType of
+                    "Message Type ori"::"CSP.TableSizes.Get", "Message Type ori"::"CSP.License.Get":
+                        Assert.AreEqual(NoEffectTok, ParameterHelp(MessageType, 'company'), 'Company help of ' + Format(MessageType));
+                    "Message Type ori"::"CSP.Environment.Get":
+                        Assert.IsTrue(ParameterHelp(MessageType, 'company').Contains('the answer is for the current company'), 'The environment help is unchanged.');
+                    else
+                        Assert.IsFalse(ParameterHelp(MessageType, 'company').Contains('has no effect'), 'Company help of ' + Format(MessageType));
+                end;
         end;
         GlobalLanguage(SavedLanguage);
     end;
@@ -376,6 +442,11 @@ codeunit 98423 "CSP Environment Tst ori"
     end;
 
     local procedure NameFilterHelp(MessageType: Enum "Message Type ori"): Text
+    begin
+        exit(ParameterHelp(MessageType, 'nameFilter'));
+    end;
+
+    local procedure ParameterHelp(MessageType: Enum "Message Type ori"; ParameterName: Text): Text
     var
         Contract: Interface "Msg Contract ori";
         Parameters: JsonArray;
@@ -384,9 +455,9 @@ codeunit 98423 "CSP Environment Tst ori"
         Contract := MessageType;
         Assert.IsTrue(Contract.GetParameters(Parameters), 'Parameters must exist.');
         foreach Parameter in Parameters do
-            if TextAt(Parameter.AsObject(), 'name') = 'nameFilter' then
+            if TextAt(Parameter.AsObject(), 'name') = ParameterName then
                 exit(TextAt(Parameter.AsObject(), 'description'));
-        Assert.Fail('nameFilter must be declared: ' + Format(MessageType));
+        Assert.Fail(ParameterName + ' must be declared: ' + Format(MessageType));
     end;
 
     local procedure VerifyFeatureFilter(LanguageId: Integer; NoCommit: Boolean)
@@ -471,6 +542,81 @@ codeunit 98423 "CSP Environment Tst ori"
         exit('''' + Value.Replace('''', '''''') + '''');
     end;
 
+    local procedure VerifyTableSizesAnswer(LanguageId: Integer)
+    var
+        Requests: List of [Text];
+        RequestText: Text;
+    begin
+        AddNoEffectRequests(Requests);
+        foreach RequestText in Requests do
+            VerifyTableSizesAnswer(RequestText, LanguageId);
+    end;
+
+    local procedure VerifyTableSizesAnswer(RequestText: Text; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Unavailable: Text;
+    begin
+        Request.ReadFrom(RequestText);
+        Response := Call("Message Type ori"::"CSP.TableSizes.Get", Request, LanguageId);
+        Assert.AreEqual('[]', ItemsText(Response), 'The list must be empty for: ' + RequestText);
+        Assert.IsTrue(BooleanAt(Response, 'partial'), 'The empty list must be marked as partial for: ' + RequestText);
+        Assert.IsFalse(BooleanAt(Response, 'hasMore'), 'An empty list has no next page: ' + RequestText);
+        Response.Get('notAvailable', Token);
+        Token.WriteTo(Unavailable);
+        Assert.IsTrue(Unavailable.Contains('NotExposedToCloudAL'), 'The reason must be returned for: ' + RequestText);
+        Assert.AreEqual(1, Token.AsArray().Count(), 'There is one reason for: ' + RequestText);
+    end;
+
+    local procedure VerifyLicenseCompany(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        AllPlans: Text;
+    begin
+        Request.Add('top', 100);
+        AllPlans := ItemsText(Call("Message Type ori"::"CSP.License.Get", Request, LanguageId));
+        Assert.AreNotEqual('[]', AllPlans, 'The platform must supply a plan.');
+        Request.Add('company', CompanyName());
+        Assert.AreEqual(AllPlans, ItemsText(Call("Message Type ori"::"CSP.License.Get", Request, LanguageId)), 'The current company does not change the plans.');
+        Request.Replace('company', OtherCompanyName());
+        Assert.AreEqual(AllPlans, ItemsText(Call("Message Type ori"::"CSP.License.Get", Request, LanguageId)), 'Another company does not change the plans.');
+    end;
+
+    local procedure AddNoEffectRequests(var Requests: List of [Text])
+    var
+        Request: JsonObject;
+        RequestText: Text;
+    begin
+        Requests.Add('{}');
+        Requests.Add('{"top":1}');
+        Requests.Add('{"top":100}');
+        Requests.Add('{"offset":0}');
+        Requests.Add('{"offset":100000}');
+        Requests.Add('{"nameFilter":""}');
+        Requests.Add('{"nameFilter":"zzqq"}');
+        Request.Add('company', OtherCompanyName());
+        Request.WriteTo(RequestText);
+        Requests.Add(RequestText);
+        Request.Add('top', 1);
+        Request.Add('offset', 5);
+        Request.Add('nameFilter', 'zzqq');
+        Request.WriteTo(RequestText);
+        Requests.Add(RequestText);
+    end;
+
+    /// <summary>Returns another company, or the current one when the database has no other.</summary>
+    local procedure OtherCompanyName(): Text
+    var
+        Company: Record Company;
+    begin
+        Company.SetFilter(Name, '<>%1', CompanyName());
+        if Company.FindFirst() then
+            exit(Company.Name);
+        exit(CompanyName());
+    end;
+
     local procedure VerifyParameterHelp(MessageType: Enum "Message Type ori"; NoEffect: Boolean)
     var
         Contract: Interface "Msg Contract ori";
@@ -489,14 +635,15 @@ codeunit 98423 "CSP Environment Tst ori"
         Assert.AreEqual(4, Parameters.Count(), 'The released keys stay declared.');
         foreach Parameter in Parameters do
             Assert.AreEqual(
-                NoEffect or ((MessageType = "Message Type ori"::"CSP.TableSizes.Get") and (TextAt(Parameter.AsObject(), 'name') = 'nameFilter')),
+                NoEffect or (MessageType = "Message Type ori"::"CSP.TableSizes.Get") or
+                ((MessageType = "Message Type ori"::"CSP.License.Get") and (TextAt(Parameter.AsObject(), 'name') = 'company')),
                 TextAt(Parameter.AsObject(), 'description').Contains('has no effect on this type'), Format(MessageType) + ' ' + TextAt(Parameter.AsObject(), 'name'));
 
         Assert.IsTrue(Contract.GetExamples(Examples), 'Examples must exist.');
         Examples.Get(0, Example);
         Example.AsObject().Get('request', Token);
         ExampleRequest := Token.AsObject();
-        Assert.AreEqual(not NoEffect, ExampleRequest.Contains('data'), 'Example data of ' + Format(MessageType));
+        Assert.AreEqual(not (NoEffect or (MessageType = "Message Type ori"::"CSP.TableSizes.Get")), ExampleRequest.Contains('data'), 'Example data of ' + Format(MessageType));
 
         Assert.IsTrue(Contract.GetEnvelope(Envelope), 'Envelope must exist.');
         Envelope.WriteTo(ChapterText);
