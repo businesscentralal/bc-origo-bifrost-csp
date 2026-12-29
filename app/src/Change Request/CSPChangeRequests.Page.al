@@ -90,8 +90,11 @@ page 73741120 "CSP Change Requests ori"
                 field("Last Apply At"; Rec."Last Apply At")
                 {
                 }
-                field("Result Text"; Rec."Result Text")
+                field("Result Text"; ResultDisplayText)
                 {
+                    Caption = 'Result', Comment = 'is-IS=Niðurstaða';
+                    ToolTip = 'Specifies the outcome or the reason a confirmation was refused.', Comment = 'is-IS=Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.';
+                    Editable = false;
                 }
             }
         }
@@ -245,6 +248,7 @@ page 73741120 "CSP Change Requests ori"
         Mgt: Codeunit "CSP Change Request Mgt ori";
         StatusStyle: Text;
         TargetText: Text;
+        ResultDisplayText: Text;
         RequestedByDisplayName: Text;
         ConfirmedByDisplayName: Text;
         CanDecide: Boolean;
@@ -265,6 +269,7 @@ page 73741120 "CSP Change Requests ori"
         RequestGet: Codeunit "CSP Request Get Impl ori";
     begin
         TargetText := Rec.GetTargetText();
+        ResultDisplayText := Rec.GetResultText();
         RequestedByDisplayName := RequestGet.UserDisplayName(Rec."Requested By");
         ConfirmedByDisplayName := RequestGet.UserDisplayName(Rec."Confirmed By");
         case Rec.Status of

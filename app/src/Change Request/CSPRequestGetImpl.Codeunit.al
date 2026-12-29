@@ -115,7 +115,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         AddField(Fields, 'confirmedBy', 'string', 'User whose action closed the request: applied, rejected or cancelled it, or made the attempt that ended as Expired or Failed. Read it together with requestStatus. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
         AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user in confirmedBy, or empty when none can be read. Contains personal data.');
         AddField(Fields, 'confirmedAt', 'string', 'Time of the action that closed the request, XML date-time. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
-        AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending.');
+        AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending. The texts of this app are in the language of the call, whoever decided the request; an error from Business Central or a provider is returned as it was received.');
         AddField(Fields, 'confirmUrl', 'string', 'Link that opens the confirmation page for this request. Opening it does not apply the change.');
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -258,7 +258,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         if not ReadRequestId(RequestJson, Argument, RequestId) then
             exit;
 
-        Request.SetLoadFields(Id, Type, "Target Summary", "Requested By", "Requested At", "Expires At", Status, "Confirmed By", "Confirmed At", "Result Text");
+        Request.SetLoadFields(Id, Type, "Target Summary", "Requested By", "Requested At", "Expires At", Status, "Confirmed By", "Confirmed At", "Result Text", "Result Kind");
         if not Request.Get(RequestId) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, LowerCase(Format(RequestId, 0, 4))), 'requestId', LowerCase(Format(RequestId, 0, 4)), ExpectedRequestTxt, NextStepIdTxt);
             exit;
@@ -303,7 +303,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         ResponseJson.Add('confirmedBy', Request."Confirmed By");
         ResponseJson.Add('confirmedByDisplayName', UserDisplayName(Request."Confirmed By"));
         ResponseJson.Add('confirmedAt', Format(Request."Confirmed At", 0, 9));
-        ResponseJson.Add('resultText', Request."Result Text");
+        ResponseJson.Add('resultText', Request.GetResultText());
         ResponseJson.Add('confirmUrl', Mgt.GetConfirmUrl(Request));
     end;
 

@@ -20,7 +20,6 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         StepLbl: Label 'Step %1: %2', Comment = '%1 = step number, %2 = change type, is-IS=Skref %1: %2';
         WillApplyLbl: Label 'Will be applied', Comment = 'is-IS=Verður framkvæmt';
         WillSkipLbl: Label 'Will be skipped', Comment = 'is-IS=Verður sleppt';
-        SummaryTxt: Label '%1 of %2 steps applied, %3 failed.', Comment = '%1 = applied, %2 = total, %3 = failed, is-IS=%1 af %2 skrefum framkvæmd, %3 mistókust.';
         OkTxt: Label 'Applied', Comment = 'is-IS=Framkvæmt';
 
     /// <inheritdoc />
@@ -135,6 +134,7 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         TempStepRequest: Record "CSP Change Request ori" temporary;
         Applier: Interface "CSP Change Applier ori";
         Steps: JsonArray;
+        ResultArgs: List of [Text];
         Index: Integer;
         Applied: Integer;
         Failed: Integer;
@@ -165,7 +165,10 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
             end;
             Step.Insert();
         end;
-        Request."Result Text" := CopyStr(StrSubstNo(SummaryTxt, Applied, Steps.Count(), Failed), 1, MaxStrLen(Request."Result Text"));
+        ResultArgs.Add(Format(Applied, 0, 9));
+        ResultArgs.Add(Format(Steps.Count(), 0, 9));
+        ResultArgs.Add(Format(Failed, 0, 9));
+        Request.SetResult("CSP Result Kind ori"::BulkSummary, ResultArgs);
         Request.Modify();
     end;
 
