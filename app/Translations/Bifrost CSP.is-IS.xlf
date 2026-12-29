@@ -5903,8 +5903,8 @@
         </trans-unit>
         <trans-unit id="Page 52706051 - NamedType 3820917890" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only the requested user can record. Choose Start recording, do the task in this session, then search for "CSP Permission Recording" to come back and choose Stop recording. Do not open the link again while you record, because it starts a new session. Recording does not assign permissions. An administrator reviews and confirms any later proposal.</source>
-          <target>Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því hann hefur nýja setu. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því hann hefur nýja setu. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.</note>
+          <target>Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því þá hefst ný seta. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því þá hefst ný seta. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - NamedType GuidanceTxt</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - NamedType 3288863374" size-unit="char" translate="yes" xml:space="preserve">
@@ -5915,8 +5915,8 @@
         </trans-unit>
         <trans-unit id="Page 52706051 - NamedType 2042091249" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recording is running in this session. Do the task, then search for "CSP Permission Recording" to come back and choose Stop recording. Do not open the link again, because it starts a new session.</source>
-          <target>Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því hann hefur nýja setu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því hann hefur nýja setu.</note>
+          <target>Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því þá hefst ný seta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því þá hefst ný seta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - NamedType RunningTxt</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Control 3038650243 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
