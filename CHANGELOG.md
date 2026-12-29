@@ -4,6 +4,15 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#185: a user with few permissions could not stop a permission recording
+
+- **Stop recording** failed with a missing insert right on table 2000000004 Permission Set, and the recording stayed in the state `recording`. Stop now saves the recorded objects and rights and the state, and creates no draft permission set. The permission set is created only when an administrator applies the proposal.
+- If the save fails, the captured entries stay in the session and the user can choose **Stop recording** again. A recording of more than 2000 objects is still refused; the session is then free for a new recording.
+- `draftRoleId` is now the preferred ID for the permission set in the proposal. `CSP.PermissionRecording.Analyse` uses it when no permission set, assignment or other recording uses the ID, otherwise the next free ID. An ID that only an old assignment uses is no longer suggested. `retainsRecordingDraft` stays in the answer and is always `false`.
+- `BIFROST CSPRec ori` no longer has insert on `Tenant Permission Set` and `Tenant Permission`. Draft permission sets left by 28.0.1 are not changed.
+- The field **Recording Draft** is renamed **Proposed Permission Set ID**. The help notes are in English in every language.
+- Changed: table 73741180, page 73741180, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
+
 ### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
 
 - `Data.Records.Set`, and every type that asks whether a table or field can be written, failed on all tables with "Sorry, the current permissions prevented the action" when the user had no execute right on codeunit 73741178 `CSP Staging Write Guard ori`. The codeunit now has inherent execute (`InherentPermissions = X`, `InherentEntitlements = X`), so it runs for every user.

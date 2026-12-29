@@ -8,7 +8,7 @@ codeunit 73741185 "CSP Recording Contract ori"
     Access = Internal;
     var
         OverviewTxt: Label 'Prepare a task for a user. That user opens recordingUrl in the requested company, starts recording, performs the task and stops in the same session. Get reads the object-only recording; Analyse proposes changes without staging or applying them.', Comment = 'is-IS=Undirbúðu verkefni fyrir notanda. Sá notandi opnar recordingUrl í umbeðnu fyrirtæki, byrjar upptöku, framkvæmir verkefnið og stöðvar í sömu setu. Get les upptökuna sem inniheldur aðeins hluti; Analyse leggur til breytingar án þess að undirbúa eða beita þeim.';
-        NotesTxt: Label 'The native recorder preserves direct and indirect rights. Drafts are never assigned by this feature. Unused means not observed in this task, not safe to remove. SUPER/SECURITY and sets granting security administration or wildcard table-data access are excluded from proposals. No assignments are removed automatically. Prepare proposal on the recording page stages a bundle; an administrator confirms it on the existing CSP confirmation page. Evidence drafts are retained. Framework exclusions and cover ranking are documented in the recording guide.', Comment = 'is-IS=Innbyggð upptaka varðveitir beinar og óbeinar heimildir. Þessi virkni úthlutar aldrei drögum. Ónotað merkir ekki séð í þessu verkefni, ekki að óhætt sé að fjarlægja. SUPER/SECURITY og samstæður sem veita öryggisstjórnun eða almennan töflugagnaaðgang eru útilokaðar frá tillögum. Engar úthlutanir eru fjarlægðar sjálfvirkt. Undirbúa tillögu á upptökusíðunni undirbýr samsetta beiðni; stjórnandi staðfestir hana á núverandi CSP staðfestingarsíðu. Drög eru varðveitt sem gögn. Undanþágur kerfis og röðun heimildasamstæðna eru skjalfestar í upptökuleiðbeiningum.';
+        NotesTxt: Label 'The native recorder preserves direct and indirect rights. Stop recording saves the recorded objects and rights only; no permission set is created. Unused means not observed in this task, not safe to remove. SUPER/SECURITY and sets granting security administration or wildcard table-data access are excluded from proposals. No assignments are removed automatically. Prepare proposal on the recording page stages a bundle; an administrator confirms it on the existing CSP confirmation page. A permission set in the proposal is created only when the administrator applies it. Framework exclusions and cover ranking are documented in the recording guide.', Locked = true;
         UserTxt: Label 'Existing user security ID or userName; supply exactly one.', Comment = 'is-IS=Öryggisauðkenni notanda eða userName sem er til; tilgreindu nákvæmlega eitt.';
         CompanyTxt: Label 'Existing company; default current company.', Comment = 'is-IS=Fyrirtæki sem er til; sjálfgefið er núverandi fyrirtæki.';
         TaskTxt: Label 'Task description, 1 to 250 characters. Do not include personal or business record data.', Comment = 'is-IS=Verkefnalýsing, 1 til 250 stafir. Ekki hafa persónuupplýsingar eða viðskiptagögn með.';
@@ -86,7 +86,7 @@ codeunit 73741185 "CSP Recording Contract ori"
         AddField(Fields, 'companyName', 'string', Presence + 'Company in which the task is recorded.');
         AddField(Fields, 'task', 'string', Presence + 'Task description from the request.');
         AddField(Fields, 'state', 'string', Presence + 'requested, recording, recorded, applied or discarded; the same in all languages. Analyse needs recorded.');
-        AddField(Fields, 'draftRoleId', 'string', Presence + 'ID of the draft permission set that keeps the recorded permissions. It is never assigned.');
+        AddField(Fields, 'draftRoleId', 'string', Presence + 'Preferred ID for the permission set in the proposal. It does not mean that the set exists; the ID used is in proposal.steps of CSP.PermissionRecording.Analyse.');
         AddField(Fields, 'entryCount', 'integer', Presence + 'Number of recorded objects; 0 until the recording is stopped.');
         AddField(Fields, 'recordingUrl', 'string', Presence + 'Link to the recording page. The requested user opens it to start and stop the recording.');
         AddField(Fields, 'changeRequestId', 'string', Presence + 'GUID of the staged change request. The empty GUID (00000000-0000-0000-0000-000000000000) until a proposal is staged.');
@@ -191,7 +191,7 @@ codeunit 73741185 "CSP Recording Contract ori"
         AddParent(Children, 'messages', 'array', 'The same changes as requests, one per step.', Messages);
         AddField(Children, 'requiresConfirmation', 'boolean', 'Always true. An administrator confirms the changes.');
         AddField(Children, 'removals', 'array', 'Always an empty array. No assignment is removed.');
-        AddField(Children, 'retainsRecordingDraft', 'boolean', 'Always true. The draft permission set is kept as evidence.');
+        AddField(Children, 'retainsRecordingDraft', 'boolean', 'Always false. No draft permission set is created; the recorded rights are in entries of CSP.PermissionRecording.Get.');
         AddParent(Fields, 'proposal', 'object', 'Suggested changes. Nothing is staged or applied.', Children);
     end;
 

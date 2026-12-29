@@ -310,7 +310,9 @@ codeunit 73741184 "CSP Recording Analysis ori"
             Steps.Add(AssignmentStep(Recording, Candidate.GetText('roleId'), 'System', AppId));
         end;
         if Fallback.Count() > 0 then begin
-            RoleId := RecordingMgt.AvailableRoleId(TargetUser);
+            RoleId := Recording."Draft Role ID";
+            if not RecordingMgt.IsRoleIdFree(RoleId, Recording.Id) then
+                RoleId := RecordingMgt.AvailableRoleId(TargetUser);
             foreach Token in Fallback do begin
                 PermissionItem := Token.Clone().AsObject();
                 PermissionItem.Replace('objectType', Format(PermissionItem.GetInteger('objectType'), 0, 9));
@@ -329,7 +331,7 @@ codeunit 73741184 "CSP Recording Analysis ori"
         Result.Add('messages', ProposalMessages(Steps));
         Result.Add('requiresConfirmation', true);
         Result.Add('removals', EmptyArray());
-        Result.Add('retainsRecordingDraft', true);
+        Result.Add('retainsRecordingDraft', false);
     end;
 
     local procedure MergeFallback(Entries: JsonArray) Result: JsonArray

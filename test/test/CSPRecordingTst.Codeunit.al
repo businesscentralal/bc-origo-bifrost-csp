@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Reflection;
 using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -23,6 +24,8 @@ codeunit 98464 "CSP Recording Tst ori"
         LastResponse: Text;
         ConfirmTarget: Guid;
         ConfirmRole: Code[20];
+        LastAssignedRole: Text;
+        LastMessage: Text;
 
     /// <summary>AC01PrepareGet in language 1033.</summary>
     [Test]
@@ -508,6 +511,183 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_StopRetryAfterFailedSave1033()
+    begin
+        // [SCENARIO] CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries.
+        Initialize();
+        VerifyStopRetry(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_StopRetryAfterFailedSave1039()
+    begin
+        // [SCENARIO] CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries.
+        Initialize();
+        VerifyStopRetry(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a recording of more than 2000 objects is refused and frees the session. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_StopTooManyObjects1033()
+    begin
+        // [SCENARIO] CSP#185: a recording of more than 2000 objects is refused and frees the session.
+        Initialize();
+        VerifyTooManyObjects(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a recording of more than 2000 objects is refused and frees the session. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_StopTooManyObjects1039()
+    begin
+        // [SCENARIO] CSP#185: a recording of more than 2000 objects is refused and frees the session.
+        Initialize();
+        VerifyTooManyObjects(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: the proposal uses the preferred ID only when it is free. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_PreferredRoleId1033()
+    begin
+        // [SCENARIO] CSP#185: the proposal uses the preferred ID only when it is free.
+        Initialize();
+        VerifyPreferredRoleId(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: the proposal uses the preferred ID only when it is free. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_PreferredRoleId1039()
+    begin
+        // [SCENARIO] CSP#185: the proposal uses the preferred ID only when it is free.
+        Initialize();
+        VerifyPreferredRoleId(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a recording with a draft set from 28.0.1 is analysed and applied, and the draft set is unchanged. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('ConfirmationPage,ResultMessage')]
+    procedure Scenario_OldDraftKept1033()
+    begin
+        // [SCENARIO] CSP#185: a recording with a draft set from 28.0.1 is analysed and applied, and the draft set is unchanged.
+        Initialize();
+        VerifyOldDraftKept(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a recording with a draft set from 28.0.1 is analysed and applied, and the draft set is unchanged. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('ConfirmationPage,ResultMessage')]
+    procedure Scenario_OldDraftKept1039()
+    begin
+        // [SCENARIO] CSP#185: a recording with a draft set from 28.0.1 is analysed and applied, and the draft set is unchanged.
+        Initialize();
+        VerifyOldDraftKept(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: Apply refuses when the approved ID is taken after the proposal. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('ConfirmationPageIdTaken,ResultMessage')]
+    procedure Scenario_RoleIdTakenBeforeApply1033()
+    begin
+        // [SCENARIO] CSP#185: Apply refuses when the approved ID is taken after the proposal.
+        Initialize();
+        VerifyRoleIdTaken(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: Apply refuses when the approved ID is taken after the proposal. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('ConfirmationPageIdTaken,ResultMessage')]
+    procedure Scenario_RoleIdTakenBeforeApply1039()
+    begin
+        // [SCENARIO] CSP#185: Apply refuses when the approved ID is taken after the proposal.
+        Initialize();
+        VerifyRoleIdTaken(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: captions and help do not describe a draft permission set. Language 1033.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_NoDraftTexts1033()
+    begin
+        // [SCENARIO] CSP#185: captions and help do not describe a draft permission set.
+        Initialize();
+        VerifyNoDraftTexts(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: captions and help do not describe a draft permission set. Language 1039.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_NoDraftTexts1039()
+    begin
+        // [SCENARIO] CSP#185: captions and help do not describe a draft permission set.
+        Initialize();
+        VerifyNoDraftTexts(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: the recording role reads permission sets and permissions but cannot create them.</summary>
+    [Test]
+    procedure Scenario_RecordingRoleRights()
+    var
+        Expanded: Record "Expanded Permission";
+        TableId: Integer;
+    begin
+        // [SCENARIO] CSP#185: BIFROST CSPRec ori has read and no other right on the three security tables.
+        Initialize();
+        Expanded.SetRange("Role ID", 'BIFROST CSPRec ori');
+        Expanded.SetRange("Object Type", Expanded."Object Type"::"Table Data");
+        foreach TableId in SecurityTables() do begin
+            Expanded.SetRange("Object ID", TableId);
+            Assert.IsTrue(Expanded.FindFirst(), 'The recording page needs read on table ' + Format(TableId));
+            Assert.AreNotEqual(0, Expanded."Read Permission", 'Read on table ' + Format(TableId));
+            Assert.AreEqual(0, Expanded."Insert Permission" + Expanded."Modify Permission" + Expanded."Delete Permission", 'Only read on table ' + Format(TableId));
+        end;
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: a user with the recording role and the sign-in role starts and stops a recording.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_StopWithRecordingRole()
+    var
+        Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+    begin
+        // [SCENARIO] CSP#185: Start and Stop work with BIFROST CSPRec ori and LOGIN, without a right to create permission sets.
+        Initialize();
+        PrepareOwnRecording(Recording, 1033);
+        PermissionsMock.SetExactPermissionSet('BIFROST CSPRec ori');
+        PermissionsMock.Assign('LOGIN');
+        Mgt.Start(Recording);
+        Mgt.Stop(Recording);
+        PermissionsMock.Set('SUPER');
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The restricted user completes the recording.');
+        Cleanup();
+    end;
+
     local procedure VerifyObjectTypeNames(LanguageId: Integer; ExpectedNames: Text)
     var
         Recording: Record "CSP Recording ori";
@@ -616,7 +796,7 @@ codeunit 98464 "CSP Recording Tst ori"
         BeforeSets := TenantSet.Count();
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X task'), LanguageId);
         Assert.AreEqual('requested', Response.GetText('state'), LastResponse);
-        Assert.IsTrue(Response.GetText('draftRoleId').StartsWith('CSP-'), 'Draft follows the CSP-user-date naming convention.');
+        Assert.IsTrue(Response.GetText('draftRoleId').StartsWith('CSP-'), 'The preferred ID follows the CSP-user-date naming convention.');
         Assert.IsTrue(StrLen(Response.GetText('draftRoleId')) <= 20, 'Native Role ID limit.');
         Evaluate(RecordingId, Response.GetText('recordingId'));
         RecordingIds.Add(RecordingId);
@@ -626,7 +806,7 @@ codeunit 98464 "CSP Recording Tst ori"
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.AreEqual(0, Response.GetArray('entries').Count(), 'A new request has no recording yet.');
         Assert.AreEqual(BeforeAssignments, Assignment.Count(), 'Prepare/Get never assign anything.');
-        Assert.AreEqual(BeforeSets, TenantSet.Count(), 'Prepare does not create the native draft.');
+        Assert.AreEqual(BeforeSets, TenantSet.Count(), 'Prepare does not create a permission set.');
     end;
 
     local procedure VerifyNativeRecording(LanguageId: Integer)
@@ -635,12 +815,18 @@ codeunit 98464 "CSP Recording Tst ori"
         Entry: Record "CSP Recording Entry ori";
         Fixture: Record "XREC Standard Tst ori";
         Assignment: Record "Access Control";
+        TenantSet: Record "Tenant Permission Set";
+        Permission: Record "Tenant Permission";
         RecordingPage: TestPage "CSP Recording ori";
         Request: JsonObject;
         Response: JsonObject;
         RecordingId: Guid;
         PreviousLanguage: Integer;
+        BeforeSets: Integer;
+        BeforePermissions: Integer;
     begin
+        BeforeSets := TenantSet.Count();
+        BeforePermissions := Permission.Count();
         Request.Add('userSecurityId', Format(UserSecurityId(), 0, 4));
         Request.Add('task', 'X open recording fixture');
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
@@ -666,13 +852,394 @@ codeunit 98464 "CSP Recording Tst ori"
         Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The native page action completes the recording.');
         Assert.IsTrue(Entry.Get(Recording.Id, 0, Database::"XREC Standard Tst ori"), 'Native recorder observed the fixture read.');
         Assert.AreEqual(1, Entry."Read Permission", 'Direct read is preserved.');
+        Assert.AreEqual(BeforeSets, TenantSet.Count(), 'Stop creates no tenant permission set.');
+        Assert.AreEqual(BeforePermissions, Permission.Count(), 'Stop creates no tenant permission.');
         Assignment.SetRange("Role ID", Recording."Draft Role ID");
-        Assert.IsTrue(Assignment.IsEmpty(), 'The draft is never assigned.');
+        Assert.IsTrue(Assignment.IsEmpty(), 'Recording assigns nothing.');
         Clear(Request);
         Request.Add('recordingId', Format(Recording.Id, 0, 4));
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.IsTrue(Response.GetArray('entries').Count() > 0, 'Get exposes native recorded entries.');
         Fixture.Delete();
+    end;
+
+    local procedure SecurityTables() Tables: List of [Integer]
+    begin
+        Tables.Add(Database::"Tenant Permission Set");
+        Tables.Add(Database::"Tenant Permission");
+        Tables.Add(Database::"Access Control");
+    end;
+
+    local procedure PrepareOwnRecording(var Recording: Record "CSP Recording ori"; LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        RecordingId: Guid;
+    begin
+        Request.Add('userSecurityId', Format(UserSecurityId(), 0, 4));
+        Request.Add('task', 'X own recording');
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", Request, LanguageId);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Recording.Get(RecordingId);
+    end;
+
+    local procedure OpenRecordingPage(var RecordingPage: TestPage "CSP Recording ori"; Recording: Record "CSP Recording ori")
+    begin
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+    end;
+
+    local procedure VerifyStopRetry(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        OtherRecording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        Fixture: Record "XREC Standard Tst ori";
+        LateFixture: Record "XREC Second Tst ori";
+        SaveFailure: Codeunit "XREC Save Failure ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        OtherPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A started recording that has seen one fixture table, and a save that fails after the first entry.
+        PrepareOwnRecording(Recording, LanguageId);
+        PrepareOwnRecording(OtherRecording, LanguageId);
+        // The native recorder observes a read only when the table has a row.
+        if not Fixture.Get(1) then begin
+            Fixture."Entry No." := 1;
+            Fixture.Insert();
+        end;
+        if not LateFixture.Get(1) then begin
+            LateFixture."Entry No." := 1;
+            LateFixture.Insert();
+        end;
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.StartRecording.Invoke();
+        Commit();
+        Fixture.Get(1);
+        BindSubscription(SaveFailure);
+
+        // [WHEN] The user stops. [THEN] The save fails, no entry is left and the state is still recording.
+        asserterror RecordingPage.StopRecording.Invoke();
+        Assert.ExpectedError('XREC simulated save failure');
+        UnbindSubscription(SaveFailure);
+        Assert.AreEqual(1, SaveFailure.InsertedRows(), 'The save failed after the first entry was inserted.');
+        Entry.SetRange("Recording ID", Recording.Id);
+        Assert.IsTrue(Entry.IsEmpty(), 'The failed save leaves no entries.');
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Recording.Status::Recording, Recording.Status, 'The failed save leaves the state recording.');
+
+        // [THEN] Another recording cannot start while the captured entries wait.
+        OpenRecordingPage(OtherPage, OtherRecording);
+        asserterror OtherPage.StartRecording.Invoke();
+        OtherPage.Close();
+        OtherRecording.Get(OtherRecording.Id);
+        Assert.AreEqual(OtherRecording.Status::Requested, OtherRecording.Status, 'The waiting entries block a new recording.');
+
+        // [WHEN] The user reads another table and stops again. [THEN] Exactly the entries of the first capture are saved.
+        LateFixture.Get(1);
+        RecordingPage.StopRecording.Invoke();
+        RecordingPage.Close();
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The second Stop completes the recording.');
+        Assert.AreEqual(Recording."Entry Count", Entry.Count(), 'Every captured entry is saved once.');
+        Assert.IsTrue(Entry.Get(Recording.Id, 0, Database::"XREC Standard Tst ori"), 'The capture before the failure is saved.');
+        Assert.IsFalse(Entry.Get(Recording.Id, 0, Database::"XREC Second Tst ori"), 'The second Stop does not capture again.');
+
+        // [THEN] The session is free for the next recording, which starts without the old entries.
+        StartAndStop(OtherRecording);
+        Assert.IsFalse(Entry.Get(OtherRecording.Id, 0, Database::"XREC Standard Tst ori"), 'The old entries are released.');
+        RestoreMock(PreviousLanguage);
+        Fixture.Delete();
+        LateFixture.Delete();
+    end;
+
+    local procedure StartAndStop(var Recording: Record "CSP Recording ori")
+    var
+        RecordingPage: TestPage "CSP Recording ori";
+    begin
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.StartRecording.Invoke();
+        RecordingPage.StopRecording.Invoke();
+        RecordingPage.Close();
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'A new recording works in the same session.');
+    end;
+
+    local procedure RestoreMock(PreviousLanguage: Integer)
+    begin
+        PermissionsMock.Start();
+        PermissionsMock.Set('SUPER');
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyTooManyObjects(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        NextRecording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        TableMetadata: Record "Table Metadata";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+        Opened: Integer;
+    begin
+        // [GIVEN] A recording that touches more than 2000 tables.
+        PrepareOwnRecording(Recording, LanguageId);
+        PrepareOwnRecording(NextRecording, LanguageId);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.StartRecording.Invoke();
+        Commit();
+        if TableMetadata.FindSet() then
+            repeat
+                if TryCheckTable(TableMetadata.ID) then
+                    Opened += 1;
+            until TableMetadata.Next() = 0;
+        Assert.IsTrue(Opened > 2000, 'The fixture touches more than 2000 tables: ' + Format(Opened));
+
+        // [WHEN] The user stops. [THEN] It is refused, and nothing is saved.
+        asserterror RecordingPage.StopRecording.Invoke();
+        Assert.IsTrue(GetLastErrorText().Contains('2000'), GetLastErrorText());
+        Entry.SetRange("Recording ID", Recording.Id);
+        Assert.IsTrue(Entry.IsEmpty(), 'A refused recording saves no entries.');
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Recording.Status::Recording, Recording.Status, 'The refused recording keeps its state.');
+
+        // [THEN] The captured entries are dropped, and a new recording can start in the same session.
+        asserterror RecordingPage.StopRecording.Invoke();
+        Assert.IsFalse(GetLastErrorText().Contains('2000'), 'The second Stop has no captured entries: ' + GetLastErrorText());
+        RecordingPage.Close();
+        StartAndStop(NextRecording);
+        RestoreMock(PreviousLanguage);
+    end;
+
+    [TryFunction]
+    local procedure TryCheckTable(TableId: Integer)
+    var
+        AnyRecord: RecordRef;
+    begin
+        // The recorder observes the permission check, also for a table without rows.
+        AnyRecord.Open(TableId);
+        if AnyRecord.ReadPermission() then;
+        AnyRecord.Close();
+    end;
+
+    local procedure ProposedRoleId(Recording: Record "CSP Recording ori"; LanguageId: Integer): Text
+    var
+        Proposal: JsonObject;
+        StepToken: JsonToken;
+    begin
+        Proposal := Analyse(Recording, LanguageId).GetObject('proposal');
+        Assert.IsFalse(Proposal.GetBoolean('retainsRecordingDraft'), 'No draft permission set is kept.');
+        Assert.AreEqual(2, Proposal.GetArray('steps').Count(), LastResponse);
+        Proposal.GetArray('steps').Get(1, StepToken);
+        LastAssignedRole := StepToken.AsObject().GetObject('payload').GetText('roleId');
+        Proposal.GetArray('steps').Get(0, StepToken);
+        Assert.AreEqual(StepToken.AsObject().GetObject('payload').GetText('roleId'), LastAssignedRole, 'The assignment uses the ID of the new set.');
+        exit(LastAssignedRole);
+    end;
+
+    local procedure SeedWithPreferredId(var Recording: Record "CSP Recording ori"; LanguageId: Integer)
+    var
+        Response: JsonObject;
+        RecordingId: Guid;
+    begin
+        Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X preferred ID'), LanguageId);
+        Evaluate(RecordingId, Response.GetText('recordingId'));
+        RecordingIds.Add(RecordingId);
+        Recording.Get(RecordingId);
+        Recording.Status := Recording.Status::Recorded;
+        Recording."Recorded At" := CurrentDateTime();
+        Recording.Modify();
+        AddEntry(Recording.Id, Database::"XREC Fallback Tst ori", 1);
+    end;
+
+    local procedure SeedTenantSet(RoleId: Code[20])
+    var
+        TenantSet: Record "Tenant Permission Set";
+        Permission: Record "Tenant Permission";
+    begin
+        TenantSet."Role ID" := RoleId;
+        TenantSet.Name := 'X draft from 28.0.1';
+        TenantSet.Insert();
+        Permission."Role ID" := RoleId;
+        Permission."Object Type" := Permission."Object Type"::"Table Data";
+        Permission."Object ID" := Database::"XREC Second Tst ori";
+        Permission."Read Permission" := Permission."Read Permission"::Yes;
+        Permission.Insert();
+        Roles.Add(RoleId);
+    end;
+
+    local procedure VerifyPreferredRoleId(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        OtherRecording: Record "CSP Recording ori";
+        TenantSet: Record "Tenant Permission Set";
+        Assignment: Record "Access Control";
+        Permission: Record "Tenant Permission";
+        NullGuid: Guid;
+        PreferredId: Code[20];
+        NewId: Code[20];
+    begin
+        // [GIVEN] A recording whose preferred ID is free. [THEN] The proposal uses it.
+        SeedWithPreferredId(Recording, LanguageId);
+        PreferredId := Recording."Draft Role ID";
+        Assert.AreEqual(PreferredId, ProposedRoleId(Recording, LanguageId), 'A free preferred ID is used.');
+
+        // [WHEN] A permission set has the ID. [THEN] The proposal uses another free ID.
+        SeedTenantSet(PreferredId);
+        NewId := CopyStr(ProposedRoleId(Recording, LanguageId), 1, 20);
+        Assert.AreNotEqual(PreferredId, NewId, 'The ID of an existing set is not used.');
+        Assert.IsFalse(TenantSet.Get(NullGuid, NewId), 'The other ID is free.');
+        Permission.SetRange("Role ID", PreferredId);
+        Permission.DeleteAll();
+        TenantSet.Get(NullGuid, PreferredId);
+        TenantSet.Delete();
+
+        // [WHEN] Only an old assignment has the ID. [THEN] Neither the preferred ID nor a new ID with an assignment is used.
+        Assign(PreferredId, true);
+        NewId := CopyStr(ProposedRoleId(Recording, LanguageId), 1, 20);
+        Assert.AreNotEqual(PreferredId, NewId, 'An ID with an old assignment is not used.');
+        Assign(NewId, true);
+        Assert.AreNotEqual(NewId, ProposedRoleId(Recording, LanguageId), 'The next free ID has no old assignment either.');
+        Assert.AreNotEqual(PreferredId, LastAssignedRole, 'The preferred ID is still in use.');
+        Assignment.SetRange("User Security ID", TargetUser."User Security ID");
+        Assignment.DeleteAll();
+        Assert.AreEqual(PreferredId, ProposedRoleId(Recording, LanguageId), 'The ID is checked again in each analysis.');
+
+        // [WHEN] Another recording has reserved the ID. [THEN] It is not used.
+        SeedRecording(OtherRecording, Database::"XREC Fallback Tst ori", 1);
+        OtherRecording."Draft Role ID" := PreferredId;
+        OtherRecording.Modify();
+        Assert.AreNotEqual(PreferredId, ProposedRoleId(Recording, LanguageId), 'An ID reserved by another recording is not used.');
+    end;
+
+    local procedure VerifyOldDraftKept(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        TenantSet: Record "Tenant Permission Set";
+        Permission: Record "Tenant Permission";
+        Assignment: Record "Access Control";
+        NullGuid: Guid;
+    begin
+        // [GIVEN] A completed recording and its draft permission set, as 28.0.1 left them.
+        SeedWithPreferredId(Recording, LanguageId);
+        SeedTenantSet(Recording."Draft Role ID");
+
+        // [WHEN] The administrator prepares and applies the proposal.
+        ApplyProposal(Recording, LanguageId);
+
+        // [THEN] The new set has another ID, and the old draft is unchanged and unassigned.
+        AssertRequestStatus(Recording, "CSP Request Status ori"::Applied);
+        Assert.AreNotEqual(Recording."Draft Role ID", ConfirmRole, 'The old draft ID is not reused.');
+        Assert.IsTrue(TenantSet.Get(NullGuid, ConfirmRole), 'The new set is created.');
+        TenantSet.Get(NullGuid, Recording."Draft Role ID");
+        Assert.AreEqual('X draft from 28.0.1', TenantSet.Name, 'The old draft keeps its name.');
+        Permission.SetRange("Role ID", Recording."Draft Role ID");
+        Assert.AreEqual(1, Permission.Count(), 'The old draft keeps its permissions.');
+        Assert.IsTrue(Permission.Get(NullGuid, Recording."Draft Role ID", 0, Database::"XREC Second Tst ori"), 'The old permission is unchanged.');
+        Assignment.SetRange("Role ID", Recording."Draft Role ID");
+        Assert.IsTrue(Assignment.IsEmpty(), 'The old draft is not assigned.');
+        Assignment.SetRange("Role ID", ConfirmRole);
+        Assert.AreEqual(1, Assignment.Count(), 'The new set is assigned.');
+    end;
+
+    local procedure ApplyProposal(var Recording: Record "CSP Recording ori"; LanguageId: Integer)
+    var
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        ConfirmRole := CopyStr(ProposedRoleId(Recording, LanguageId), 1, 20);
+        ConfirmTarget := TargetUser."User Security ID";
+        Roles.Add(ConfirmRole);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.PrepareProposal.Invoke();
+        RecordingPage.Close();
+        RestoreMock(PreviousLanguage);
+        Recording.Get(Recording.Id);
+        RequestIds.Add(Recording."Change Request ID");
+    end;
+
+    local procedure AssertRequestStatus(Recording: Record "CSP Recording ori"; Expected: Enum "CSP Request Status ori")
+    var
+        Request: Record "CSP Change Request ori";
+    begin
+        Request.Get(Recording."Change Request ID");
+        Assert.AreEqual(Expected, Request.Status, 'State of the change request.');
+    end;
+
+    local procedure VerifyRoleIdTaken(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        TenantSet: Record "Tenant Permission Set";
+        Assignment: Record "Access Control";
+        BeforeSets: Integer;
+    begin
+        // [GIVEN] A proposal with the preferred ID. [WHEN] Another permission set takes the ID before Apply.
+        SeedWithPreferredId(Recording, LanguageId);
+        BeforeSets := TenantSet.Count();
+        ApplyProposal(Recording, LanguageId);
+
+        // [THEN] Apply refuses: no other ID is used and nothing is assigned.
+        Assert.AreEqual(Recording."Draft Role ID", ConfirmRole, 'The proposal has the preferred ID.');
+        Assert.IsTrue(LastMessage.Contains(ConfirmRole), 'The refusal names the ID: ' + LastMessage);
+        Assert.AreEqual(BeforeSets + 1, TenantSet.Count(), 'Only the other permission set exists.');
+        Assignment.SetRange("User Security ID", TargetUser."User Security ID");
+        Assert.IsTrue(Assignment.IsEmpty(), 'Nothing is assigned.');
+    end;
+
+    /// <summary>Creates a permission set with the proposed ID after the proposal, then exercises Apply.</summary>
+    [PageHandler]
+    procedure ConfirmationPageIdTaken(var Confirmation: TestPage "CSP Change Confirm ori")
+    begin
+        SeedTenantSet(ConfirmRole);
+        Commit();
+        Confirmation.Apply.Invoke();
+        Confirmation.Close();
+    end;
+
+    local procedure PreferredIdCaption(): Text
+    var
+        FieldMetadata: Record Field;
+    begin
+        FieldMetadata.Get(Database::"CSP Recording ori", 6);
+        exit(FieldMetadata."Field Caption");
+    end;
+
+    local procedure VerifyNoDraftTexts(LanguageId: Integer)
+    var
+        TypeName: Text;
+        HelpText: Text;
+    begin
+        // Business Central reads captions in the language of the session, so each test run proves its own language.
+        if GlobalLanguage() = 1039 then
+            Assert.AreEqual('Auðkenni heimildasamstæðu í tillögu', PreferredIdCaption(), 'Icelandic caption.')
+        else
+            Assert.AreEqual('Proposed Permission Set ID', PreferredIdCaption(), 'English caption.');
+        foreach TypeName in 'CSP.PermissionRecording.Prepare,CSP.PermissionRecording.Get,CSP.PermissionRecording.Analyse'.Split(',') do begin
+            HelpChapter(TypeName, 'notes', LanguageId).WriteTo(HelpText);
+            Assert.IsTrue(HelpText.Contains('no permission set is created'), TypeName + ': ' + HelpText);
+            Assert.IsFalse(LowerCase(HelpText).Contains('draft'), TypeName + ': ' + HelpText);
+        end;
+        Assert.IsTrue(FieldDescription(ResponseFields('CSP.PermissionRecording.Prepare', LanguageId), 'draftRoleId').Contains('Preferred ID'), 'draftRoleId is a preferred ID.');
+        Assert.IsTrue(FieldDescription(ResponseFields('CSP.PermissionRecording.Get', LanguageId), 'draftRoleId').Contains('Preferred ID'), 'draftRoleId is a preferred ID.');
+        ResponseFields('CSP.PermissionRecording.Analyse', LanguageId).WriteTo(HelpText);
+        Assert.IsTrue(HelpText.Contains('Always false. No draft permission set is created'), HelpText);
+    end;
+
+    local procedure FieldDescription(Fields: JsonArray; FieldName: Text) Description: Text
+    var
+        FieldToken: JsonToken;
+    begin
+        foreach FieldToken in Fields do
+            if FieldToken.AsObject().GetText('name') = FieldName then
+                FieldToken.WriteTo(Description);
     end;
 
     local procedure VerifyWrongOwner(LanguageId: Integer)
@@ -829,6 +1396,7 @@ codeunit 98464 "CSP Recording Tst ori"
     procedure ResultMessage(MessageText: Text[1024])
     begin
         Assert.IsTrue(MessageText <> '', 'Confirmation reports its outcome.');
+        LastMessage := MessageText;
     end;
 
     local procedure VerifyNoBroadOrRemoval(LanguageId: Integer)

@@ -1,6 +1,6 @@
 namespace Origo.Bifrost.CSP;
 
-/// <summary>A recording request with an unassigned native tenant permission set as evidence.</summary>
+/// <summary>A recording request and its state. The recorded objects and rights are in CSP Recording Entry ori; no permission set is created.</summary>
 table 73741180 "CSP Recording ori"
 {
     Access = Internal;
@@ -39,8 +39,8 @@ table 73741180 "CSP Recording ori"
         }
         field(6; "Draft Role ID"; Code[20])
         {
-            Caption = 'Recording Draft', Comment = 'is-IS=Drög upptöku';
-            ToolTip = 'Specifies the unassigned tenant permission set retained as recording evidence.', Comment = 'is-IS=Tilgreinir óúthlutaða heimildasamstæðu leigjanda sem varðveitir gögn upptökunnar.';
+            Caption = 'Proposed Permission Set ID', Comment = 'is-IS=Auðkenni heimildasamstæðu í tillögu';
+            ToolTip = 'Specifies the preferred ID for the permission set in the proposal. The permission set is created only when an administrator applies the proposal.', Comment = 'is-IS=Tilgreinir það auðkenni sem helst er notað fyrir heimildasamstæðuna í tillögunni. Heimildasamstæðan er aðeins stofnuð þegar stjórnandi beitir tillögunni.';
         }
         field(7; "Requested At"; DateTime)
         {

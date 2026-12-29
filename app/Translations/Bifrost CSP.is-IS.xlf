@@ -946,15 +946,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording ori - Field Company Name - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 52706051 - Field 1742591048 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the unassigned tenant permission set retained as recording evidence.</source>
-          <target>Tilgreinir óúthlutaða heimildasamstæðu leigjanda sem varðveitir gögn upptökunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir óúthlutaða heimildasamstæðu leigjanda sem varðveitir gögn upptökunnar.</note>
+          <source>Specifies the preferred ID for the permission set in the proposal. The permission set is created only when an administrator applies the proposal.</source>
+          <target>Tilgreinir það auðkenni sem helst er notað fyrir heimildasamstæðuna í tillögunni. Heimildasamstæðan er aðeins stofnuð þegar stjórnandi beitir tillögunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir það auðkenni sem helst er notað fyrir heimildasamstæðuna í tillögunni. Heimildasamstæðan er aðeins stofnuð þegar stjórnandi beitir tillögunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording ori - Field Draft Role ID - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 52706051 - Field 1742591048 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Recording Draft</source>
-          <target>Drög upptöku</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Drög upptöku</note>
+          <source>Proposed Permission Set ID</source>
+          <target>Auðkenni heimildasamstæðu í tillögu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni heimildasamstæðu í tillögu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording ori - Field Draft Role ID - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 52706051 - Field 1418426729 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
@@ -3375,12 +3375,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=GUID upptöku. Áskilið fyrir Analyse. Get með auðkenni inniheldur færslur; án þess birtast hausar upptaka.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType IdTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3224807605 - NamedType 774924109" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The native recorder preserves direct and indirect rights. Drafts are never assigned by this feature. Unused means not observed in this task, not safe to remove. SUPER/SECURITY and sets granting security administration or wildcard table-data access are excluded from proposals. No assignments are removed automatically. Prepare proposal on the recording page stages a bundle; an administrator confirms it on the existing CSP confirmation page. Evidence drafts are retained. Framework exclusions and cover ranking are documented in the recording guide.</source>
-          <target>Innbyggð upptaka varðveitir beinar og óbeinar heimildir. Þessi virkni úthlutar aldrei drögum. Ónotað merkir ekki séð í þessu verkefni, ekki að óhætt sé að fjarlægja. SUPER/SECURITY og samstæður sem veita öryggisstjórnun eða almennan töflugagnaaðgang eru útilokaðar frá tillögum. Engar úthlutanir eru fjarlægðar sjálfvirkt. Undirbúa tillögu á upptökusíðunni undirbýr samsetta beiðni; stjórnandi staðfestir hana á núverandi CSP staðfestingarsíðu. Drög eru varðveitt sem gögn. Undanþágur kerfis og röðun heimildasamstæðna eru skjalfestar í upptökuleiðbeiningum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Innbyggð upptaka varðveitir beinar og óbeinar heimildir. Þessi virkni úthlutar aldrei drögum. Ónotað merkir ekki séð í þessu verkefni, ekki að óhætt sé að fjarlægja. SUPER/SECURITY og samstæður sem veita öryggisstjórnun eða almennan töflugagnaaðgang eru útilokaðar frá tillögum. Engar úthlutanir eru fjarlægðar sjálfvirkt. Undirbúa tillögu á upptökusíðunni undirbýr samsetta beiðni; stjórnandi staðfestir hana á núverandi CSP staðfestingarsíðu. Drög eru varðveitt sem gögn. Undanþágur kerfis og röðun heimildasamstæðna eru skjalfestar í upptökuleiðbeiningum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Contract ori - NamedType NotesTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3224807605 - NamedType 2024792173" size-unit="char" translate="yes" xml:space="preserve">
           <source>Prepare a task for a user. That user opens recordingUrl in the requested company, starts recording, performs the task and stops in the same session. Get reads the object-only recording; Analyse proposes changes without staging or applying them.</source>
           <target>Undirbúðu verkefni fyrir notanda. Sá notandi opnar recordingUrl í umbeðnu fyrirtæki, byrjar upptöku, framkvæmir verkefnið og stöðvar í sömu setu. Get les upptökuna sem inniheldur aðeins hluti; Analyse leggur til breytingar án þess að undirbúa eða beita þeim.</target>
@@ -3488,18 +3482,6 @@
           <target>Þú mátt ekki skoða þessa upptöku.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Þú mátt ekki skoða þessa upptöku.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Mgt ori - NamedType AccessErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 541700097 - NamedType 1210609500" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The recording draft already exists or is assigned. Prepare a new recording.</source>
-          <target>Drög upptökunnar eru þegar til eða hefur verið úthlutað. Undirbúðu nýja upptöku.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Drög upptökunnar eru þegar til eða hefur verið úthlutað. Undirbúðu nýja upptöku.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Mgt ori - NamedType DraftErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 541700097 - NamedType 3772213116" size-unit="char" translate="yes" xml:space="preserve">
-          <source>CSP recording: %1</source>
-          <target>CSP upptaka: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = task description; is-IS=CSP upptaka: %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Mgt ori - NamedType DraftNameLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 541700097 - NamedType 883870206" size-unit="char" translate="yes" xml:space="preserve">
           <source>No free permission-set name is available for this user today.</source>
@@ -5884,9 +5866,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Action StartRecording - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Action 2049163695 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Stops recording and saves an unassigned draft containing objects and permissions only.</source>
-          <target>Stöðvar upptöku og vistar óúthlutuð drög með hlutum og heimildum eingöngu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stöðvar upptöku og vistar óúthlutuð drög með hlutum og heimildum eingöngu.</note>
+          <source>Stops recording and saves the recorded objects and permissions only. No permission set is created.</source>
+          <target>Stöðvar upptöku og vistar aðeins skráða hluti og heimildir. Engin heimildasamstæða er stofnuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stöðvar upptöku og vistar aðeins skráða hluti og heimildir. Engin heimildasamstæða er stofnuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Action StopRecording - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Action 2049163695 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
