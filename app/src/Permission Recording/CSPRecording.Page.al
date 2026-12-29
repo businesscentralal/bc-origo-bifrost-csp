@@ -17,9 +17,18 @@ page 73741180 "CSP Recording ori"
     {
         area(Content)
         {
-            group(Task)
+            // A field has no value on a page without a record, so this text is on the group.
+            group(NoRecording)
             {
-                Caption = 'Task', Comment = 'is-IS=Verkefni';
+                ShowCaption = false;
+                Visible = not HasRecording;
+                InstructionalText = 'No recording was found. Support must prepare a recording first.', Comment = 'is-IS=Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.';
+            }
+            // In a group of its own the text gets the full width, so it is not cut off.
+            group(GuidanceGroup)
+            {
+                Caption = 'What to do', Comment = 'is-IS=Leiðbeiningar';
+                Visible = HasRecording;
                 field(Guidance; GuidanceText)
                 {
                     ApplicationArea = All;
@@ -27,6 +36,10 @@ page 73741180 "CSP Recording ori"
                     MultiLine = true;
                     ToolTip = 'Explains how to capture the task in the current session.', Comment = 'is-IS=Útskýrir hvernig á að taka upp verkefnið í núverandi setu.';
                 }
+            }
+            group(Task)
+            {
+                Caption = 'Task', Comment = 'is-IS=Verkefni';
                 field("Task Description"; Rec."Task Description") { ApplicationArea = All; }
                 field(RecordedUser; RecordedUserName)
                 {
@@ -149,7 +162,8 @@ page 73741180 "CSP Recording ori"
     var
         RecordingHere: Boolean;
     begin
-        HasRecording := not IsNullGuid(Rec.Id);
+        // A link to a hidden or missing recording leaves its ID on the empty page.
+        HasRecording := Mgt.IsVisible(Rec.Id);
         RecordingHere := Mgt.IsRecordingHere(Rec);
         RecordedUserName := Mgt.RecordedUserName(Rec);
         // Without a recording every action is shown, but disabled.
@@ -158,8 +172,6 @@ page 73741180 "CSP Recording ori"
         ProposalVisible := not HasRecording or (Rec.Status = Rec.Status::Recorded);
         DiscardVisible := not HasRecording or (Rec.Status in [Rec.Status::Requested, Rec.Status::Recording, Rec.Status::Recorded]);
         case true of
-            not HasRecording:
-                GuidanceText := NoRecordingTxt;
             RecordingHere:
                 GuidanceText := RunningTxt;
             Rec.Status = Rec.Status::Recording:
@@ -174,8 +186,8 @@ page 73741180 "CSP Recording ori"
         // The state can have changed in another session since the page was opened.
         Rec.Get(Rec.Id);
         if Rec.Status = Rec.Status::Recording then
-            exit(Confirm(DiscardRunningQst, false, Mgt.RecordedUserName(Rec), Rec."Task Description"));
-        exit(Confirm(DiscardQst, false, Mgt.RecordedUserName(Rec), Rec."Task Description"));
+            exit(Confirm(StrSubstNo(DiscardRunningQst, Mgt.RecordedUserName(Rec), Rec."Task Description"), false));
+        exit(Confirm(StrSubstNo(DiscardQst, Mgt.RecordedUserName(Rec), Rec."Task Description"), false));
     end;
 
     var
@@ -191,7 +203,6 @@ page 73741180 "CSP Recording ori"
         GuidanceTxt: Label 'Only the requested user can record. Choose Start recording, do the task in this session, then search for "CSP Permission Recording" to come back and choose Stop recording. Do not open the link again while you record, because it starts a new session. Recording does not assign permissions. An administrator reviews and confirms any later proposal.', Comment = 'is-IS=Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því hann hefur nýja setu. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.';
         RunningTxt: Label 'Recording is running in this session. Do the task, then search for "CSP Permission Recording" to come back and choose Stop recording. Do not open the link again, because it starts a new session.', Comment = 'is-IS=Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því hann hefur nýja setu.';
         OtherSessionTxt: Label 'This recording was started in another session and can only be discarded here. To save what was recorded, stop it in the session that started it.', Comment = 'is-IS=Þessi upptaka var hafin í annarri setu og hér er aðeins hægt að hafna henni. Til að vista það sem tekið var upp þarf að stöðva hana í setunni þar sem hún hófst.';
-        NoRecordingTxt: Label 'No recording was found. Support must prepare a recording first.', Comment = 'is-IS=Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.';
         DiscardedElsewhereMsg: Label 'This recording was discarded in another session. Nothing was saved.', Comment = 'is-IS=Þessari upptöku var hafnað í annarri setu. Ekkert var vistað.';
         DiscardQst: Label 'Discard the recording of user %1 for the task "%2"?', Comment = '%1 = user name, %2 = task||is-IS=Viltu hafna upptöku notandans %1 á verkefninu „%2“?';
         DiscardRunningQst: Label 'The recording of user %1 for the task "%2" has not been stopped. Discard it? What was captured is lost.', Comment = '%1 = user name, %2 = task||is-IS=Upptaka notandans %1 á verkefninu „%2“ hefur ekki verið stöðvuð. Viltu hafna henni? Það sem tekið var upp glatast.';

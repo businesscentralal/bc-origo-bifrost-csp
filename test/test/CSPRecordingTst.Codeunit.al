@@ -981,6 +981,7 @@ codeunit 98464 "CSP Recording Tst ori"
         OpenRecordingPage(RecordingPage, Recording);
         AssertActions(RecordingPage, false, false, false, false);
         RecordingPage.Close();
+        Commit();
         asserterror Mgt.Discard(Recording);
         AssertState(Recording, Recording.Status::Discarded);
         Cleanup();
@@ -1745,6 +1746,7 @@ codeunit 98464 "CSP Recording Tst ori"
     local procedure VerifyDiscardRights(LanguageId: Integer)
     var
         Recording: Record "CSP Recording ori";
+        Linked: Record "CSP Recording ori";
         ThirdUser: Record User;
         Mgt: Codeunit "CSP Recording Mgt ori";
         RecordingPage: TestPage "CSP Recording ori";
@@ -1764,6 +1766,11 @@ codeunit 98464 "CSP Recording Tst ori"
             RecordingPage.OpenView();
             Assert.IsFalse(RecordingPage.GoToRecord(Recording), 'A third user does not see the recording.');
             RecordingPage.Close();
+            Linked.Get(Recording.Id);
+            Linked.SetRecFilter();
+            RecordingPage.Trap();
+            Page.Run(Page::"CSP Recording ori", Linked);
+            AssertEmptyPage(RecordingPage);
             Commit();
             asserterror Mgt.Discard(Recording);
             Assert.IsTrue(GetLastErrorText().Contains(InLanguage(LanguageId, 'can discard this recording', 'getur hafnað þessari upptöku')), GetLastErrorText());
@@ -1799,15 +1806,15 @@ codeunit 98464 "CSP Recording Tst ori"
 
         // [THEN] The page opens empty, says why, and every action is disabled, also for a user without a CSP role.
         RecordingPage.OpenView();
-        AssertEmptyPage(RecordingPage, LanguageId);
+        AssertEmptyPage(RecordingPage);
         GateSession.Set(TargetUser."User Security ID");
         RecordingPage.OpenView();
-        AssertEmptyPage(RecordingPage, LanguageId);
+        AssertEmptyPage(RecordingPage);
 
         // [WHEN] Only another user has a recording. [THEN] A CSP user opens on it, and an ordinary user sees nothing.
         SeedRequested(NewestOfAll, TargetUser."User Security ID", NewestOfAll.Status::Requested, 50);
         RecordingPage.OpenView();
-        AssertEmptyPage(RecordingPage, LanguageId);
+        AssertEmptyPage(RecordingPage);
         GateSession.UseSignedInUser();
         AssertOpensOn(NewestOfAll);
 
@@ -1924,9 +1931,9 @@ codeunit 98464 "CSP Recording Tst ori"
         RecordingPage.Close();
     end;
 
-    local procedure AssertEmptyPage(var RecordingPage: TestPage "CSP Recording ori"; LanguageId: Integer)
+    local procedure AssertEmptyPage(var RecordingPage: TestPage "CSP Recording ori")
     begin
-        Assert.IsTrue(RecordingPage.Guidance.Value().Contains(InLanguage(LanguageId, 'Support must prepare a recording first', 'Stoðþjónusta þarf fyrst að undirbúa upptöku')), RecordingPage.Guidance.Value());
+        Assert.IsFalse(RecordingPage.Guidance.Visible(), 'The instructional text of the page takes the place of the guidance.');
         Assert.AreEqual('', RecordingPage."Task Description".Value(), 'No recording is shown.');
         Assert.IsFalse(RecordingPage.StartRecording.Enabled(), 'Start is disabled.');
         Assert.IsFalse(RecordingPage.StopRecording.Enabled(), 'Stop is disabled.');

@@ -5907,12 +5907,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins umbeðinn notandi getur tekið upp. Veldu Hefja upptöku, framkvæmdu verkefnið í þessari setu, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur á meðan þú tekur upp, því hann hefur nýja setu. Upptaka úthlutar ekki heimildum. Stjórnandi yfirfer og staðfestir síðari tillögu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - NamedType GuidanceTxt</note>
         </trans-unit>
-        <trans-unit id="Page 52706051 - NamedType 395715656" size-unit="char" translate="yes" xml:space="preserve">
-          <source>No recording was found. Support must prepare a recording first.</source>
-          <target>Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - NamedType NoRecordingTxt</note>
-        </trans-unit>
         <trans-unit id="Page 52706051 - NamedType 3288863374" size-unit="char" translate="yes" xml:space="preserve">
           <source>This recording was started in another session and can only be discarded here. To save what was recorded, stop it in the session that started it.</source>
           <target>Þessi upptaka var hafin í annarri setu og hér er aðeins hægt að hafna henni. Til að vista það sem tekið var upp þarf að stöðva hana í setunni þar sem hún hófst.</target>
@@ -5925,17 +5919,29 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Upptaka stendur yfir í þessari setu. Framkvæmdu verkefnið, leitaðu svo að „CSP heimildaupptaka“ til að komast hingað aftur og veldu Stöðva upptöku. Ekki opna tengilinn aftur, því hann hefur nýja setu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - NamedType RunningTxt</note>
         </trans-unit>
-        <trans-unit id="Page 52706051 - Control 3994797191 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Task</source>
-          <target>Verkefni</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Verkefni</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Control Task - Property Caption</note>
+        <trans-unit id="Page 52706051 - Control 3038650243 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>What to do</source>
+          <target>Leiðbeiningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðbeiningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Control GuidanceGroup - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Control 870748242 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Explains how to capture the task in the current session.</source>
           <target>Útskýrir hvernig á að taka upp verkefnið í núverandi setu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Útskýrir hvernig á að taka upp verkefnið í núverandi setu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Control Guidance - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 52706051 - Control 1672503992 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No recording was found. Support must prepare a recording first.</source>
+          <target>Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin upptaka fannst. Stoðþjónusta þarf fyrst að undirbúa upptöku.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Control NoRecording - Property InstructionalText</note>
+        </trans-unit>
+        <trans-unit id="Page 52706051 - Control 3994797191 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Task</source>
+          <target>Verkefni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page CSP Recording ori - Control Task - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 52706051 - Control 592641455 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the user this recording is for.</source>

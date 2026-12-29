@@ -124,6 +124,16 @@ codeunit 73741183 "CSP Recording Mgt ori"
         exit(Format(Recording."User Security ID", 0, 4));
     end;
 
+    /// <summary>Tells whether the recording exists and the user may see it: the recorded user or a CSP user.</summary>
+    internal procedure IsVisible(RecordingId: Guid): Boolean
+    var
+        Recording: Record "CSP Recording ori";
+    begin
+        FilterVisible(Recording);
+        Recording.SetRange(Id, RecordingId);
+        exit(not Recording.IsEmpty());
+    end;
+
     /// <summary>Starts only the target user's current session. The user must finish in this session.</summary>
     internal procedure Start(var Recording: Record "CSP Recording ori")
     var
