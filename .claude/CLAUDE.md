@@ -183,6 +183,8 @@ Every new object is added to this table in the same PR. The ranges are registere
 | Permission set | 73741180 | BIFROST CSPRec ori (own recording only, no CSP gate) |
 | Test codeunit | 98464 | CSP Recording Tst ori |
 | Test table | 98464–98466 | XREC Standard / Fallback / Second Tst ori |
+| Test page | 98465 | XREC Fallback Tst ori (task page for the second-user recording test, #185) |
+| Test codeunit | 98477 | XREC Save Failure ori (manual subscriber, failed save of a recording, #185) |
 | Test permission set | 98464–98468 | XREC Narrow / Broad / Indirect / SecAlias / Insert ori |
 
 ## Product scope (Gunnar, 01.12.2026)

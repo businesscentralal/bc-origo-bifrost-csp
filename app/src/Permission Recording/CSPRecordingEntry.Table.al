@@ -59,6 +59,14 @@ table 73741181 "CSP Recording Entry ori"
             Caption = 'Execute Permission', Comment = 'is-IS=Keyrsluheimild';
             ToolTip = 'Specifies execute permission for this recording.', Comment = 'is-IS=Tilgreinir keyrsluheimild fyrir þessa upptöku.';
         }
+        field(9; "Recording User Security ID"; Guid)
+        {
+            Caption = 'Recording User Security ID', Comment = 'is-IS=Öryggisauðkenni notanda upptöku';
+            ToolTip = 'Specifies the user who the recording belongs to.', Comment = 'is-IS=Tilgreinir notandann sem upptakan tilheyrir.';
+            FieldClass = FlowField;
+            CalcFormula = lookup("CSP Recording ori"."User Security ID" where(Id = field("Recording ID")));
+            Editable = false;
+        }
     }
     keys
     {

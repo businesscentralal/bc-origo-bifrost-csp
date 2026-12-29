@@ -8,17 +8,14 @@ codeunit 73741183 "CSP Recording Mgt ori"
     Access = Internal;
     Permissions = tabledata "CSP Recording ori" = rim,
                   tabledata "CSP Recording Entry ori" = ri,
-                  tabledata "Tenant Permission Set" = ri,
-                  tabledata "Tenant Permission" = ri,
+                  tabledata "Tenant Permission Set" = r,
                   tabledata "Access Control" = r;
     var
         OwnerErr: Label 'Only the requested user can record this task, in the requested company.', Comment = 'is-IS=Aðeins umbeðinn notandi getur tekið upp þetta verkefni í umbeðnu fyrirtæki.';
         StateErr: Label 'This action is not available for the current recording state.', Comment = 'is-IS=Þessi aðgerð er ekki tiltæk í núverandi stöðu upptöku.';
-        DraftErr: Label 'The recording draft already exists or is assigned. Prepare a new recording.', Comment = 'is-IS=Drög upptökunnar eru þegar til eða hefur verið úthlutað. Undirbúðu nýja upptöku.';
         TooManyErr: Label 'The recording contains more than 2000 objects. Record a smaller task.', Comment = 'is-IS=Upptakan inniheldur fleiri en 2000 hluti. Taktu upp minna verkefni.';
         AccessErr: Label 'You cannot view this recording.', Comment = 'is-IS=Þú mátt ekki skoða þessa upptöku.';
         NameErr: Label 'No free permission-set name is available for this user today.', Comment = 'is-IS=Ekkert laust heiti heimildasamstæðu er tiltækt fyrir þennan notanda í dag.';
-        DraftNameLbl: Label 'CSP recording: %1', Comment = '%1 = task description; is-IS=CSP upptaka: %1';
 
     /// <summary>Creates only a recording request. The caller must already have passed the CSP gate.</summary>
     internal procedure Prepare(TargetUser: Record User; RequestedCompany: Text[30]; TaskDescription: Text[250]; var Recording: Record "CSP Recording ori")
@@ -59,17 +56,17 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Recording.Get(Recording.Id);
         AssertOwner(Recording);
         Recording.TestField(Status, Recording.Status::Requested);
-        AssertDraftAvailable(Recording);
         Recording.Status := Recording.Status::Recording;
         Recording.Modify(true);
         RecorderSession.Start(Recording.Id);
     end;
 
-    /// <summary>Saves native output as object-only evidence and an unassigned tenant draft.</summary>
+    /// <summary>
+    /// Saves the recorded objects and rights as entries and sets the state. Writes to no table outside this app.
+    /// When the save fails, the captured entries stay in the session and the user can stop again.
+    /// </summary>
     internal procedure Stop(var Recording: Record "CSP Recording ori")
     var
-        TenantSet: Record "Tenant Permission Set";
-        PermissionEntry: Record "Tenant Permission";
         Entry: Record "CSP Recording Entry ori";
         TempEntries: Record "Tenant Permission" temporary;
         RecorderSession: Codeunit "CSP Recorder Session ori";
@@ -77,18 +74,14 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Recording.Get(Recording.Id);
         AssertOwner(Recording);
         Recording.TestField(Status, Recording.Status::Recording);
-        AssertDraftAvailable(Recording);
         RecorderSession.Stop(Recording.Id, TempEntries);
-        if TempEntries.Count() > 2000 then
+        if TempEntries.Count() > 2000 then begin
+            // Every retry would fail in the same way, so the session is freed for a new, smaller recording.
+            RecorderSession.Release();
             Error(TooManyErr);
-        TenantSet."Role ID" := Recording."Draft Role ID";
-        TenantSet.Name := CopyStr(StrSubstNo(DraftNameLbl, Recording."Task Description"), 1, MaxStrLen(TenantSet.Name));
-        TenantSet.Insert(true);
+        end;
         if TempEntries.FindSet() then
             repeat
-                PermissionEntry := TempEntries;
-                PermissionEntry."Role ID" := Recording."Draft Role ID";
-                PermissionEntry.Insert(true);
                 Entry.Init();
                 Entry."Recording ID" := Recording.Id;
                 Entry."Object Type" := TempEntries."Object Type";
@@ -104,6 +97,9 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Recording."Recorded At" := CurrentDateTime();
         Recording.Status := Recording.Status::Recorded;
         Recording.Modify(true);
+        // Session memory does not roll back with the database: release the captured entries only after the save is committed.
+        Commit();
+        RecorderSession.Release();
     end;
 
     /// <summary>Marks a request discarded while retaining evidence; never deletes a tenant set or assignment.</summary>
@@ -176,31 +172,25 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Result.Add('execute', Helper.RightName(Entry."Execute Permission"));
     end;
 
-    /// <summary>Protects the entries part even when opened directly or with a forged parent link.</summary>
-    internal procedure AssertEntryView(var Entry: Record "CSP Recording Entry ori")
+    /// <summary>
+    /// Restricts the entries to the user's own recordings unless the user passes the CSP gate, also when the page is opened directly.
+    /// The client opens the entries part before it sets the link to the recording, so the link cannot be checked here.
+    /// </summary>
+    internal procedure FilterVisibleEntries(var Entry: Record "CSP Recording Entry ori")
     var
-        Recording: Record "CSP Recording ori";
         Gate: Codeunit "CSP Gate ori";
         GateSession: Codeunit "CSP Gate Session ori";
-        RecordingId: Guid;
     begin
         if Gate.IsEnabled(GateSession.Get()) then
             exit;
-        Entry.FilterGroup(4);
-        if not Evaluate(RecordingId, Entry.GetFilter("Recording ID")) then
-            Error(AccessErr);
-        if not Recording.Get(RecordingId) then
-            Error(AccessErr);
-        if Recording."User Security ID" <> UserSecurityId() then
-            Error(AccessErr);
+        Entry.FilterGroup(2);
+        Entry.SetRange("Recording User Security ID", UserSecurityId());
         Entry.FilterGroup(0);
     end;
 
-    /// <summary>Names tenant sets CSP-user-yyyyMMdd within the native 20-character role limit, avoiding existing and requested drafts.</summary>
+    /// <summary>Names tenant sets CSP-user-yyyyMMdd within the native 20-character role limit and returns the first free ID.</summary>
     internal procedure AvailableRoleId(TargetUser: Record User): Code[20]
     var
-        TenantSet: Record "Tenant Permission Set";
-        Reserved: Record "CSP Recording ori";
         NullGuid: Guid;
         RoleId: Code[20];
         UserPart: Text;
@@ -213,27 +203,38 @@ codeunit 73741183 "CSP Recording Mgt ori"
                 Suffix := Format(Index, 0, 9);
             UserPart := CopyStr(DelChr(TargetUser."User Name", '=', ' |&*?<>'), 1, 7 - StrLen(Suffix)) + Suffix;
             RoleId := CopyStr('CSP-' + UserPart + '-' + Format(Today(), 0, '<Year4><Month,2><Day,2>'), 1, 20);
-            Reserved.SetRange("Draft Role ID", RoleId);
-            if not TenantSet.Get(NullGuid, RoleId) and Reserved.IsEmpty() then
+            if IsRoleIdFree(RoleId, NullGuid) then
                 exit(RoleId);
         end;
         Error(NameErr);
+    end;
+
+    /// <summary>
+    /// Returns true when no tenant permission set has the ID, no assignment uses it and no other recording has reserved it.
+    /// An assignment without a permission set counts as used: a new set with that ID would give its rights to that user.
+    /// </summary>
+    internal procedure IsRoleIdFree(RoleId: Code[20]; OwnRecordingId: Guid): Boolean
+    var
+        TenantSet: Record "Tenant Permission Set";
+        Assignment: Record "Access Control";
+        Reserved: Record "CSP Recording ori";
+    begin
+        if RoleId = '' then
+            exit(false);
+        TenantSet.SetRange("Role ID", RoleId);
+        if not TenantSet.IsEmpty() then
+            exit(false);
+        Assignment.SetRange("Role ID", RoleId);
+        if not Assignment.IsEmpty() then
+            exit(false);
+        Reserved.SetRange("Draft Role ID", RoleId);
+        Reserved.SetFilter(Id, '<>%1', OwnRecordingId);
+        exit(Reserved.IsEmpty());
     end;
 
     local procedure AssertOwner(Recording: Record "CSP Recording ori")
     begin
         if (Recording."User Security ID" <> UserSecurityId()) or (Recording."Company Name" <> CompanyName()) then
             Error(OwnerErr);
-    end;
-
-    local procedure AssertDraftAvailable(Recording: Record "CSP Recording ori")
-    var
-        TenantSet: Record "Tenant Permission Set";
-        Assignment: Record "Access Control";
-        NullGuid: Guid;
-    begin
-        Assignment.SetRange("Role ID", Recording."Draft Role ID");
-        if TenantSet.Get(NullGuid, Recording."Draft Role ID") or not Assignment.IsEmpty() then
-            Error(DraftErr);
     end;
 }

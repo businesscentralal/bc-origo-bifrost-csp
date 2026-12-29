@@ -62,7 +62,7 @@ page 73741180 "CSP Recording ori"
                 ApplicationArea = All;
                 Caption = 'Stop recording', Comment = 'is-IS=Stöðva upptöku';
                 Image = Stop;
-                ToolTip = 'Stops recording and saves an unassigned draft containing objects and permissions only.', Comment = 'is-IS=Stöðvar upptöku og vistar óúthlutuð drög með hlutum og heimildum eingöngu.';
+                ToolTip = 'Stops recording and saves the recorded objects and permissions only. No permission set is created.', Comment = 'is-IS=Stöðvar upptöku og vistar aðeins skráða hluti og heimildir. Engin heimildasamstæða er stofnuð.';
                 trigger OnAction()
                 begin
                     Mgt.Stop(Rec);

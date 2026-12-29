@@ -26,6 +26,16 @@ All notable changes to Bifrost CSP are documented here.
 - Requests from 28.0.0 and 28.0.1 with one of these texts also follow the reader. Any other text is shown as it was stored. Reading changes nothing, and there is no upgrade code.
 - `Result Text` is still stored in the language of the person who acted. The field name, type and place in the answers, the fingerprint and the audit rows are unchanged.
 - New objects: enum 73741111 `CSP Result Kind ori` (internal), codeunit 73741133 `CSP Result Text ori` (internal), table 73741109 fields 16 `Result Kind` and 17 `Result Args` (Blob, UTF-8 JSON array of strings). New test object: codeunit 98426 `CSP Result Text Tst ori`. No docs impact: the documentation does not say which language the result is in.
+### Fixed — CSP#185: a user with few permissions could not stop a permission recording
+
+- **Stop recording** failed with a missing insert right on table 2000000004 Permission Set, and the recording stayed in the state `recording`. Stop now saves the recorded objects and rights and the state, and creates no draft permission set. The permission set is created only when an administrator applies the proposal.
+- If the save fails, the captured entries stay in the session and the user can choose **Stop recording** again. A recording of more than 2000 objects is still refused; the session is then free for a new recording.
+- `draftRoleId` is now the preferred ID for the permission set in the proposal. `CSP.PermissionRecording.Analyse` uses it when no permission set, assignment or other recording uses the ID, otherwise the next free ID. An ID that only an old assignment uses is no longer suggested. `retainsRecordingDraft` stays in the answer and is always `false`.
+- The list **Recorded Permissions** on the recording page showed "You cannot view this recording." to the recorded user. It now shows the entries of the user's own recordings. Entries of other users stay hidden without a CSP role.
+- `BIFROST CSPRec ori` no longer has insert on `Tenant Permission Set` and `Tenant Permission`. Draft permission sets left by 28.0.1 are not changed.
+- The field **Recording Draft** is renamed **Proposed Permission Set ID**. The help notes are in English in every language.
+- Changed: tables 73741180 and 73741181 (new FlowField `Recording User Security ID`, which filters the recorded entries), pages 73741180 and 73741181, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
+
 ### Fixed — CSP#188: CSP.PermissionDiff.Get no longer proposes SUPER and SECURITY
 
 - With `proposalFor`, `proposal` contained SUPER and SECURITY requests that `CSP.AccessControl.Prepare` always refuses, because they need `reason` and `approveAutoRevoke` true. The two sets are now left out of `proposal`. They still show in `onlyInA` / `onlyInB`.
