@@ -15,6 +15,7 @@ permissionset 73741180 "BIFROST CSPRec ori"
         tabledata "Tenant Permission Set" = r,
         tabledata "Tenant Permission" = r,
         tabledata "Access Control" = r,
+        tabledata User = r,
         codeunit "CSP Recording Mgt ori" = X,
         codeunit "CSP Gate Session ori" = X,
         codeunit "CSP Recorder Session ori" = X,

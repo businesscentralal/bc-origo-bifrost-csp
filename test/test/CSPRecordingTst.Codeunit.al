@@ -26,6 +26,8 @@ codeunit 98464 "CSP Recording Tst ori"
         ConfirmRole: Code[20];
         LastAssignedRole: Text;
         LastMessage: Text;
+        LastQuestion: Text;
+        ConfirmReply: Boolean;
 
     /// <summary>AC01PrepareGet in language 1033.</summary>
     [Test]
@@ -49,6 +51,7 @@ codeunit 98464 "CSP Recording Tst ori"
 
     /// <summary>AC01NativeRecording in language 1033.</summary>
     [Test]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_AC01NativeRecording1033()
     begin
         // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
@@ -59,6 +62,7 @@ codeunit 98464 "CSP Recording Tst ori"
 
     /// <summary>AC01NativeRecording in language 1039.</summary>
     [Test]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_AC01NativeRecording1039()
     begin
         // [SCENARIO] Exercise the issue acceptance criterion through the user or Dispatcher surface.
@@ -514,6 +518,7 @@ codeunit 98464 "CSP Recording Tst ori"
     /// <summary>CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries. Language 1033.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_StopRetryAfterFailedSave1033()
     begin
         // [SCENARIO] CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries.
@@ -525,6 +530,7 @@ codeunit 98464 "CSP Recording Tst ori"
     /// <summary>CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries. Language 1039.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_StopRetryAfterFailedSave1039()
     begin
         // [SCENARIO] CSP#185: a failed save keeps the captured entries, and a second Stop saves the same entries.
@@ -536,6 +542,7 @@ codeunit 98464 "CSP Recording Tst ori"
     /// <summary>CSP#185: a recording of more than 2000 objects is refused and frees the session. Language 1033.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_StopTooManyObjects1033()
     begin
         // [SCENARIO] CSP#185: a recording of more than 2000 objects is refused and frees the session.
@@ -547,6 +554,7 @@ codeunit 98464 "CSP Recording Tst ori"
     /// <summary>CSP#185: a recording of more than 2000 objects is refused and frees the session. Language 1039.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
+    [HandlerFunctions('RecordingMessage')]
     procedure Scenario_StopTooManyObjects1039()
     begin
         // [SCENARIO] CSP#185: a recording of more than 2000 objects is refused and frees the session.
@@ -721,6 +729,261 @@ codeunit 98464 "CSP Recording Tst ori"
         Assert.IsTrue(ListHasEntries, 'The restricted owner sees the recorded entries in the list.');
         Recording.Get(Recording.Id);
         Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The restricted user completes the recording.');
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a running recording is found again without a link, and Stop saves its entries. Language 1033.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_SearchReturnsToRecording1033()
+    begin
+        // [SCENARIO] CSP#186: a running recording is found again without a link, and Stop saves its entries.
+        Initialize();
+        VerifySearchReturnsToRecording(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a running recording is found again without a link, and Stop saves its entries. Language 1039.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_SearchReturnsToRecording1039()
+    begin
+        // [SCENARIO] CSP#186: a running recording is found again without a link, and Stop saves its entries.
+        Initialize();
+        VerifySearchReturnsToRecording(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a cancelled question changes nothing; Discard drops the capture and the next Start works in the same session. Language 1033.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage,DiscardQuestion')]
+    procedure Scenario_DiscardInRecordingSession1033()
+    begin
+        // [SCENARIO] CSP#186: a cancelled question changes nothing; Discard drops the capture and the next Start works in the same session.
+        Initialize();
+        VerifyDiscardInRecordingSession(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a cancelled question changes nothing; Discard drops the capture and the next Start works in the same session. Language 1039.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage,DiscardQuestion')]
+    procedure Scenario_DiscardInRecordingSession1039()
+    begin
+        // [SCENARIO] CSP#186: a cancelled question changes nothing; Discard drops the capture and the next Start works in the same session.
+        Initialize();
+        VerifyDiscardInRecordingSession(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a recording that this session does not hold, also from 28.0.1, offers only Discard. Language 1033.</summary>
+    [Test]
+    [HandlerFunctions('DiscardQuestion')]
+    procedure Scenario_DiscardFromOtherSession1033()
+    begin
+        // [SCENARIO] CSP#186: a recording that this session does not hold, also from 28.0.1, offers only Discard.
+        Initialize();
+        VerifyDiscardFromOtherSession(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a recording that this session does not hold, also from 28.0.1, offers only Discard. Language 1039.</summary>
+    [Test]
+    [HandlerFunctions('DiscardQuestion')]
+    procedure Scenario_DiscardFromOtherSession1039()
+    begin
+        // [SCENARIO] CSP#186: a recording that this session does not hold, also from 28.0.1, offers only Discard.
+        Initialize();
+        VerifyDiscardFromOtherSession(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: Stop, Start and opening the page release a recording that was discarded in another session. Language 1033.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_StopAfterDiscardElsewhere1033()
+    begin
+        // [SCENARIO] CSP#186: Stop, Start and opening the page release a recording that was discarded in another session.
+        Initialize();
+        VerifyStopAfterDiscardElsewhere(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: Stop, Start and opening the page release a recording that was discarded in another session. Language 1039.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_StopAfterDiscardElsewhere1039()
+    begin
+        // [SCENARIO] CSP#186: Stop, Start and opening the page release a recording that was discarded in another session.
+        Initialize();
+        VerifyStopAfterDiscardElsewhere(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a CSP user discards the recording of another user in every open state, a third user cannot see or discard it. Language 1033.</summary>
+    [Test]
+    [HandlerFunctions('DiscardQuestion')]
+    procedure Scenario_DiscardRights1033()
+    begin
+        // [SCENARIO] CSP#186: a CSP user discards the recording of another user in every open state, a third user cannot see or discard it.
+        Initialize();
+        VerifyDiscardRights(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a CSP user discards the recording of another user in every open state, a third user cannot see or discard it. Language 1039.</summary>
+    [Test]
+    [HandlerFunctions('DiscardQuestion')]
+    procedure Scenario_DiscardRights1039()
+    begin
+        // [SCENARIO] CSP#186: a CSP user discards the recording of another user in every open state, a third user cannot see or discard it.
+        Initialize();
+        VerifyDiscardRights(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: the page opens on the own running recording, the own newest, the newest of all, or empty with disabled actions. Language 1033.</summary>
+    [Test]
+    procedure Scenario_PageOpensOn1033()
+    begin
+        // [SCENARIO] CSP#186: the page opens on the own running recording, the own newest, the newest of all, or empty with disabled actions.
+        Initialize();
+        VerifyPageOpensOn(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: the page opens on the own running recording, the own newest, the newest of all, or empty with disabled actions. Language 1039.</summary>
+    [Test]
+    procedure Scenario_PageOpensOn1039()
+    begin
+        // [SCENARIO] CSP#186: the page opens on the own running recording, the own newest, the newest of all, or empty with disabled actions.
+        Initialize();
+        VerifyPageOpensOn(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a page opened with a filter shows that recording, also while another recording runs. Language 1033.</summary>
+    [Test]
+    procedure Scenario_PageKeepsLink1033()
+    begin
+        // [SCENARIO] CSP#186: a page opened with a filter shows that recording, also while another recording runs.
+        Initialize();
+        VerifyPageKeepsLink(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a page opened with a filter shows that recording, also while another recording runs. Language 1039.</summary>
+    [Test]
+    procedure Scenario_PageKeepsLink1039()
+    begin
+        // [SCENARIO] CSP#186: a page opened with a filter shows that recording, also while another recording runs.
+        Initialize();
+        VerifyPageKeepsLink(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: the recorded user discards from another company, but cannot start there. Language 1033.</summary>
+    [Test]
+    procedure Scenario_DiscardOtherCompany1033()
+    begin
+        // [SCENARIO] CSP#186: the recorded user discards from another company, but cannot start there.
+        Initialize();
+        VerifyDiscardOtherCompany(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: the recorded user discards from another company, but cannot start there. Language 1039.</summary>
+    [Test]
+    procedure Scenario_DiscardOtherCompany1039()
+    begin
+        // [SCENARIO] CSP#186: the recorded user discards from another company, but cannot start there.
+        Initialize();
+        VerifyDiscardOtherCompany(1039);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: the recording role is enough to open the page, see the user name and discard the own running recording.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage,DiscardQuestion')]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_DiscardWithRecordingRole()
+    var
+        Recording: Record "CSP Recording ori";
+        OtherRecording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        ShownUser: Text;
+        OtherRefused: Boolean;
+    begin
+        // [GIVEN] An own recording and one of another user, and a user with only BIFROST CSPRec ori and LOGIN.
+        Initialize();
+        PrepareOwnRecording(Recording, 1033);
+        SeedState(OtherRecording, TargetUser."User Security ID", OtherRecording.Status::Recording);
+        PermissionsMock.SetExactPermissionSet('BIFROST CSPRec ori');
+        PermissionsMock.Assign('LOGIN');
+        GateSession.Set(TargetUser."User Security ID");
+
+        // [WHEN] The user starts and discards on the page. The other recording cannot be discarded.
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        ShownUser := RecordingPage.RecordedUser.Value();
+        RecordingPage.StartRecording.Invoke();
+        ConfirmReply := true;
+        RecordingPage.DiscardRecording.Invoke();
+        RecordingPage.Close();
+        Commit();
+        asserterror Mgt.Discard(OtherRecording);
+        OtherRefused := GetLastErrorText().Contains('CSP');
+        GateSession.UseSignedInUser();
+        PermissionsMock.Set('SUPER');
+
+        // [THEN] Only the own recording is discarded.
+        Assert.AreEqual(UserId(), ShownUser, 'The recording role shows the user name.');
+        Assert.IsTrue(OtherRefused, 'The refusal is about the CSP role: ' + GetLastErrorText());
+        AssertState(Recording, Recording.Status::Discarded);
+        AssertState(OtherRecording, OtherRecording.Status::Recording);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: BIFROST CSP ori is enough to discard the recording of another user.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_DiscardWithCspRole()
+    var
+        Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        ShownUser: Text;
+    begin
+        // [SCENARIO] CSP#186: a user with BIFROST CSP ori, without SUPER, discards the running recording of another user.
+        Initialize();
+        SeedState(Recording, TargetUser."User Security ID", Recording.Status::Recording);
+        PermissionsMock.SetExactPermissionSet('BIFROST CSP ori');
+        PermissionsMock.Assign('LOGIN');
+        ShownUser := Mgt.RecordedUserName(Recording);
+        Mgt.Discard(Recording);
+        PermissionsMock.Set('SUPER');
+        Assert.AreEqual(TargetUser."User Name", ShownUser, 'The CSP role shows the user name.');
+        AssertState(Recording, Recording.Status::Discarded);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#186: a discarded recording cannot be discarded again, and the page does not offer it.</summary>
+    [Test]
+    procedure Scenario_DiscardTwice()
+    var
+        Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+    begin
+        // [SCENARIO] CSP#186: Discard is refused in the state discarded.
+        Initialize();
+        SeedState(Recording, UserSecurityId(), Recording.Status::Discarded);
+        OpenRecordingPage(RecordingPage, Recording);
+        AssertActions(RecordingPage, false, false, false, false);
+        RecordingPage.Close();
+        Commit();
+        asserterror Mgt.Discard(Recording);
+        AssertState(Recording, Recording.Status::Discarded);
         Cleanup();
     end;
 
@@ -1324,9 +1587,401 @@ codeunit 98464 "CSP Recording Tst ori"
                 FieldToken.WriteTo(Description);
     end;
 
+    local procedure VerifySearchReturnsToRecording(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        NewerRecording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        Fixture: Record "XREC Standard Tst ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A started recording and a newer request of the same user.
+        PrepareOwnRecording(Recording, LanguageId);
+        PrepareOwnRecording(NewerRecording, LanguageId);
+        EnsureFixture(Fixture);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        AssertActions(RecordingPage, true, false, false, true);
+        Assert.AreEqual(UserId(), RecordingPage.RecordedUser.Value(), 'The page shows whose recording it is.');
+        RecordingPage.StartRecording.Invoke();
+
+        // [THEN] The message and the guidance say how to come back.
+        Assert.IsTrue(LastMessage.Contains(InLanguage(LanguageId, 'search for "CSP Permission Recording"', 'leitaðu svo að „CSP heimildaupptaka“')), LastMessage);
+        Assert.AreEqual(LastMessage, RecordingPage.Guidance.Value(), 'The guidance says the same as the message.');
+        AssertActions(RecordingPage, false, true, false, true);
+        RecordingPage.Close();
+        Fixture.Get(1);
+
+        // [WHEN] The user opens the page from search. [THEN] It shows the running recording, and Stop saves the entries.
+        RecordingPage.OpenView();
+        Assert.AreEqual(Recording."Draft Role ID", RecordingPage."Draft Role ID".Value(), 'The page returns to the running recording.');
+        AssertActions(RecordingPage, false, true, false, true);
+        RecordingPage.StopRecording.Invoke();
+        AssertActions(RecordingPage, false, false, true, true);
+        RecordingPage.Close();
+        RestoreMock(PreviousLanguage);
+        AssertState(Recording, Recording.Status::Recorded);
+        Assert.IsTrue(Entry.Get(Recording.Id, 0, Database::"XREC Standard Tst ori"), 'The entry of the task is saved.');
+        Fixture.Delete();
+    end;
+
+    local procedure VerifyDiscardInRecordingSession(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        NextRecording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        Fixture: Record "XREC Standard Tst ori";
+        RecorderSession: Codeunit "CSP Recorder Session ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A running recording that has seen the fixture table.
+        PrepareOwnRecording(Recording, LanguageId);
+        PrepareOwnRecording(NextRecording, LanguageId);
+        EnsureFixture(Fixture);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.StartRecording.Invoke();
+        Fixture.Get(1);
+
+        // [WHEN] The user answers No. [THEN] The recording goes on.
+        ConfirmReply := false;
+        RecordingPage.DiscardRecording.Invoke();
+        Assert.IsTrue(LastQuestion.Contains(InLanguage(LanguageId, 'What was captured is lost.', 'Það sem tekið var upp glatast.')), LastQuestion);
+        AssertState(Recording, Recording.Status::Recording);
+        Assert.AreEqual(Recording.Id, RecorderSession.ActiveRecordingId(), 'No keeps the recorder running.');
+        AssertActions(RecordingPage, false, true, false, true);
+
+        // [WHEN] The user answers Yes. [THEN] The recording is discarded and the session is free.
+        ConfirmReply := true;
+        RecordingPage.DiscardRecording.Invoke();
+        AssertActions(RecordingPage, false, false, false, false);
+        RecordingPage.Close();
+        AssertState(Recording, Recording.Status::Discarded);
+        Entry.SetRange("Recording ID", Recording.Id);
+        Assert.IsTrue(Entry.IsEmpty(), 'Discard saves no entries.');
+        Assert.IsTrue(IsNullGuid(RecorderSession.ActiveRecordingId()), 'Discard frees the session.');
+
+        // [THEN] The next recording starts in the same session, without the dropped entries.
+        StartAndStop(NextRecording);
+        Assert.IsFalse(Entry.Get(NextRecording.Id, 0, Database::"XREC Standard Tst ori"), 'The dropped entries are not saved later.');
+        RestoreMock(PreviousLanguage);
+        Fixture.Delete();
+    end;
+
+    local procedure VerifyDiscardFromOtherSession(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An own recording in the state recording that this session does not hold.
+        SeedState(Recording, UserSecurityId(), Recording.Status::Recording);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+
+        // [THEN] The page says so and offers only Discard. Stop is also refused in the code.
+        OpenRecordingPage(RecordingPage, Recording);
+        AssertActions(RecordingPage, false, false, false, true);
+        Assert.IsTrue(RecordingPage.Guidance.Value().Contains(InLanguage(LanguageId, 'started in another session', 'hafin í annarri setu')), RecordingPage.Guidance.Value());
+        Commit();
+        asserterror Mgt.Stop(Recording);
+        Assert.IsTrue(GetLastErrorText().Contains(InLanguage(LanguageId, 'started in another session', 'hafin í annarri setu')), GetLastErrorText());
+
+        // [WHEN] The user discards. [THEN] The state is discarded.
+        ConfirmReply := true;
+        RecordingPage.DiscardRecording.Invoke();
+        RecordingPage.Close();
+        AssertState(Recording, Recording.Status::Discarded);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyStopAfterDiscardElsewhere(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        SecondRecording: Record "CSP Recording ori";
+        ThirdRecording: Record "CSP Recording ori";
+        Entry: Record "CSP Recording Entry ori";
+        RecorderSession: Codeunit "CSP Recorder Session ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A running recording that is discarded in another session.
+        PrepareOwnRecording(Recording, LanguageId);
+        PrepareOwnRecording(SecondRecording, LanguageId);
+        PrepareOwnRecording(ThirdRecording, LanguageId);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        PermissionsMock.Stop();
+        OpenRecordingPage(RecordingPage, Recording);
+        RecordingPage.StartRecording.Invoke();
+        DiscardElsewhere(Recording);
+
+        // [WHEN] The user stops. [THEN] A message says it was discarded, and nothing is saved.
+        RecordingPage.StopRecording.Invoke();
+        RecordingPage.Close();
+        Assert.IsTrue(LastMessage.Contains(InLanguage(LanguageId, 'discarded in another session', 'hafnað í annarri setu')), LastMessage);
+        AssertState(Recording, Recording.Status::Discarded);
+        Entry.SetRange("Recording ID", Recording.Id);
+        Assert.IsTrue(Entry.IsEmpty(), 'A late Stop saves no entries.');
+        Assert.IsTrue(IsNullGuid(RecorderSession.ActiveRecordingId()), 'A late Stop frees the session.');
+
+        // [WHEN] The next recording is also discarded elsewhere. [THEN] Start of another recording works.
+        Mgt.Start(SecondRecording);
+        DiscardElsewhere(SecondRecording);
+        Mgt.Start(ThirdRecording);
+        Assert.AreEqual(ThirdRecording.Id, RecorderSession.ActiveRecordingId(), 'Start releases the discarded recording.');
+
+        // [WHEN] That one is discarded elsewhere too and the page is opened. [THEN] The session is free.
+        DiscardElsewhere(ThirdRecording);
+        RecordingPage.OpenView();
+        RecordingPage.Close();
+        Assert.IsTrue(IsNullGuid(RecorderSession.ActiveRecordingId()), 'Opening the page releases the discarded recording.');
+        RestoreMock(PreviousLanguage);
+    end;
+
+    local procedure VerifyDiscardRights(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Linked: Record "CSP Recording ori";
+        ThirdUser: Record User;
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        State: Enum "CSP Recording Status ori";
+        States: List of [Enum "CSP Recording Status ori"];
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        ThirdUser."User Security ID" := CreateGuid();
+        States.Add(State::Requested);
+        States.Add(State::Recording);
+        States.Add(State::Recorded);
+        foreach State in States do begin
+            // [WHEN] A third user without a CSP role tries. [THEN] The recording is hidden and Discard is refused.
+            SeedState(Recording, TargetUser."User Security ID", State);
+            GateSession.Set(ThirdUser."User Security ID");
+            RecordingPage.OpenView();
+            Assert.IsFalse(RecordingPage.GoToRecord(Recording), 'A third user does not see the recording.');
+            RecordingPage.Close();
+            Linked.Get(Recording.Id);
+            Linked.SetRecFilter();
+            RecordingPage.Trap();
+            Page.Run(Page::"CSP Recording ori", Linked);
+            AssertEmptyPage(RecordingPage);
+            Commit();
+            asserterror Mgt.Discard(Recording);
+            Assert.IsTrue(GetLastErrorText().Contains(InLanguage(LanguageId, 'can discard this recording', 'getur hafnað þessari upptöku')), GetLastErrorText());
+            AssertState(Recording, State);
+
+            // [WHEN] A CSP user discards. [THEN] The question names the user and the task, and the state is discarded.
+            GateSession.UseSignedInUser();
+            OpenRecordingPage(RecordingPage, Recording);
+            AssertActions(RecordingPage, false, false, State = State::Recorded, true);
+            Assert.AreEqual(TargetUser."User Name", RecordingPage.RecordedUser.Value(), 'The page shows whose recording it is.');
+            ConfirmReply := true;
+            RecordingPage.DiscardRecording.Invoke();
+            RecordingPage.Close();
+            Assert.IsTrue(LastQuestion.Contains(TargetUser."User Name") and LastQuestion.Contains(Recording."Task Description"), LastQuestion);
+            AssertState(Recording, Recording.Status::Discarded);
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyPageOpensOn(LanguageId: Integer)
+    var
+        Existing: Record "CSP Recording ori";
+        OldRunning: Record "CSP Recording ori";
+        ForeignRunning: Record "CSP Recording ori";
+        OwnNewest: Record "CSP Recording ori";
+        NewestOfAll: Record "CSP Recording ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] No recordings. Test isolation restores the rows.
+        Existing.DeleteAll();
+        PreviousLanguage := GlobalLanguage(LanguageId);
+
+        // [THEN] The page opens empty, says why, and every action is disabled, also for a user without a CSP role.
+        RecordingPage.OpenView();
+        AssertEmptyPage(RecordingPage);
+        GateSession.Set(TargetUser."User Security ID");
+        RecordingPage.OpenView();
+        AssertEmptyPage(RecordingPage);
+
+        // [WHEN] Only another user has a recording. [THEN] A CSP user opens on it, and an ordinary user sees nothing.
+        SeedRequested(NewestOfAll, TargetUser."User Security ID", NewestOfAll.Status::Requested, 50);
+        RecordingPage.OpenView();
+        AssertEmptyPage(RecordingPage);
+        GateSession.UseSignedInUser();
+        AssertOpensOn(NewestOfAll);
+
+        // [WHEN] The user has recordings that are not running. [THEN] The newest own one is shown.
+        SeedRequested(OldRunning, UserSecurityId(), OldRunning.Status::Recorded, 10);
+        SeedRequested(OwnNewest, UserSecurityId(), OwnNewest.Status::Requested, 40);
+        AssertOpensOn(OwnNewest);
+
+        // [WHEN] One is running in another company. [THEN] It goes before a newer request.
+        SeedRequested(ForeignRunning, UserSecurityId(), ForeignRunning.Status::Recording, 30);
+        ForeignRunning."Company Name" := 'X OTHER COMPANY';
+        ForeignRunning.Modify();
+        AssertOpensOn(ForeignRunning);
+
+        // [WHEN] An older one is running in this company. [THEN] It goes first.
+        OldRunning.Status := OldRunning.Status::Recording;
+        OldRunning.Modify();
+        AssertOpensOn(OldRunning);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyPageKeepsLink(LanguageId: Integer)
+    var
+        Linked: Record "CSP Recording ori";
+        Running: Record "CSP Recording ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A running recording and an older one that is opened with its own filter, as recordingUrl does.
+        SeedRequested(Linked, UserSecurityId(), Linked.Status::Recorded, 10);
+        SeedRequested(Running, UserSecurityId(), Running.Status::Recording, 20);
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        Linked.SetRecFilter();
+        RecordingPage.Trap();
+        Page.Run(Page::"CSP Recording ori", Linked);
+
+        // [THEN] The linked recording is shown.
+        Assert.AreEqual(Linked."Task Description", RecordingPage."Task Description".Value(), 'The link decides which recording is shown.');
+        AssertActions(RecordingPage, false, false, true, true);
+        RecordingPage.Close();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyDiscardOtherCompany(LanguageId: Integer)
+    var
+        Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An own request for another company. The user has no CSP role.
+        SeedState(Recording, UserSecurityId(), Recording.Status::Requested);
+        Recording."Company Name" := 'X OTHER COMPANY';
+        Recording.Modify();
+        GateSession.Set(TargetUser."User Security ID");
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        Commit();
+
+        // [WHEN] The user starts here. [THEN] It is refused.
+        asserterror Mgt.Start(Recording);
+        Assert.IsTrue(GetLastErrorText().Contains(InLanguage(LanguageId, 'in the requested company', 'í umbeðnu fyrirtæki')), GetLastErrorText());
+        AssertState(Recording, Recording.Status::Requested);
+
+        // [WHEN] The user discards here, also when the recording is running there. [THEN] It works.
+        Recording.Status := Recording.Status::Recording;
+        Recording.Modify();
+        Mgt.Discard(Recording);
+        AssertState(Recording, Recording.Status::Discarded);
+        GateSession.UseSignedInUser();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>The native recorder observes a read only when the table has a row.</summary>
+    local procedure EnsureFixture(var Fixture: Record "XREC Standard Tst ori")
+    begin
+        if Fixture.Get(1) then
+            exit;
+        Fixture."Entry No." := 1;
+        Fixture.Insert();
+    end;
+
+    /// <summary>What Discard in another session leaves: the state is discarded while this session still holds the recorder.</summary>
+    local procedure DiscardElsewhere(Recording: Record "CSP Recording ori")
+    begin
+        Recording.Get(Recording.Id);
+        Recording.Status := Recording.Status::Discarded;
+        Recording.Modify();
+        Commit();
+    end;
+
+    local procedure SeedState(var Recording: Record "CSP Recording ori"; UserSid: Guid; State: Enum "CSP Recording Status ori")
+    begin
+        SeedRequested(Recording, UserSid, State, 0);
+    end;
+
+    local procedure SeedRequested(var Recording: Record "CSP Recording ori"; UserSid: Guid; State: Enum "CSP Recording Status ori"; Minutes: Integer)
+    begin
+        Recording.Init();
+        Recording.Id := CreateGuid();
+        Recording."User Security ID" := UserSid;
+        Recording."Company Name" := CopyStr(CompanyName(), 1, MaxStrLen(Recording."Company Name"));
+        Recording."Task Description" := CopyStr('X task ' + Format(Recording.Id, 0, 4), 1, MaxStrLen(Recording."Task Description"));
+        Recording.Status := State;
+        Recording."Requested At" := CurrentDateTime() + Minutes * 60000;
+        Recording.Insert();
+        RecordingIds.Add(Recording.Id);
+    end;
+
+    local procedure AssertOpensOn(Expected: Record "CSP Recording ori")
+    var
+        RecordingPage: TestPage "CSP Recording ori";
+    begin
+        RecordingPage.OpenView();
+        Assert.AreEqual(Expected."Task Description", RecordingPage."Task Description".Value(), 'The page opens on the expected recording.');
+        RecordingPage.Close();
+    end;
+
+    local procedure AssertEmptyPage(var RecordingPage: TestPage "CSP Recording ori")
+    begin
+        Assert.IsFalse(RecordingPage.Guidance.Visible(), 'The instructional text of the page takes the place of the guidance.');
+        Assert.AreEqual('', RecordingPage."Task Description".Value(), 'No recording is shown.');
+        Assert.IsFalse(RecordingPage.StartRecording.Enabled(), 'Start is disabled.');
+        Assert.IsFalse(RecordingPage.StopRecording.Enabled(), 'Stop is disabled.');
+        Assert.IsFalse(RecordingPage.PrepareProposal.Enabled(), 'Prepare proposal is disabled.');
+        Assert.IsFalse(RecordingPage.DiscardRecording.Enabled(), 'Discard is disabled.');
+        RecordingPage.Close();
+    end;
+
+    local procedure AssertActions(var RecordingPage: TestPage "CSP Recording ori"; StartVisible: Boolean; StopVisible: Boolean; ProposalVisible: Boolean; DiscardVisible: Boolean)
+    begin
+        Assert.AreEqual(StartVisible, RecordingPage.StartRecording.Visible(), 'Start recording is visible');
+        Assert.AreEqual(StopVisible, RecordingPage.StopRecording.Visible(), 'Stop recording is visible');
+        Assert.AreEqual(ProposalVisible, RecordingPage.PrepareProposal.Visible(), 'Prepare proposal is visible');
+        Assert.AreEqual(DiscardVisible, RecordingPage.DiscardRecording.Visible(), 'Discard is visible');
+    end;
+
+    local procedure AssertState(Recording: Record "CSP Recording ori"; Expected: Enum "CSP Recording Status ori")
+    begin
+        Recording.Get(Recording.Id);
+        Assert.AreEqual(Expected, Recording.Status, 'The state of the recording.');
+    end;
+
+    local procedure InLanguage(LanguageId: Integer; EnglishText: Text; IcelandicText: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(IcelandicText);
+        exit(EnglishText);
+    end;
+
+    /// <summary>Keeps the message of the recording page.</summary>
+    [MessageHandler]
+    procedure RecordingMessage(MessageText: Text[1024])
+    begin
+        LastMessage := MessageText;
+    end;
+
+    /// <summary>Answers the Discard question with ConfirmReply.</summary>
+    [ConfirmHandler]
+    procedure DiscardQuestion(Question: Text[1024]; var Reply: Boolean)
+    begin
+        LastQuestion := Question;
+        Reply := ConfirmReply;
+    end;
+
     local procedure VerifyWrongOwner(LanguageId: Integer)
     var
         Recording: Record "CSP Recording ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
         RecordingPage: TestPage "CSP Recording ori";
         Response: JsonObject;
         RecordingId: Guid;
@@ -1337,8 +1992,9 @@ codeunit 98464 "CSP Recording Tst ori"
         Recording.Get(RecordingId);
         RecordingPage.OpenView();
         RecordingPage.GoToRecord(Recording);
-        asserterror RecordingPage.StartRecording.Invoke();
+        Assert.IsFalse(RecordingPage.StartRecording.Visible(), 'An administrator does not see Start on a recording of another user.');
         RecordingPage.Close();
+        asserterror Mgt.Start(Recording);
         Recording.Get(RecordingId);
         Assert.AreEqual(Recording.Status::Requested, Recording.Status, 'An administrator cannot record for another user.');
     end;
@@ -1843,6 +2499,9 @@ codeunit 98464 "CSP Recording Tst ori"
         PermissionsMock.Set('SUPER');
         GateSession.UseSignedInUser();
         Cleanup();
+        Clear(LastMessage);
+        Clear(LastQuestion);
+        ConfirmReply := false;
         TargetUser."User Security ID" := CreateGuid();
         TargetUser."User Name" := CopyStr('XREC-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 50);
         TargetUser.State := TargetUser.State::Disabled;

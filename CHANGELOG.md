@@ -4,6 +4,16 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#186: a running permission recording is found again in search, and a stuck one can be discarded
+
+- **CSP Permission Recording** is in search (`UsageCategory = Tasks`). Search keeps the session, so the user can come back and stop. From search, the page opens on the recording of this session, then the user's own running recording (current company first), then the user's own newest one. A CSP user without own recordings sees the newest of all. A link still opens its own recording.
+- A message after **Start recording** and the guidance on the page say how to come back.
+- **Discard** also works in the state `recording`, from any session and company, for the recorded user and for a CSP user (`BIFROST CSP ori`, `BIFROST CSPFull ori` or `SUPER` for all companies). Everyone else is refused. The page asks first, names the user and the task, and the default answer is No.
+- In the session that records, Discard stops the recorder and drops what was captured. A new recording can then start in the same session. When a recording is discarded in another session, the next Stop, Start or opening of the page in the recording session does the same, and Stop saves nothing.
+- A recording that was started in another session, also one left by 28.0.1, says so and offers only **Discard**. Otherwise, only the actions that fit the state are shown.
+- New field **User** on the page. `BIFROST CSPRec ori` gets indirect read on `User` for the name.
+- Changed: page 73741180, codeunits 73741183 and 73741186, permission set 73741180; tests in 98464. New object IDs: none.
+
 ### Changed — CSP#195: only CSP Change Requests is in search; the CSP lists open from the Bifröst page
 
 - CSP Elevated Access and CSP Role Templates are no longer found in search (`UsageCategory = None`). CSP Change Requests stays in search.
