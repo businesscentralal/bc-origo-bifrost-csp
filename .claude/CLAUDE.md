@@ -56,7 +56,7 @@ Tests: 98400-98499
 | Codeunit | 73741121 | CSP AccessCtrl Prepare ori (CSP.AccessControl.Prepare; enum value 73741121) |
 | Codeunit | 73741138 | CSP Missing Indexes Get ori (CSP.MissingIndexes.Get, enum value 73741138) |
 | Codeunit | 73741149 | CSP Gate Session ori (internal; unset means the signed-in user) |
-| Codeunit | 73741118 | CSP Request Get Impl ori |
+| Codeunit | 73741118 | CSP Request Get Impl ori (`UserDisplayName` is the only lookup of a display name; #135, #190) |
 | Codeunit / message value | 73741174 | CSP Requests List Impl ori / CSP.ChangeRequests.List (#53) |
 | Codeunit / message value | 73741175 | CSP Request Preview Impl ori / CSP.ChangeRequest.Preview (#53) |
 | Codeunit / message value | 73741176 | CSP Request Cancel Impl ori / CSP.ChangeRequest.Cancel (#53) |
