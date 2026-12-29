@@ -295,6 +295,114 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         VerifyPipedTree(1039);
     end;
 
+    /// <summary>SUPER held only by the donor is left out of the proposal, stays in the difference and gives one warning. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_SuperLeftOutOfProposal1033()
+    begin
+        // [SCENARIO] SUPER held only by the donor is left out of the proposal, stays in the difference and gives one warning.
+        Initialize();
+        VerifySuperLeftOut(1033);
+    end;
+
+    /// <summary>SUPER held only by the donor is left out of the proposal, stays in the difference and gives one warning. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_SuperLeftOutOfProposal1039()
+    begin
+        // [SCENARIO] SUPER held only by the donor is left out of the proposal, stays in the difference and gives one warning.
+        Initialize();
+        VerifySuperLeftOut(1039);
+    end;
+
+    /// <summary>The same for SECURITY, with user A as the receiver. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_SecurityLeftOutOfProposal1033()
+    begin
+        // [SCENARIO] The same for SECURITY, with user A as the receiver.
+        Initialize();
+        VerifySecurityLeftOut(1033);
+    end;
+
+    /// <summary>The same for SECURITY, with user A as the receiver. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_SecurityLeftOutOfProposal1039()
+    begin
+        // [SCENARIO] The same for SECURITY, with user A as the receiver.
+        Initialize();
+        VerifySecurityLeftOut(1039);
+    end;
+
+    /// <summary>Lower-case ids are left out as well, and each set is named once. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_PrivilegedKeysIgnoreCase1033()
+    begin
+        // [SCENARIO] Lower-case ids are left out as well, and each set is named once.
+        Initialize();
+        VerifyPrivilegedCase(1033);
+    end;
+
+    /// <summary>Lower-case ids are left out as well, and each set is named once. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_PrivilegedKeysIgnoreCase1039()
+    begin
+        // [SCENARIO] Lower-case ids are left out as well, and each set is named once.
+        Initialize();
+        VerifyPrivilegedCase(1039);
+    end;
+
+    /// <summary>No warning without proposalFor, for sets of the receiver or for sets both users hold. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_NoWarningWhenNothingLeftOut1033()
+    begin
+        // [SCENARIO] No warning without proposalFor, for sets of the receiver or for sets both users hold.
+        Initialize();
+        VerifyNoWarning(1033);
+    end;
+
+    /// <summary>No warning without proposalFor, for sets of the receiver or for sets both users hold. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_NoWarningWhenNothingLeftOut1039()
+    begin
+        // [SCENARIO] No warning without proposalFor, for sets of the receiver or for sets both users hold.
+        Initialize();
+        VerifyNoWarning(1039);
+    end;
+
+    /// <summary>Prepare accepts every proposed request unchanged, and the sets left out when the warning is followed. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_EveryProposalPrepares1033()
+    begin
+        // [SCENARIO] Prepare accepts every proposed request unchanged, and the sets left out when the warning is followed.
+        Initialize();
+        VerifyProposalPrepares(1033);
+    end;
+
+    /// <summary>Prepare accepts every proposed request unchanged, and the sets left out when the warning is followed. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_EveryProposalPrepares1039()
+    begin
+        // [SCENARIO] Prepare accepts every proposed request unchanged, and the sets left out when the warning is followed.
+        Initialize();
+        VerifyProposalPrepares(1039);
+    end;
+
+    /// <summary>The help says that SUPER and SECURITY are left out, in the same English text in both languages. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_HelpNamesLeftOutSets1033()
+    begin
+        // [SCENARIO] The help says that SUPER and SECURITY are left out, in the same English text in both languages.
+        Initialize();
+        VerifyLeftOutHelp(1033);
+    end;
+
+    /// <summary>The help says that SUPER and SECURITY are left out, in the same English text in both languages. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_HelpNamesLeftOutSets1039()
+    begin
+        // [SCENARIO] The help says that SUPER and SECURITY are left out, in the same English text in both languages.
+        Initialize();
+        VerifyLeftOutHelp(1039);
+    end;
+
     local procedure VerifySetsList(LanguageId: Integer)
     var
         Response: JsonObject;
@@ -808,6 +916,241 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         Assert.AreEqual(1, CountRole(Response, 'sets', RoleIds.Get(3), SetEntry), LastResponse);
         Assert.AreEqual(1, ArrayCount(SetEntry, 'includes'), LastResponse);
         Assert.IsFalse(SetEntry.Contains('allIncludedSets'), LastResponse);
+    end;
+
+    local procedure VerifySuperLeftOut(LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        // [GIVEN] User A holds SUPER, RoleA and RoleBase; user B holds RoleBase.
+        AssignSystemSet(UserA."User Security ID", 'SUPER');
+        // [WHEN] A proposal for user B is requested.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('B'), '', LanguageId);
+        // [THEN] SUPER is in the difference, only RoleA is proposed, and the warning names SUPER.
+        AssertSuccess(Response);
+        Assert.IsTrue(ArrayContains(Response, 'onlyInA', 'roleId', 'SUPER'), LastResponse);
+        Assert.AreEqual(1, ArrayCount(Response, 'proposal'), LastResponse);
+        AssertProposed(Response, RoleA);
+        AssertLeftOutWarning(Response, 'SUPER', LanguageId);
+    end;
+
+    local procedure VerifySecurityLeftOut(LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        // [GIVEN] User B holds SECURITY and RoleBase; user A also holds RoleBase.
+        AssignSystemSet(UserB."User Security ID", 'SECURITY');
+        // [WHEN] A proposal for user A is requested.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('A'), '', LanguageId);
+        // [THEN] SECURITY is in the difference, the proposal is an empty array, and the warning names SECURITY.
+        AssertSuccess(Response);
+        Assert.IsTrue(ArrayContains(Response, 'onlyInB', 'roleId', 'SECURITY'), LastResponse);
+        Assert.AreEqual(0, ArrayCount(Response, 'proposal'), LastResponse);
+        AssertLeftOutWarning(Response, 'SECURITY', LanguageId);
+    end;
+
+    local procedure VerifyPrivilegedCase(LanguageId: Integer)
+    var
+        DiffGet: Codeunit "CSP Perm Diff Get ori";
+        Helper: Codeunit "CSP Perm Read Helper ori";
+        Donor: Dictionary of [Text, Text];
+        Receiver: Dictionary of [Text, Text];
+        LeftOutRoleIds: List of [Text];
+        Proposal: JsonArray;
+        Token: JsonToken;
+        NullGuid: Guid;
+    begin
+        // [GIVEN] Donor keys with super and security in lower case, SUPER again under another scope and app, and RoleA.
+        Donor.Add(Helper.PermissionSetKey(false, NullGuid, 'super'), 'Direct');
+        Donor.Add(Helper.PermissionSetKey(true, NullGuid, 'SUPER'), 'Direct');
+        Donor.Add(Helper.PermissionSetKey(false, CreateGuid(), 'SUPER'), 'Direct');
+        Donor.Add(Helper.PermissionSetKey(false, NullGuid, 'security'), 'Direct');
+        Donor.Add(Helper.PermissionSetKey(true, NullGuid, RoleA), 'Direct');
+        // [WHEN] The proposal is built.
+        GlobalLanguage(LanguageId);
+        DiffGet.BuildProposal(Donor, Receiver, UserB, CompanyName(), Proposal, LeftOutRoleIds);
+        GlobalLanguage(1033);
+        // [THEN] Only RoleA is proposed, and each privileged set is named once.
+        Assert.AreEqual(1, Proposal.Count(), 'Only the ordinary set is proposed.');
+        Proposal.Get(0, Token);
+        Token.AsObject().Get('request', Token);
+        Assert.AreEqual(RoleA, TextValue(Token.AsObject(), 'roleId'), 'Proposed set');
+        Assert.AreEqual(2, LeftOutRoleIds.Count(), 'Each set is named once.');
+        Assert.IsTrue(LeftOutRoleIds.Contains('SUPER'), 'SUPER');
+        Assert.IsTrue(LeftOutRoleIds.Contains('SECURITY'), 'SECURITY');
+    end;
+
+    local procedure VerifyNoWarning(LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        // [GIVEN] Only user A holds SUPER; both users hold SECURITY.
+        AssignSystemSet(UserA."User Security ID", 'SUPER');
+        AssignSystemSet(UserA."User Security ID", 'SECURITY');
+        AssignSystemSet(UserB."User Security ID", 'SECURITY');
+        // [WHEN] No proposal is requested.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest(''), '', LanguageId);
+        // [THEN] The difference names SUPER, without proposal and warnings.
+        AssertSuccess(Response);
+        Assert.IsTrue(ArrayContains(Response, 'onlyInA', 'roleId', 'SUPER'), LastResponse);
+        Assert.IsTrue(ArrayContains(Response, 'inBoth', 'roleId', 'SECURITY'), LastResponse);
+        Assert.IsFalse(Response.Contains('proposal'), LastResponse);
+        Assert.IsFalse(Response.Contains('warnings'), LastResponse);
+        // [WHEN] The proposal is for user A, who is the only one with SUPER.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('A'), '', LanguageId);
+        // [THEN] Nothing is proposed and nothing was left out.
+        AssertSuccess(Response);
+        Assert.AreEqual(0, ArrayCount(Response, 'proposal'), LastResponse);
+        Assert.IsFalse(Response.Contains('warnings'), LastResponse);
+        // [WHEN] The proposal is for user B.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('B'), '', LanguageId);
+        // [THEN] The warning names SUPER but not SECURITY, which both users hold.
+        AssertSuccess(Response);
+        AssertLeftOutWarning(Response, 'SUPER', LanguageId);
+    end;
+
+    local procedure VerifyProposalPrepares(LanguageId: Integer)
+    var
+        DiffResponse: JsonObject;
+        PrepareRequest: JsonObject;
+        ItemToken: JsonToken;
+        RequestToken: JsonToken;
+        ProposalToken: JsonToken;
+        PrivilegedRoleId: Text;
+        SecondRole: Code[20];
+        Prepared: Integer;
+    begin
+        // [GIVEN] User A holds SUPER, SECURITY and two ordinary sets that user B does not hold.
+        SecondRole := CreateSet(true);
+        AssignRole(UserA."User Security ID", SecondRole, true);
+        AssignSystemSet(UserA."User Security ID", 'SUPER');
+        AssignSystemSet(UserA."User Security ID", 'SECURITY');
+        DiffResponse := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('B'), '', LanguageId);
+        AssertSuccess(DiffResponse);
+        AssertProposed(DiffResponse, RoleA);
+        AssertProposed(DiffResponse, SecondRole);
+        AssertLeftOutWarning(DiffResponse, 'SECURITY, SUPER', LanguageId);
+        // [WHEN] Every proposed request is sent unchanged.
+        DiffResponse.Get('proposal', ProposalToken);
+        foreach ItemToken in ProposalToken.AsArray() do begin
+            ItemToken.AsObject().Get('request', RequestToken);
+            // [THEN] Each one becomes a pending request.
+            AssertPrepared(Call("Message Type ori"::"CSP.AccessControl.Prepare", RequestToken.AsObject(), '', LanguageId));
+            Prepared += 1;
+        end;
+        Assert.AreEqual(2, Prepared, 'Both ordinary sets are proposed.');
+        foreach PrivilegedRoleId in 'SUPER,SECURITY'.Split(',') do begin
+            // [WHEN] A set that was left out is sent without a reason, with the reason only, and as the warning says.
+            Clear(PrepareRequest);
+            PrepareRequest.Add('action', 'Add');
+            PrepareRequest.Add('userSecurityId', Format(UserB."User Security ID", 0, 4));
+            PrepareRequest.Add('roleId', PrivilegedRoleId);
+            // [THEN] Prepare refuses the first two and accepts the third.
+            AssertFailure(Call("Message Type ori"::"CSP.AccessControl.Prepare", PrepareRequest, '', LanguageId), 'PreconditionFailed');
+            PrepareRequest.Add('reason', 'CSP#188 test');
+            AssertFailure(Call("Message Type ori"::"CSP.AccessControl.Prepare", PrepareRequest, '', LanguageId), 'PreconditionFailed');
+            PrepareRequest.Add('approveAutoRevoke', true);
+            AssertPrepared(Call("Message Type ori"::"CSP.AccessControl.Prepare", PrepareRequest, '', LanguageId));
+        end;
+        // [THEN] Nothing was assigned to user B.
+        Assert.IsFalse(HasRole(UserB."User Security ID", RoleA), 'Prepare must not assign RoleA.');
+        Assert.IsFalse(HasRole(UserB."User Security ID", SecondRole), 'Prepare must not assign the second set.');
+        Assert.IsFalse(HasRole(UserB."User Security ID", 'SUPER'), 'Prepare must not assign SUPER.');
+        Assert.IsFalse(HasRole(UserB."User Security ID", 'SECURITY'), 'Prepare must not assign SECURITY.');
+    end;
+
+    local procedure VerifyLeftOutHelp(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Expected: Text;
+    begin
+        // [WHEN] The help of CSP.PermissionDiff.Get is read.
+        Request.Add('messageType', 'CSP.PermissionDiff.Get');
+        AssertSuccess(Dispatch("Message Type ori"::"Help.Implementation.Get", Request, 'CSP.PermissionDiff.Get', LanguageId));
+        // [THEN] Parameter, response, workflow, overview and notes carry the English text in both languages.
+        foreach Expected in 'SUPER and SECURITY are never proposed; warnings names them.|SUPER or SECURITY was left out of proposal; otherwise the field is absent.|SUPER and SECURITY are not in proposal: get the reason from the person who needs the access|the sets only the other holds, except SUPER and SECURITY.|SUPER and SECURITY stay in onlyInA or onlyInB but are left out of proposal'.Split('|') do
+            Assert.IsTrue(LastResponse.Contains(Expected), 'Help must say: ' + Expected);
+    end;
+
+    local procedure DiffRequest(ProposalFor: Text) Request: JsonObject
+    begin
+        Request.Add('userSecurityIdA', Format(UserA."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Request.Add('includeEffective', false);
+        if ProposalFor <> '' then
+            Request.Add('proposalFor', ProposalFor);
+    end;
+
+    local procedure AssertProposed(Response: JsonObject; RoleId: Text)
+    var
+        PrepareRequest: JsonObject;
+    begin
+        GetProposalRequest(Response, RoleId, PrepareRequest);
+    end;
+
+    // The one warning names exactly the expected sets (comma-separated, in any order), in the language of the call.
+    local procedure AssertLeftOutWarning(Response: JsonObject; ExpectedRoleIds: Text; LanguageId: Integer)
+    var
+        Token: JsonToken;
+        Warning: JsonObject;
+        Message: Text;
+        NextStep: Text;
+        RoleId: Text;
+        MessageStart: Text;
+    begin
+        Assert.AreEqual(1, ArrayCount(Response, 'warnings'), LastResponse);
+        Response.Get('warnings', Token);
+        Token.AsArray().Get(0, Token);
+        Warning := Token.AsObject();
+        Assert.AreEqual('PrivilegedSetsNotProposed', TextValue(Warning, 'code'), LastResponse);
+        Assert.AreEqual('proposalFor', TextValue(Warning, 'parameter'), LastResponse);
+        Message := TextValue(Warning, 'message');
+        NextStep := TextValue(Warning, 'nextStep');
+        if LanguageId = 1039 then begin
+            MessageStart := 'Heimildasamstæður sem ekki eru teknar með í proposal: ';
+            Assert.IsTrue(Message.Contains('2 klukkustundum') and Message.Contains('8 klukkustundum'), LastResponse);
+            Assert.IsTrue(NextStep.StartsWith('Fáðu ástæðuna hjá þeim sem þarf aðganginn.'), LastResponse);
+        end else begin
+            MessageStart := 'Permission sets left out of proposal: ';
+            Assert.IsTrue(Message.Contains('2 hours') and Message.Contains('8 hours'), LastResponse);
+            Assert.IsTrue(NextStep.StartsWith('Ask the person who needs the access for the reason.'), LastResponse);
+        end;
+        Assert.IsTrue(Message.StartsWith(MessageStart), LastResponse);
+        Assert.IsTrue(Message.Contains('CSP.AccessControl.Prepare') and Message.Contains('reason') and Message.Contains('approveAutoRevoke'), LastResponse);
+        Assert.IsTrue(NextStep.Contains('CSP.AccessControl.Prepare') and NextStep.Contains('approveAutoRevoke'), LastResponse);
+        // The list of sets ends at the first full stop after the start of the message.
+        Message := CopyStr(Message, StrLen(MessageStart) + 1);
+        Message := CopyStr(Message, 1, StrPos(Message, '.') - 1);
+        Assert.AreEqual(StrLen(ExpectedRoleIds), StrLen(Message), 'The warning names other sets: ' + LastResponse);
+        foreach RoleId in ExpectedRoleIds.Split(', ') do
+            Assert.IsTrue(Message.Split(', ').Contains(RoleId), LastResponse);
+    end;
+
+    // The response names a pending change request; the request is removed again.
+    local procedure AssertPrepared(Response: JsonObject)
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        Token: JsonToken;
+        RequestId: Guid;
+    begin
+        AssertSuccess(Response);
+        Response.Get('data', Token);
+        Evaluate(RequestId, TextValue(Token.AsObject(), 'requestId'));
+        Assert.IsTrue(ChangeRequest.Get(RequestId), LastResponse);
+        Assert.AreEqual(ChangeRequest.Status::Pending, ChangeRequest.Status, 'Request status');
+        ChangeRequest.Delete();
+    end;
+
+    // SUPER and SECURITY are system sets without an app.
+    local procedure AssignSystemSet(SecurityId: Guid; RoleId: Code[20])
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.Init();
+        AccessControl."User Security ID" := SecurityId;
+        AccessControl."Role ID" := RoleId;
+        AccessControl.Scope := AccessControl.Scope::System;
+        AccessControl.Insert();
     end;
 
     local procedure EmptyRequest(): JsonObject

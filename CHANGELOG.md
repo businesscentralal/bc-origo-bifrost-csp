@@ -4,6 +4,12 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#188: CSP.PermissionDiff.Get no longer proposes SUPER and SECURITY
+
+- With `proposalFor`, `proposal` contained SUPER and SECURITY requests that `CSP.AccessControl.Prepare` always refuses, because they need `reason` and `approveAutoRevoke` true. The two sets are now left out of `proposal`. They still show in `onlyInA` / `onlyInB`.
+- When a set was left out, the answer has a new `warnings` array with one entry: `code` (`PrivilegedSetsNotProposed`), `message`, `parameter` (`proposalFor`) and `nextStep`. The message names the sets and says that the access is granted for a limited time. The field is absent when nothing was left out and when `proposalFor` is not sent.
+- The help says the same. Changed codeunit 73741173; tests in 98463. New object IDs: none.
+
 ### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
 
 - `Data.Records.Set`, and every type that asks whether a table or field can be written, failed on all tables with "Sorry, the current permissions prevented the action" when the user had no execute right on codeunit 73741178 `CSP Staging Write Guard ori`. The codeunit now has inherent execute (`InherentPermissions = X`, `InherentEntitlements = X`), so it runs for every user.
