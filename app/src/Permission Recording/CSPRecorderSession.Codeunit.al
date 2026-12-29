@@ -13,7 +13,7 @@ codeunit 73741186 "CSP Recorder Session ori"
         ActiveRecording: Guid;
         HasCaptured: Boolean;
         ActiveErr: Label 'Finish the current CSP recording before starting another recording.', Comment = 'is-IS=Ljúktu núverandi CSP upptöku áður en þú byrjar aðra upptöku.';
-        SessionErr: Label 'Stop the recording in the same session that started it.', Comment = 'is-IS=Stöðvaðu upptökuna í sömu setu og hóf hana.';
+        SessionErr: Label 'This recording was started in another session and can only be discarded here.', Comment = 'is-IS=Þessi upptaka var hafin í annarri setu og hér er aðeins hægt að hafna henni.';
 
     /// <summary>Starts the platform recorder for this session only.</summary>
     internal procedure Start(RecordingId: Guid)
@@ -44,6 +44,23 @@ codeunit 73741186 "CSP Recorder Session ori"
     begin
         Clear(ActiveRecording);
         ClearCaptured();
+    end;
+
+    /// <summary>Stops the platform recorder if it still runs, drops everything it captured and frees the session.</summary>
+    internal procedure Drop()
+    begin
+        if IsNullGuid(ActiveRecording) then
+            exit;
+        if not HasCaptured then
+            NativeRecorder.Stop(TempCaptured);
+        Release();
+    end;
+
+    /// <summary>The recording this session holds.</summary>
+    /// <returns>The ID of the recording, or a null GUID when this session does not record.</returns>
+    internal procedure ActiveRecordingId(): Guid
+    begin
+        exit(ActiveRecording);
     end;
 
     /// <summary>Refuses a second recorder, including the standard permission-set page.</summary>
