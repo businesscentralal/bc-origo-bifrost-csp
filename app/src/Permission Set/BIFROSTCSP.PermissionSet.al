@@ -20,6 +20,7 @@ permissionset 73741101 "BIFROST CSP ori"
     IncludedPermissionSets = "BIFROST CSPRec ori";
     Permissions =
         codeunit "CSP Target Text ori" = X,
+        codeunit "CSP Result Text ori" = X,
         codeunit "CSP M365 Sync Prepare ori" = X,
         codeunit "CSP M365 Sync Applier ori" = X,
         codeunit "CSP M365 Sync Impl ori" = X,

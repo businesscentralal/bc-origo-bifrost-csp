@@ -95,6 +95,19 @@ table 73741109 "CSP Change Request ori"
             Caption = 'Target Arguments', Comment = 'is-IS=Viðfangsbreytur';
             DataClassification = CustomerContent;
         }
+        field(16; "Result Kind"; Enum "CSP Result Kind ori")
+        {
+            Access = Internal;
+            Caption = 'Result Kind', Comment = 'is-IS=Tegund niðurstöðu';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+        field(17; "Result Args"; Blob)
+        {
+            Access = Internal;
+            Caption = 'Result Arguments', Comment = 'is-IS=Breytur niðurstöðu';
+            DataClassification = CustomerContent;
+        }
         field(20; "Users Before Total"; Integer)
         {
             Caption = 'Users Before Total', Comment = 'is-IS=Notendur alls fyrir';
@@ -210,6 +223,98 @@ table 73741109 "CSP Change Request ori"
         if TryRenderTarget(Rendered) then
             exit(Rendered);
         exit("Target Summary");
+    end;
+
+    /// <summary>
+    /// Sets the result to one of this app's own texts: the kind, its arguments and the Result Text in the language of this
+    /// session. Does not modify the record in the database.
+    /// </summary>
+    /// <param name="Kind">The result kind.</param>
+    /// <param name="Values">The arguments, in the order of the kind. Counts are in XML format.</param>
+    /// <returns>The text, also the part that does not fit in Result Text.</returns>
+    internal procedure SetResult(Kind: Enum "CSP Result Kind ori"; Values: List of [Text]) Result: Text
+    var
+        ResultText: Codeunit "CSP Result Text ori";
+        Args: JsonArray;
+        OutStr: OutStream;
+        Value: Text;
+        ArgsJson: Text;
+    begin
+        ResultText.Render(Kind, Values, "Expires At", Result);
+        "Result Text" := CopyStr(Result, 1, MaxStrLen("Result Text"));
+        "Result Kind" := Kind;
+        Clear("Result Args");
+        if Values.Count() = 0 then
+            exit;
+        foreach Value in Values do
+            Args.Add(Value);
+        Args.WriteTo(ArgsJson);
+        "Result Args".CreateOutStream(OutStr, TextEncoding::UTF8);
+        OutStr.WriteText(ArgsJson);
+    end;
+
+    /// <summary>
+    /// Sets the result to a text that Business Central or a provider returned. It is shown as it was received. Does not
+    /// modify the record in the database.
+    /// </summary>
+    /// <param name="ReceivedText">The text.</param>
+    internal procedure SetReceivedResult(ReceivedText: Text)
+    begin
+        "Result Text" := CopyStr(ReceivedText, 1, MaxStrLen("Result Text"));
+        "Result Kind" := "Result Kind"::Received;
+        Clear("Result Args");
+    end;
+
+    /// <summary>
+    /// The Result text in the language of this session. A text from Business Central or a provider, an unknown text from an
+    /// earlier version, and a result whose stored arguments are missing or invalid show the stored Result Text. Writes
+    /// nothing and never errors.
+    /// </summary>
+    /// <returns>The Result text.</returns>
+    internal procedure GetResultText(): Text
+    var
+        ResultText: Codeunit "CSP Result Text ori";
+        Kind: Enum "CSP Result Kind ori";
+        Args: List of [Text];
+        Rendered: Text;
+    begin
+        Kind := "Result Kind";
+        if Kind = Kind::" " then begin
+            if not ResultText.Recognize(Type, Status, "Result Text", Kind, Args) then
+                exit("Result Text");
+        end else
+            if ResultText.GetArgumentCount(Kind) > 0 then
+                if not TryReadResultArgs(Args) then
+                    exit("Result Text");
+        if ResultText.Render(Kind, Args, "Expires At", Rendered) then
+            exit(Rendered);
+        exit("Result Text");
+    end;
+
+    [TryFunction]
+    local procedure TryReadResultArgs(var Values: List of [Text])
+    var
+        Args: JsonArray;
+        Token: JsonToken;
+        InStr: InStream;
+        Text: Text;
+        Json: Text;
+    begin
+        CalcFields("Result Args");
+        if not "Result Args".HasValue() then
+            Error('');
+        "Result Args".CreateInStream(InStr, TextEncoding::UTF8);
+        InStr.ReadText(Text);
+        if not Args.ReadFrom(Text) then
+            Error('');
+        foreach Token in Args do begin
+            if not Token.IsValue() then
+                Error('');
+            Token.WriteTo(Json);
+            if not Json.StartsWith('"') then
+                Error('');
+            Values.Add(Token.AsValue().AsText());
+        end;
     end;
 
     [TryFunction]

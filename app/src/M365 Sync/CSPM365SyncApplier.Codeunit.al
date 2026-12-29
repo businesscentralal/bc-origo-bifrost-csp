@@ -9,12 +9,6 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
         PageErr: Label 'Apply this request from the CSP Change Requests page.', Comment = 'is-IS=Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.';
         NotOpenTxt: Label 'The request is not open.', Comment = 'is-IS=Beiðnin er ekki opin.';
         FourEyesTxt: Label 'A different person must apply this request.', Comment = 'is-IS=Annar einstaklingur verður að framkvæma þessa beiðni.';
-        ExpiredTxt: Label 'The request expired at %1. Users may have changed; stage a new request.', Comment = '%1 = expiry, is-IS=Beiðnin rann út %1. Notendur gætu hafa breyst; undirbúðu nýja beiðni.';
-        BeforeErrorTxt: Label 'User counts could not be read (%1); the wizard was not opened.', Comment = '%1 = error, is-IS=Ekki tókst að lesa fjölda notenda (%1); leiðarvísirinn var ekki opnaður.';
-        WizardErrorTxt: Label 'The update wizard stopped: %1. Changes made before the error are not rolled back; apply again or cancel.', Comment = '%1 = error, is-IS=Uppfærsluleiðarvísirinn stöðvaðist: %1. Breytingum fyrir villuna er ekki snúið við; reyndu aftur eða afturkallaðu.';
-        AfterErrorTxt: Label 'The wizard closed but user counts could not be read (%1). Changes made in the wizard are not rolled back; check users, then apply again or cancel.', Comment = '%1 = error, is-IS=Leiðarvísinum var lokað en ekki tókst að lesa fjölda notenda (%1). Breytingum er ekki snúið við; athugaðu notendur og reyndu aftur eða afturkallaðu.';
-        NoChangeTxt: Label 'No change in user counts was detected; apply again or cancel.', Comment = 'is-IS=Engin breyting á fjölda notenda fannst; reyndu aftur eða afturkallaðu.';
-        AppliedTxt: Label 'The Microsoft 365 wizard completed and user counts changed.', Comment = 'is-IS=Microsoft 365 leiðarvísinum lauk og fjöldi notenda breyttist.';
         ObservationTxt: Label 'Microsoft 365 user count observation', Comment = 'is-IS=Athugun á fjölda Microsoft 365 notenda';
         CountsTok: Label 'total %1, enabled %2', Locked = true;
         UnavailableTok: Label 'total unavailable, enabled unavailable', Locked = true;
@@ -66,6 +60,8 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
         WizardOk: Boolean;
         AfterOk: Boolean;
         Applied: Boolean;
+        ResultKind: Enum "CSP Result Kind ori";
+        ResultArgs: List of [Text];
         ErrorText: Text;
         WizardError: Text;
     begin
@@ -75,8 +71,8 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
         if not Mgt.IsOpen(Request) then
             exit(Mgt.Refuse(Request, NotOpenTxt, ResultText));
         if CurrentDateTime() > Request."Expires At" then begin
-            ResultText := StrSubstNo(ExpiredTxt, Request."Expires At");
-            Mgt.Finish(Request, Request.Status::Expired, ResultText, "CSP Audit Event ori"::Expired);
+            Mgt.Finish(Request, Request.Status::Expired, "CSP Result Kind ori"::M365Expired, "CSP Audit Event ori"::Expired);
+            ResultText := Request."Result Text";
             exit(false);
         end;
         if Request."Require Different Confirmer" and (UpperCase(UserId()) = UpperCase(Request."Requested By")) then
@@ -91,7 +87,8 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
         if not Seam.TryGetUserCounts(BeforeTotal, BeforeEnabled, ErrorText) then begin
             BeforeTotal := -1;
             BeforeEnabled := -1;
-            ResultText := StrSubstNo(BeforeErrorTxt, ErrorText);
+            ResultKind := ResultKind::M365BeforeError;
+            ResultArgs.Add(ErrorText);
         end else begin
             WizardOk := Seam.TryRunUpdateWizard(WizardError);
             AfterOk := Seam.TryGetUserCounts(AfterTotal, AfterEnabled, ErrorText);
@@ -99,17 +96,19 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
                 AfterTotal := -1;
                 AfterEnabled := -1;
             end;
-            if not WizardOk then
-                ResultText := StrSubstNo(WizardErrorTxt, WizardError)
-            else
-                if not AfterOk then
-                    ResultText := StrSubstNo(AfterErrorTxt, ErrorText)
-                else begin
+            if not WizardOk then begin
+                ResultKind := ResultKind::M365WizardError;
+                ResultArgs.Add(WizardError);
+            end else
+                if not AfterOk then begin
+                    ResultKind := ResultKind::M365AfterError;
+                    ResultArgs.Add(ErrorText);
+                end else begin
                     Applied := (BeforeTotal <> AfterTotal) or (BeforeEnabled <> AfterEnabled);
                     if Applied then
-                        ResultText := AppliedTxt
+                        ResultKind := ResultKind::M365Applied
                     else
-                        ResultText := NoChangeTxt;
+                        ResultKind := ResultKind::M365NoChange;
                 end;
         end;
         Request."Users Before Total" := BeforeTotal;
@@ -118,12 +117,12 @@ codeunit 73741166 "CSP M365 Sync Applier ori" implements "CSP Change Applier ori
         Request."Users After Enabled" := AfterEnabled;
         Request."Last Apply By" := CopyStr(UserId(), 1, MaxStrLen(Request."Last Apply By"));
         Request."Last Apply At" := CurrentDateTime();
-        Request."Result Text" := CopyStr(ResultText, 1, MaxStrLen(Request."Result Text"));
+        ResultText := Request.SetResult(ResultKind, ResultArgs);
         Request.Status := Request.Status::Pending;
         Request.Modify();
         Mgt.LogChange(RequestId, ObservationTxt, CountText(BeforeTotal, BeforeEnabled), CountText(AfterTotal, AfterEnabled), false, -1);
         if Applied then
-            Mgt.Finish(Request, Request.Status::Applied, ResultText, "CSP Audit Event ori"::Applied)
+            Mgt.Finish(Request, Request.Status::Applied, ResultKind, "CSP Audit Event ori"::Applied)
         else
             Mgt.Refuse(Request, ResultText, ResultText);
         exit(Applied);
