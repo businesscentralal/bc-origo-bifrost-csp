@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.CSP;
 
 using Origo.Bifrost;
+using System.Azure.Identity;
 using System.Security.AccessControl;
 
 /// <summary>
@@ -109,11 +110,11 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         AddField(Fields, 'type', 'string', 'Change type name, for example AccessControl.');
         AddField(Fields, 'targetSummary', 'string', 'What the change is applied to.');
         AddField(Fields, 'requestedBy', 'string', 'User who prepared the change.');
-        AddField(Fields, 'requestedByDisplayName', 'string', 'Full name of the user in requestedBy, or empty when none can be read. Contains personal data.');
+        AddField(Fields, 'requestedByDisplayName', 'string', 'Full name of the user in requestedBy. A delegated administrator without a readable name is shown as Delegated administrator, in the language of the call. Empty when no name can be read. Contains personal data.');
         AddField(Fields, 'requestedAt', 'string', 'When the change was prepared, XML date-time.');
         AddField(Fields, 'expiresAt', 'string', 'When the request can no longer be confirmed, XML date-time.');
         AddField(Fields, 'confirmedBy', 'string', 'User whose action closed the request: applied, rejected or cancelled it, or made the attempt that ended as Expired or Failed. Read it together with requestStatus. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
-        AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user in confirmedBy, or empty when none can be read. Contains personal data.');
+        AddField(Fields, 'confirmedByDisplayName', 'string', 'Full name of the user in confirmedBy. A delegated administrator without a readable name is shown as Delegated administrator, in the language of the call. Empty when no name can be read. Contains personal data.');
         AddField(Fields, 'confirmedAt', 'string', 'Time of the action that closed the request, XML date-time. Empty while the request remains open, including when a pending request past its expiry is reported as Expired without closing it.');
         AddField(Fields, 'resultText', 'string', 'Outcome or the reason a confirmation was refused. Empty while it is still pending. The texts of this app are in the language of the call, whoever decided the request; an error from Business Central or a provider is returned as it was received.');
         AddField(Fields, 'confirmUrl', 'string', 'Link that opens the confirmation page for this request. Opening it does not apply the change.');
@@ -308,12 +309,20 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     end;
 
     /// <summary>
-    /// Returns the full name of the user with the stored user name, for display beside it. Returns empty when there is
-    /// no name, no such user or no read access to users. The codeunit holds no User permission on purpose.
+    /// Returns the full name of the user with the stored user name, for display beside it. A delegated administrator
+    /// without a readable name is returned as Delegated administrator in the session language. Returns empty when any
+    /// other user has no readable name, and when there is no such user or no read access to users. The codeunit holds
+    /// no User permission on purpose.
     /// </summary>
+    /// <param name="UserName">The stored user name.</param>
+    /// <returns>The text to show beside the user name. It is never stored.</returns>
     internal procedure UserDisplayName(UserName: Text): Text
     var
         User: Record User;
+        AzureADUserManagement: Codeunit "Azure AD User Management";
+        DelegatedAdministratorTxt: Label 'Delegated administrator', Comment = 'is-IS=Úthlutaður stjórnandi';
+        FullName: Text;
+        IsGenerated: Boolean;
     begin
         if (UserName = '') or (StrLen(UserName) > MaxStrLen(User."User Name")) then
             exit('');
@@ -322,7 +331,41 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         User.SetRange("User Name", CopyStr(UserName, 1, MaxStrLen(User."User Name")));
         if not User.FindFirst() then
             exit('');
+        FullName := User."Full Name".Trim();
+        IsGenerated := IsGeneratedName(FullName);
+        if not IsGenerated and (LowerCase(FullName) <> LowerCase(DelChr(User."User Name", '<>'))) then
+            exit(User."Full Name");
+        // The plan decides who is a delegated administrator, never the shape of the name.
+        if AzureADUserManagement.IsUserDelegated(User."User Security ID") then
+            exit(DelegatedAdministratorTxt);
+        if IsGenerated then
+            exit('');
         exit(User."Full Name");
+    end;
+
+    /// <summary>
+    /// Returns true when a trimmed full name does not tell who the user is: it is empty, a GUID with or without braces
+    /// and hyphens, or User_ and a hexadecimal id, also when an @domain follows.
+    /// </summary>
+    local procedure IsGeneratedName(FullName: Text): Boolean
+    var
+        Id: Text;
+        GeneratedPrefixTok: Label 'user_', Locked = true;
+    begin
+        if FullName = '' then
+            exit(true);
+        FullName := LowerCase(FullName);
+        Id := DelChr(FullName, '=', '{}-');
+        if (StrLen(Id) = 32) and IsHexadecimal(Id) then
+            exit(true);
+        if not FullName.StartsWith(GeneratedPrefixTok) then
+            exit(false);
+        exit(IsHexadecimal(FullName.Substring(StrLen(GeneratedPrefixTok) + 1).Split('@').Get(1)));
+    end;
+
+    local procedure IsHexadecimal(LowerCaseValue: Text): Boolean
+    begin
+        exit((LowerCaseValue <> '') and (DelChr(LowerCaseValue, '=', '0123456789abcdef') = ''));
     end;
 
     local procedure EffectiveStatus(Request: Record "CSP Change Request ori"): Enum "CSP Request Status ori"

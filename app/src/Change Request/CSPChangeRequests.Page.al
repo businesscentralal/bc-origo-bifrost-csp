@@ -48,7 +48,7 @@ page 73741120 "CSP Change Requests ori"
                 field("Requested By Display Name"; RequestedByDisplayName)
                 {
                     Caption = 'Requested By Display Name', Comment = 'is-IS=Birtingarnafn beiðanda';
-                    ToolTip = 'Specifies the full name of the user in Requested By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.';
+                    ToolTip = 'Specifies the full name of the user in Requested By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.';
                     Editable = false;
                 }
                 field("Requested At"; Rec."Requested At")
@@ -66,7 +66,7 @@ page 73741120 "CSP Change Requests ori"
                 field("Confirmed By Display Name"; ConfirmedByDisplayName)
                 {
                     Caption = 'Confirmed By Display Name', Comment = 'is-IS=Birtingarnafn staðfestanda';
-                    ToolTip = 'Specifies the full name of the user in Confirmed By. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.';
+                    ToolTip = 'Specifies the full name of the user in Confirmed By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.', Comment = 'is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.';
                     Editable = false;
                 }
                 field("Confirmed At"; Rec."Confirmed At")

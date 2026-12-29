@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#190: a delegated administrator without a readable name is shown as Delegated administrator
+
+- `requestedByDisplayName` and `confirmedByDisplayName` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, `userDisplayName` in `CSP.ChangeAudit.Get`, and the display names on CSP Change Requests and CSP Change Confirmation showed the generated identifier that Business Central stores as the full name of a delegated administrator. They now show `Delegated administrator` (is-IS `Úthlutaður stjórnandi`) in the reader's language.
+- For a delegated administrator, a full name is not readable when it is empty, a GUID, equal to the user name, or `User_` and a hexadecimal id. A readable full name is shown as before. The licence plan of the user decides who is a delegated administrator, not the shape of the name; all four delegated partner plans count.
+- Any other user with an empty full name, a GUID or `User_` and a hexadecimal id has an empty display name. Every other full name is shown as before.
+- Stored identifiers, cancel and the second-person check are unchanged. Nothing new is stored and no `User` permission is added.
+- Changed codeunit 73741118; tests in 98409. New object IDs: none.
 ### Fixed — CSP#189: the result of a change request follows the reader's language
 
 - `resultText` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, and **Result** on the pages CSP Change Requests and CSP Change Confirmation, showed the language of the person who carried out the request. The app's own texts are now in the reader's language: applied, rejected, cancelled, expired, state changed, dry-run passed, the summary of a user bulk change and the results of the Microsoft 365 wizard. The expiry time is shown in the reader's format.
