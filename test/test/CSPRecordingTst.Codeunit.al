@@ -647,6 +647,26 @@ codeunit 98464 "CSP Recording Tst ori"
         Cleanup();
     end;
 
+    /// <summary>CSP#185: an ordinary user sees the entries of their own recording only. Language 1033.</summary>
+    [Test]
+    procedure Scenario_OwnerSeesEntries1033()
+    begin
+        // [SCENARIO] CSP#185: the entries part opens for the recorded user, and other recordings stay hidden.
+        Initialize();
+        VerifyOwnerSeesEntries(1033);
+        Cleanup();
+    end;
+
+    /// <summary>CSP#185: an ordinary user sees the entries of their own recording only. Language 1039.</summary>
+    [Test]
+    procedure Scenario_OwnerSeesEntries1039()
+    begin
+        // [SCENARIO] CSP#185: the entries part opens for the recorded user, and other recordings stay hidden.
+        Initialize();
+        VerifyOwnerSeesEntries(1039);
+        Cleanup();
+    end;
+
     /// <summary>CSP#185: the recording role reads permission sets and permissions but cannot create them.</summary>
     [Test]
     procedure Scenario_RecordingRoleRights()
@@ -861,6 +881,38 @@ codeunit 98464 "CSP Recording Tst ori"
         Response := Dispatch("Message Type ori"::"CSP.PermissionRecording.Get", Request, LanguageId);
         Assert.IsTrue(Response.GetArray('entries').Count() > 0, 'Get exposes native recorded entries.');
         Fixture.Delete();
+    end;
+
+    local procedure VerifyOwnerSeesEntries(LanguageId: Integer)
+    var
+        OwnRecording: Record "CSP Recording ori";
+        OtherRecording: Record "CSP Recording ori";
+        OtherEntry: Record "CSP Recording Entry ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        EntriesPage: TestPage "CSP Recording Entries ori";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] One recording of the signed-in user and one of another user. The signed-in user has no CSP role.
+        SeedRecording(OwnRecording, Database::"XREC Standard Tst ori", 1);
+        OwnRecording."User Security ID" := UserSecurityId();
+        OwnRecording.Modify();
+        SeedRecording(OtherRecording, Database::"XREC Second Tst ori", 1);
+        GateSession.Set(TargetUser."User Security ID");
+        PreviousLanguage := GlobalLanguage(LanguageId);
+
+        // [WHEN] The user opens the own recording. [THEN] The part shows its entry.
+        OpenRecordingPage(RecordingPage, OwnRecording);
+        Assert.IsTrue(RecordingPage.Entries.First(), 'The owner sees the recorded entries.');
+        Assert.AreEqual(Database::"XREC Standard Tst ori", RecordingPage.Entries."Object ID".AsInteger(), 'The entry of the own recording.');
+        RecordingPage.Close();
+
+        // [WHEN] The user opens the list directly. [THEN] The entry of the other user is not there.
+        OtherEntry.Get(OtherRecording.Id, 0, Database::"XREC Second Tst ori");
+        EntriesPage.OpenView();
+        Assert.IsFalse(EntriesPage.GoToRecord(OtherEntry), 'Entries of another user stay hidden.');
+        EntriesPage.Close();
+        GlobalLanguage(PreviousLanguage);
+        GateSession.UseSignedInUser();
     end;
 
     local procedure SecurityTables() Tables: List of [Integer]
@@ -1206,22 +1258,23 @@ codeunit 98464 "CSP Recording Tst ori"
 
     local procedure PreferredIdCaption(): Text
     var
-        FieldMetadata: Record Field;
+        Recording: Record "CSP Recording ori";
     begin
-        FieldMetadata.Get(Database::"CSP Recording ori", 6);
-        exit(FieldMetadata."Field Caption");
+        exit(Recording.FieldCaption("Draft Role ID"));
     end;
 
     local procedure VerifyNoDraftTexts(LanguageId: Integer)
     var
         TypeName: Text;
         HelpText: Text;
+        PreviousLanguage: Integer;
     begin
-        // Business Central reads captions in the language of the session, so each test run proves its own language.
-        if GlobalLanguage() = 1039 then
+        PreviousLanguage := GlobalLanguage(LanguageId);
+        if LanguageId = 1039 then
             Assert.AreEqual('Auðkenni heimildasamstæðu í tillögu', PreferredIdCaption(), 'Icelandic caption.')
         else
             Assert.AreEqual('Proposed Permission Set ID', PreferredIdCaption(), 'English caption.');
+        GlobalLanguage(PreviousLanguage);
         foreach TypeName in 'CSP.PermissionRecording.Prepare,CSP.PermissionRecording.Get,CSP.PermissionRecording.Analyse'.Split(',') do begin
             HelpChapter(TypeName, 'notes', LanguageId).WriteTo(HelpText);
             Assert.IsTrue(HelpText.Contains('no permission set is created'), TypeName + ': ' + HelpText);

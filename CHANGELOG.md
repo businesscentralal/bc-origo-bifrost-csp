@@ -9,9 +9,10 @@ All notable changes to Bifrost CSP are documented here.
 - **Stop recording** failed with a missing insert right on table 2000000004 Permission Set, and the recording stayed in the state `recording`. Stop now saves the recorded objects and rights and the state, and creates no draft permission set. The permission set is created only when an administrator applies the proposal.
 - If the save fails, the captured entries stay in the session and the user can choose **Stop recording** again. A recording of more than 2000 objects is still refused; the session is then free for a new recording.
 - `draftRoleId` is now the preferred ID for the permission set in the proposal. `CSP.PermissionRecording.Analyse` uses it when no permission set, assignment or other recording uses the ID, otherwise the next free ID. An ID that only an old assignment uses is no longer suggested. `retainsRecordingDraft` stays in the answer and is always `false`.
+- The list **Recorded Permissions** on the recording page showed "You cannot view this recording." to the recorded user. It now shows the entries of the user's own recordings. Entries of other users stay hidden without a CSP role.
 - `BIFROST CSPRec ori` no longer has insert on `Tenant Permission Set` and `Tenant Permission`. Draft permission sets left by 28.0.1 are not changed.
 - The field **Recording Draft** is renamed **Proposed Permission Set ID**. The help notes are in English in every language.
-- Changed: table 73741180, page 73741180, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
+- Changed: table 73741180, pages 73741180 and 73741181, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
 
 ### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
 

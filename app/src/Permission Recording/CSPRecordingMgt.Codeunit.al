@@ -172,23 +172,29 @@ codeunit 73741183 "CSP Recording Mgt ori"
         Result.Add('execute', Helper.RightName(Entry."Execute Permission"));
     end;
 
-    /// <summary>Protects the entries part even when opened directly or with a forged parent link.</summary>
-    internal procedure AssertEntryView(var Entry: Record "CSP Recording Entry ori")
+    /// <summary>
+    /// Restricts the entries to the user's own recordings unless the user passes the CSP gate, also when the page is opened directly.
+    /// The client opens the entries part before it sets the link to the recording, so the link cannot be checked here.
+    /// </summary>
+    internal procedure FilterVisibleEntries(var Entry: Record "CSP Recording Entry ori")
     var
         Recording: Record "CSP Recording ori";
         Gate: Codeunit "CSP Gate ori";
         GateSession: Codeunit "CSP Gate Session ori";
-        RecordingId: Guid;
+        OwnRecordings: TextBuilder;
+        NullGuid: Guid;
     begin
         if Gate.IsEnabled(GateSession.Get()) then
             exit;
-        Entry.FilterGroup(4);
-        if not Evaluate(RecordingId, Entry.GetFilter("Recording ID")) then
-            Error(AccessErr);
-        if not Recording.Get(RecordingId) then
-            Error(AccessErr);
-        if Recording."User Security ID" <> UserSecurityId() then
-            Error(AccessErr);
+        OwnRecordings.Append(Format(NullGuid));
+        Recording.SetRange("User Security ID", UserSecurityId());
+        Recording.SetLoadFields(Id);
+        if Recording.FindSet() then
+            repeat
+                OwnRecordings.Append('|' + Format(Recording.Id));
+            until Recording.Next() = 0;
+        Entry.FilterGroup(2);
+        Entry.SetFilter("Recording ID", OwnRecordings.ToText());
         Entry.FilterGroup(0);
     end;
 

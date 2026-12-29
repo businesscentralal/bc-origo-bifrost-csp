@@ -38,7 +38,7 @@ page 73741181 "CSP Recording Entries ori"
     var
         Mgt: Codeunit "CSP Recording Mgt ori";
     begin
-        Mgt.AssertEntryView(Rec);
+        Mgt.FilterVisibleEntries(Rec);
     end;
 
     trigger OnAfterGetRecord()
