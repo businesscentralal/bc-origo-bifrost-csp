@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#189: the result of a change request follows the reader's language
+
+- `resultText` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, and **Result** on the pages CSP Change Requests and CSP Change Confirmation, showed the language of the person who carried out the request. The app's own texts are now in the reader's language: applied, rejected, cancelled, expired, state changed, dry-run passed, the summary of a user bulk change and the results of the Microsoft 365 wizard. The expiry time is shown in the reader's format.
+- A text from Business Central or a provider is still shown as it was received. Inside a Microsoft 365 text, only the sentence of the app is translated.
+- Requests from 28.0.0 and 28.0.1 with one of these texts also follow the reader. Any other text is shown as it was stored. Reading changes nothing, and there is no upgrade code.
+- `Result Text` is still stored in the language of the person who acted. The field name, type and place in the answers, the fingerprint and the audit rows are unchanged.
+- New objects: enum 73741111 `CSP Result Kind ori` (internal), codeunit 73741133 `CSP Result Text ori` (internal), table 73741109 fields 16 `Result Kind` and 17 `Result Args` (Blob, UTF-8 JSON array of strings). New test object: codeunit 98426 `CSP Result Text Tst ori`. No docs impact: the documentation does not say which language the result is in.
 ### Fixed — CSP#188: CSP.PermissionDiff.Get no longer proposes SUPER and SECURITY
 
 - With `proposalFor`, `proposal` contained SUPER and SECURITY requests that `CSP.AccessControl.Prepare` always refuses, because they need `reason` and `approveAutoRevoke` true. The two sets are now left out of `proposal`. They still show in `onlyInA` / `onlyInB`.

@@ -14,18 +14,12 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         ExpiryMinutesTok: Label '60', Locked = true;
         MaintenanceExpiryMinutesTok: Label '1440', Locked = true;
         NotPendingTxt: Label 'The request is %1 and cannot be confirmed again.', Comment = '%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að staðfesta hana aftur.';
-        ExpiredTxt: Label 'The request expired at %1.', Comment = '%1 = the expiry time, is-IS=Beiðnin rann út %1.';
-        ChangedTxt: Label 'The state changed after the request was prepared. Prepare a new request.', Comment = 'is-IS=Ástandið breyttist eftir að beiðnin var undirbúin. Undirbúðu nýja beiðni.';
         FourEyesTxt: Label 'A different person than the one who prepared the request must confirm it.', Comment = 'is-IS=Annar einstaklingur en sá sem undirbjó beiðnina verður að staðfesta hana.';
         M365PageTxt: Label 'Apply this request from the CSP Change Requests page.', Comment = 'is-IS=Framkvæmdu þessa beiðni á síðunni CSP breytingarbeiðnir.';
-        AppliedTxt: Label 'The change was applied.', Comment = 'is-IS=Breytingin var framkvæmd.';
-        RejectedTxt: Label 'The request was rejected.', Comment = 'is-IS=Beiðninni var hafnað.';
         NotFoundTxt: Label 'The change request does not exist.', Comment = 'is-IS=Breytingarbeiðnin er ekki til.';
         DeniedTxt: Label 'You may not confirm this change: %1', Comment = '%1 = the reason, is-IS=Þú mátt ekki staðfesta þessa breytingu: %1';
         NotOpenTxt: Label 'The request is %1 and cannot be changed.', Comment = '%1 = the status, is-IS=Beiðnin er %1 og ekki hægt að breyta henni.';
         NotRequesterTxt: Label 'Only %1, who prepared the request, can cancel it.', Comment = '%1 = the user who prepared the request, is-IS=Aðeins %1, sem undirbjó beiðnina, getur afturkallað hana.';
-        CancelledTxt: Label 'The request was cancelled. Nothing was applied.', Comment = 'is-IS=Beiðnin var afturkölluð. Engu var beitt.';
-        ValidatedTxt: Label 'The dry-run passed with %1 lines and %2 warnings. Nothing was applied.', Comment = '%1 = the number of lines, %2 = the number of warnings, is-IS=Prufukeyrslan tókst með %1 línum og %2 viðvörunum. Engu var beitt.';
         InvalidTargetMetadataErr: Label 'The display metadata for target kind %1 is invalid.', Comment = '%1 = the target kind, is-IS=Birtingarlýsigögn fyrir viðfangstegund %1 eru ógild.';
         StepFailedTxt: Label '%1: %2', Comment = '%1 = the step, for example Step 2 of 3 (Access control), %2 = the error, is-IS=%1: %2';
 
@@ -150,6 +144,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Request: Record "CSP Change Request ori";
         StepTracker: Codeunit "CSP Bundle Step Tracker ori";
         Applier: Interface "CSP Change Applier ori";
+        ResultArgs: List of [Text];
         LineCount: Integer;
         WarningCount: Integer;
     begin
@@ -163,18 +158,18 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         if not IsOpen(Request) then
             exit(Refuse(Request, StrSubstNo(NotOpenTxt, Request.Status), ResultText));
         if CurrentDateTime() > Request."Expires At" then begin
-            Finish(Request, Request.Status::Expired, StrSubstNo(ExpiredTxt, Request."Expires At"), "CSP Audit Event ori"::Expired);
+            Finish(Request, Request.Status::Expired, "CSP Result Kind ori"::Expired, "CSP Audit Event ori"::Expired);
             ResultText := Request."Result Text";
             exit(false);
         end;
         Applier := Request.Type;
         if not TryValidate(Applier, Request) then begin
-            Finish(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
+            FinishReceived(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
             ResultText := Request."Result Text";
             exit(false);
         end;
         if Applier.Fingerprint(Request) <> Request.Fingerprint then begin
-            Finish(Request, Request.Status::Failed, ChangedTxt, "CSP Audit Event ori"::Failed);
+            Finish(Request, Request.Status::Failed, "CSP Result Kind ori"::Changed, "CSP Audit Event ori"::Failed);
             ResultText := Request."Result Text";
             exit(false);
         end;
@@ -183,9 +178,10 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Lines.SetRange(Warning, true);
         WarningCount := Lines.Count();
         Lines.SetRange(Warning);
-        ResultText := StrSubstNo(ValidatedTxt, LineCount, WarningCount);
+        ResultArgs.Add(Format(LineCount, 0, 9));
+        ResultArgs.Add(Format(WarningCount, 0, 9));
+        ResultText := Request.SetResult("CSP Result Kind ori"::Validated, ResultArgs);
         Request.Status := Request.Status::Validated;
-        Request."Result Text" := CopyStr(ResultText, 1, MaxStrLen(Request."Result Text"));
         Request.Modify();
         LogEvent(Request.Id, "CSP Audit Event ori"::Validated, ResultText);
         exit(true);
@@ -210,8 +206,8 @@ codeunit 73741112 "CSP Change Request Mgt ori"
             exit(Refuse(Request, StrSubstNo(NotOpenTxt, Request.Status), ResultText));
         if UpperCase(UserId()) <> UpperCase(Request."Requested By") then
             exit(Refuse(Request, StrSubstNo(NotRequesterTxt, Request."Requested By"), ResultText));
-        Finish(Request, Request.Status::Cancelled, CancelledTxt, "CSP Audit Event ori"::Cancelled);
-        ResultText := CancelledTxt;
+        Finish(Request, Request.Status::Cancelled, "CSP Result Kind ori"::Cancelled, "CSP Audit Event ori"::Cancelled);
+        ResultText := Request."Result Text";
         exit(true);
     end;
 
@@ -235,6 +231,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         Request: Record "CSP Change Request ori";
         StepTracker: Codeunit "CSP Bundle Step Tracker ori";
         Applier: Interface "CSP Change Applier ori";
+        AppliedText: Text;
     begin
         StepTracker.Clear();
         if not Request.Get(RequestId) then begin
@@ -244,7 +241,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         if not IsOpen(Request) then
             exit(Refuse(Request, StrSubstNo(NotPendingTxt, Request.Status), ResultText));
         if CurrentDateTime() > Request."Expires At" then begin
-            Finish(Request, Request.Status::Expired, StrSubstNo(ExpiredTxt, Request."Expires At"), "CSP Audit Event ori"::Expired);
+            Finish(Request, Request.Status::Expired, "CSP Result Kind ori"::Expired, "CSP Audit Event ori"::Expired);
             ResultText := Request."Result Text";
             exit(false);
         end;
@@ -258,20 +255,21 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         if not TryCheckConfirmer(Applier, Request) then
             exit(Refuse(Request, StrSubstNo(DeniedTxt, GetLastErrorText()), ResultText));
         if not TryValidate(Applier, Request) then begin
-            Finish(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
+            FinishReceived(Request, Request.Status::Failed, GetErrorWithStep(GetLastErrorText()), "CSP Audit Event ori"::Failed);
             ResultText := Request."Result Text";
             exit(false);
         end;
         if Applier.Fingerprint(Request) <> Request.Fingerprint then begin
-            Finish(Request, Request.Status::Failed, ChangedTxt, "CSP Audit Event ori"::Failed);
+            Finish(Request, Request.Status::Failed, "CSP Result Kind ori"::Changed, "CSP Audit Event ori"::Failed);
             ResultText := Request."Result Text";
             exit(false);
         end;
 
         // One-time use: the status is set in the same transaction as the change.
-        Finish(Request, Request.Status::Applied, AppliedTxt, "CSP Audit Event ori"::Applied);
+        Finish(Request, Request.Status::Applied, "CSP Result Kind ori"::Applied, "CSP Audit Event ori"::Applied);
+        AppliedText := Request."Result Text";
         Applier.Apply(Request);
-        ResultText := AppliedTxt;
+        ResultText := AppliedText;
         exit(true);
     end;
 
@@ -324,7 +322,7 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         ResultText := GetErrorWithStep(ErrorText);
         if Request.Get(RequestId) then
             if IsOpen(Request) then
-                Finish(Request, Request.Status::Failed, ResultText, "CSP Audit Event ori"::Failed);
+                FinishReceived(Request, Request.Status::Failed, ResultText, "CSP Audit Event ori"::Failed);
     end;
 
     /// <summary>Rejects a pending request.</summary>
@@ -341,8 +339,8 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         end;
         if not IsOpen(Request) then
             exit(Refuse(Request, StrSubstNo(NotPendingTxt, Request.Status), ResultText));
-        Finish(Request, Request.Status::Rejected, RejectedTxt, "CSP Audit Event ori"::Rejected);
-        ResultText := RejectedTxt;
+        Finish(Request, Request.Status::Rejected, "CSP Result Kind ori"::Rejected, "CSP Audit Event ori"::Rejected);
+        ResultText := Request."Result Text";
         exit(true);
     end;
 
@@ -484,15 +482,28 @@ codeunit 73741112 "CSP Change Request Mgt ori"
         exit(false);
     end;
 
-    /// <summary>Persists the final status, actor and outcome audit row.</summary>
-    internal procedure Finish(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; Result: Text; AuditEvent: Enum "CSP Audit Event ori")
+    /// <summary>Persists the final status, actor and outcome audit row. The outcome is one of this app's own texts, without arguments.</summary>
+    internal procedure Finish(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; ResultKind: Enum "CSP Result Kind ori"; AuditEvent: Enum "CSP Audit Event ori")
+    var
+        NoArgs: List of [Text];
+    begin
+        SaveFinished(Request, NewStatus, Request.SetResult(ResultKind, NoArgs), AuditEvent);
+    end;
+
+    /// <summary>Persists the final status, actor and outcome audit row. The outcome is a text from Business Central or a provider, kept as received.</summary>
+    local procedure FinishReceived(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; ReceivedText: Text; AuditEvent: Enum "CSP Audit Event ori")
+    begin
+        Request.SetReceivedResult(ReceivedText);
+        SaveFinished(Request, NewStatus, ReceivedText, AuditEvent);
+    end;
+
+    local procedure SaveFinished(var Request: Record "CSP Change Request ori"; NewStatus: Enum "CSP Request Status ori"; AuditDetail: Text; AuditEvent: Enum "CSP Audit Event ori")
     begin
         Request.Status := NewStatus;
         Request."Confirmed By" := CopyStr(UserId(), 1, MaxStrLen(Request."Confirmed By"));
         Request."Confirmed At" := CurrentDateTime();
-        Request."Result Text" := CopyStr(Result, 1, MaxStrLen(Request."Result Text"));
         Request.Modify();
-        LogEvent(Request.Id, AuditEvent, Result);
+        LogEvent(Request.Id, AuditEvent, AuditDetail);
     end;
 
     local procedure LogEvent(RequestId: Guid; AuditEvent: Enum "CSP Audit Event ori"; Detail: Text)

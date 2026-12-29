@@ -42,6 +42,9 @@ Tests: 98400-98499
 | Table | 73741110 | CSP Change Audit ori |
 | Table | 73741111 | CSP Change Line ori (temporary) |
 | Codeunit | 73741112 | CSP Change Request Mgt ori |
+| Enum | 73741111 | CSP Result Kind ori (#189) |
+| Codeunit | 73741133 | CSP Result Text ori (#189; every text the app stores in Result Text is rendered here in the reader's language) |
+| Test codeunit | 98426 | CSP Result Text Tst ori (#189) |
 | Codeunit | 73741113 | CSP AccessControl Applier ori |
 | Page | 73741114 | CSP Change Confirm ori |
 | Page | 73741115 | CSP Change Lines ori |
