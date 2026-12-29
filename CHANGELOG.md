@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Changed — CSP#195: only CSP Change Requests is in search; the CSP lists open from the Bifröst page
+
+- CSP Elevated Access and CSP Role Templates are no longer found in search (`UsageCategory = None`). CSP Change Requests stays in search.
+- The Bifröst page has a new group **CSP**, under **Apps** and in the menu bar, with CSP Change Requests, CSP Elevated Access and CSP Role Templates.
+- An action is shown only to a user who has the right to the page and can read its list. `BIFROST CSPRead ori`, `BIFROST CSP ori` and `BIFROST CSPFull ori` give both. No permission set changes.
+- Existing links to the pages are unchanged.
+- New objects: page extension 73741100 `Bifrost CSP ori`, test codeunit 98427 `CSP Bifrost Page Tst ori`. Changed pages 73741100 and 73741156.
+
 ### Fixed — CSP#190: a delegated administrator without a readable name is shown as Delegated administrator
 
 - `requestedByDisplayName` and `confirmedByDisplayName` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, `userDisplayName` in `CSP.ChangeAudit.Get`, and the display names on CSP Change Requests and CSP Change Confirmation showed the generated identifier that Business Central stores as the full name of a delegated administrator. They now show `Delegated administrator` (is-IS `Úthlutaður stjórnandi`) in the reader's language.

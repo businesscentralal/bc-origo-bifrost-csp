@@ -19,6 +19,12 @@ are granted by `BIFROST CSP ori`, which `BIFROST CSPFull ori` includes.
 Help: https://docs.bifrost.origo.is/en-us/csp/. The object allocation is
 recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 
+## Open the CSP pages
+
+Open the **Bifröst** page and choose **CSP** in the menu bar. The group has **CSP Change Requests**, **CSP Elevated Access**
+and **CSP Role Templates**. The same actions are under **Apps** > **CSP**. Only CSP Change Requests can also be found in search.
+A user without a CSP permission set does not see the actions.
+
 ## Read environment diagnostics
 
 ```json

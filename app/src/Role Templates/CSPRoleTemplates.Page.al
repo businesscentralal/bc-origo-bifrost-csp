@@ -8,7 +8,7 @@ page 73741156 "CSP Role Templates ori"
     ContextSensitiveHelpPage = 'role-templates';
     SourceTable = "CSP Role Template ori";
     ApplicationArea = All;
-    UsageCategory = Administration;
+    UsageCategory = None;
 
     layout
     {

@@ -5991,6 +5991,54 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sláðu inn til að staðfesta</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Typed Confirm ori - Control TypedField - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 1763036612 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>CSP</source>
+          <target>CSP</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSP - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 2432337464 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>View the changes that support users have prepared. A user with the right permissions can validate, apply or reject a request.</source>
+          <target>Skoða breytingar sem þjónustuaðilar hafa undirbúið. Notandi með réttar heimildir getur sannreynt, framkvæmt eða hafnað beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoða breytingar sem þjónustuaðilar hafa undirbúið. Notandi með réttar heimildir getur sannreynt, framkvæmt eða hafnað beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPChangeRequests - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 2432337464 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>CSP Change Requests</source>
+          <target>CSP breytingarbeiðnir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP breytingarbeiðnir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPChangeRequests - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 3501526934 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>View who holds a permission set for a limited time, why, and when the access ends.</source>
+          <target>Skoða hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær aðgangurinn endar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoða hver er með heimildasamstæðu í takmarkaðan tíma, hvers vegna og hvenær aðgangurinn endar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPElevatedAccess - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 3501526934 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>CSP Elevated Access</source>
+          <target>CSP hækkaður aðgangur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hækkaður aðgangur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPElevatedAccess - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 3822813161 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>View the role templates: named lists of permission sets that can be assigned to users with a change request.</source>
+          <target>Skoða hlutverkasniðmát: nefnda lista yfir heimildasamstæður sem hægt er að úthluta notendum með breytingarbeiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoða hlutverkasniðmát: nefnda lista yfir heimildasamstæður sem hægt er að úthluta notendum með breytingarbeiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPRoleTemplates - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 3822813161 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>CSP Role Templates</source>
+          <target>CSP hlutverkasniðmát</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP hlutverkasniðmát</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action CSPRoleTemplates - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2304286013 - Action 2208956913 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>CSP</source>
+          <target>CSP</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=CSP</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost CSP ori - Action Category_CSP - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 3677228663 - EnumValue 508884519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Applied</source>
           <target>Framkvæmd</target>

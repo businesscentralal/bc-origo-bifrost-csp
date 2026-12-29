@@ -135,6 +135,8 @@ Tests: 98400-98499
 | Test codeunit | 98441 | CSP Maintenance Msg Tst ori |
 | Table | 73741100 | CSP Elevated Access ori (time-bound elevated access ledger, CSP#21) |
 | Page | 73741100 | CSP Elevated Access ori |
+| Page extension | 73741100 | Bifrost CSP ori (extends Bifrost ori: the CSP group with the three CSP lists, CSP#195) |
+| Test codeunit | 98427 | CSP Bifrost Page Tst ori (CSP#195) |
 | Enum | 73741109 | CSP Elevation Status ori (Active, Expired, Revoked, Extended) |
 | Codeunit | 73741114 | CSP Elevation Mgt ori (injected clock, validation, grant/extend/revoke records, auto-revoke) |
 | Codeunit / message value | 73741115 (codeunit), 73741149 (message value) | CSP Msg ElevAccess List ori / CSP.ElevatedAccess.List |
