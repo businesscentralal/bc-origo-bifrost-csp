@@ -297,7 +297,7 @@ codeunit 73741174 "CSP Requests List Impl ori" implements "Msg Interface ori", "
         if not ReadTextFilter(Argument, RequestJson, 'requestedBy', RequestedBy) then
             exit;
 
-        Request.SetLoadFields(Id, Type, "Target Summary", "Requested By", "Requested At", "Expires At", Status, "Confirmed By", "Confirmed At", "Result Text");
+        Request.SetLoadFields(Id, Type, "Target Summary", "Requested By", "Requested At", "Expires At", Status, "Confirmed By", "Confirmed At", "Result Text", "Result Kind");
         Request.SetCurrentKey("Requested At");
         Request.Ascending(false);
         if RequestedBy <> '' then

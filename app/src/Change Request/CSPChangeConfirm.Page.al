@@ -97,8 +97,11 @@ page 73741114 "CSP Change Confirm ori"
                 field("Last Apply At"; Rec."Last Apply At")
                 {
                 }
-                field("Result Text"; Rec."Result Text")
+                field("Result Text"; ResultDisplayText)
                 {
+                    Caption = 'Result', Comment = 'is-IS=Niðurstaða';
+                    ToolTip = 'Specifies the outcome or the reason a confirmation was refused.', Comment = 'is-IS=Tilgreinir niðurstöðuna eða ástæðu þess að staðfestingu var synjað.';
+                    Editable = false;
                 }
             }
             part(Lines; "CSP Change Lines ori")
@@ -196,6 +199,7 @@ page 73741114 "CSP Change Confirm ori"
     var
         WarningText: Text;
         TargetText: Text;
+        ResultDisplayText: Text;
         RequestedByDisplayName: Text;
         ConfirmedByDisplayName: Text;
         HasWarning: Boolean;
@@ -237,6 +241,7 @@ page 73741114 "CSP Change Confirm ori"
         if IsNullGuid(Rec.Id) then
             exit;
         Rec.Get(Rec.Id);
+        ResultDisplayText := Rec.GetResultText();
         RequestedByDisplayName := RequestGet.UserDisplayName(Rec."Requested By");
         ConfirmedByDisplayName := RequestGet.UserDisplayName(Rec."Confirmed By");
         StopCount();
