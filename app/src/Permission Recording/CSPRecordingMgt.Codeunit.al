@@ -178,23 +178,13 @@ codeunit 73741183 "CSP Recording Mgt ori"
     /// </summary>
     internal procedure FilterVisibleEntries(var Entry: Record "CSP Recording Entry ori")
     var
-        Recording: Record "CSP Recording ori";
         Gate: Codeunit "CSP Gate ori";
         GateSession: Codeunit "CSP Gate Session ori";
-        OwnRecordings: TextBuilder;
-        NullGuid: Guid;
     begin
         if Gate.IsEnabled(GateSession.Get()) then
             exit;
-        OwnRecordings.Append(Format(NullGuid));
-        Recording.SetRange("User Security ID", UserSecurityId());
-        Recording.SetLoadFields(Id);
-        if Recording.FindSet() then
-            repeat
-                OwnRecordings.Append('|' + Format(Recording.Id));
-            until Recording.Next() = 0;
         Entry.FilterGroup(2);
-        Entry.SetFilter("Recording ID", OwnRecordings.ToText());
+        Entry.SetRange("Recording User Security ID", UserSecurityId());
         Entry.FilterGroup(0);
     end;
 

@@ -694,6 +694,10 @@ codeunit 98464 "CSP Recording Tst ori"
     var
         Recording: Record "CSP Recording ori";
         Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingPage: TestPage "CSP Recording ori";
+        EntriesPage: TestPage "CSP Recording Entries ori";
+        PartHasEntries: Boolean;
+        ListHasEntries: Boolean;
     begin
         // [SCENARIO] CSP#185: Start and Stop work with BIFROST CSPRec ori and LOGIN, without a right to create permission sets.
         Initialize();
@@ -702,7 +706,19 @@ codeunit 98464 "CSP Recording Tst ori"
         PermissionsMock.Assign('LOGIN');
         Mgt.Start(Recording);
         Mgt.Stop(Recording);
+        // The owner filter of the recorded entries must work with the recording role, for a user without a CSP role.
+        GateSession.Set(TargetUser."User Security ID");
+        RecordingPage.OpenView();
+        RecordingPage.GoToRecord(Recording);
+        PartHasEntries := RecordingPage.Entries.First();
+        RecordingPage.Close();
+        EntriesPage.OpenView();
+        ListHasEntries := EntriesPage.First();
+        EntriesPage.Close();
+        GateSession.UseSignedInUser();
         PermissionsMock.Set('SUPER');
+        Assert.IsTrue(PartHasEntries, 'The restricted owner sees the recorded entries.');
+        Assert.IsTrue(ListHasEntries, 'The restricted owner sees the recorded entries in the list.');
         Recording.Get(Recording.Id);
         Assert.AreEqual(Recording.Status::Recorded, Recording.Status, 'The restricted user completes the recording.');
         Cleanup();
@@ -887,7 +903,10 @@ codeunit 98464 "CSP Recording Tst ori"
     var
         OwnRecording: Record "CSP Recording ori";
         OtherRecording: Record "CSP Recording ori";
+        LaterRecording: Record "CSP Recording ori";
         OtherEntry: Record "CSP Recording Entry ori";
+        VisibleEntry: Record "CSP Recording Entry ori";
+        Mgt: Codeunit "CSP Recording Mgt ori";
         RecordingPage: TestPage "CSP Recording ori";
         EntriesPage: TestPage "CSP Recording Entries ori";
         PreviousLanguage: Integer;
@@ -911,6 +930,16 @@ codeunit 98464 "CSP Recording Tst ori"
         EntriesPage.OpenView();
         Assert.IsFalse(EntriesPage.GoToRecord(OtherEntry), 'Entries of another user stay hidden.');
         EntriesPage.Close();
+
+        // [WHEN] The user gets a recording after the filter is set. [THEN] Its entry is visible and the other user's is not.
+        Mgt.FilterVisibleEntries(VisibleEntry);
+        SeedRecording(LaterRecording, Database::"XREC Standard Tst ori", 1);
+        LaterRecording."User Security ID" := UserSecurityId();
+        LaterRecording.Modify();
+        VisibleEntry.SetRange("Recording ID", LaterRecording.Id);
+        Assert.RecordIsNotEmpty(VisibleEntry);
+        VisibleEntry.SetRange("Recording ID", OtherRecording.Id);
+        Assert.RecordIsEmpty(VisibleEntry);
         GlobalLanguage(PreviousLanguage);
         GateSession.UseSignedInUser();
     end;

@@ -7,7 +7,7 @@ page 98465 "XREC Fallback Tst ori"
     SourceTable = "XREC Fallback Tst ori";
     Caption = 'XREC Fallback', Locked = true;
     ApplicationArea = All;
-    UsageCategory = Lists;
+    UsageCategory = None;
     Editable = false;
     layout
     {

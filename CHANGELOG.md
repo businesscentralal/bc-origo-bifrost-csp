@@ -26,7 +26,7 @@ All notable changes to Bifrost CSP are documented here.
 - The list **Recorded Permissions** on the recording page showed "You cannot view this recording." to the recorded user. It now shows the entries of the user's own recordings. Entries of other users stay hidden without a CSP role.
 - `BIFROST CSPRec ori` no longer has insert on `Tenant Permission Set` and `Tenant Permission`. Draft permission sets left by 28.0.1 are not changed.
 - The field **Recording Draft** is renamed **Proposed Permission Set ID**. The help notes are in English in every language.
-- Changed: table 73741180, pages 73741180 and 73741181, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
+- Changed: tables 73741180 and 73741181 (new FlowField `Recording User Security ID`, which filters the recorded entries), pages 73741180 and 73741181, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
 
 ### Fixed — CSP#188: CSP.PermissionDiff.Get no longer proposes SUPER and SECURITY
 

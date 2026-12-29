@@ -927,6 +927,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni upptöku</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording Entry ori - Field Recording ID - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2466065567 - Field 1708309689 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who the recording belongs to.</source>
+          <target>Tilgreinir notandann sem upptakan tilheyrir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir notandann sem upptakan tilheyrir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording Entry ori - Field Recording User Security ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2466065567 - Field 1708309689 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Recording User Security ID</source>
+          <target>Öryggisauðkenni notanda upptöku</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Öryggisauðkenni notanda upptöku</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table CSP Recording Entry ori - Field Recording User Security ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 52706051 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>CSP Permission Recording</source>
           <target>CSP heimildaupptaka</target>
