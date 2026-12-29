@@ -1522,9 +1522,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditCountTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 1354724153" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, userDisplayName (full name, personal data; empty when none can be read), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.</source>
-          <target>Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName (fullt nafn, persónuupplýsingar; tómt þegar ekkert nafn er hægt að lesa), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName (fullt nafn, persónuupplýsingar; tómt þegar ekkert nafn er hægt að lesa), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</note>
+          <source>Audit rows in Entry No. order: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused or Changed), userId, userDisplayName (full name, personal data; Delegated administrator, in the language of the call, for a delegated administrator without a readable name; empty when no name can be read), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible and expectedCount.</source>
+          <target>Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName (fullt nafn, persónuupplýsingar; Úthlutaður stjórnandi, á tungumáli kallsins, fyrir úthlutaðan stjórnanda án læsilegs nafns; tómt þegar ekkert nafn er hægt að lesa), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráningarfærslur í röð færslunúmers: entryNo, auditEvent (Created, Validated, Cancelled, Applied, Rejected, Expired, Failed, Refused eða Changed), userId, userDisplayName (fullt nafn, persónuupplýsingar; Úthlutaður stjórnandi, á tungumáli kallsins, fyrir úthlutaðan stjórnanda án læsilegs nafns; tómt þegar ekkert nafn er hægt að lesa), loggedAt, detail, gateRoute, beforeValue, afterValue, reversible og expectedCount.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType AuditEntriesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 3588080448" size-unit="char" translate="yes" xml:space="preserve">
@@ -2805,6 +2805,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stoðþjónusta, heimildamunur, bera saman notendur, heimildasamstæður, raunverulegar heimildir, tillaga</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Diff Get ori - NamedType KeywordsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1139868559 - NamedType 3476478584" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Permission sets left out of proposal: %1. CSP.AccessControl.Prepare needs reason and approveAutoRevoke true for them. The access is granted for a limited time only: by default it ends 2 hours after the request is applied, and at most 8 hours after the first grant.</source>
+          <target>Heimildasamstæður sem ekki eru teknar með í proposal: %1. CSP.AccessControl.Prepare krefst reason og approveAutoRevoke (true) fyrir þær. Aðgangurinn er aðeins veittur tímabundið: sjálfgefið endar hann 2 klukkustundum eftir að beiðnin er framkvæmd og í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the ids of the permission sets, is-IS=Heimildasamstæður sem ekki eru teknar með í proposal: %1. CSP.AccessControl.Prepare krefst reason og approveAutoRevoke (true) fyrir þær. Aðgangurinn er aðeins veittur tímabundið: sjálfgefið endar hann 2 klukkustundum eftir að beiðnin er framkvæmd og í mesta lagi 8 klukkustundum eftir fyrstu veitingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Diff Get ori - NamedType LeftOutMsgTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1139868559 - NamedType 2517295884" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask the person who needs the access for the reason. Then send CSP.AccessControl.Prepare once for each of these permission sets, with that reason in reason and with approveAutoRevoke true.</source>
+          <target>Fáðu ástæðuna hjá þeim sem þarf aðganginn. Sendu síðan CSP.AccessControl.Prepare einu sinni fyrir hverja heimildasamstæðu, með ástæðunni í reason og approveAutoRevoke (true).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fáðu ástæðuna hjá þeim sem þarf aðganginn. Sendu síðan CSP.AccessControl.Prepare einu sinni fyrir hverja heimildasamstæðu, með ástæðunni í reason og approveAutoRevoke (true).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Perm Diff Get ori - NamedType LeftOutNextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2025584278 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
           <source>A valid value as described in the message contract.</source>
           <target>Gilt gildi eins og lýst er í skilaboðasamningnum.</target>
@@ -3813,6 +3825,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Les stöðu einnar undirbúinnar breytingarbeiðni. Hún framkvæmir ekki, hafnar ekki og breytir ekki beiðninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 637537213 - Method 1146516112 - NamedType 941085100" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Delegated administrator</source>
+          <target>Úthlutaður stjórnandi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaður stjórnandi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Get Impl ori - Method UserDisplayName - NamedType DelegatedAdministratorTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3421652177 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Runs the dry run of one prepared CSP change request.</source>
           <target>Keyrir prufukeyrslu einnar undirbúinnar CSP-breytingarbeiðni.</target>
@@ -4234,9 +4252,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestedByParameterTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 2349851508" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText and confirmUrl. The display names contain personal data and are empty when none can be read. An open request past its expiry is reported as Expired.</source>
-          <target>Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Birtingarnöfnin innihalda persónuupplýsingar og eru tóm þegar ekkert nafn er hægt að lesa. Opin beiðni sem er útrunnin er sýnd sem Expired.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Birtingarnöfnin innihalda persónuupplýsingar og eru tóm þegar ekkert nafn er hægt að lesa. Opin beiðni sem er útrunnin er sýnd sem Expired.</note>
+          <source>Requests, newest requestedAt first. Each entry has the fields of CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText and confirmUrl. The display names contain personal data. A delegated administrator without a readable name is shown as Delegated administrator, in the language of the call. The names are empty when no name can be read. An open request past its expiry is reported as Expired.</source>
+          <target>Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Birtingarnöfnin innihalda persónuupplýsingar. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi, á tungumáli kallsins. Nöfnin eru tóm þegar ekkert nafn er hægt að lesa. Opin beiðni sem er útrunnin er sýnd sem Expired.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnir, nýjasta requestedAt fyrst. Hver færsla hefur reiti CSP.ChangeRequest.Get: requestId, requestStatus, type, targetSummary, requestedBy, requestedByDisplayName, requestedAt, expiresAt, confirmedBy, confirmedByDisplayName, confirmedAt, resultText og confirmUrl. Birtingarnöfnin innihalda persónuupplýsingar. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi, á tungumáli kallsins. Nöfnin eru tóm þegar ekkert nafn er hægt að lesa. Opin beiðni sem er útrunnin er sýnd sem Expired.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Requests List Impl ori - NamedType RequestsFieldTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 377783984 - NamedType 1485522080" size-unit="char" translate="yes" xml:space="preserve">
@@ -5512,9 +5530,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control General - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Control 3183300111 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the full name of the user in Confirmed By. Empty when no name can be read.</source>
-          <target>Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.</note>
+          <source>Specifies the full name of the user in Confirmed By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.</source>
+          <target>Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Confirmed By Display Name - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Control 3183300111 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -5524,9 +5542,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Confirmed By Display Name - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Control 3947211114 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the full name of the user in Requested By. Empty when no name can be read.</source>
-          <target>Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.</note>
+          <source>Specifies the full name of the user in Requested By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.</source>
+          <target>Tilgreinir fullt nafn notandans sem bað um breytinguna. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Confirm ori - Control Requested By Display Name - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1153644764 - Control 3947211114 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -5656,9 +5674,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 3183300111 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the full name of the user in Confirmed By. Empty when no name can be read.</source>
-          <target>Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Tómt þegar ekkert nafn er hægt að lesa.</note>
+          <source>Specifies the full name of the user in Confirmed By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.</source>
+          <target>Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem staðfesti beiðnina. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control Confirmed By Display Name - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 3183300111 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -5668,9 +5686,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control Confirmed By Display Name - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 3947211114 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the full name of the user in Requested By. Empty when no name can be read.</source>
-          <target>Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Tómt þegar ekkert nafn er hægt að lesa.</note>
+          <source>Specifies the full name of the user in Requested By. A delegated administrator without a readable name is shown as Delegated administrator. Empty when no name can be read.</source>
+          <target>Tilgreinir fullt nafn notandans sem bað um breytinguna. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fullt nafn notandans sem bað um breytinguna. Úthlutaður stjórnandi án læsilegs nafns er sýndur sem Úthlutaður stjórnandi. Tómt þegar ekkert nafn er hægt að lesa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page CSP Change Requests ori - Control Requested By Display Name - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1753874188 - Control 3947211114 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

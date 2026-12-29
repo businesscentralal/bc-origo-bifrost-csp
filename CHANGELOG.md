@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#190: a delegated administrator without a readable name is shown as Delegated administrator
+
+- `requestedByDisplayName` and `confirmedByDisplayName` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, `userDisplayName` in `CSP.ChangeAudit.Get`, and the display names on CSP Change Requests and CSP Change Confirmation showed the generated identifier that Business Central stores as the full name of a delegated administrator. They now show `Delegated administrator` (is-IS `Úthlutaður stjórnandi`) in the reader's language.
+- For a delegated administrator, a full name is not readable when it is empty, a GUID, equal to the user name, or `User_` and a hexadecimal id. A readable full name is shown as before. The licence plan of the user decides who is a delegated administrator, not the shape of the name; all four delegated partner plans count.
+- Any other user with an empty full name, a GUID or `User_` and a hexadecimal id has an empty display name. Every other full name is shown as before.
+- Stored identifiers, cancel and the second-person check are unchanged. Nothing new is stored and no `User` permission is added.
+- Changed codeunit 73741118; tests in 98409. New object IDs: none.
 ### Fixed — CSP#189: the result of a change request follows the reader's language
 
 - `resultText` in `CSP.ChangeRequest.Get` and `CSP.ChangeRequests.List`, and **Result** on the pages CSP Change Requests and CSP Change Confirmation, showed the language of the person who carried out the request. The app's own texts are now in the reader's language: applied, rejected, cancelled, expired, state changed, dry-run passed, the summary of a user bulk change and the results of the Microsoft 365 wizard. The expiry time is shown in the reader's format.
@@ -20,6 +27,12 @@ All notable changes to Bifrost CSP are documented here.
 - `BIFROST CSPRec ori` no longer has insert on `Tenant Permission Set` and `Tenant Permission`. Draft permission sets left by 28.0.1 are not changed.
 - The field **Recording Draft** is renamed **Proposed Permission Set ID**. The help notes are in English in every language.
 - Changed: table 73741180, pages 73741180 and 73741181, permission set 73741180, codeunits 73741183, 73741184, 73741185 and 73741186; tests in 98464. New test objects: page 98465 `XREC Fallback Tst ori` and codeunit 98477 `XREC Save Failure ori`.
+
+### Fixed — CSP#188: CSP.PermissionDiff.Get no longer proposes SUPER and SECURITY
+
+- With `proposalFor`, `proposal` contained SUPER and SECURITY requests that `CSP.AccessControl.Prepare` always refuses, because they need `reason` and `approveAutoRevoke` true. The two sets are now left out of `proposal`. They still show in `onlyInA` / `onlyInB`.
+- When a set was left out, the answer has a new `warnings` array with one entry: `code` (`PrivilegedSetsNotProposed`), `message`, `parameter` (`proposalFor`) and `nextStep`. The message names the sets and says that the access is granted for a limited time. The field is absent when nothing was left out and when `proposalFor` is not sent.
+- The help says the same. Changed codeunit 73741173; tests in 98463. New object IDs: none.
 
 ### Fixed — CSP#180: users without this app's permission sets can write unrelated tables
 

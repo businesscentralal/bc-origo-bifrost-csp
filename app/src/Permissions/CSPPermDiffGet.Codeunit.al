@@ -22,6 +22,8 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     var
         DescriptionTxt: Label 'Compare two users: permission sets only in one, effective differences by object, optional proposal.', Comment = 'is-IS=Bera saman tvo notendur: heimildasamstæður aðeins hjá öðrum, raunverulegur munur eftir hlut og tillaga að breytingu.';
         KeywordsTxt: Label 'support, permission diff, compare users, permission sets, effective permissions, proposal', Comment = 'is-IS=stoðþjónusta, heimildamunur, bera saman notendur, heimildasamstæður, raunverulegar heimildir, tillaga';
+        LeftOutMsgTxt: Label 'Permission sets left out of proposal: %1. CSP.AccessControl.Prepare needs reason and approveAutoRevoke true for them. The access is granted for a limited time only: by default it ends 2 hours after the request is applied, and at most 8 hours after the first grant.', Comment = '%1 = the ids of the permission sets, is-IS=Heimildasamstæður sem ekki eru teknar með í proposal: %1. CSP.AccessControl.Prepare krefst reason og approveAutoRevoke (true) fyrir þær. Aðgangurinn er aðeins veittur tímabundið: sjálfgefið endar hann 2 klukkustundum eftir að beiðnin er framkvæmd og í mesta lagi 8 klukkustundum eftir fyrstu veitingu.';
+        LeftOutNextStepTxt: Label 'Ask the person who needs the access for the reason. Then send CSP.AccessControl.Prepare once for each of these permission sets, with that reason in reason and with approveAutoRevoke true.', Comment = 'is-IS=Fáðu ástæðuna hjá þeim sem þarf aðganginn. Sendu síðan CSP.AccessControl.Prepare einu sinni fyrir hverja heimildasamstæðu, með ástæðunni í reason og approveAutoRevoke (true).';
 
     /// <summary>Hides the type unless the current user passes the shared CSP gate.</summary>
     procedure IsEnabled(): Boolean
@@ -79,6 +81,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Proposal: JsonArray;
         AssignedA: Dictionary of [Text, Text];
         AssignedB: Dictionary of [Text, Text];
+        LeftOutRoleIds: List of [Text];
         RequestedCompany: Text;
         ProposalFor: Text;
         IncludeEffective: Boolean;
@@ -122,9 +125,9 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
                 exit;
         end;
         if ProposalFor = 'B' then
-            BuildProposal(AssignedA, AssignedB, UserB, RequestedCompany, Proposal);
+            BuildProposal(AssignedA, AssignedB, UserB, RequestedCompany, Proposal, LeftOutRoleIds);
         if ProposalFor = 'A' then
-            BuildProposal(AssignedB, AssignedA, UserA, RequestedCompany, Proposal);
+            BuildProposal(AssignedB, AssignedA, UserA, RequestedCompany, Proposal, LeftOutRoleIds);
         Result.Add('companyName', RequestedCompany);
         Result.Add('userA', UserEntry(UserA));
         Result.Add('userB', UserEntry(UserB));
@@ -137,6 +140,8 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Result.Add('effectiveIncomplete', Incomplete);
         if ProposalFor <> '' then
             Result.Add('proposal', Proposal);
+        if LeftOutRoleIds.Count() > 0 then
+            Result.Add('warnings', LeftOutWarnings(LeftOutRoleIds));
         Result.Add('partial', Partial);
         Argument.SetResponseJson(Result);
     end;
@@ -205,8 +210,19 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         end;
     end;
 
-    local procedure BuildProposal(Donor: Dictionary of [Text, Text]; Receiver: Dictionary of [Text, Text]; Target: Record User; RequestedCompany: Text; var Proposal: JsonArray)
+    /// <summary>
+    /// Builds one CSP.AccessControl.Prepare request for each set that only the donor holds. SUPER and SECURITY are left out,
+    /// because Prepare needs a reason and an approval for them that only a person can give (CSP#188).
+    /// </summary>
+    /// <param name="Donor">The permission set keys of the user who holds the sets.</param>
+    /// <param name="Receiver">The permission set keys of the user the proposal is for.</param>
+    /// <param name="Target">The user the proposal is for.</param>
+    /// <param name="RequestedCompany">The company of the proposed assignments.</param>
+    /// <param name="Proposal">Out: the proposed requests.</param>
+    /// <param name="LeftOutRoleIds">Out: the ids of the sets left out, each once.</param>
+    internal procedure BuildProposal(Donor: Dictionary of [Text, Text]; Receiver: Dictionary of [Text, Text]; Target: Record User; RequestedCompany: Text; var Proposal: JsonArray; var LeftOutRoleIds: List of [Text])
     var
+        ElevationMgt: Codeunit "CSP Elevation Mgt ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
         Item: JsonObject;
         PrepareRequest: JsonObject;
@@ -218,18 +234,42 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         foreach DonorKey in Donor.Keys() do
             if not Receiver.ContainsKey(DonorKey) then begin
                 Helper.ReadPermissionSetKey(DonorKey, SetScope, AppIdText, RoleId);
-                Clear(Item);
-                Clear(PrepareRequest);
-                PrepareRequest.Add('action', 'Add');
-                PrepareRequest.Add('userSecurityId', Format(Target."User Security ID", 0, 4));
-                PrepareRequest.Add('roleId', RoleId);
-                PrepareRequest.Add('scope', SetScope);
-                PrepareRequest.Add('appId', AppIdText);
-                PrepareRequest.Add('companyName', RequestedCompany);
-                Item.Add('messageType', 'CSP.AccessControl.Prepare');
-                Item.Add('request', PrepareRequest);
-                Proposal.Add(Item);
+                if ElevationMgt.IsPrivilegedRole(RoleId) then begin
+                    if not LeftOutRoleIds.Contains(UpperCase(RoleId)) then
+                        LeftOutRoleIds.Add(UpperCase(RoleId));
+                end else begin
+                    Clear(Item);
+                    Clear(PrepareRequest);
+                    PrepareRequest.Add('action', 'Add');
+                    PrepareRequest.Add('userSecurityId', Format(Target."User Security ID", 0, 4));
+                    PrepareRequest.Add('roleId', RoleId);
+                    PrepareRequest.Add('scope', SetScope);
+                    PrepareRequest.Add('appId', AppIdText);
+                    PrepareRequest.Add('companyName', RequestedCompany);
+                    Item.Add('messageType', 'CSP.AccessControl.Prepare');
+                    Item.Add('request', PrepareRequest);
+                    Proposal.Add(Item);
+                end;
             end;
+    end;
+
+    // One warning names every set left out of the proposal; code and parameter are English in both languages.
+    local procedure LeftOutWarnings(LeftOutRoleIds: List of [Text]) Warnings: JsonArray
+    var
+        Warning: JsonObject;
+        RoleIds: Text;
+        RoleId: Text;
+    begin
+        foreach RoleId in LeftOutRoleIds do begin
+            if RoleIds <> '' then
+                RoleIds += ', ';
+            RoleIds += RoleId;
+        end;
+        Warning.Add('code', 'PrivilegedSetsNotProposed');
+        Warning.Add('message', StrSubstNo(LeftOutMsgTxt, RoleIds));
+        Warning.Add('parameter', 'proposalFor');
+        Warning.Add('nextStep', LeftOutNextStepTxt);
+        Warnings.Add(Warning);
     end;
 
     local procedure CompareEffective(Request: JsonObject; var Argument: Record "Message Argument ori"; UserA: Record User; UserB: Record User; RequestedCompany: Text; AssignedA: Dictionary of [Text, Text]; AssignedB: Dictionary of [Text, Text]; var Differences: JsonArray; var Capped: Boolean; var Incomplete: Boolean): Boolean
@@ -467,7 +507,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare. Omitted, the objects named by the sets only one user holds and the sets they include or exclude (at most 100).');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('proposalFor', 'string', false, 'A or B: return CSP.AccessControl.Prepare requests that add to this user the sets only the other user holds. Omitted, no proposal.');
+        Parameter := ContractMgt.Parameter('proposalFor', 'string', false, 'A or B: return CSP.AccessControl.Prepare requests that add to this user the sets only the other user holds. SUPER and SECURITY are never proposed; warnings names them. Omitted, no proposal and no warnings.');
         Parameters.Add(Parameter);
         exit(true);
     end;
@@ -475,7 +515,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes the response fields.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"effectiveIncomplete","type":"boolean","description":"True when a differing set (or a set it includes) names all objects of a type; those rights are not listed. Send objects to compare them."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. Nothing is staged."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds, SUPER and SECURITY included: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds, SUPER and SECURITY included."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"effectiveIncomplete","type":"boolean","description":"True when a differing set (or a set it includes) names all objects of a type; those rights are not listed. Send objects to compare them."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. SUPER and SECURITY are left out. Empty when there is nothing to propose. Nothing is staged."},{"name":"warnings","type":"array","description":"Only when proposalFor is sent and SUPER or SECURITY was left out of proposal; otherwise the field is absent. One entry: code (PrivilegedSetsNotProposed), message (names each set left out), parameter (proposalFor) and nextStep."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
         exit(true);
     end;
 
@@ -512,7 +552,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes the workflow.</summary>
     procedure GetWorkflow(var Workflow: JsonObject): Boolean
     begin
-        Workflow.ReadFrom('{"steps":[{"messageType":"CSP.PermissionDiff.Get","purpose":"Find what differs; ask for a proposal with proposalFor."},{"messageType":"CSP.AccessControl.Prepare","purpose":"Optional: stage a proposed Add; it is applied on the CSP Change Confirmation page."}],"text":"This type changes no permissions."}');
+        Workflow.ReadFrom('{"steps":[{"messageType":"CSP.PermissionDiff.Get","purpose":"Find what differs; ask for a proposal with proposalFor."},{"messageType":"CSP.AccessControl.Prepare","purpose":"Optional: stage a proposed Add; it is applied on the CSP Change Confirmation page. SUPER and SECURITY are not in proposal: get the reason from the person who needs the access, then send Prepare with reason and approveAutoRevoke true."}],"text":"This type changes no permissions."}');
         exit(true);
     end;
 
@@ -526,14 +566,14 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Explains the read.</summary>
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Compare the permission sets of two users for one company (direct and through security groups) and, optionally, the effective rights on the objects those sets differ on. proposalFor returns ready CSP.AccessControl.Prepare requests that give one user the sets only the other holds.';
+        Overview := 'Compare the permission sets of two users for one company (direct and through security groups) and, optionally, the effective rights on the objects those sets differ on. proposalFor returns ready CSP.AccessControl.Prepare requests that give one user the sets only the other holds, except SUPER and SECURITY.';
         exit(true);
     end;
 
     /// <summary>Explains limits of the read.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Rights, scope and source names are invariant English tokens in both locales. The proposal only adds sets; it never removes any and stages nothing. Effective rights come from Microsoft Effective Permissions Mgt. and may differ from the sets because of entitlements, Exclude entries and inherent permissions. Comparing another user requires an administrator unless includeEffective is false. Without objects, the candidates come from the differing sets and the sets they include or exclude; entries for all objects of a type set effectiveIncomplete.';
+        Notes := 'Rights, scope and source names are invariant English tokens in both locales. The proposal only adds sets; it never removes any and stages nothing. SUPER and SECURITY stay in onlyInA or onlyInB but are left out of proposal, because CSP.AccessControl.Prepare needs a reason and approveAutoRevoke true for them, and only a person can give these. Such access is granted for a limited time: 2 hours after the request is applied by default, and at most 8 hours in total. warnings names the sets left out. Effective rights come from Microsoft Effective Permissions Mgt. and may differ from the sets because of entitlements, Exclude entries and inherent permissions. Comparing another user requires an administrator unless includeEffective is false. Without objects, the candidates come from the differing sets and the sets they include or exclude; entries for all objects of a type set effectiveIncomplete.';
         exit(true);
     end;
 }
