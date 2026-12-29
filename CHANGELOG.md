@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#184: CSP.Sessions.Get accepts the session ID of web service calls, and the help explains them
+
+- Business Central gives web service sessions a negative session ID. `CSP.Sessions.Get` listed that ID but refused it as `sessionId`. Now every whole number except zero is accepted. The text, `expected` and `nextStep` of the refusal of zero are new in English and Icelandic.
+- The help says that Business Central does not list the session of a web service call on its own: the calls of a user share one row with client type Web Service, and `companyName` is null on that row.
+- Tests: the refusal of `CSP.ChangeRequest.Preview` for an expired request and for a request stored as Expired is checked with text and `nextStep` in 1033 and 1039 (98414); negative and zero `sessionId` and the help notes (98411).
+- Changed: codeunit 73741119. New object IDs: none.
+
 ### Changed — CSP#186: a running permission recording is found again in search, and a stuck one can be discarded
 
 - **CSP Permission Recording** is in search (`UsageCategory = Tasks`). Search keeps the session, so the user can come back and stop. From search, the page opens on the recording of this session, then the user's own running recording (current company first), then the user's own newest one. A CSP user without own recordings sees the newest of all. A link still opens its own recording.
