@@ -124,6 +124,61 @@ codeunit 98411 "CSP Sessions Get Tst ori"
         EndSessionTest();
     end;
 
+    /// <summary>CSP#184 AC2. Active Session gives web service sessions a negative ID; that ID is accepted as a filter. Language 1033.</summary>
+    [Test]
+    procedure Scenario_184_NegativeSessionId_Accepted1033()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyNegativeSessionId(1033);
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#184 AC2. Active Session gives web service sessions a negative ID; that ID is accepted as a filter. Language 1039.</summary>
+    [Test]
+    procedure Scenario_184_NegativeSessionId_Accepted1039()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyNegativeSessionId(1039);
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#184 AC2. Session ID zero is refused with the text and next step. Language 1033.</summary>
+    [Test]
+    procedure Scenario_184_ZeroSessionId_Refused1033()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyZeroSessionId(1033, 'Session ID must not be zero.', 'Send a sessionId from the answer of CSP.Sessions.Get, or leave it out.');
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#184 AC2. Session ID zero is refused with the text and next step. Language 1039.</summary>
+    [Test]
+    procedure Scenario_184_ZeroSessionId_Refused1039()
+    begin
+        Initialize();
+        AssignRole(CspRoleTok);
+        VerifyZeroSessionId(1039, 'Lotukenni má ekki vera núll.', 'Sendu sessionId úr svari CSP.Sessions.Get, eða slepptu því.');
+        EndSessionTest();
+    end;
+
+    /// <summary>CSP#184 AC2. The notes say that Business Central does not list the session of a web service call on its own.</summary>
+    [Test]
+    procedure Scenario_184_Notes_WebServiceSession()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Notes: JsonToken;
+    begin
+        Initialize();
+        Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"CSP.Sessions.Get", Contract), 'The type declares a contract.');
+        Assert.IsTrue(Contract.Get('notes', Notes), 'The contract has notes.');
+        Assert.IsTrue(Notes.AsValue().AsText().Contains('Business Central does not list the session of a web service call'), 'The notes explain the shared web service row.');
+        EndSessionTest();
+    end;
+
     /// <summary>CSP#104 AC07. The published example is an empty data object and replaying it returns Success. Language 1033.</summary>
     [Test]
     procedure Scenario_AC07_Sessions1033()
@@ -212,6 +267,34 @@ codeunit 98411 "CSP Sessions Get Tst ori"
         Assert.AreEqual(0, Token.AsValue().AsInteger(), 'Background together with includeBackground false matches nothing.');
         Response := Call(1033, '{}');
         AssertSessionsMatchPlatform(Response);
+    end;
+
+    local procedure VerifyNegativeSessionId(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Response := Call(LanguageId, '{"sessionId":-2147483646}');
+        AssertStatus(Response, 'Success');
+        Assert.IsTrue(Response.Get('count', Token), 'count');
+        Assert.AreEqual(0, Token.AsValue().AsInteger(), 'An unknown negative session ID returns no rows. ' + LastResponse);
+    end;
+
+    local procedure VerifyZeroSessionId(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Response := Call(LanguageId, '{"sessionId":0}');
+        AssertStatus(Response, 'Error');
+        Assert.IsTrue(Response.Get('code', Token), 'code');
+        Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('parameter', Token), 'parameter');
+        Assert.AreEqual('sessionId', Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('error', Token), 'error');
+        Assert.AreEqual(ExpectedError, Token.AsValue().AsText(), LastResponse);
+        Assert.IsTrue(Response.Get('nextStep', Token), 'nextStep');
+        Assert.AreEqual(ExpectedNextStep, Token.AsValue().AsText(), LastResponse);
     end;
 
     local procedure VerifyInvalidClientType(LanguageId: Integer; ExpectedText: Text)

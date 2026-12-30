@@ -4636,21 +4636,21 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType SessionIdFormatErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 333124275" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Session ID must be greater than zero.</source>
-          <target>Lotukenni verður að vera stærra en núll.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lotukenni verður að vera stærra en núll.</note>
+          <source>Session ID must not be zero.</source>
+          <target>Lotukenni má ekki vera núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lotukenni má ekki vera núll.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType SessionIdRangeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 1323673895" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A positive whole number, for example 100.</source>
-          <target>Jákvæð heiltala, til dæmis 100.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Jákvæð heiltala, til dæmis 100.</note>
+          <source>A whole number other than zero, for example 100 or -100.</source>
+          <target>Heiltala önnur en núll, til dæmis 100 eða -100.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Heiltala önnur en núll, til dæmis 100 eða -100.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType ExpectedSessionIdTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1905771289 - Method 1727310315 - NamedType 3645547682" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send sessionId as a positive whole number, or leave it out.</source>
-          <target>Sendu sessionId sem jákvæða heiltölu, eða slepptu því.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu sessionId sem jákvæða heiltölu, eða slepptu því.</note>
+          <source>Send a sessionId from the answer of CSP.Sessions.Get, or leave it out.</source>
+          <target>Sendu sessionId úr svari CSP.Sessions.Get, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu sessionId úr svari CSP.Sessions.Get, eða slepptu því.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Sessions Get Impl ori - Method ReadSessionId - NamedType NextStepSessionIdTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1905771289 - Method 264244730 - NamedType 1736618878" size-unit="char" translate="yes" xml:space="preserve">
