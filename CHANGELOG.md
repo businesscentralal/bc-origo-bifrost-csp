@@ -4,6 +4,15 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Added — CSP#187: Prepare warns when the requested user cannot record, and the page names the missing permission set
+
+- `CSP.PermissionRecording.Prepare` still succeeds, and adds `warnings` (`code`, `message`, `parameter`, `nextStep`) when the requested user cannot record in the requested company. The array is absent when there is nothing to warn about. No new parameter.
+- `RecordingPermissionMissing`: one or more of the rights in `BIFROST CSPRec ori` are missing. `nextStep` gives the values for `CSP.AccessControl.Prepare`. `RecordingLicenceLimited`: the permission sets give the rights, but the licence limits them. `RecordingPermissionNotChecked`: the caller may not view the rights of the user, or they could not be read; no missing right is claimed.
+- The check reads effective rights in the requested company, so `SUPER`, a security group or another permission set with the same rights gives no warning.
+- On CSP Permission Recording, the requested user without the rights gets an error that names `BIFROST CSPRec ori` and the company, when the page opens or when **Start recording** is chosen. For another user's recording, and for one that does not exist, the error is unchanged and gives no details.
+- Notes, preconditions, workflow and response fields in the help say what the user needs.
+- New objects: codeunit 73741193 `CSP Recording Access ori` (internal), test codeunit 98478 `CSP Recording Access Tst ori`, test permission set 98478 `XREC Page Only ori`. Changed: page 73741180, codeunits 73741185 and 73741188, permission sets `BIFROST CSP ori` and `BIFROST CSPRead ori` (execute on the new codeunit).
+
 ### Fixed — CSP#184: CSP.Sessions.Get accepts the session ID of web service calls, and the help explains them
 
 - Business Central gives web service sessions a negative session ID. `CSP.Sessions.Get` listed that ID but refused it as `sessionId`. Now every whole number except zero is accepted. The text, `expected` and `nextStep` of the refusal of zero are new in English and Icelandic.
