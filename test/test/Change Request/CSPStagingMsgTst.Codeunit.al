@@ -26,6 +26,12 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         TestSetTok: Label 'CSP Stg Msg Test ori', Locked = true;
         OtherUserTok: Label 'CSPSTG53OTHER', Locked = true;
+        ExpiredEnTok: Label 'Change request %1 expired at %2 and cannot be previewed.', Locked = true;
+        ExpiredIsTok: Label 'Breytingarbeiðni %1 rann út %2 og ekki er hægt að forskoða hana.', Locked = true;
+        ClosedEnTok: Label 'Change request %1 is Expired and cannot be previewed.', Locked = true;
+        ClosedIsTok: Label 'Breytingarbeiðni %1 er Expired og ekki er hægt að forskoða hana.', Locked = true;
+        NextStepEnTok: Label 'Prepare the change again and preview the new request.', Locked = true;
+        NextStepIsTok: Label 'Undirbúðu breytinguna aftur og forskoðaðu nýju beiðnina.', Locked = true;
         EmptyGuid: Guid;
         LastResponse: Text;
 
@@ -254,6 +260,34 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         Request.Get(RequestId);
         Assert.AreEqual(Request.Status::Pending, Request.Status, 'A refused preview must not store Expired.');
         Assert.AreEqual(AuditBefore, AuditCount(RequestId), 'A refused preview must not write an audit row.');
+    end;
+
+    /// <summary>CSP#184 AC1: the refusal of an expired request gives the expiry time and the next step, and writes nothing. Language 1033.</summary>
+    [Test]
+    procedure Scenario_184_Preview_Expired_Text1033()
+    begin
+        VerifyExpiredPreview(1033, ExpiredEnTok, NextStepEnTok);
+    end;
+
+    /// <summary>CSP#184 AC1: the refusal of an expired request gives the expiry time and the next step, and writes nothing. Language 1039.</summary>
+    [Test]
+    procedure Scenario_184_Preview_Expired_Text1039()
+    begin
+        VerifyExpiredPreview(1039, ExpiredIsTok, NextStepIsTok);
+    end;
+
+    /// <summary>CSP#184 AC1: a request stored as Expired is refused with the text for a closed request. Language 1033.</summary>
+    [Test]
+    procedure Scenario_184_Preview_StoredExpired_Text1033()
+    begin
+        VerifyClosedPreview(1033, ClosedEnTok, NextStepEnTok);
+    end;
+
+    /// <summary>CSP#184 AC1: a request stored as Expired is refused with the text for a closed request. Language 1039.</summary>
+    [Test]
+    procedure Scenario_184_Preview_StoredExpired_Text1039()
+    begin
+        VerifyClosedPreview(1039, ClosedIsTok, NextStepIsTok);
     end;
 
     /// <summary>AC14: Preview after the fingerprint changed returns validated false; the request becomes Failed (existing lifecycle).</summary>
@@ -985,6 +1019,46 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         CheckRefusal(Response, 'PermissionDenied', '');
         Response.Get('nextStep', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains('BIFROST CSP ori'), 'The gate refusal names the CSP permission set. ' + LastResponse);
+    end;
+
+    local procedure VerifyExpiredPreview(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        AuditBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := NewExpiredRequest('');
+        Request.Get(RequestId);
+        AuditBefore := AuditCount(RequestId);
+        Response := Call("Message Type ori"::"CSP.ChangeRequest.Preview", LanguageId, RequestBody(RequestId));
+        CheckRefusal(Response, 'PreconditionFailed', 'requestId');
+        Assert.AreEqual(StrSubstNo(ExpectedError, IdText(RequestId), Format(Request."Expires At", 0, 9)), TextValue(Response, 'error'), LastResponse);
+        Assert.AreEqual(ExpectedNextStep, TextValue(Response, 'nextStep'), LastResponse);
+        Request.Get(RequestId);
+        Assert.AreEqual(Request.Status::Pending, Request.Status, 'A refused preview must not store Expired.');
+        Assert.AreEqual(AuditBefore, AuditCount(RequestId), 'A refused preview must not write an audit row.');
+    end;
+
+    local procedure VerifyClosedPreview(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        RequestId: Guid;
+        AuditBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := NewExpiredRequest('');
+        Request.Get(RequestId);
+        Request.Status := Request.Status::Expired;
+        Request.Modify();
+        AuditBefore := AuditCount(RequestId);
+        Response := Call("Message Type ori"::"CSP.ChangeRequest.Preview", LanguageId, RequestBody(RequestId));
+        CheckRefusal(Response, 'PreconditionFailed', 'requestId');
+        Assert.AreEqual(StrSubstNo(ExpectedError, IdText(RequestId)), TextValue(Response, 'error'), LastResponse);
+        Assert.AreEqual(ExpectedNextStep, TextValue(Response, 'nextStep'), LastResponse);
+        Assert.AreEqual(AuditBefore, AuditCount(RequestId), 'A refused preview must not write an audit row.');
     end;
 
     local procedure CheckRefusal(Response: JsonObject; ExpectedCode: Text; ExpectedParameter: Text)

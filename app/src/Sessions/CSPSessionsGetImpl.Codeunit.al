@@ -91,7 +91,7 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
         SessionId: JsonObject;
         IncludeBackground: JsonObject;
     begin
-        SessionId := ContractMgt.Parameter('sessionId', 'integer', false, 'When set, only the active session with this session ID is returned. Unknown IDs return an empty list.');
+        SessionId := ContractMgt.Parameter('sessionId', 'integer', false, 'When set, only the active session with this session ID is returned. Any session ID from the answer can be sent back, also a negative one. Unknown IDs return an empty list.');
         Parameters.Add(SessionId);
         Parameters.Add(ContractMgt.Parameter('userId', 'string', false, 'When set, only sessions whose user ID equals this value are returned. At most 132 characters.'));
         Parameters.Add(ContractMgt.Parameter('clientType', 'string', false, 'When set, only sessions of this Active Session client type are returned, for example Web Client or Background.'));
@@ -130,7 +130,7 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
         ActivityChildren.Add(ContractMgt.ResponseField('sqlStatement', 'string', 'Always null. The platform does not expose the SQL text on these tables.'));
         Activity := ContractMgt.ResponseField('activity', 'object', 'The database lock the session holds, if the platform shows one. No record values.');
         Activity.Add('children', ActivityChildren);
-        SessionChildren.Add(ContractMgt.ResponseField('sessionId', 'integer', 'The session ID.'));
+        SessionChildren.Add(ContractMgt.ResponseField('sessionId', 'integer', 'The session ID from Active Session. Business Central gives web service sessions a negative ID.'));
         SessionChildren.Add(ContractMgt.ResponseField('sessionUniqueId', 'string', 'The session unique ID, without braces.'));
         SessionChildren.Add(ContractMgt.ResponseField('userSid', 'string', 'The user security ID, without braces.'));
         SessionChildren.Add(ContractMgt.ResponseField('userId', 'string', 'The user ID of the session.'));
@@ -141,7 +141,7 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
         SessionChildren.Add(ContractMgt.ResponseField('serverInstanceName', 'string', 'The server instance name.'));
         SessionChildren.Add(ContractMgt.ResponseField('serverComputerName', 'string', 'The server computer name from Active Session.'));
         SessionChildren.Add(ContractMgt.ResponseField('databaseName', 'string', 'The database name from Active Session.'));
-        SessionChildren.Add(ContractMgt.ResponseField('companyName', 'string', 'The company of this call when the row is the caller''s own session. Null for every other session.'));
+        SessionChildren.Add(ContractMgt.ResponseField('companyName', 'string', 'The company of this call when the row is the caller''s own session. Null for every other session, and for the shared row of web service calls.'));
         SessionChildren.Add(Activity);
         Sessions := ContractMgt.ResponseField('sessions', 'array', 'One object per active session that matched the filters.');
         Sessions.Add('children', SessionChildren);
@@ -157,8 +157,8 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold BIFROST CSP ori or BIFROST CSPFull ori.', 'Ask an administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErr, UnknownKeyWhenLbl, UnknownKeyFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'clientType is not a client type on Active Session, or sessionId is not greater than zero.', 'Send a client type name such as Web Client, or a positive sessionId, or leave the filter out.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'sessionId, userId, clientType, includeBackground or data has the wrong JSON shape.', 'Send sessionId as a positive whole number, userId and clientType as strings, includeBackground as a boolean, and data as an object.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'clientType is not a client type on Active Session, or sessionId is zero.', 'Send a client type name such as Web Client, or a sessionId from the answer, or leave the filter out.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'sessionId, userId, clientType, includeBackground or data has the wrong JSON shape.', 'Send sessionId as a whole number, userId and clientType as strings, includeBackground as a boolean, and data as an object.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The platform did not return the Active Session table.', 'Run the call again. If it still fails, this service does not expose active sessions to the app.'));
         exit(true);
     end;
@@ -210,13 +210,13 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
 
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Returns the active Business Central sessions from the Active Session table: session ID, user, client type, login time and server instance. The caller''s own session includes the company of this call. Other sessions have no company, because the platform does not store one. When Database Locks has a row for the session, the answer attaches that lock (AL object id and name, and the database object name) and never a record value. The object type is null: reading it fails the call when the platform value is outside the option list. The SQL text is not on these tables, so sqlStatement is null. The call does not stop a session.';
+        Overview := 'Returns the active Business Central sessions from the Active Session table: session ID, user, client type, login time and server instance. The caller''s own session includes the company of this call, when Business Central lists that session; see the notes for web service calls. Other sessions have no company, because the platform does not store one. When Database Locks has a row for the session, the answer attaches that lock (AL object id and name, and the database object name) and never a record value. The object type is null: reading it fails the call when the platform value is outside the option list. The SQL text is not on these tables, so sqlStatement is null. The call does not stop a session.';
         exit(true);
     end;
 
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Filters are optional data keys: sessionId, userId, clientType and includeBackground (default true). A key this type does not declare is refused and nothing is read. An unknown sessionId returns Success with count 0. clientType must be an Active Session option name, such as Web Client or Background. includeBackground false leaves background sessions out; asking for clientType Background at the same time returns an empty list. The caller must pass CSP Gate ori. BIFROST CSPRead ori does not pass that gate. The answer never includes a SQL statement and never includes values from a locked record. Stopping a session is not this message type.';
+        Notes := 'Filters are optional data keys: sessionId, userId, clientType and includeBackground (default true). A key this type does not declare is refused and nothing is read. An unknown sessionId returns Success with count 0. Business Central does not list the session of a web service call, such as a call through an MCP connection, on its own: the web service calls of a user share one row with client type Web Service, a negative session ID and the login time of an earlier call. To find your own calls, look for your user ID and client type Web Service. companyName is null on that row, because it stands for more than one call. This was seen on Business Central 29 on a local server; an online environment can differ. clientType must be an Active Session option name, such as Web Client or Background. includeBackground false leaves background sessions out; asking for clientType Background at the same time returns an empty list. The caller must pass CSP Gate ori. BIFROST CSPRead ori does not pass that gate. The answer never includes a SQL statement and never includes values from a locked record. Stopping a session is not this message type.';
         exit(true);
     end;
 
@@ -336,9 +336,9 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
     var
         Raw: Text;
         SessionIdFormatErr: Label 'Session ID must be a whole number.', Comment = 'is-IS=Lotukenni verður að vera heiltala.';
-        SessionIdRangeErr: Label 'Session ID must be greater than zero.', Comment = 'is-IS=Lotukenni verður að vera stærra en núll.';
-        ExpectedSessionIdTxt: Label 'A positive whole number, for example 100.', Comment = 'is-IS=Jákvæð heiltala, til dæmis 100.';
-        NextStepSessionIdTxt: Label 'Send sessionId as a positive whole number, or leave it out.', Comment = 'is-IS=Sendu sessionId sem jákvæða heiltölu, eða slepptu því.';
+        SessionIdRangeErr: Label 'Session ID must not be zero.', Comment = 'is-IS=Lotukenni má ekki vera núll.';
+        ExpectedSessionIdTxt: Label 'A whole number other than zero, for example 100 or -100.', Comment = 'is-IS=Heiltala önnur en núll, til dæmis 100 eða -100.';
+        NextStepSessionIdTxt: Label 'Send a sessionId from the answer of CSP.Sessions.Get, or leave it out.', Comment = 'is-IS=Sendu sessionId úr svari CSP.Sessions.Get, eða slepptu því.';
     begin
         if IsJsonNull(Token) then
             exit(true);
@@ -351,7 +351,7 @@ codeunit 73741119 "CSP Sessions Get Impl ori" implements "Msg Interface ori", "M
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, SessionIdFormatErr, 'sessionId', Raw, ExpectedSessionIdTxt, NextStepSessionIdTxt);
             exit(false);
         end;
-        if SessionIdFilter < 1 then begin
+        if SessionIdFilter = 0 then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, SessionIdRangeErr, 'sessionId', Raw, ExpectedSessionIdTxt, NextStepSessionIdTxt);
             exit(false);
         end;
