@@ -20,9 +20,9 @@ codeunit 98478 "CSP Recording Access Tst ori"
         GateSession: Codeunit "CSP Gate Session ori";
         RecordingIds: List of [Guid];
         LastResponse: Text;
+        TestRoleId: Code[20];
         CspAppIdTok: Label '8f42bceb-ae75-4611-b786-3775d870a86c', Locked = true;
         RecordingRoleTok: Label 'BIFROST CSPRec ori', Locked = true;
-        SameRightsRoleTok: Label 'XREC-SAME-RIGHTS', Locked = true;
         OtherCompanyTok: Label 'X Other Company', Locked = true;
 
     /// <summary>AC1. A user without the set gets a recording and a warning. Language 1033.</summary>
@@ -83,7 +83,7 @@ codeunit 98478 "CSP Recording Access Tst ori"
         Initialize();
         RecordingAccess.NeededRights(TempNeeded);
         CreateSet(TempNeeded);
-        Assign(SameRightsRoleTok, '', CurrentCompany(), true);
+        Assign(TestRoleId, '', CurrentCompany(), true);
         AssertNoWarning();
         Cleanup();
     end;
@@ -105,7 +105,7 @@ codeunit 98478 "CSP Recording Access Tst ori"
         TempNeeded.Modify();
         TempNeeded.Reset();
         CreateSet(TempNeeded);
-        Assign(SameRightsRoleTok, '', CurrentCompany(), true);
+        Assign(TestRoleId, '', CurrentCompany(), true);
 
         // [WHEN] Prepare is called. [THEN] One warning.
         AssertWarning(Prepare(IdRequest(), 1033), 'RecordingPermissionMissing', 'userSecurityId');
@@ -587,13 +587,15 @@ codeunit 98478 "CSP Recording Access Tst ori"
         TenantSet: Record "Tenant Permission Set";
         Permission: Record "Tenant Permission";
     begin
-        TenantSet."Role ID" := SameRightsRoleTok;
+        // A new ID each time: Business Central can answer from the cached rights of an earlier set with the same ID.
+        TestRoleId := CopyStr('XREC-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(TestRoleId));
+        TenantSet."Role ID" := TestRoleId;
         TenantSet.Name := 'X same rights';
         TenantSet.Insert();
         TempNeeded.FindSet();
         repeat
             Permission := TempNeeded;
-            Permission."Role ID" := SameRightsRoleTok;
+            Permission."Role ID" := TestRoleId;
             Permission.Insert();
         until TempNeeded.Next() = 0;
     end;
@@ -611,10 +613,13 @@ codeunit 98478 "CSP Recording Access Tst ori"
             if Recording.Get(RecordingId) then
                 Recording.Delete();
         Clear(RecordingIds);
-        Permission.SetRange("Role ID", SameRightsRoleTok);
-        Permission.DeleteAll();
-        TenantSet.SetRange("Role ID", SameRightsRoleTok);
-        TenantSet.DeleteAll();
+        if TestRoleId <> '' then begin
+            Permission.SetRange("Role ID", TestRoleId);
+            Permission.DeleteAll();
+            TenantSet.SetRange("Role ID", TestRoleId);
+            TenantSet.DeleteAll();
+            Clear(TestRoleId);
+        end;
         if IsNullGuid(TargetUser."User Security ID") then
             exit;
         Assignment.SetRange("User Security ID", TargetUser."User Security ID");
