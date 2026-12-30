@@ -9,6 +9,8 @@ codeunit 73741185 "CSP Recording Contract ori"
     var
         OverviewTxt: Label 'Prepare a task for a user. That user opens recordingUrl in the requested company, starts recording, performs the task and stops in the same session. Get reads the object-only recording; Analyse proposes changes without staging or applying them.', Comment = 'is-IS=Undirbúðu verkefni fyrir notanda. Sá notandi opnar recordingUrl í umbeðnu fyrirtæki, byrjar upptöku, framkvæmir verkefnið og stöðvar í sömu setu. Get les upptökuna sem inniheldur aðeins hluti; Analyse leggur til breytingar án þess að undirbúa eða beita þeim.';
         NotesTxt: Label 'The native recorder preserves direct and indirect rights. Stop recording saves the recorded objects and rights only; no permission set is created. Unused means not observed in this task, not safe to remove. SUPER/SECURITY and sets granting security administration or wildcard table-data access are excluded from proposals. No assignments are removed automatically. Prepare proposal on the recording page stages a bundle; an administrator confirms it on the existing CSP confirmation page. A permission set in the proposal is created only when the administrator applies it. Framework exclusions and cover ranking are documented in the recording guide.', Locked = true;
+        RightsTxt: Label 'The user who records needs the permission set BIFROST CSPRec ori in the requested company, or the same rights from other permission sets, and a licence that allows the page CSP Permission Recording. ', Locked = true;
+        PrepareRightsTxt: Label 'Prepare succeeds without them and says so in warnings; add the permission set with CSP.AccessControl.Prepare before the user opens recordingUrl.', Locked = true;
         UserTxt: Label 'Existing user security ID or userName; supply exactly one.', Comment = 'is-IS=Öryggisauðkenni notanda eða userName sem er til; tilgreindu nákvæmlega eitt.';
         CompanyTxt: Label 'Existing company; default current company.', Comment = 'is-IS=Fyrirtæki sem er til; sjálfgefið er núverandi fyrirtæki.';
         TaskTxt: Label 'Task description, 1 to 250 characters. Do not include personal or business record data.', Comment = 'is-IS=Verkefnalýsing, 1 til 250 stafir. Ekki hafa persónuupplýsingar eða viðskiptagögn með.';
@@ -69,7 +71,10 @@ codeunit 73741185 "CSP Recording Contract ori"
     begin
         case MessageType of
             MessageType::"CSP.PermissionRecording.Prepare":
-                AddHeaderFields(Fields, '');
+                begin
+                    AddHeaderFields(Fields, '');
+                    AddWarnings(Fields);
+                end;
             MessageType::"CSP.PermissionRecording.Get":
                 AddGetFields(Fields);
             MessageType::"CSP.PermissionRecording.Analyse":
@@ -90,6 +95,17 @@ codeunit 73741185 "CSP Recording Contract ori"
         AddField(Fields, 'entryCount', 'integer', Presence + 'Number of recorded objects; 0 until the recording is stopped.');
         AddField(Fields, 'recordingUrl', 'string', Presence + 'Link to the recording page. The requested user opens it to start and stop the recording.');
         AddField(Fields, 'changeRequestId', 'string', Presence + 'GUID of the staged change request. The empty GUID (00000000-0000-0000-0000-000000000000) until a proposal is staged.');
+    end;
+
+    local procedure AddWarnings(var Fields: JsonArray)
+    var
+        Children: JsonArray;
+    begin
+        AddField(Children, 'code', 'string', 'RecordingPermissionMissing: the user lacks one or more rights in BIFROST CSPRec ori. RecordingLicenceLimited: the permission sets give the rights, but the licence limits them. RecordingPermissionNotChecked: the caller may not view the rights of the user, or they could not be read.');
+        AddField(Children, 'message', 'string', 'The warning in the language of the call.');
+        AddField(Children, 'parameter', 'string', 'The parameter that named the user: userSecurityId or userName.');
+        AddField(Children, 'nextStep', 'string', 'What to do before the user opens recordingUrl, in the language of the call.');
+        AddParent(Fields, 'warnings', 'array', 'Only when the user cannot record in the requested company or it could not be checked. The recording is prepared all the same.', Children);
     end;
 
     local procedure AddGetFields(var Fields: JsonArray)
@@ -259,6 +275,8 @@ codeunit 73741185 "CSP Recording Contract ori"
     end;
     /// <summary>Prepare writes a request only; Get and Analyse are read-only.</summary>
     procedure GetEffect(MessageType: Enum "Message Type ori"; var Effect: JsonObject): Boolean
+    var
+        Preconditions: JsonArray;
     begin
         if MessageType = MessageType::"CSP.PermissionRecording.Prepare" then
             Effect.Add('effect', 'write')
@@ -267,6 +285,10 @@ codeunit 73741185 "CSP Recording Contract ori"
         Effect.Add('changes', OverviewTxt);
         Effect.Add('idempotent', MessageType <> MessageType::"CSP.PermissionRecording.Prepare");
         Effect.Add('permissionSet', GateTxt);
+        if MessageType = MessageType::"CSP.PermissionRecording.Prepare" then begin
+            Preconditions.Add(RightsTxt + PrepareRightsTxt);
+            Effect.Add('preconditions', Preconditions);
+        end;
         exit(true);
     end;
     /// <summary>Uses standard Foundation metering only.</summary>
@@ -288,7 +310,7 @@ codeunit 73741185 "CSP Recording Contract ori"
     /// <summary>Documents the user-owned recording workflow.</summary>
     procedure GetWorkflow(MessageType: Enum "Message Type ori"; var Workflow: JsonObject): Boolean
     begin
-        Workflow.Add('text', OverviewTxt);
+        Workflow.Add('text', OverviewTxt + ' ' + RightsTxt + PrepareRightsTxt);
         exit(MessageType.AsInteger() <> 0);
     end;
     /// <summary>Example of a recording task.</summary>
@@ -321,7 +343,7 @@ codeunit 73741185 "CSP Recording Contract ori"
     /// <summary>Localized scope and least-privilege safeguards.</summary>
     procedure GetNotes(MessageType: Enum "Message Type ori"; var Notes: Text): Boolean
     begin
-        Notes := NotesTxt;
+        Notes := NotesTxt + ' ' + RightsTxt + PrepareRightsTxt;
         exit(MessageType.AsInteger() <> 0);
     end;
 }

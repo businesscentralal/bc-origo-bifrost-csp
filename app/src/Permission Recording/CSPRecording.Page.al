@@ -76,6 +76,8 @@ page 73741180 "CSP Recording ori"
                 ToolTip = 'Starts the native permission recorder for you in this session.', Comment = 'is-IS=Hefur innbyggða heimildaupptöku fyrir þig í þessari setu.';
                 trigger OnAction()
                 begin
+                    if Rec."Company Name" = CompanyName() then
+                        RecordingAccess.AssertCanRecord(UserSecurityId());
                     Mgt.Start(Rec);
                     CurrPage.Update(false);
                     Message(RunningTxt);
@@ -145,6 +147,8 @@ page 73741180 "CSP Recording ori"
     begin
         // A link or a lookup brings a filter or a record, and that recording is shown. Search brings neither.
         OpenedOnRecording := Rec.HasFilter() or not IsNullGuid(Rec.Id);
+        if not TryView() then
+            RecordingAccess.RefuseOwnerWithoutRights(RequestedRecordingId());
         Mgt.ReleaseEndedRecording();
         Mgt.FilterVisible(Rec);
         if not OpenedOnRecording then
@@ -156,6 +160,23 @@ page 73741180 "CSP Recording ori"
     trigger OnAfterGetCurrRecord()
     begin
         SetPageState();
+    end;
+
+    // Reads what the page reads. A user without the rights gets an error here instead of further down.
+    [TryFunction]
+    local procedure TryView()
+    begin
+        Mgt.IsVisible(Rec.Id);
+        Mgt.IsRecordingHere(Rec);
+    end;
+
+    // The recording in the link or the lookup, read from the filter because the user may not be able to read the record.
+    local procedure RequestedRecordingId() RecordingId: Guid
+    begin
+        if Rec.GetFilter(Id) = '' then
+            exit(Rec.Id);
+        if not Evaluate(RecordingId, Rec.GetFilter(Id)) then
+            Clear(RecordingId);
     end;
 
     local procedure SetPageState()
@@ -193,6 +214,7 @@ page 73741180 "CSP Recording ori"
     var
         Mgt: Codeunit "CSP Recording Mgt ori";
         Proposal: Codeunit "CSP Recording Proposal ori";
+        RecordingAccess: Codeunit "CSP Recording Access ori";
         RecordedUserName: Text;
         GuidanceText: Text;
         HasRecording: Boolean;

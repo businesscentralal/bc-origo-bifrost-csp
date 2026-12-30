@@ -3237,6 +3237,48 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi upptaka var hafin í annarri setu og hér er aðeins hægt að hafna henni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recorder Session ori - NamedType SessionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 2831621534" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user cannot record in the company %1 because the licence of the user limits the rights that the permission sets give.</source>
+          <target>Notandinn getur ekki tekið upp í fyrirtækinu %1 vegna þess að leyfi notandans takmarkar heimildirnar sem heimildasamstæðurnar veita.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = company name||is-IS=Notandinn getur ekki tekið upp í fyrirtækinu %1 vegna þess að leyfi notandans takmarkar heimildirnar sem heimildasamstæðurnar veita.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType LicenceMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 751104666" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the licence of the user. It must allow the user to open the page CSP Permission Recording.</source>
+          <target>Athugaðu leyfi notandans. Það þarf að heimila notandanum að opna síðuna CSP heimildaupptaka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu leyfi notandans. Það þarf að heimila notandanum að opna síðuna CSP heimildaupptaka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType LicenceNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 3878755319" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user cannot record in the company %1 because one or more of the rights in the permission set %2 are missing.</source>
+          <target>Notandinn getur ekki tekið upp í fyrirtækinu %1 vegna þess að eina eða fleiri af heimildunum í heimildasamstæðunni %2 vantar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = company name, %2 = permission set ID||is-IS=Notandinn getur ekki tekið upp í fyrirtækinu %1 vegna þess að eina eða fleiri af heimildunum í heimildasamstæðunni %2 vantar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType MissingMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 4200801003" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add the permission set with CSP.AccessControl.Prepare: action Add, the same user, companyName "%2", roleId %1 and scope System.</source>
+          <target>Bættu heimildasamstæðunni við með CSP.AccessControl.Prepare: action Add, sami notandi, companyName „%2“, roleId %1 og scope System.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set ID, %2 = company name||is-IS=Bættu heimildasamstæðunni við með CSP.AccessControl.Prepare: action Add, sami notandi, companyName „%2“, roleId %1 og scope System.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType MissingNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 1916047237" size-unit="char" translate="yes" xml:space="preserve">
+          <source>It was not possible to check whether the user has the rights to record in the company "%1".</source>
+          <target>Ekki var hægt að athuga hvort notandinn hafi heimildir til að taka upp í fyrirtækinu „%1“.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = company name||is-IS=Ekki var hægt að athuga hvort notandinn hafi heimildir til að taka upp í fyrirtækinu „%1“.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType NotCheckedMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 2557083185" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Make sure that the user has the permission set %1 in the company. If it is missing, add it with CSP.AccessControl.Prepare: action Add, the same user, companyName "%2", roleId %1 and scope System.</source>
+          <target>Gakktu úr skugga um að notandinn hafi heimildasamstæðuna %1 í fyrirtækinu. Ef hana vantar skaltu bæta henni við með CSP.AccessControl.Prepare: action Add, sami notandi, companyName „%2“, roleId %1 og scope System.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set ID, %2 = company name||is-IS=Gakktu úr skugga um að notandinn hafi heimildasamstæðuna %1 í fyrirtækinu. Ef hana vantar skaltu bæta henni við með CSP.AccessControl.Prepare: action Add, sami notandi, companyName „%2“, roleId %1 og scope System.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType NotCheckedNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1670909975 - NamedType 1960065905" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You cannot record this task yet. In the company %2 you need the permission set %1. Ask your administrator to add it.</source>
+          <target>Þú getur ekki tekið upp þetta verkefni enn. Í fyrirtækinu %2 þarftu heimildasamstæðuna %1. Biddu kerfisstjóra um að bæta henni við.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set ID, %2 = company name||is-IS=Þú getur ekki tekið upp þetta verkefni enn. Í fyrirtækinu %2 þarftu heimildasamstæðuna %1. Biddu kerfisstjóra um að bæta henni við.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Recording Access ori - NamedType OwnerRightsErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1138376824 - NamedType 1427565258" size-unit="char" translate="yes" xml:space="preserve">
           <source>Find missing permissions and propose staged least-privilege changes.</source>
           <target>Finna heimildir sem vantar og leggja til undirbúnar breytingar með lágmarksheimildum.</target>

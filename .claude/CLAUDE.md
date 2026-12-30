@@ -177,11 +177,13 @@ Every new object is added to this table in the same PR. The ranges are registere
 | --- | --- | --- |
 | Codeunit / message value | 73741180–73741182 | CSP Recording Prepare / Get / Analyse ori |
 | Codeunit | 73741183–73741189 | CSP Recording Mgt / Analysis / Contract ori; CSP Recorder Session / Events ori; CSP Recording API / Proposal ori |
+| Codeunit | 73741193 | CSP Recording Access ori (rights of the requested user, owner check, #187) |
 | Table | 73741180–73741181 | CSP Recording ori; CSP Recording Entry ori (cross-company, object-only evidence) |
 | Enum | 73741180 | CSP Recording Status ori |
 | Page | 73741180–73741181 | CSP Recording ori; CSP Recording Entries ori |
 | Permission set | 73741180 | BIFROST CSPRec ori (own recording only, no CSP gate) |
 | Test codeunit | 98464 | CSP Recording Tst ori |
+| Test codeunit / test permission set | 98478 | CSP Recording Access Tst ori / XREC Page Only ori (#187) |
 | Test table | 98464–98466 | XREC Standard / Fallback / Second Tst ori |
 | Test page | 98465 | XREC Fallback Tst ori (task page for the second-user recording test, #185) |
 | Test codeunit | 98477 | XREC Save Failure ori (manual subscriber, failed save of a recording, #185) |

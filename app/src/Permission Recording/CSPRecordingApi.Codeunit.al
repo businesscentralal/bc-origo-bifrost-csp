@@ -98,6 +98,9 @@ codeunit 73741188 "CSP Recording API ori"
         Recording: Record "CSP Recording ori";
         Helper: Codeunit "CSP Perm Read Helper ori";
         Mgt: Codeunit "CSP Recording Mgt ori";
+        RecordingAccess: Codeunit "CSP Recording Access ori";
+        Warnings: JsonArray;
+        Result: JsonObject;
         RequestedCompany: Text;
         TaskDescription: Text;
         UserResult: Integer;
@@ -124,8 +127,19 @@ codeunit 73741188 "CSP Recording API ori"
             Helper.Invalid('task', Argument);
             exit;
         end;
+        Warnings := RecordingAccess.CheckUser(TargetUser."User Security ID", CopyStr(RequestedCompany, 1, 30), UserParameter(Request));
         Mgt.Prepare(TargetUser, CopyStr(RequestedCompany, 1, 30), CopyStr(TaskDescription, 1, 250), Recording);
-        Argument.SetResponseJson(Mgt.Describe(Recording, false));
+        Result := Mgt.Describe(Recording, false);
+        if Warnings.Count() > 0 then
+            Result.Add('warnings', Warnings);
+        Argument.SetResponseJson(Result);
+    end;
+
+    local procedure UserParameter(Request: JsonObject): Text
+    begin
+        if Request.Contains('userName') then
+            exit('userName');
+        exit('userSecurityId');
     end;
 
     local procedure AllowedPrepareParameter(ParameterName: Text): Boolean

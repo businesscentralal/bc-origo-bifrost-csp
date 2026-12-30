@@ -22,6 +22,7 @@ permissionset 73741103 "BIFROST CSPRead ori"
         codeunit "CSP Recording Analysis ori" = X,
         codeunit "CSP Recording Contract ori" = X,
         codeunit "CSP Recording Mgt ori" = X,
+        codeunit "CSP Recording Access ori" = X,
         tabledata "CSP Recording ori" = R,
         tabledata "CSP Recording Entry ori" = R,
         codeunit "CSP Permission Find Impl ori" = X,
