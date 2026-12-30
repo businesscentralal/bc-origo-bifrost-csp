@@ -2194,10 +2194,17 @@ codeunit 98464 "CSP Recording Tst ori"
         Answer: JsonObject;
         Request: JsonObject;
         Fields: JsonArray;
+        ConditionalFields: JsonArray;
         RecordingId: Guid;
     begin
-        // [GIVEN] The documented fields of Prepare. [WHEN] Prepare answers. [THEN] Both hold the same fields and types.
+        // [GIVEN] A user who can record, and the documented fields of Prepare. [WHEN] Prepare answers. [THEN] Both hold the same fields and types.
+        // Only "warnings" is conditional. It is absent here; codeunit 98478 compares it with a real warning.
+        AssignRecordingSet();
         Fields := ResponseFields('CSP.PermissionRecording.Prepare', LanguageId);
+        ConditionalFields := FieldsOfShape(Fields, 'Only when');
+        Assert.AreEqual(1, ConditionalFields.Count(), 'Prepare has one conditional field.');
+        Assert.AreEqual('warnings', ConditionalFields.GetObject(0).GetText('name'), 'The conditional field.');
+        Fields.RemoveAt(FieldIndex(Fields, 'warnings'));
         Answer := Dispatch("Message Type ori"::"CSP.PermissionRecording.Prepare", PrepareInput('X task'), LanguageId);
         Evaluate(RecordingId, Answer.GetText('recordingId'));
         RecordingIds.Add(RecordingId);
@@ -2307,6 +2314,16 @@ codeunit 98464 "CSP Recording Tst ori"
         foreach Field in Fields do
             if Field.AsObject().GetText('description').StartsWith(Presence) then
                 Result.Add(Field.Clone());
+    end;
+
+    local procedure FieldIndex(Fields: JsonArray; FieldName: Text): Integer
+    var
+        Index: Integer;
+    begin
+        for Index := 0 to Fields.Count() - 1 do
+            if Fields.GetObject(Index).GetText('name') = FieldName then
+                exit(Index);
+        Assert.Fail('Not documented: ' + FieldName);
     end;
 
     /// <summary>Compares names and JSON types in both directions. Only "status", which Foundation adds, is left out.</summary>
@@ -2545,6 +2562,17 @@ codeunit 98464 "CSP Recording Tst ori"
             Assignment.Scope := Assignment.Scope::Tenant
         else
             Evaluate(Assignment."App ID", '70caae4d-a6b2-4d94-9145-1440168ae2c0');
+        Assignment.Insert();
+    end;
+
+    local procedure AssignRecordingSet()
+    var
+        Assignment: Record "Access Control";
+    begin
+        Assignment."User Security ID" := TargetUser."User Security ID";
+        Assignment."Role ID" := 'BIFROST CSPRec ori';
+        Assignment."Company Name" := CopyStr(CompanyName(), 1, 30);
+        Evaluate(Assignment."App ID", '8f42bceb-ae75-4611-b786-3775d870a86c');
         Assignment.Insert();
     end;
 

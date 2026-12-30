@@ -298,6 +298,60 @@ codeunit 98478 "CSP Recording Access Tst ori"
         Cleanup();
     end;
 
+    /// <summary>AC4. The response chapter documents "warnings" exactly as a real warning is returned, in English in both languages.</summary>
+    [Test]
+    procedure Scenario_AC4_ResponseHelpWarnings()
+    var
+        LanguageId: Integer;
+    begin
+        Initialize();
+        foreach LanguageId in Languages() do
+            VerifyWarningsHelp(LanguageId);
+        Cleanup();
+    end;
+
+    local procedure VerifyWarningsHelp(LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Warning: JsonObject;
+        Documented: JsonObject;
+        Children: JsonArray;
+        Field: JsonToken;
+        Value: JsonToken;
+        ValueText: Text;
+    begin
+        // [GIVEN] A user without the rights. [WHEN] Prepare answers.
+        Response := Prepare(IdRequest(), LanguageId);
+        AssertWarning(Response, 'RecordingPermissionMissing', 'userSecurityId');
+        Warning := Response.GetArray('warnings').GetObject(0);
+
+        // [THEN] The help says when the array is present and that the recording is still prepared.
+        Documented := WarningsField(LanguageId);
+        Assert.AreEqual('array', Documented.GetText('type'), 'type');
+        Assert.AreEqual('Only when the user cannot record in the requested company or it could not be checked. The recording is prepared all the same.', Documented.GetText('description'), 'description');
+
+        // [THEN] Each documented field is a returned text, and no other field is returned.
+        Children := Documented.GetArray('children');
+        Assert.AreEqual(Warning.Keys().Count(), Children.Count(), 'The same number of fields. ' + LastResponse);
+        foreach Field in Children do begin
+            Assert.AreEqual('string', Field.AsObject().GetText('type'), Field.AsObject().GetText('name'));
+            Assert.AreNotEqual('', Field.AsObject().GetText('description'), Field.AsObject().GetText('name'));
+            Assert.IsTrue(Warning.Get(Field.AsObject().GetText('name'), Value), 'Documented but not returned: ' + Field.AsObject().GetText('name'));
+            Value.WriteTo(ValueText);
+            Assert.IsTrue(ValueText.StartsWith('"'), 'A text value: ' + ValueText);
+        end;
+    end;
+
+    local procedure WarningsField(LanguageId: Integer): JsonObject
+    var
+        Field: JsonToken;
+    begin
+        foreach Field in HelpChapter('CSP.PermissionRecording.Prepare', 'response', LanguageId).AsObject().GetArray('fields') do
+            if Field.AsObject().GetText('name') = 'warnings' then
+                exit(Field.AsObject());
+        Assert.Fail('The response chapter does not document warnings.');
+    end;
+
     local procedure VerifyNoSet(LanguageId: Integer)
     var
         Recording: Record "CSP Recording ori";
