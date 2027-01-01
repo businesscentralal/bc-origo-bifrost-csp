@@ -1611,12 +1611,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType InvalidIdRecoveryTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1082697577 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
-          <source>requestId is missing or empty.</source>
-          <target>requestId vantar eða er tómt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Audit Get Impl ori - NamedType MissingIdErrorTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1082697577 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send requestId.</source>
           <target>Sendu requestId.</target>
@@ -3669,12 +3663,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType InvalidIdRecoveryTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1327788277 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
-          <source>requestId is missing or empty.</source>
-          <target>requestId vantar eða er tómt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Cancel Impl ori - NamedType MissingIdErrorTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1327788277 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send requestId.</source>
           <target>Sendu requestId.</target>
@@ -3980,12 +3968,6 @@
           <target>Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType LinesFieldTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3421652177 - NamedType 2055986251" size-unit="char" translate="yes" xml:space="preserve">
-          <source>requestId is missing or empty.</source>
-          <target>requestId vantar eða er tómt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=requestId vantar eða er tómt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Request Preview Impl ori - NamedType MissingIdErrorTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3421652177 - NamedType 4133416054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send requestId.</source>
