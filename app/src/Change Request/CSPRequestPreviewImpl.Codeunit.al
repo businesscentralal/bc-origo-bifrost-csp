@@ -38,7 +38,7 @@ codeunit 73741175 "CSP Request Preview Impl ori" implements "Msg Interface ori",
         LineCountTxt: Label 'Number of lines the change would apply.', Comment = 'is-IS=Fjöldi lína sem breytingin myndi framkvæma.';
         WarningCountTxt: Label 'Number of lines marked as a warning.', Comment = 'is-IS=Fjöldi lína merktur með viðvörun.';
         LinesFieldTxt: Label 'Lines the change would apply: lineNo, description, before, after and warning.', Comment = 'is-IS=Línur sem breytingin myndi framkvæma: lineNo, description, before, after og warning.';
-        MissingIdErrorTxt: Label 'requestId is missing or empty.', Comment = 'is-IS=requestId vantar eða er tómt.';
+        MissingIdErrorTxt: Label 'requestId is missing, empty or null.', Locked = true;
         MissingIdRecoveryTxt: Label 'Send requestId.', Comment = 'is-IS=Sendu requestId.';
         InvalidIdErrorTxt: Label 'requestId is not a GUID.', Comment = 'is-IS=requestId er ekki GUID.';
         InvalidIdRecoveryTxt: Label 'Send the id that was returned when the change was prepared.', Comment = 'is-IS=Sendu auðkennið sem var skilað við undirbúning breytingarinnar.';
