@@ -9,7 +9,7 @@ All notable changes to Bifrost CSP are documented here.
 - The response help of `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare`, `CSP.UsageLimit.Get` and `CSP.UsageLimit.Prepare` said that the answer is under `data` (`payloadPath`). The fields are at the top level, and the help no longer says otherwise.
 - The example answers of `CSP.PermissionSets.Prepare`, `CSP.UsageLimit.Get`, `CSP.UsageLimit.Prepare` and `CSP.SuperUsers.Get` show the fields at the top level. The examples of `CSP.UsageLimit.Prepare`, `CSP.SuperUsers.Get` and the feature example of `CSP.Maintenance.Prepare` now show every field of the answer, for example `requestId`.
 - The answers and refusals are unchanged. `CSP.AccessControl.Prepare` and `CSP.ElevatedAccess.List` do answer under `data`, and their help still says so.
-- Changed codeunits 73741124, 73741154, 73741156, 73741190 and 73741191. New test codeunit: 98479 `CSP Help Shape Tst ori`.
+- Changed codeunits 73741124, 73741154, 73741156, 73741190 and 73741191. New test codeunit: 98480 `CSP Help Shape Tst ori`.
 
 ### Added — CSP#187: Prepare warns when the requested user cannot record, and the page names the missing permission set
 

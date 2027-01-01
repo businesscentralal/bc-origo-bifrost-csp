@@ -12,7 +12,7 @@ using System.Utilities;
 /// CSP#203: the response and examples chapters that Help.Implementation.Get serves are compared with a real answer,
 /// field names and JSON types in both directions. The calls do not commit, and each test removes what it made.
 /// </summary>
-codeunit 98479 "CSP Help Shape Tst ori"
+codeunit 98480 "CSP Help Shape Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
