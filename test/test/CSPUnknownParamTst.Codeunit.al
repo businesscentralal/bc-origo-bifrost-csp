@@ -6,7 +6,7 @@ using System.Security.AccessControl;
 using System.TestLibraries.Utilities;
 using System.TestLibraries.Security.AccessControl;
 
-/// <summary>Issue 132: every CSP read type refuses a data key it does not declare, in 1033 and 1039.</summary>
+/// <summary>Issue 132: every CSP read type refuses a data key it does not declare, in 1033 and 1039. Issue 204: so do the Prepare and Sync types, and their help says it.</summary>
 codeunit 98472 "CSP Unknown Param Tst ori"
 {
     Subtype = Test;
@@ -133,6 +133,107 @@ codeunit 98472 "CSP Unknown Param Tst ori"
                         Found := true;
             Assert.IsTrue(Found, 'UnknownParameter is missing: ' + Format(MessageType));
         end;
+    end;
+
+    /// <summary>The Prepare and Sync types refuse an unknown key and store no change request. Language 1033.</summary>
+    [Test]
+    procedure Scenario_204_PrepareTypesRefuseUnknownKey1033()
+    begin
+        Initialize();
+        VerifyPrepareRefusals(1033);
+    end;
+
+    /// <summary>The Prepare and Sync types refuse an unknown key and store no change request. Language 1039.</summary>
+    [Test]
+    procedure Scenario_204_PrepareTypesRefuseUnknownKey1039()
+    begin
+        Initialize();
+        VerifyPrepareRefusals(1039);
+    end;
+
+    /// <summary>A caller restricted to the CSP permission set gets the same refusal from the Prepare and Sync types.</summary>
+    [Test]
+    procedure Scenario_204_RestrictedCallerPrepareTypesRefuseUnknownKey()
+    begin
+        Initialize();
+        PermissionsMock.Set('BIFROST CSP ori');
+        PermissionsMock.Assign('BIFROST Full ori');
+        VerifyPrepareRefusals(1033);
+    end;
+
+    /// <summary>The published errors chapter of the Prepare and Sync types has one UnknownParameter row. Language 1033.</summary>
+    [Test]
+    procedure Scenario_204_PrepareHelpListsUnknownParameter1033()
+    begin
+        Initialize();
+        VerifyPrepareHelp(1033);
+    end;
+
+    /// <summary>The published errors chapter of the Prepare and Sync types has one UnknownParameter row. Language 1039.</summary>
+    [Test]
+    procedure Scenario_204_PrepareHelpListsUnknownParameter1039()
+    begin
+        Initialize();
+        VerifyPrepareHelp(1039);
+    end;
+
+    local procedure VerifyPrepareRefusals(LanguageId: Integer)
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        Types: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        Response: JsonObject;
+        Before: Integer;
+    begin
+        PrepareTypes(Types);
+        Before := ChangeRequest.Count();
+        foreach MessageType in Types do begin
+            // [WHEN] the only key is one the type does not declare.
+            Response := Call(MessageType, '{"nameFiltr":"x"}', LanguageId);
+            // [THEN] the key is named and nothing is staged.
+            Assert.AreEqual('Error', TextAt(Response, 'status'), Format(MessageType));
+            Assert.AreEqual('UnknownParameter', TextAt(Response, 'code'), Format(MessageType));
+            Assert.AreEqual(UnknownKeyTok, TextAt(Response, 'parameter'), Format(MessageType));
+            Assert.IsFalse(Response.Contains('requestId'), 'No change request may be returned: ' + Format(MessageType));
+            Assert.AreEqual(Before, ChangeRequest.Count(), 'No change request may be stored: ' + Format(MessageType));
+        end;
+    end;
+
+    local procedure VerifyPrepareHelp(LanguageId: Integer)
+    var
+        Types: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        Response: JsonObject;
+        Row: JsonObject;
+        Entry: JsonToken;
+        Code: JsonToken;
+        Errors: JsonToken;
+        Found: Integer;
+    begin
+        PrepareTypes(Types);
+        foreach MessageType in Types do begin
+            Response := Call("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["' + MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())) + '"]}', LanguageId);
+            Assert.IsTrue(Response.SelectToken('$..errors', Errors), 'The help has no errors chapter: ' + Format(MessageType));
+            Found := 0;
+            foreach Entry in Errors.AsArray() do
+                if Entry.AsObject().Get('code', Code) then
+                    if Code.AsValue().AsText() = 'UnknownParameter' then begin
+                        Found += 1;
+                        Row := Entry.AsObject();
+                    end;
+            Assert.AreEqual(1, Found, 'One UnknownParameter row is expected: ' + Format(MessageType));
+            Assert.AreEqual('The request contains a key this type does not accept.', TextAt(Row, 'when'), Format(MessageType));
+            Assert.AreEqual('Remove the key.', TextAt(Row, 'fix'), Format(MessageType));
+        end;
+    end;
+
+    local procedure PrepareTypes(var Types: List of [Enum "Message Type ori"])
+    begin
+        Types.Add("Message Type ori"::"CSP.AccessControl.Prepare");
+        Types.Add("Message Type ori"::"CSP.Maintenance.Prepare");
+        Types.Add("Message Type ori"::"CSP.PermissionSets.Prepare");
+        Types.Add("Message Type ori"::"CSP.Users.Prepare");
+        Types.Add("Message Type ori"::"CSP.Users.SyncFromM365");
     end;
 
     local procedure ReadTypes(var Types: List of [Enum "Message Type ori"])

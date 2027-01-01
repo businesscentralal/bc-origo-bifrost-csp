@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#204: the help of seven types lists every refusal, and `objects` says which numbers it takes
+
+- The errors chapter of `CSP.AccessControl.Prepare`, `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare`, `CSP.Users.Prepare` and `CSP.Users.SyncFromM365` lists `UnknownParameter`.
+- The errors chapter of `CSP.PermissionSets.Find` lists `RecordNotFound` (the user or the company does not exist) and the Microsoft admin permission error (the caller cannot manage users and asks about another user).
+- The help of `objects` in `CSP.PermissionDiff.Get` lists the object type numbers, says that names are not accepted and that each entry needs `objectType` and `objectId`. A new example sends `objects`.
+- Help only: no answer changes.
+- Changed: codeunits 73741121, 73741124, 73741142, 73741152, 73741156, 73741165 and 73741173; tests in 98413, 98431, 98450, 98463 and 98472. New object IDs: none.
+
 ### Added — CSP#187: Prepare warns when the requested user cannot record, and the page names the missing permission set
 
 - `CSP.PermissionRecording.Prepare` still succeeds, and adds `warnings` (`code`, `message`, `parameter`, `nextStep`) when the requested user cannot record in the requested company. The array is absent when there is nothing to warn about. No new parameter.

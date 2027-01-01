@@ -1304,7 +1304,8 @@ codeunit 98431 "CSP User Mgmt Tst ori"
             Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), Input + ' ' + LastResponse);
         end;
         Assert.IsTrue(PrepareListedCodes().Contains('InvalidParameter'), 'The help lists the refusal.');
-        Assert.AreEqual(2, PrepareListedCodes().Count(), 'PermissionDenied and InvalidParameter, once each.');
+        Assert.IsTrue(PrepareListedCodes().Contains('UnknownParameter'), 'The help lists the refusal of an unknown key.');
+        Assert.AreEqual(3, PrepareListedCodes().Count(), 'PermissionDenied, InvalidParameter and UnknownParameter, once each.');
         Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
     end;
 
