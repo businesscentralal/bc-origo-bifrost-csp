@@ -127,7 +127,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Assign BIFROST CSP ori or BIFROST CSPFull ori.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'requestId is missing or empty.', 'Send requestId.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'requestId is missing, empty or null.', 'Send requestId.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'requestId is not a GUID.', 'Send the id that was returned when the change was prepared.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No change request has that id.', 'Check the id.'));
@@ -419,7 +419,7 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         exit(true);
     end;
 
-    /// <summary>Reads data.requestId as a GUID, with or without braces, and refuses a missing or malformed id.</summary>
+    /// <summary>Reads data.requestId as a GUID, with or without braces, and refuses a missing, empty, null or malformed id.</summary>
     /// <param name="RequestJson">The request data.</param>
     /// <param name="Argument">The message argument and response record.</param>
     /// <param name="RequestId">Returns the request id.</param>
@@ -429,19 +429,20 @@ codeunit 73741118 "CSP Request Get Impl ori" implements "Msg Interface ori", "Ms
         Token: JsonToken;
         Value: Text;
     begin
-        if (not RequestJson.Get('requestId', Token)) or (not Token.IsValue()) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'requestId'), 'requestId', '', ExpectedNonEmptyTxt, NextStepProvideTxt);
-            exit(false);
-        end;
-        Value := DelChr(Token.AsValue().AsText(), '<>', ' ');
-        if (StrLen(Value) >= 2) and (Value[1] = '{') and (Value[StrLen(Value)] = '}') then
-            Value := CopyStr(Value, 2, StrLen(Value) - 2);
+        if RequestJson.Get('requestId', Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    Value := DelChr(Token.AsValue().AsText(), '<>', ' ');
+        // AL evaluates both sides of "and", so the length is checked first.
+        if StrLen(Value) >= 2 then
+            if (Value[1] = '{') and (Value[StrLen(Value)] = '}') then
+                Value := CopyStr(Value, 2, StrLen(Value) - 2);
         if Value = '' then begin
             Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'requestId'), 'requestId', '', ExpectedNonEmptyTxt, NextStepProvideTxt);
             exit(false);
         end;
         if not Evaluate(RequestId, Value, 9) or IsNullGuid(RequestId) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(NotGuidErr, 'requestId'), 'requestId', CopyStr(Value, 1, 80), ExpectedGuidTxt, NextStepProvideTxt);
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(NotGuidErr, 'requestId'), 'requestId', CopyStr(Value, 1, 80), ExpectedGuidTxt, NextStepIdTxt);
             exit(false);
         end;
         exit(true);
