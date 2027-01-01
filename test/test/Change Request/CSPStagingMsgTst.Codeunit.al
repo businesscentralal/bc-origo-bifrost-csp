@@ -26,6 +26,14 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         CspRoleTok: Label 'BIFROST CSP ori', Locked = true;
         TestSetTok: Label 'CSP Stg Msg Test ori', Locked = true;
         OtherUserTok: Label 'CSPSTG53OTHER', Locked = true;
+        MissingEnTok: Label 'Provide requestId.', Locked = true;
+        MissingIsTok: Label 'Tilgreindu requestId.', Locked = true;
+        NotGuidEnTok: Label 'requestId must be a GUID.', Locked = true;
+        NotGuidIsTok: Label 'requestId verður að vera GUID.', Locked = true;
+        ProvideEnTok: Label 'Send requestId in data and call again.', Locked = true;
+        ProvideIsTok: Label 'Sendu requestId í data og kallaðu aftur.', Locked = true;
+        SendIdEnTok: Label 'Send the id that was returned when the change was prepared.', Locked = true;
+        SendIdIsTok: Label 'Sendu auðkennið sem kom þegar breytingin var undirbúin.', Locked = true;
         ExpiredEnTok: Label 'Change request %1 expired at %2 and cannot be previewed.', Locked = true;
         ExpiredIsTok: Label 'Breytingarbeiðni %1 rann út %2 og ekki er hægt að forskoða hana.', Locked = true;
         ClosedEnTok: Label 'Change request %1 is Expired and cannot be previewed.', Locked = true;
@@ -337,6 +345,52 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         CheckRefusal(Response, 'MissingParameter', 'requestId');
         Response := Call("Message Type ori"::"CSP.ChangeRequest.Preview", 1033, '{"requestId":"11111111-1111-1111-1111-111111111111"}');
         CheckRefusal(Response, 'RecordNotFound', 'requestId');
+    end;
+
+    // ---------- requestId of the four types (CSP#200) ----------
+
+    /// <summary>CSP#200: an omitted, empty, blank or null requestId is refused as missing by all four types and nothing is written, in English.</summary>
+    [Test]
+    procedure Scenario_200_MissingRequestId_1033()
+    begin
+        VerifyMissingRequestId(1033, MissingEnTok, ProvideEnTok);
+    end;
+
+    /// <summary>CSP#200: a requestId that is not a GUID is refused by all four types and nothing is written, in English.</summary>
+    [Test]
+    procedure Scenario_200_MalformedRequestId_1033()
+    begin
+        VerifyMalformedRequestId(1033, NotGuidEnTok, SendIdEnTok);
+    end;
+
+    /// <summary>CSP#200: all four types accept a valid requestId with and without braces, in English.</summary>
+    [Test]
+    procedure Scenario_200_ValidRequestId_1033()
+    begin
+        VerifyValidRequestId(1033, false);
+        VerifyValidRequestId(1033, true);
+    end;
+
+    /// <summary>CSP#200: an omitted, empty, blank or null requestId is refused as missing by all four types and nothing is written, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_200_MissingRequestId_1039()
+    begin
+        VerifyMissingRequestId(1039, MissingIsTok, ProvideIsTok);
+    end;
+
+    /// <summary>CSP#200: a requestId that is not a GUID is refused by all four types and nothing is written, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_200_MalformedRequestId_1039()
+    begin
+        VerifyMalformedRequestId(1039, NotGuidIsTok, SendIdIsTok);
+    end;
+
+    /// <summary>CSP#200: all four types accept a valid requestId with and without braces, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_200_ValidRequestId_1039()
+    begin
+        VerifyValidRequestId(1039, false);
+        VerifyValidRequestId(1039, true);
     end;
 
     // ---------- CSP.ChangeRequest.Cancel ----------
@@ -1059,6 +1113,120 @@ codeunit 98414 "CSP Staging Msg Tst ori"
         Assert.AreEqual(StrSubstNo(ExpectedError, IdText(RequestId)), TextValue(Response, 'error'), LastResponse);
         Assert.AreEqual(ExpectedNextStep, TextValue(Response, 'nextStep'), LastResponse);
         Assert.AreEqual(AuditBefore, AuditCount(RequestId), 'A refused preview must not write an audit row.');
+    end;
+
+    local procedure VerifyMissingRequestId(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        RequestText: Text;
+    begin
+        foreach RequestText in MissingRequestTexts() do
+            VerifyRefusedRequestId(LanguageId, RequestText, 'MissingParameter', ExpectedError, ExpectedNextStep);
+    end;
+
+    local procedure VerifyMalformedRequestId(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        RequestText: Text;
+    begin
+        foreach RequestText in MalformedRequestTexts() do
+            VerifyRefusedRequestId(LanguageId, RequestText, 'InvalidParameterFormat', ExpectedError, ExpectedNextStep);
+    end;
+
+    local procedure VerifyRefusedRequestId(LanguageId: Integer; RequestText: Text; ExpectedCode: Text; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Audit: Record "CSP Change Audit ori";
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        MessageType: Enum "Message Type ori";
+        RequestId: Guid;
+        AuditBefore: Integer;
+        RequestsBefore: Integer;
+    begin
+        Initialize(true);
+        RequestId := NewRequest();
+        RequestsBefore := Request.Count();
+        AuditBefore := Audit.Count();
+        foreach MessageType in RequestIdTypes() do begin
+            Response := Call(MessageType, LanguageId, RequestText);
+            CheckRefusal(Response, ExpectedCode, 'requestId');
+            Assert.AreEqual(ExpectedError, TextValue(Response, 'error'), Format(MessageType) + ' ' + RequestText);
+            Assert.AreEqual(ExpectedNextStep, TextValue(Response, 'nextStep'), Format(MessageType) + ' ' + RequestText);
+            Assert.AreEqual(RequestsBefore, Request.Count(), 'A refused call must not add or remove a request.');
+            Assert.AreEqual(AuditBefore, Audit.Count(), 'A refused call must not write an audit row.');
+            Request.Get(RequestId);
+            Assert.AreEqual(Request.Status::Pending, Request.Status, 'A refused call must not change a request.');
+        end;
+        Assert.AreEqual(0, State.GetAppliedCount(), 'A refused call must not apply.');
+    end;
+
+    local procedure VerifyValidRequestId(LanguageId: Integer; Braces: Boolean)
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        MessageType: Enum "Message Type ori";
+        ExpectedStatus: Enum "CSP Request Status ori";
+        RequestId: Guid;
+        AuditBefore: Integer;
+        ExpectedAuditRows: Integer;
+    begin
+        foreach MessageType in RequestIdTypes() do begin
+            Initialize(true);
+            RequestId := NewRequest();
+            AuditBefore := AuditCount(RequestId);
+            ExpectedStatus := ExpectedStatus::Pending;
+            ExpectedAuditRows := 0;
+            case MessageType of
+                "Message Type ori"::"CSP.ChangeRequest.Preview":
+                    begin
+                        ExpectedStatus := ExpectedStatus::Validated;
+                        ExpectedAuditRows := 1;
+                    end;
+                "Message Type ori"::"CSP.ChangeRequest.Cancel":
+                    begin
+                        ExpectedStatus := ExpectedStatus::Cancelled;
+                        ExpectedAuditRows := 1;
+                    end;
+            end;
+
+            if Braces then
+                Response := Call(MessageType, LanguageId, '{"requestId":"{' + IdText(RequestId) + '}"}')
+            else
+                Response := Call(MessageType, LanguageId, RequestBody(RequestId));
+
+            Assert.AreEqual('Success', TextValue(Response, 'status'), Format(MessageType) + ' ' + LastResponse);
+            Assert.AreEqual(IdText(RequestId), TextValue(Response, 'requestId'), Format(MessageType) + ' ' + LastResponse);
+            Request.Get(RequestId);
+            Assert.AreEqual(ExpectedStatus, Request.Status, Format(MessageType) + ' stored an unexpected status.');
+            Assert.AreEqual(AuditBefore + ExpectedAuditRows, AuditCount(RequestId), Format(MessageType) + ' wrote an unexpected number of audit rows.');
+        end;
+    end;
+
+    local procedure RequestIdTypes() MessageTypes: List of [Enum "Message Type ori"]
+    begin
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequest.Get");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequest.Preview");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeRequest.Cancel");
+        MessageTypes.Add("Message Type ori"::"CSP.ChangeAudit.Get");
+    end;
+
+    local procedure MissingRequestTexts() RequestTexts: List of [Text]
+    begin
+        RequestTexts.Add('{}');
+        RequestTexts.Add('{"requestId":""}');
+        RequestTexts.Add('{"requestId":"   "}');
+        RequestTexts.Add('{"requestId":"{}"}');
+        RequestTexts.Add('{"requestId":null}');
+        RequestTexts.Add('{"requestId":{}}');
+        RequestTexts.Add('{"requestId":[]}');
+    end;
+
+    local procedure MalformedRequestTexts() RequestTexts: List of [Text]
+    begin
+        RequestTexts.Add('{"requestId":"not-a-guid"}');
+        RequestTexts.Add('{"requestId":"x"}');
+        RequestTexts.Add('{"requestId":"{"}');
+        RequestTexts.Add('{"requestId":"{11111111-1111-1111-1111-111111111111"}');
+        RequestTexts.Add('{"requestId":1}');
+        RequestTexts.Add('{"requestId":"00000000-0000-0000-0000-000000000000"}');
     end;
 
     local procedure CheckRefusal(Response: JsonObject; ExpectedCode: Text; ExpectedParameter: Text)
