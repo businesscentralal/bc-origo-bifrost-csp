@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#205: a refused time-bound access says what to correct, and the help describes the values that are accepted
+
+- `CSP.AccessControl.Prepare`: when `validUntil`, `reason`, `approveAutoRevoke` or `reminderMinutes` is refused with `PreconditionFailed`, `nextStep` now says what to correct in that parameter, for Add and Extend, in English and Icelandic. A refusal about the assignment itself (parameter `action`) keeps its text. Code, error text and parameter are unchanged.
+- The help now says what the calls have always done: a JSON number with decimals in `limit` and `expiringWithinMinutes` (`CSP.ElevatedAccess.List`) and `reminderMinutes` is rounded to a whole number; a number or boolean in `reason` and `ticketReference` is stored as its text; `reason`, `ticketReference`, `reminderMinutes` and `approveAutoRevoke` are read only when the request is time-bound.
+- No call that was accepted is refused, and no refused call is accepted.
+- Changed: codeunits 73741115 and 73741121; tests in 98421 and 98424. New object IDs: none.
+
 ### Added — CSP#187: Prepare warns when the requested user cannot record, and the page names the missing permission set
 
 - `CSP.PermissionRecording.Prepare` still succeeds, and adds `warnings` (`code`, `message`, `parameter`, `nextStep`) when the requested user cannot record in the requested company. The array is absent when there is nothing to warn about. No new parameter.

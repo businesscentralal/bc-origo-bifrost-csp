@@ -434,6 +434,62 @@ codeunit 98424 "CSP Elevation Tst ori"
         Assert.AreEqual(EnglishHelp, IcelandicHelp, 'The help is English in both languages.');
     end;
 
+    /// <summary>CSP#205: a decimal limit and expiringWithinMinutes are rounded; text and null are refused, English.</summary>
+    [Test]
+    procedure Scenario_205_DecimalFilters1033()
+    begin
+        VerifyDecimalFilters(1033);
+    end;
+
+    /// <summary>CSP#205: a decimal limit and expiringWithinMinutes are rounded; text and null are refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_205_DecimalFilters1039()
+    begin
+        VerifyDecimalFilters(1039);
+    end;
+
+    /// <summary>CSP#205: a decimal reminderMinutes is rounded before its range is checked, English.</summary>
+    [Test]
+    procedure Scenario_205_DecimalReminder1033()
+    begin
+        VerifyDecimalReminder(1033);
+    end;
+
+    /// <summary>CSP#205: a decimal reminderMinutes is rounded before its range is checked, Icelandic.</summary>
+    [Test]
+    procedure Scenario_205_DecimalReminder1039()
+    begin
+        VerifyDecimalReminder(1039);
+    end;
+
+    /// <summary>CSP#205: a number or boolean in reason and ticketReference is stored as text, and a missing reason is refused, English.</summary>
+    [Test]
+    procedure Scenario_205_TextFields1033()
+    begin
+        VerifyTextFields(1033);
+    end;
+
+    /// <summary>CSP#205: a number or boolean in reason and ticketReference is stored as text, and a missing reason is refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_205_TextFields1039()
+    begin
+        VerifyTextFields(1039);
+    end;
+
+    /// <summary>CSP#205: wrong reminder and consent values are ignored unless the request is time-bound, English.</summary>
+    [Test]
+    procedure Scenario_205_UnusedValues1033()
+    begin
+        VerifyUnusedValues(1033);
+    end;
+
+    /// <summary>CSP#205: wrong reminder and consent values are ignored unless the request is time-bound, Icelandic.</summary>
+    [Test]
+    procedure Scenario_205_UnusedValues1039()
+    begin
+        VerifyUnusedValues(1039);
+    end;
+
     local procedure VerifyDefaultGrant(LanguageId: Integer; RoleId: Text)
     var
         Elevated: Record "CSP Elevated Access ori";
@@ -919,6 +975,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         Response := Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId);
         VerifyError(Response, 'PreconditionFailed', ExpectedText);
         Assert.AreEqual(ExpectedKey, GetText(Response, 'parameter'), 'The refusal must name the key to correct. ' + LastResponse);
+        Assert.AreEqual(NextStepText(LanguageId, ExpectedKey), GetText(Response, 'nextStep'), 'The next step must say what to correct. ' + LastResponse);
     end;
 
     local procedure TakeSupers(var TempSaved: Record "Access Control" temporary)
@@ -1074,6 +1131,241 @@ codeunit 98424 "CSP Elevation Tst ori"
         Cleanup();
     end;
 
+    local procedure VerifyDecimalFilters(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        Request: JsonObject;
+        WithinRequest: JsonObject;
+        UserSid: Guid;
+    begin
+        Initialize();
+        UserSid := CreateGuid();
+        InsertActiveRecordsUntil(UserSid, 1, Clock() + 60000);
+        InsertActiveRecordsUntil(UserSid, 1, Clock() + 120000);
+        InsertActiveRecordsUntil(UserSid, 1, Clock() + 180000);
+        // The read runs with the restricted CSP permission set, not with SUPER.
+        PermissionsMock.Set(CspRoleTok);
+        PermissionsMock.Assign('BIFROST Full ori');
+        PermissionsMock.Assign('CSP Setup Test ori');
+        Assert.IsFalse(AccessControl.WritePermission(), 'The caller must not have SUPER rights.');
+        Request.Add('limit', 1.4);
+        VerifyListed(Request, LanguageId, 1, true);
+        Request.Replace('limit', 1.6);
+        VerifyListed(Request, LanguageId, 2, true);
+        // Rounded first, then capped.
+        Request.Replace('limit', 0.4);
+        VerifyListed(Request, LanguageId, 1, true);
+        Request.Replace('limit', 500.6);
+        VerifyListed(Request, LanguageId, 3, false);
+        // The records end after exactly 1, 2 and 3 minutes, so 1.6 finds the second one only when it is rounded to 2.
+        WithinRequest.Add('expiringWithinMinutes', 1.4);
+        VerifyListed(WithinRequest, LanguageId, 1, false);
+        WithinRequest.Replace('expiringWithinMinutes', 1.6);
+        VerifyListed(WithinRequest, LanguageId, 2, false);
+        WithinRequest.Add('limit', 1.4);
+        VerifyListed(WithinRequest, LanguageId, 1, true);
+        VerifyNotWholeNumber("Message Type ori"::"CSP.ElevatedAccess.List", Request, LanguageId, 'limit');
+        VerifyNotWholeNumber("Message Type ori"::"CSP.ElevatedAccess.List", WithinRequest, LanguageId, 'expiringWithinMinutes');
+        PermissionsMock.Set('SUPER');
+        Cleanup();
+    end;
+
+    local procedure VerifyDecimalReminder(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Before: Integer;
+    begin
+        Initialize();
+        Request := ElevatedRequest(NewUser(), Clock() + 3600000);
+        VerifyStoredReminder(Request, LanguageId, 1.4, '1');
+        VerifyStoredReminder(Request, LanguageId, 1.6, '2');
+        VerifyStoredReminder(Request, LanguageId, -0.4, '0');
+        VerifyStoredReminder(Request, LanguageId, 10080.4, '10080');
+        Before := CountRequests();
+        Request.Replace('reminderMinutes', 10080.6);
+        VerifyRefusedKey(Request, LanguageId, 'reminderMinutes', LanguageText(LanguageId, 'reminderMinutes must be between', 'reminderMinutes verður að vera á bilinu'));
+        VerifyNotWholeNumber("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId, 'reminderMinutes');
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure VerifyTextFields(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Payload: JsonObject;
+        EmptyObject: JsonObject;
+        EmptyArray: JsonArray;
+        NullValue: JsonValue;
+        UserSid: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        Request := ElevatedRequest(UserSid, Clock() + 3600000);
+        Request.Replace('reason', false);
+        Request.Replace('ticketReference', 1042);
+        Payload := PreparedPayload(Request, LanguageId);
+        Assert.AreEqual('false', LowerCase(GetText(Payload, 'reason')), 'A boolean reason is stored as its text.');
+        Assert.AreEqual('1042', GetText(Payload, 'ticketReference'), 'A number is stored as its text.');
+        Request.Replace('reason', 17);
+        Request.Replace('ticketReference', true);
+        Payload := PreparedPayload(Request, LanguageId);
+        Assert.AreEqual('17', GetText(Payload, 'reason'), 'A number reason is stored as its text.');
+        Assert.AreEqual('true', LowerCase(GetText(Payload, 'ticketReference')), 'A boolean is stored as its text.');
+        // Only spaces is a text and is accepted; an empty ticket reference is stored as empty.
+        Request.Replace('reason', ' ');
+        NullValue.SetValueToNull();
+        Request.Replace('ticketReference', NullValue);
+        Payload := PreparedPayload(Request, LanguageId);
+        Assert.AreEqual(' ', GetText(Payload, 'reason'), 'A reason of spaces is stored as sent.');
+        Assert.AreEqual('', GetText(Payload, 'ticketReference'), 'A null ticket reference is stored as empty.');
+        Request.Replace('ticketReference', '');
+        Assert.AreEqual('', GetText(PreparedPayload(Request, LanguageId), 'ticketReference'), 'An empty ticket reference is stored as empty.');
+        Request.Replace('ticketReference', EmptyObject);
+        Assert.AreEqual('', GetText(PreparedPayload(Request, LanguageId), 'ticketReference'), 'An object is stored as empty.');
+        Request.Replace('ticketReference', EmptyArray);
+        Assert.AreEqual('', GetText(PreparedPayload(Request, LanguageId), 'ticketReference'), 'An array is stored as empty.');
+        Request.Remove('ticketReference');
+        PreparedPayload(Request, LanguageId);
+
+        Before := CountRequests();
+        Request.Replace('reason', '');
+        VerifyReasonMissing(Request, LanguageId);
+        Request.Replace('reason', NullValue);
+        VerifyReasonMissing(Request, LanguageId);
+        Request.Replace('reason', EmptyObject);
+        VerifyReasonMissing(Request, LanguageId);
+        Request.Replace('reason', EmptyArray);
+        VerifyReasonMissing(Request, LanguageId);
+        Request.Remove('reason');
+        VerifyReasonMissing(Request, LanguageId);
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure VerifyUnusedValues(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Payload: JsonObject;
+        UserSid: Guid;
+        AssignedSid: Guid;
+        Before: Integer;
+    begin
+        Initialize();
+        UserSid := NewUser();
+        AssignedSid := NewUser();
+        AssignRole(AssignedSid, PlainRoleTok);
+        Request := BaseRequest('Add', UserSid);
+        AddWrongValues(Request);
+        Payload := PreparedPayload(Request, LanguageId);
+        Assert.IsFalse(Payload.Contains('reminderMinutes'), 'An ordinary Add does not store reminderMinutes.');
+        Assert.IsFalse(Payload.Contains('approveAutoRevoke'), 'An ordinary Add does not store approveAutoRevoke.');
+        Request := BaseRequest('Remove', AssignedSid);
+        AddWrongValues(Request);
+        Request.Add('validUntil', 'x');
+        Payload := PreparedPayload(Request, LanguageId);
+        Assert.IsFalse(Payload.Contains('validUntil'), 'Remove does not store validUntil.');
+        Assert.IsFalse(Payload.Contains('reminderMinutes'), 'Remove does not store reminderMinutes.');
+
+        // Each time-bound form refuses the same values, reminderMinutes first.
+        Before := CountRequests();
+        Request := BaseRequest('Add', UserSid);
+        VerifyWrongValuesRefused(Request, LanguageId, true);
+        Request := BaseRequest('Extend', AssignedSid);
+        VerifyWrongValuesRefused(Request, LanguageId, true);
+        Request := BaseRequest('Add', UserSid);
+        Request.Replace('roleId', 'SUPER');
+        VerifyWrongValuesRefused(Request, LanguageId, false);
+        Request.Replace('roleId', 'SECURITY');
+        VerifyWrongValuesRefused(Request, LanguageId, false);
+        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Cleanup();
+    end;
+
+    local procedure AddWrongValues(var Request: JsonObject)
+    begin
+        Request.Add('reminderMinutes', 'x');
+        Request.Add('approveAutoRevoke', 'x');
+    end;
+
+    local procedure VerifyWrongValuesRefused(Request: JsonObject; LanguageId: Integer; WithEnd: Boolean)
+    var
+        TimeBound: JsonObject;
+    begin
+        TimeBound := Request.Clone().AsObject();
+        AddWrongValues(TimeBound);
+        TimeBound.Add('reason', 'Fix posting setup');
+        if WithEnd then begin
+            TimeBound.Add('validUntil', 'x');
+            VerifyFormatRefused("Message Type ori"::"CSP.AccessControl.Prepare", TimeBound, LanguageId, 'validUntil');
+            TimeBound.Replace('validUntil', Format(Clock() + 3600000, 0, 9));
+        end;
+        VerifyFormatRefused("Message Type ori"::"CSP.AccessControl.Prepare", TimeBound, LanguageId, 'reminderMinutes');
+        TimeBound.Replace('reminderMinutes', 30);
+        VerifyFormatRefused("Message Type ori"::"CSP.AccessControl.Prepare", TimeBound, LanguageId, 'approveAutoRevoke');
+    end;
+
+    local procedure VerifyStoredReminder(Request: JsonObject; LanguageId: Integer; Sent: Decimal; Expected: Text)
+    begin
+        Request.Replace('reminderMinutes', Sent);
+        Assert.AreEqual(Expected, GetText(PreparedPayload(Request, LanguageId), 'reminderMinutes'), 'The stored value of ' + Format(Sent, 0, 9));
+    end;
+
+    local procedure VerifyReasonMissing(Request: JsonObject; LanguageId: Integer)
+    begin
+        VerifyRefusedKey(Request, LanguageId, 'reason', LanguageText(LanguageId, 'reason is required', 'reason er áskilið'));
+    end;
+
+    local procedure VerifyNotWholeNumber(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; ParameterName: Text)
+    var
+        NullValue: JsonValue;
+        BadValue: Text;
+    begin
+        foreach BadValue in 'x|1.5|'.Split('|') do begin
+            Request.Replace(ParameterName, BadValue);
+            VerifyFormatRefused(MessageType, Request, LanguageId, ParameterName);
+        end;
+        NullValue.SetValueToNull();
+        Request.Replace(ParameterName, NullValue);
+        VerifyFormatRefused(MessageType, Request, LanguageId, ParameterName);
+    end;
+
+    local procedure VerifyFormatRefused(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; ParameterName: Text)
+    var
+        Response: JsonObject;
+    begin
+        Response := Call(MessageType, Request, LanguageId);
+        VerifyError(Response, 'InvalidParameterFormat', ParameterName);
+        Assert.AreEqual(ParameterName, GetText(Response, 'parameter'), 'The refusal must name the wrong parameter. ' + LastResponse);
+    end;
+
+    local procedure PreparedPayload(Request: JsonObject; LanguageId: Integer): JsonObject
+    var
+        ChangeRequest: Record "CSP Change Request ori";
+        RequestId: Guid;
+    begin
+        Evaluate(RequestId, GetText(VerifySuccess(Call("Message Type ori"::"CSP.AccessControl.Prepare", Request, LanguageId)), 'requestId'));
+        ChangeRequest.Get(RequestId);
+        exit(ChangeRequest.GetPayload());
+    end;
+
+    local procedure NextStepText(LanguageId: Integer; RefusedKey: Text): Text
+    begin
+        case RefusedKey of
+            'validUntil':
+                exit(LanguageText(LanguageId, 'Correct validUntil as the error says, then repeat the call.', 'Leiðréttu validUntil eins og villan segir til um og endurtaktu kallið.'));
+            'reason':
+                exit(LanguageText(LanguageId, 'Send reason with the purpose of the access, then repeat the call.', 'Sendu reason með tilgangi aðgangsins og endurtaktu kallið.'));
+            'approveAutoRevoke':
+                exit(LanguageText(LanguageId, 'Send approveAutoRevoke as true if the access may be removed automatically at the end time, then repeat the call.', 'Sendu approveAutoRevoke sem true ef fjarlægja má aðganginn sjálfkrafa á lokatíma og endurtaktu kallið.'));
+            'reminderMinutes':
+                exit(LanguageText(LanguageId, 'Send reminderMinutes from 0 to 10080, or leave it out, then repeat the call.', 'Sendu reminderMinutes frá 0 til 10080, eða slepptu því, og endurtaktu kallið.'));
+            'action':
+                exit(LanguageText(LanguageId, 'Check the current permission sets of the user, then prepare a change that is still needed.', 'Athugaðu núverandi heimildasamstæður notandans og undirbúðu breytingu sem enn er þörf á.'));
+        end;
+        Assert.Fail('No next step is expected for ' + RefusedKey);
+    end;
+
     local procedure VerifyListed(Request: JsonObject; LanguageId: Integer; ExpectedCount: Integer; ExpectedTruncated: Boolean)
     var
         Data: JsonObject;
@@ -1089,6 +1381,11 @@ codeunit 98424 "CSP Elevation Tst ori"
     end;
 
     local procedure InsertActiveRecords(UserSid: Guid; NumberOfRecords: Integer)
+    begin
+        InsertActiveRecordsUntil(UserSid, NumberOfRecords, Clock() + 3600000);
+    end;
+
+    local procedure InsertActiveRecordsUntil(UserSid: Guid; NumberOfRecords: Integer; ExpiresAt: DateTime)
     var
         Elevated: Record "CSP Elevated Access ori";
         Index: Integer;
@@ -1097,7 +1394,7 @@ codeunit 98424 "CSP Elevation Tst ori"
         Elevated."User Security ID" := UserSid;
         Elevated."Role ID" := PlainRoleTok;
         Elevated."Granted At" := Clock();
-        Elevated."Expires At" := Clock() + 3600000;
+        Elevated."Expires At" := ExpiresAt;
         Elevated.Status := Elevated.Status::Active;
         for Index := 1 to NumberOfRecords do begin
             Elevated."Entry No." := 0;
