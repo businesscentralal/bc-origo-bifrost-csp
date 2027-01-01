@@ -212,8 +212,8 @@ codeunit 98472 "CSP Unknown Param Tst ori"
     begin
         PrepareTypes(Types);
         foreach MessageType in Types do begin
-            Response := Call("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["' + MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())) + '"]}', LanguageId);
-            Assert.IsTrue(Response.SelectToken('$..errors', Errors), 'The help has no errors chapter: ' + Format(MessageType));
+            Response := Call("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["' + MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())) + '"]}', '', LanguageId);
+            Assert.IsTrue(Response.SelectToken('$..errors', Errors), StrSubstNo('The help of %1 has no errors chapter: %2', Format(MessageType), CopyStr(Format(Response), 1, 400)));
             Found := 0;
             foreach Entry in Errors.AsArray() do
                 if Entry.AsObject().Get('code', Code) then
@@ -341,7 +341,12 @@ codeunit 98472 "CSP Unknown Param Tst ori"
         AccessControl.Insert();
     end;
 
-    local procedure Call(MessageType: Enum "Message Type ori"; RequestText: Text; LanguageId: Integer) Response: JsonObject
+    local procedure Call(MessageType: Enum "Message Type ori"; RequestText: Text; LanguageId: Integer): JsonObject
+    begin
+        exit(Call(MessageType, RequestText, 'X-CSP132-test', LanguageId));
+    end;
+
+    local procedure Call(MessageType: Enum "Message Type ori"; RequestText: Text; Subject: Text[250]; LanguageId: Integer) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
         RequestContent: BigText;
@@ -353,7 +358,7 @@ codeunit 98472 "CSP Unknown Param Tst ori"
         ResponseText: Text;
     begin
         RequestContent.AddText(RequestText);
-        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", 'X-CSP132-test', '', '',
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", Subject, '', '',
             RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher must return JSON.');
