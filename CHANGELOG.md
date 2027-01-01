@@ -12,6 +12,13 @@ All notable changes to Bifrost CSP are documented here.
 - Help only: no answer changes.
 - Changed: codeunits 73741121, 73741124, 73741142, 73741152, 73741156, 73741165 and 73741173; tests in 98413, 98431, 98450, 98463 and 98472. New object IDs: none.
 
+### Fixed — CSP#200: an empty or null requestId is refused as missing
+
+- `CSP.ChangeRequest.Get`, `CSP.ChangeRequest.Preview`, `CSP.ChangeRequest.Cancel` and `CSP.ChangeAudit.Get` answered a platform error (`BusinessCentralError`) when `requestId` was empty or null. They now answer `MissingParameter` for `requestId`, as when it is left out, in English and Icelandic. Nothing is written.
+- For a `requestId` that is not a GUID, `nextStep` now says to send the id that was returned when the change was prepared, as the help does. The code is still `InvalidParameterFormat`.
+- The help of the four types says that `requestId` is missing, empty or null. Valid ids, with or without braces, work as before.
+- Changed: codeunits 73741118, 73741175, 73741176 and 73741177; tests in 98414. New object IDs: none.
+
 ### Added — CSP#187: Prepare warns when the requested user cannot record, and the page names the missing permission set
 
 - `CSP.PermissionRecording.Prepare` still succeeds, and adds `warnings` (`code`, `message`, `parameter`, `nextStep`) when the requested user cannot record in the requested company. The array is absent when there is nothing to warn about. No new parameter.
