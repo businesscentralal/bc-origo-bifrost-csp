@@ -217,7 +217,6 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         Response.Add('contentType', 'text/json');
         Response.Add('description', 'The prepared change request. Nothing is applied yet.');
         Response.Add('status', 'Success');
-        Response.Add('payloadPath', 'data');
         Fields.Add(ContractMgt.ResponseField('requestId', 'string', 'The id of the change request.'));
         Fields.Add(ContractMgt.ResponseField('requestStatus', 'string', 'Always Pending.'));
         Fields.Add(ContractMgt.ResponseField('confirmUrl', 'string', 'The Business Central link that opens the CSP Change Confirmation page for this request.'));
@@ -300,7 +299,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
             '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","highRisk":true,"reversible":false,"expectedCount":1200,"preview":[],"nextStep":"Open confirmUrl. Do not run retention or Apply."}'));
         Examples.Add(ContractMgt.Example('Prepare a reversible feature toggle for a maintenance window. Pass this object as data to CSP.Maintenance.Prepare, version 1.0. Substitute payload.featureId with a Feature Management id that is not one-way and does not need a data update. Set payload.enabled to the opposite of that feature''s current value; the sample false is only a starting point. Substitute payload.validFrom with a UTC ISO timestamp one hour from execution, before the 24-hour expiry. Do not Apply.',
             '{"changeType":"FeatureToggle","payload":{"featureId":"<reversible-feature-id>","enabled":false,"validFrom":"<utc-now-plus-1-hour>"}}',
-            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","highRisk":false,"reversible":true,"expectedCount":0,"validFrom":"<utc-now-plus-1-hour>","nextStep":"Open confirmUrl. Do not Apply."}'));
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","highRisk":false,"reversible":true,"expectedCount":0,"validFrom":"<utc-now-plus-1-hour>","preview":[{"description":"Enabled for","before":"All Users","after":"None","warning":false}],"nextStep":"Open confirmUrl. Do not Apply."}'));
         exit(true);
     end;
 
