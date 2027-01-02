@@ -696,7 +696,7 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.AreEqual('write', Token.AsValue().AsText(), 'Preparing a request writes a pending change request.');
         Clear(Items);
         Assert.IsTrue(Contract.GetErrors(Items), 'Errors chapter must exist.');
-        Assert.AreEqual(2, Items.Count(), 'PermissionDenied and InvalidParameter are declared.');
+        Assert.AreEqual(3, Items.Count(), 'PermissionDenied, InvalidParameter and UnknownParameter are declared.');
         Clear(Items);
         Assert.IsTrue(Contract.GetExamples(Items), 'Examples chapter must exist.');
         Assert.AreEqual(5, Items.Count(), 'Clone, Edit, ApplyTemplate, Cleanup and Compare have an example.');

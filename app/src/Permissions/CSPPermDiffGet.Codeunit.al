@@ -505,7 +505,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('includeEffective', 'boolean', false, 'Compare effective rights by object (default true). Microsoft allows this only for administrators.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare. Omitted, the objects named by the sets only one user holds and the sets they include or exclude (at most 100).');
+        Parameter := ContractMgt.Parameter('objects', 'array', false, 'Up to 50 objects {objectType, objectId} to compare; each entry needs both. objectType is a number, not a name: 0 TableData, 1 Table, 3 Report, 5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query, 10 System. objectId is a positive whole number. Omitted, the objects named by the sets only one user holds and the sets they include or exclude (at most 100).');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('proposalFor', 'string', false, 'A or B: return CSP.AccessControl.Prepare requests that add to this user the sets only the other user holds. SUPER and SECURITY are never proposed; warnings names them. Omitted, no proposal and no warnings.');
         Parameters.Add(Parameter);
@@ -514,9 +514,114 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Describes the response fields.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
+    var
+        Fields: JsonArray;
     begin
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"companyName","type":"string"},{"name":"userA","type":"object"},{"name":"userB","type":"object"},{"name":"onlyInA","type":"array","description":"Sets only user A holds, SUPER and SECURITY included: roleId, scope, appId, source (Direct or SecurityGroup:CODE)."},{"name":"onlyInB","type":"array","description":"Sets only user B holds, SUPER and SECURITY included."},{"name":"inBoth","type":"array","description":"Sets both hold, with sourceA and sourceB."},{"name":"effectiveCompared","type":"boolean"},{"name":"effectiveDifferences","type":"array","description":"Objects where the effective rights differ: objectType, objectId, objectName, a and b with read, insert, modify, delete, execute (Yes, Indirect, None)."},{"name":"effectiveCapped","type":"boolean","description":"True when more than 100 objects were left out."},{"name":"effectiveIncomplete","type":"boolean","description":"True when a differing set (or a set it includes) names all objects of a type; those rights are not listed. Send objects to compare them."},{"name":"proposal","type":"array","description":"Only with proposalFor: messageType CSP.AccessControl.Prepare and its request. SUPER and SECURITY are left out. Empty when there is nothing to propose. Nothing is staged."},{"name":"warnings","type":"array","description":"Only when proposalFor is sent and SUPER or SECURITY was left out of proposal; otherwise the field is absent. One entry: code (PrivilegedSetsNotProposed), message (names each set left out), parameter (proposalFor) and nextStep."},{"name":"partial","type":"boolean","description":"True when security groups could not be read."}]}');
+        AddField(Fields, 'companyName', 'string', 'The company that was compared. Assignments for all companies are included.');
+        AddParent(Fields, 'userA', 'object', 'The first user.', UserFields());
+        AddParent(Fields, 'userB', 'object', 'The second user.', UserFields());
+        AddParent(Fields, 'onlyInA', 'array', 'Sets only user A holds, SUPER and SECURITY included.', SetFields(false));
+        AddParent(Fields, 'onlyInB', 'array', 'Sets only user B holds, SUPER and SECURITY included.', SetFields(false));
+        AddParent(Fields, 'inBoth', 'array', 'Sets both users hold, with the source for each user.', SetFields(true));
+        AddField(Fields, 'effectiveCompared', 'boolean', 'True when effective rights were compared. False when includeEffective is false; effectiveDifferences is then empty.');
+        AddParent(Fields, 'effectiveDifferences', 'array', 'Objects where the effective rights of the two users differ. Empty when none differ or rights were not compared; see effectiveCompared, effectiveCapped and effectiveIncomplete.', DifferenceFields());
+        AddField(Fields, 'effectiveCapped', 'boolean', 'True when there were more than 100 objects to compare; only the first 100 were compared.');
+        AddField(Fields, 'effectiveIncomplete', 'boolean', 'True when a differing set (or a set it includes) names all objects of a type, or sets are included in too many levels; those rights are not listed. Send objects to compare them.');
+        AddParent(Fields, 'proposal', 'array', 'Only with proposalFor: one request for each set that only the other user holds. SUPER and SECURITY are left out. Empty when there is nothing to propose. Nothing is staged.', ProposalFields());
+        AddParent(Fields, 'warnings', 'array', 'Only when proposalFor is sent and SUPER or SECURITY was left out of proposal; otherwise the field is absent. One entry names every set left out.', WarningFields());
+        AddField(Fields, 'partial', 'boolean', 'True when security groups could not be read; sets held only through a group are then missing.');
+        Response.Add('contentType', 'text/json');
+        Response.Add('fields', Fields);
         exit(true);
+    end;
+
+    // The fields of userA and userB.
+    local procedure UserFields() Children: JsonArray
+    begin
+        AddField(Children, 'userSecurityId', 'string', 'Security ID of the user.');
+        AddField(Children, 'userName', 'string', 'User name.');
+    end;
+
+    // The fields of one permission set; a set both users hold has a source for each.
+    local procedure SetFields(InBoth: Boolean) Children: JsonArray
+    begin
+        AddField(Children, 'roleId', 'string', 'ID of the permission set.');
+        AddField(Children, 'scope', 'string', 'System or Tenant.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the permission set; an all-zero GUID when no app owns it.');
+        if not InBoth then begin
+            AddField(Children, 'source', 'string', 'Direct when the set is assigned to the user, or SecurityGroup: followed by the group code when only a security group gives it.');
+            exit;
+        end;
+        AddField(Children, 'sourceA', 'string', 'How user A holds the set. Direct when the set is assigned to the user, or SecurityGroup: followed by the group code when only a security group gives it.');
+        AddField(Children, 'sourceB', 'string', 'How user B holds the set. Direct when the set is assigned to the user, or SecurityGroup: followed by the group code when only a security group gives it.');
+    end;
+
+    // The fields of one entry in effectiveDifferences.
+    local procedure DifferenceFields() Children: JsonArray
+    begin
+        AddField(Children, 'objectType', 'integer', 'Object type number: 0 TableData, 1 Table, 3 Report, 5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query or 10 System.');
+        AddField(Children, 'objectId', 'integer', 'ID of the object.');
+        AddField(Children, 'objectName', 'string', 'AL name of the object; empty when the object does not exist.');
+        AddParent(Children, 'a', 'object', 'Effective rights of user A on the object.', RightFields());
+        AddParent(Children, 'b', 'object', 'Effective rights of user B on the object.', RightFields());
+    end;
+
+    // One field for each operation.
+    local procedure RightFields() Children: JsonArray
+    begin
+        AddField(Children, 'read', 'string', 'Read right: Yes, Indirect or None.');
+        AddField(Children, 'insert', 'string', 'Insert right: Yes, Indirect or None.');
+        AddField(Children, 'modify', 'string', 'Modify right: Yes, Indirect or None.');
+        AddField(Children, 'delete', 'string', 'Delete right: Yes, Indirect or None.');
+        AddField(Children, 'execute', 'string', 'Execute right: Yes, Indirect or None.');
+    end;
+
+    // The fields of one entry in proposal.
+    local procedure ProposalFields() Children: JsonArray
+    begin
+        AddField(Children, 'messageType', 'string', 'The message type that takes the request: CSP.AccessControl.Prepare.');
+        AddParent(Children, 'request', 'object', 'The data to send to messageType.', RequestFields());
+    end;
+
+    // The fields of one proposed CSP.AccessControl.Prepare request.
+    local procedure RequestFields() Children: JsonArray
+    begin
+        AddField(Children, 'action', 'string', 'Always Add.');
+        AddField(Children, 'userSecurityId', 'string', 'Security ID of the user who gets the set: the user named in proposalFor.');
+        AddField(Children, 'roleId', 'string', 'ID of the permission set.');
+        AddField(Children, 'scope', 'string', 'System or Tenant.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the permission set; an all-zero GUID when no app owns it.');
+        AddField(Children, 'companyName', 'string', 'Company of the assignment: the company that was compared.');
+    end;
+
+    // The fields of one entry in warnings.
+    local procedure WarningFields() Children: JsonArray
+    begin
+        AddField(Children, 'code', 'string', 'PrivilegedSetsNotProposed: sets were left out of proposal because they need a reason and an approval.');
+        AddField(Children, 'message', 'string', 'Explanation for people, in the language of the call. It names each set left out.');
+        AddField(Children, 'parameter', 'string', 'The parameter the warning is about: proposalFor.');
+        AddField(Children, 'nextStep', 'string', 'What to do next, in the language of the call.');
+    end;
+
+    local procedure AddField(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text)
+    var
+        ResponseField: JsonObject;
+    begin
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        Fields.Add(ResponseField);
+    end;
+
+    local procedure AddParent(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text; Children: JsonArray)
+    var
+        ResponseField: JsonObject;
+    begin
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        ResponseField.Add('children', Children);
+        Fields.Add(ResponseField);
     end;
 
     /// <summary>Documents validation and authorization failures.</summary>
@@ -559,7 +664,7 @@ codeunit 73741173 "CSP Perm Diff Get ori" implements "Msg Interface ori", "Msg D
     /// <summary>Shows an example request and response.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     begin
-        Examples.ReadFrom('[{"title":"Why does user B see less than user A?","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","proposalFor":"B"}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[],"effectiveCapped":false,"effectiveIncomplete":false,"proposal":[{"messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000002","roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","companyName":"CRONUS International Ltd."}}],"partial":false}}]');
+        Examples.ReadFrom('[{"title":"Why does user B see less than user A?","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","proposalFor":"B"}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[],"effectiveCapped":false,"effectiveIncomplete":false,"proposal":[{"messageType":"CSP.AccessControl.Prepare","request":{"action":"Add","userSecurityId":"00000000-0000-0000-0000-000000000002","roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","companyName":"CRONUS International Ltd."}}],"partial":false}},{"title":"Compare the rights of two users on Customer table data: objectType 0 (TableData), objectId 18.","request":{"type":"CSP.PermissionDiff.Get","version":"1.0","data":{"userNameA":"ANNA","userNameB":"BJORN","objects":[{"objectType":0,"objectId":18}]}},"response":{"status":"Success","companyName":"CRONUS International Ltd.","onlyInA":[{"roleId":"D365 BUS FULL ACCESS","scope":"System","appId":"437dbf0e-84ff-417a-965d-ed2bb9650972","source":"Direct"}],"onlyInB":[],"inBoth":[],"effectiveCompared":true,"effectiveDifferences":[{"objectType":0,"objectId":18,"objectName":"Customer","a":{"read":"Yes","insert":"Yes","modify":"Yes","delete":"Yes","execute":"None"},"b":{"read":"None","insert":"None","modify":"None","delete":"None","execute":"None"}}],"effectiveCapped":false,"effectiveIncomplete":false,"partial":false}}]');
         exit(true);
     end;
 

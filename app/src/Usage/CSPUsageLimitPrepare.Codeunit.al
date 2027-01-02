@@ -166,7 +166,6 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Response.Add('contentType', 'text/json');
         Response.Add('description', 'The prepared change request. Nothing is applied yet.');
         Response.Add('status', 'Success');
-        Response.Add('payloadPath', 'data');
         Fields.Add(ContractMgt.ResponseField('requestId', 'string', 'The id of the change request.'));
         Fields.Add(ContractMgt.ResponseField('requestStatus', 'string', 'Always Pending.'));
         Fields.Add(ContractMgt.ResponseField('confirmUrl', 'string', 'The Business Central link that opens the CSP Change Confirmation page for this request.'));
@@ -255,7 +254,7 @@ codeunit 73741191 "CSP Usage Limit Prepare ori" implements "Msg Interface ori", 
         Clear(Examples);
         Examples.Add(ContractMgt.Example('Stage an unlimited company quota',
             '{"companyQuota":0}',
-            '{"status":"Success","data":{"requestStatus":"Pending","highRisk":false,"reversible":true}}'));
+            '{"status":"Success","requestId":"<illustrative>","requestStatus":"Pending","confirmUrl":"<confirmation link>","expiresAt":"<illustrative>","highRisk":false,"reversible":true,"preview":[{"description":"Company monthly quota","before":"500","after":"0 (unlimited)","warning":false}],"nextStep":"Open confirmUrl and choose Apply within 60 minutes. Nothing changes until then."}'));
         exit(true);
     end;
 

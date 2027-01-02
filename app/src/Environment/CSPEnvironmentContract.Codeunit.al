@@ -95,56 +95,168 @@ codeunit 73741140 "CSP Environment Contract ori"
         exit(true);
     end;
 
-    /// <summary>Describes the exact returned field names and JSON types.</summary>
+    /// <summary>Describes the exact returned field names and JSON types, in English in every language.</summary>
     procedure GetResponse(MessageType: Enum "Message Type ori"; var Response: JsonObject): Boolean
     var
         Fields: JsonArray;
         Children: JsonArray;
-        Collection: JsonObject;
     begin
-        AddField(Fields, 'partial', 'boolean', PartialTxt);
-        AddField(Fields, 'notAvailable', 'array', PartialTxt);
-        AddField(Fields, 'observedAt', 'string', 'UTC');
+        AddField(Fields, 'partial', 'boolean', 'True when notAvailable has entries. An empty collection is then not proof that no records exist.');
+        AddParent(Fields, 'notAvailable', 'array', 'What could not be read or is not exposed, one entry for each missing field or source. Empty when everything was read.', NotAvailableFields());
+        AddField(Fields, 'observedAt', 'string', 'Date and time of the read, in UTC.');
         if MessageType = "Message Type ori"::"CSP.Environment.Get" then begin
             AddField(Fields, 'hasMore', 'boolean', SingleHasMoreTxt);
             AddField(Fields, 'offset', 'integer', SingleOffsetTxt);
             AddField(Fields, 'top', 'integer', SingleTopTxt);
         end else begin
-            AddField(Fields, 'hasMore', 'boolean', PageSizeTxt);
-            AddField(Fields, 'offset', 'integer', OffsetTxt);
-            AddField(Fields, 'top', 'integer', PageSizeTxt);
+            AddField(Fields, 'hasMore', 'boolean', 'True when a collection has more rows after this page. Repeat the call with offset increased by top to read them.');
+            AddField(Fields, 'offset', 'integer', 'Number of rows skipped in each collection: the offset sent, or 0.');
+            AddField(Fields, 'top', 'integer', 'Maximum number of rows in each collection: the top sent, or 20.');
         end;
-        AddSchema(Children, GetSchema(MessageType));
-        if MessageType = "Message Type ori"::"CSP.Environment.Get" then begin
-            Collection.Add('name', 'environment');
-            Collection.Add('type', 'object');
-        end else begin
-            Collection.Add('name', 'items');
-            Collection.Add('type', 'array');
-        end;
-        Collection.Add('children', Children);
-        Fields.Add(Collection);
-        if MessageType = "Message Type ori"::"CSP.Apps.List" then begin
-            Clear(Children);
-            AddSchema(Children, 'id:string;startedOn:string;operationType:string;status:string;description:string');
-            Clear(Collection);
-            Collection.Add('name', 'operations');
-            Collection.Add('type', 'array');
-            Collection.Add('children', Children);
-            Fields.Add(Collection);
-        end;
-        if MessageType = "Message Type ori"::"CSP.RetentionPolicies.List" then begin
-            Clear(Children);
-            AddSchema(Children, 'entryNo:integer;message:string;createdAt:string;messageType:string');
-            Clear(Collection);
-            Collection.Add('name', 'logs');
-            Collection.Add('type', 'array');
-            Collection.Add('children', Children);
-            Fields.Add(Collection);
-        end;
+        AddItemFields(MessageType, Children);
+        if MessageType = "Message Type ori"::"CSP.Environment.Get" then
+            AddParent(Fields, 'environment', 'object', 'The environment and session in which the call ran.', Children)
+        else
+            AddParent(Fields, 'items', 'array', ItemsDescription(MessageType), Children);
+        if MessageType = "Message Type ori"::"CSP.Apps.List" then
+            AddParent(Fields, 'operations', 'array', 'Deployment operations of extensions. Empty when there are none or they cannot be read; notAvailable then lists operations.', OperationFields());
+        if MessageType = "Message Type ori"::"CSP.RetentionPolicies.List" then
+            AddParent(Fields, 'logs', 'array', 'Currently always empty: retention policy log entries are not exposed to this app, and notAvailable always lists logs. The children describe a log entry; none is returned.', LogFields());
         Response.Add('contentType', 'application/json');
         Response.Add('fields', Fields);
         exit(true);
+    end;
+
+    local procedure ItemsDescription(MessageType: Enum "Message Type ori"): Text
+    begin
+        case MessageType of
+            "Message Type ori"::"CSP.Apps.List":
+                exit('The installed apps. Empty also when they cannot be read; notAvailable then lists the source table.');
+            "Message Type ori"::"CSP.Companies.List":
+                exit('The companies. Empty also when they cannot be read; notAvailable then lists the source table.');
+            "Message Type ori"::"CSP.Features.List":
+                exit('The features in Feature Management. Empty also when they cannot be read; notAvailable then lists the source table.');
+            "Message Type ori"::"CSP.RetentionPolicies.List":
+                exit('The retention policies of the requested company. Empty also when they cannot be read; notAvailable then lists the source table.');
+            "Message Type ori"::"CSP.TableSizes.Get":
+                exit('Currently always empty: table sizes are not exposed to this app, and notAvailable always lists items. The children describe a table; none is returned.');
+            "Message Type ori"::"CSP.License.Get":
+                exit('The license plans known to this environment. Empty also when they cannot be read; notAvailable then lists items.');
+        end;
+    end;
+
+    local procedure AddItemFields(MessageType: Enum "Message Type ori"; var Children: JsonArray)
+    begin
+        case MessageType of
+            "Message Type ori"::"CSP.Environment.Get":
+                Children := EnvironmentFields();
+            "Message Type ori"::"CSP.Apps.List":
+                Children := AppFields();
+            "Message Type ori"::"CSP.RetentionPolicies.List":
+                Children := RetentionFields();
+            "Message Type ori"::"CSP.TableSizes.Get":
+                Children := TableSizeFields();
+            "Message Type ori"::"CSP.License.Get":
+                Children := PlanFields();
+            else
+                AddSchema(Children, GetSchema(MessageType));
+        end;
+    end;
+
+    // The fields of environment.
+    local procedure EnvironmentFields() Children: JsonArray
+    begin
+        AddField(Children, 'name', 'string', 'Name of the environment; empty when it is not an online environment.');
+        AddField(Children, 'production', 'boolean', 'True for a production environment.');
+        AddField(Children, 'sandbox', 'boolean', 'True for a sandbox environment.');
+        AddField(Children, 'saas', 'boolean', 'True when Business Central runs as the Microsoft online service.');
+        AddField(Children, 'tenantId', 'string', 'ID of the Business Central tenant.');
+        AddField(Children, 'applicationVersion', 'string', 'Version of the Business Central application.');
+        AddField(Children, 'platformVersion', 'string', 'Version of the Business Central platform.');
+        AddField(Children, 'timeZone', 'string', 'Time zone of the session that answered.');
+        AddField(Children, 'localeId', 'integer', 'Windows locale ID of the session that answered.');
+        AddField(Children, 'company', 'string', 'Company in which the call ran.');
+    end;
+
+    // The fields of one installed app.
+    local procedure AppFields() Children: JsonArray
+    begin
+        AddField(Children, 'packageId', 'string', 'ID of the installed package, a GUID. Another version or build has another package ID.');
+        AddField(Children, 'id', 'string', 'ID of the app, a GUID that is the same in every version.');
+        AddField(Children, 'name', 'string', 'Name of the app.');
+        AddField(Children, 'publisher', 'string', 'Publisher of the app.');
+        AddField(Children, 'versionMajor', 'integer', 'First part of the version number.');
+        AddField(Children, 'versionMinor', 'integer', 'Second part of the version number.');
+        AddField(Children, 'versionBuild', 'integer', 'Third part of the version number.');
+        AddField(Children, 'versionRevision', 'integer', 'Fourth part of the version number.');
+        AddField(Children, 'scope', 'string', 'How the app was published: Global, PTE or Dev.');
+        AddField(Children, 'installed', 'boolean', 'Always true: only installed apps are listed.');
+        AddParent(Children, 'dependencies', 'array', 'Apps this app depends on. Absent when the module information cannot be read; notAvailable then lists items.dependencies.', LinkedAppFields(true));
+        AddParent(Children, 'dependents', 'array', 'Installed apps that depend on this app. Absent when the module information cannot be read; notAvailable then lists items.dependencies.', LinkedAppFields(false));
+    end;
+
+    // The fields of one entry in dependencies or dependents; only dependencies name the publisher.
+    local procedure LinkedAppFields(WithPublisher: Boolean) Children: JsonArray
+    begin
+        AddField(Children, 'id', 'string', 'ID of the app.');
+        AddField(Children, 'name', 'string', 'Name of the app.');
+        if WithPublisher then
+            AddField(Children, 'publisher', 'string', 'Publisher of the app.');
+    end;
+
+    // The fields of one deployment operation.
+    local procedure OperationFields() Children: JsonArray
+    begin
+        AddField(Children, 'id', 'string', 'ID of the operation, a GUID.');
+        AddField(Children, 'startedOn', 'string', 'Date and time when the operation started, in UTC.');
+        AddField(Children, 'operationType', 'string', 'DeployTarget or DeployPackage.');
+        AddField(Children, 'status', 'string', 'Unknown, InProgress, Failed, Completed or NotFound.');
+        AddField(Children, 'description', 'string', 'What the operation deploys, as Business Central describes it.');
+    end;
+
+    // The fields of one retention policy.
+    local procedure RetentionFields() Children: JsonArray
+    begin
+        AddField(Children, 'tableId', 'integer', 'ID of the table the policy deletes from.');
+        AddField(Children, 'tableName', 'string', 'Name of the table.');
+        AddField(Children, 'period', 'string', 'Code of the retention period that applies to all records; empty when the policy has none.');
+        AddField(Children, 'enabled', 'boolean', 'True when the policy is enabled.');
+        AddField(Children, 'allRecords', 'boolean', 'True when the policy applies to all records in the table; false when it uses filters with their own periods.');
+        AddField(Children, 'manual', 'boolean', 'True when the policy runs only when a user starts it, not from the job queue.');
+    end;
+
+    // The documented shape of one retention log entry; the reader returns none.
+    local procedure LogFields() Children: JsonArray
+    begin
+        AddField(Children, 'entryNo', 'integer', 'Number of the log entry.');
+        AddField(Children, 'message', 'string', 'Text of the log entry.');
+        AddField(Children, 'createdAt', 'string', 'Date and time when the entry was written.');
+        AddField(Children, 'messageType', 'string', 'Kind of entry: error, warning or information.');
+    end;
+
+    // The documented shape of one table size; the reader returns none.
+    local procedure TableSizeFields() Children: JsonArray
+    begin
+        AddField(Children, 'company', 'string', 'Company that owns the data; empty for data shared by all companies.');
+        AddField(Children, 'tableId', 'integer', 'ID of the table.');
+        AddField(Children, 'tableName', 'string', 'Name of the table.');
+        AddField(Children, 'sizeKB', 'integer', 'Size of the table in kilobytes.');
+        AddField(Children, 'recordCount', 'integer', 'Number of records in the table.');
+    end;
+
+    // The fields of one license plan.
+    local procedure PlanFields() Children: JsonArray
+    begin
+        AddField(Children, 'id', 'string', 'ID of the plan, a GUID.');
+        AddField(Children, 'name', 'string', 'Name of the plan.');
+        AddField(Children, 'userCount', 'integer', 'Number of users who have the plan; 0 when nobody has it.');
+    end;
+
+    // The fields of one entry in notAvailable.
+    local procedure NotAvailableFields() Children: JsonArray
+    begin
+        AddField(Children, 'path', 'string', 'The response field that is missing, such as items.dependencies, the name of a missing source, or the number of a source table that could not be read.');
+        AddField(Children, 'reason', 'string', 'Stable English reason code: PermissionDenied, SourceReadFailed, NotExposedToCloudAL, NotExposedByAL, AdminCenterOutsideScope, ModuleInformationUnavailable or NoStructuredPolicyRunTimestamp.');
     end;
 
     /// <summary>Describes input and access errors.</summary>
@@ -276,6 +388,18 @@ codeunit 73741140 "CSP Environment Contract ori"
         Fields.Add(Field);
     end;
 
+    local procedure AddParent(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text; Children: JsonArray)
+    var
+        ResponseField: JsonObject;
+    begin
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        ResponseField.Add('children', Children);
+        Fields.Add(ResponseField);
+    end;
+
+    // Only Companies.List and Features.List still use the short form without descriptions.
     local procedure AddSchema(var Fields: JsonArray; Schema: Text)
     var
         Entries: List of [Text];
@@ -292,20 +416,10 @@ codeunit 73741140 "CSP Environment Contract ori"
     local procedure GetSchema(MessageType: Enum "Message Type ori"): Text
     begin
         case MessageType of
-            "Message Type ori"::"CSP.Environment.Get":
-                exit('name:string;production:boolean;sandbox:boolean;saas:boolean;tenantId:string;applicationVersion:string;platformVersion:string;timeZone:string;localeId:integer;company:string');
-            "Message Type ori"::"CSP.Apps.List":
-                exit('packageId:string;id:string;name:string;publisher:string;versionMajor:integer;versionMinor:integer;versionBuild:integer;versionRevision:integer;scope:string;installed:boolean;dependencies:array;dependents:array');
             "Message Type ori"::"CSP.Companies.List":
                 exit('name:string;evaluation:boolean;displayName:string;id:string');
             "Message Type ori"::"CSP.Features.List":
                 exit('id:string;enabled:string;description:string;dataUpdateRequired:boolean;dataUpdateStatus:string');
-            "Message Type ori"::"CSP.RetentionPolicies.List":
-                exit('tableId:integer;tableName:string;period:string;enabled:boolean;allRecords:boolean;manual:boolean');
-            "Message Type ori"::"CSP.TableSizes.Get":
-                exit('company:string;tableId:integer;tableName:string;sizeKB:integer;recordCount:integer');
-            "Message Type ori"::"CSP.License.Get":
-                exit('id:string;name:string;userCount:integer');
         end;
     end;
 }

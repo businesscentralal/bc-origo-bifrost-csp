@@ -2,6 +2,7 @@ namespace Origo.Bifrost.CSP.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.CSP;
+using System.Apps;
 using System.DataAdministration;
 using System.Environment;
 using System.Environment.Configuration;
@@ -426,6 +427,34 @@ codeunit 98423 "CSP Environment Tst ori"
         foreach MessageType in MessageTypes do
             if MessageType <> "Message Type ori"::"CSP.Environment.Get" then
                 Assert.AreEqual(ItemsText(Call(MessageType, Omitted, 1033)), ItemsText(Call(MessageType, Empty, 1033)), 'An empty filter must return all rows: ' + Format(MessageType));
+    end;
+
+    /// <summary>Issue 206: the help of the five environment types names each answered field at its path. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_HelpMatches1033()
+    begin
+        VerifyHelpMatches(1033);
+    end;
+
+    /// <summary>Issue 206: the help of the five environment types names each answered field at its path. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_HelpMatches1039()
+    begin
+        VerifyHelpMatches(1039);
+    end;
+
+    /// <summary>Issue 206: an unreadable source gives an empty list and an entry in notAvailable that the help describes. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_RestrictedMatches1033()
+    begin
+        VerifyRestrictedMatches(1033);
+    end;
+
+    /// <summary>Issue 206: an unreadable source gives an empty list and an entry in notAvailable that the help describes. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_RestrictedMatches1039()
+    begin
+        VerifyRestrictedMatches(1039);
     end;
 
     local procedure VerifyFilterHelp(MessageType: Enum "Message Type ori"; FieldText: Text)
@@ -949,5 +978,90 @@ codeunit 98423 "CSP Environment Tst ori"
     begin
         Assert.IsTrue(Value.Get(Name, Token), 'Missing field: ' + Name);
         exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure VerifyHelpMatches(LanguageId: Integer)
+    var
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        InitializeCsp();
+        // [WHEN] The environment is read [THEN] the answer has every documented field.
+        HelpCompare.Load("Message Type ori"::"CSP.Environment.Get", LanguageId);
+        HelpCompare.CompareAnswer(Call("Message Type ori"::"CSP.Environment.Get", Request, LanguageId));
+        HelpCompare.AssertEveryFieldSeen('');
+
+        // [WHEN] License plans are read one by one [THEN] the answer has every documented field and another page.
+        Request.Add('top', 1);
+        HelpCompare.Load("Message Type ori"::"CSP.License.Get", LanguageId);
+        Response := Call("Message Type ori"::"CSP.License.Get", Request, LanguageId);
+        Assert.IsTrue(BooleanAt(Response, 'hasMore'), 'The platform supplies more than one plan.');
+        HelpCompare.CompareAnswer(Response);
+        HelpCompare.AssertEveryFieldSeen('');
+
+        // [WHEN] Retention policies are read [THEN] only the fields of a log entry are never returned.
+        HelpCompare.Load("Message Type ori"::"CSP.RetentionPolicies.List", LanguageId);
+        Response := Call("Message Type ori"::"CSP.RetentionPolicies.List", Request, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        // CSP Environment Reader ori.Read always adds an empty logs array: the log is not exposed to Cloud AL.
+        Assert.AreEqual(0, Response.GetArray('logs').Count(), 'logs is always empty.');
+        Assert.IsTrue(HasUnavailable(Response, 'logs', 'NotExposedToCloudAL'), 'The empty logs are explained.');
+        HelpCompare.AssertEveryFieldSeen('logs.entryNo,logs.message,logs.createdAt,logs.messageType');
+
+        // [WHEN] Table sizes are read [THEN] the list is empty, explained, and its documented fields are not returned.
+        HelpCompare.Load("Message Type ori"::"CSP.TableSizes.Get", LanguageId);
+        Response := Call("Message Type ori"::"CSP.TableSizes.Get", Request, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        // CSP Environment Reader ori.ReadSizes never adds a row: table sizes are not exposed to Cloud AL.
+        Assert.AreEqual(0, Response.GetArray('items').Count(), 'items is always empty.');
+        Assert.IsTrue(HasUnavailable(Response, 'items', 'NotExposedToCloudAL'), 'The empty items are explained.');
+        HelpCompare.AssertEveryFieldSeen('items.company,items.tableId,items.tableName,items.sizeKB,items.recordCount');
+
+        // [WHEN] This app, which has dependencies and a dependent, is read.
+        Clear(Request);
+        Request.Add('nameFilter', 'Bifrost CSP');
+        HelpCompare.Load("Message Type ori"::"CSP.Apps.List", LanguageId);
+        Response := Call("Message Type ori"::"CSP.Apps.List", Request, LanguageId);
+        // [THEN] The answer has every documented field, except those of an operation: the platform table behind
+        // Extension Management.GetAllExtensionDeploymentStatusEntries has OnPrem scope, so a Cloud test cannot add a row.
+        HelpCompare.CompareAnswer(Response);
+        Assert.AreEqual(0, Response.GetArray('operations').Count(), 'No deployment operation matches the name of this app.');
+        HelpCompare.AssertEveryFieldSeen('operations.id,operations.startedOn,operations.operationType,operations.status,operations.description');
+    end;
+
+    local procedure VerifyRestrictedMatches(LanguageId: Integer)
+    var
+        AccessControl: Record "Access Control";
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        InitializeCsp();
+        HelpCompare.Load("Message Type ori"::"CSP.Apps.List", LanguageId);
+        // [GIVEN] A caller with the CSP role who cannot read installed apps.
+        if not PermissionsMock.IsStarted() then
+            PermissionsMock.Start();
+        PermissionsMock.Set('BIFROST CSP ori');
+        PermissionsMock.Assign('BIFROST Full ori');
+        PermissionsMock.Assign('CSP Setup Test ori');
+        PermissionsMock.Assign('CSP User Exec ori');
+        Assert.IsFalse(AccessControl.WritePermission(), 'The caller must not have SUPER rights.');
+        // [WHEN] The apps are read [THEN] items is empty and notAvailable names the source table by its number.
+        Response := Call("Message Type ori"::"CSP.Apps.List", Request, LanguageId, true);
+        HelpCompare.CompareAnswer(Response);
+        Assert.AreEqual(0, Response.GetArray('items').Count(), 'No app is returned.');
+        Assert.IsTrue(HasUnavailable(Response, Format(Database::"NAV App Installed App", 0, 9), 'PermissionDenied'), 'The unreadable table is named.');
+        PermissionsMock.Stop();
+    end;
+
+    local procedure HasUnavailable(Response: JsonObject; Path: Text; Reason: Text): Boolean
+    var
+        Entry: JsonToken;
+    begin
+        foreach Entry in Response.GetArray('notAvailable') do
+            if (TextAt(Entry.AsObject(), 'path') = Path) and (TextAt(Entry.AsObject(), 'reason') = Reason) then
+                exit(true);
+        exit(false);
     end;
 }

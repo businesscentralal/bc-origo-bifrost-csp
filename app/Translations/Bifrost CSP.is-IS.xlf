@@ -2925,12 +2925,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notandi verður að standast CSP Gate ori með samþykktu CSP-hlutverki eða SUPER fyrir öll fyrirtæki. Uppruni er lesinn með núverandi heimildum notandans.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType GateTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1231763565 - NamedType 2871260926" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Candidates requiring indirect access for at least one requested operation. These permit access through authorized code, not direct user access.</source>
-          <target>Tillögur sem krefjast óbeins aðgangs fyrir að minnsta kosti eina umbeðna aðgerð. Þær heimila aðgang gegnum heimilaðan kóða, ekki beinan aðgang notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tillögur sem krefjast óbeins aðgangs fyrir að minnsta kosti eina umbeðna aðgerð. Þær heimila aðgang gegnum heimilaðan kóða, ekki beinan aðgang notanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType IndirectTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 2799922619" size-unit="char" translate="yes" xml:space="preserve">
           <source>Invalid input. Use the documented object/permission or errorText shape and parameter bounds.</source>
           <target>Ógilt inntak. Notaðu skjalfest form object/permission eða errorText og mörk færibreyta.</target>
@@ -2973,23 +2967,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Greind objectType, objectId, objectName og stöðluð permissions.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType ParsedTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1231763565 - NamedType 3925675085" size-unit="char" translate="yes" xml:space="preserve">
-          <source>True when a source cannot be read or a relation tree exceeds the traversal bound; notAvailable identifies the missing source. Incomplete results are not proof that no grant exists.</source>
-          <target>Satt þegar ekki er hægt að lesa uppruna eða venslatré fer yfir leitarmörk; notAvailable tilgreinir upprunann sem vantar. Ófullkomnar niðurstöður sanna ekki að heimild sé engin.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Satt þegar ekki er hægt að lesa uppruna eða venslatré fer yfir leitarmörk; notAvailable tilgreinir upprunann sem vantar. Ófullkomnar niðurstöður sanna ekki að heimild sé engin.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType PartialTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 3812260238" size-unit="char" translate="yes" xml:space="preserve">
           <source>Optional system, extension or tenant. Extension means System scope with an app ID. Omission includes all.</source>
           <target>Valfrjálst system, extension eða tenant. Extension merkir System-gildissvið með forritsauðkenni. Sé því sleppt eru öll tekin með.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst system, extension eða tenant. Extension merkir System-gildissvið með forritsauðkenni. Sé því sleppt eru öll tekin með.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType ScopeTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1231763565 - NamedType 1969766763" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Direct candidates with roleId, name, scope, app id/name/publisher, grantingEntries with include/exclude paths and Direct/Indirect/None permissions, excluded, objectCount, broad and effectivePermissions.</source>
-          <target>Beinar tillögur með roleId, name, scope, auðkenni/heiti/útgefanda forrits, grantingEntries með slóðum innifalinna/undanskilinna samstæðna og Direct/Indirect/None heimildum, excluded, objectCount, broad og effectivePermissions.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beinar tillögur með roleId, name, scope, auðkenni/heiti/útgefanda forrits, grantingEntries með slóðum innifalinna/undanskilinna samstæðna og Direct/Indirect/None heimildum, excluded, objectCount, broad og effectivePermissions.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Permission Find Help ori - NamedType SetsTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1231763565 - NamedType 186215891" size-unit="char" translate="yes" xml:space="preserve">
           <source>Number of ranked candidates to skip, 0..1000000; default 0.</source>

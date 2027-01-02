@@ -27,7 +27,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         NoAssignmentsErr: Label 'The payload must contain assignments with 1 to 50 objects, each with userSecurityId and roleId.', Comment = 'is-IS=Gögnin verða að innihalda assignments með 1 til 50 hlutum, hver með userSecurityId og roleId.';
         ElevationHelpTxt: Label 'Elevation fields (optional, required when SUPER or SECURITY would be added): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` and `validUntil`. For ApplyTemplate and Compare, the fields go in `payload` and apply to every SUPER or SECURITY step. Without `validUntil` the access ends 2 hours after Apply; it never lasts more than 8 hours in total from the first grant. A request that would grant SUPER or SECURITY without `reason` and `approveAutoRevoke` is refused.', Comment = 'is-IS=Hækkunarreitir (valfrjálsir, skylda þegar SUPER eða SECURITY bætast við): `reason`, `approveAutoRevoke` (true), `ticketReference`, `reminderMinutes` og `validUntil`. Fyrir ApplyTemplate og Compare fara reitirnir í `payload` og gilda um hvert SUPER- eða SECURITY-skref. Án `validUntil` lýkur aðganginum 2 klukkustundum eftir Apply; hann varir aldrei lengur en 8 klukkustundir samtals frá fyrstu veitingu. Beiðni sem myndi veita SUPER eða SECURITY án `reason` og `approveAutoRevoke` er hafnað.';
         NextStepTxt: Label 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', Comment = 'is-IS=Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.';
-        ResponseExampleTxt: Label '{"status":"Success","data":{"requestId":"0b7d4c1e-0000-4000-8000-000000000020","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/?page=73741114","expiresAt":"2026-12-05T18:00:00Z","fourEyes":false}}', Locked = true;
+        ResponseExampleTxt: Label '{"status":"Success","requestId":"0b7d4c1e-0000-4000-8000-000000000020","requestStatus":"Pending","confirmUrl":"https://businesscentral.dynamics.com/?page=73741114","expiresAt":"2026-12-05T18:00:00Z","fourEyes":false}', Locked = true;
 
     /// <summary>The type is only available to Support/CSP users.</summary>
     /// <returns>True for a Support/CSP user.</returns>
@@ -397,7 +397,6 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Response.Add('contentType', 'text/json');
         Response.Add('description', 'The pending change request that a person confirms in Business Central.');
         Response.Add('status', 'Success');
-        Response.Add('payloadPath', 'data');
         Fields.Add(ContractMgt.ResponseField('requestId', 'string', 'The id of the change request (GUID).'));
         Fields.Add(ContractMgt.ResponseField('requestStatus', 'string', 'Pending.'));
         Fields.Add(ContractMgt.ResponseField('confirmUrl', 'string', 'Opens the CSP Change Confirmation page for the request.'));
@@ -417,6 +416,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori, and no all-company SUPER).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'payload is missing or not valid for the action: unknown action, a roleId that exists for Create or Clone or is not a tenant set for Edit (system and extension sets are refused), an unknown template, no or more than 50 users, assignments or steps, an unknown user, or the same user as source.', 'Correct the payload as the message says and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
 
