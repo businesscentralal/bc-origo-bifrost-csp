@@ -12,6 +12,13 @@ All notable changes to Bifrost CSP are documented here.
 - `CSP.Companies.List` and `CSP.Features.List` share the new texts for the paging fields, `partial` and `notAvailable`.
 - Changed: codeunits 73741105, 73741140, 73741152 and 73741173 (help only). New test objects: codeunit 98481 `CSP Help Compare ori`, permission set 98481 `CSP Help No AC ori`; tests in 98413, 98416, 98423 and 98463.
 
+### Fixed — CSP#203: the help of five types lists the response fields where they are
+
+- The response help of `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare`, `CSP.UsageLimit.Get` and `CSP.UsageLimit.Prepare` said that the answer is under `data` (`payloadPath`). The fields are at the top level, and the help no longer says otherwise.
+- The example answers of `CSP.PermissionSets.Prepare`, `CSP.UsageLimit.Get`, `CSP.UsageLimit.Prepare` and `CSP.SuperUsers.Get` show the fields at the top level. The examples of `CSP.UsageLimit.Prepare`, `CSP.SuperUsers.Get` and the feature example of `CSP.Maintenance.Prepare` now show every field of the answer, for example `requestId`.
+- The answers and refusals are unchanged. `CSP.AccessControl.Prepare` and `CSP.ElevatedAccess.List` do answer under `data`, and their help still says so.
+- Changed codeunits 73741124, 73741154, 73741156, 73741190 and 73741191. New test codeunit: 98480 `CSP Help Shape Tst ori`.
+
 ### Fixed — CSP#204: the help of seven types lists every refusal, and `objects` says which numbers it takes
 
 - The errors chapter of `CSP.AccessControl.Prepare`, `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare`, `CSP.Users.Prepare` and `CSP.Users.SyncFromM365` lists `UnknownParameter`.
