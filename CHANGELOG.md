@@ -4,6 +4,13 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#212: a wrong elevation value or bulk step is refused with a text that names it
+
+- `CSP.PermissionSets.Prepare` (Compare, ApplyTemplate) and `CSP.Users.Prepare` (UserCopy, UserBulk): when SUPER or SECURITY would be added and `approveAutoRevoke` or `reminderMinutes` cannot be read, the refusal names the member and what it takes, in English and Icelandic. It was an English platform text.
+- `CSP.Users.Prepare` UserBulk: a step without a `payload` object, and a step that is not an object, are refused with a text that says what the step must contain.
+- The code (`InvalidParameter`), `nextStep`, the order of the checks and the accepted values are unchanged. The help of both types lists these refusals.
+- Changed: codeunits 73741114, 73741141, 73741142 and 73741156; tests in 98424, 98431 and 98450. New object IDs: none.
+
 ### Fixed — CSP#206: the help of ten types describes every field they answer
 
 - The response chapter of `CSP.Users.List`, `CSP.Users.Get`, `CSP.DormantUsers.Get`, `CSP.PermissionSets.Find`, `CSP.PermissionDiff.Get`, `CSP.Environment.Get`, `CSP.Apps.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get` and `CSP.License.Get` names each answered field at its path (`children`), with its JSON type, what it holds and when it is absent. The texts are English in both languages.
