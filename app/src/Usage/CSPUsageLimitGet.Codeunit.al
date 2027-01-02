@@ -160,7 +160,6 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
         Response.Add('contentType', 'text/json');
         Response.Add('description', 'The quotas and this month''s chargeable counts. 0 means unlimited.');
         Response.Add('status', 'Success');
-        Response.Add('payloadPath', 'data');
         Fields.Add(ContractMgt.ResponseField('companyQuota', 'integer', 'Company monthly quota. 0 means unlimited.'));
         Fields.Add(ContractMgt.ResponseField('initialUserQuota', 'integer', 'Quota given to a new Bifrost user. 0 means unlimited.'));
         Fields.Add(ContractMgt.ResponseField('companyChargeableThisMonth', 'integer', 'Chargeable messages this month for the company, using the Foundation gate rules.'));
@@ -245,7 +244,7 @@ codeunit 73741190 "CSP Usage Limit Get ori" implements "Msg Interface ori", "Msg
         Clear(Examples);
         Examples.Add(ContractMgt.Example('Read the company usage limits',
             '{}',
-            '{"status":"Success","data":{"companyQuota":0,"initialUserQuota":0,"companyChargeableThisMonth":0}}'));
+            '{"status":"Success","companyQuota":0,"initialUserQuota":0,"companyChargeableThisMonth":0}'));
         exit(true);
     end;
 

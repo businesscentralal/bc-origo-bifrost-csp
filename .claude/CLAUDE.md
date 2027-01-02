@@ -166,6 +166,7 @@ Tests: 98400-98499
 | Test codeunit | 98471 | CSP Usage Limit Tst ori (#50) |
 | Test codeunit | 98475 | CSP Guard Rights Tst ori (#180) |
 | Test codeunit | 98476 | CSP No Right Probe ori (#180, control without inherent execute) |
+| Test codeunit | 98480 | CSP Help Shape Tst ori (served help compared with real answers, #203) |
 | Test permission sets | 98475–98476 | CSP Guard Excl / Guard Caller ori (#180) |
 
 Every new object is added to this table in the same PR. The ranges are registered in the object-range workbook

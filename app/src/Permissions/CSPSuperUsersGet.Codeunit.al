@@ -393,7 +393,7 @@ codeunit 73741154 "CSP Super Users Get ori" implements "Msg Interface ori", "Msg
     /// <summary>Shows an audit request.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     begin
-        Examples.ReadFrom('[{"title":"Which users are administrators and dormant for 180 days?","request":{"type":"CSP.SuperUsers.Get","version":"1.0","data":{"dormantDays":180}},"response":{"status":"Success","data":{"count":1,"users":[{"userName":"ADMIN","state":"Enabled","roles":["SUPER"],"allCompanies":true,"companies":[],"grantedVia":["Direct"],"securityGroups":[],"dormant":false}],"warnings":[],"partial":false}}}]');
+        Examples.ReadFrom('[{"title":"Which users are administrators and dormant for 180 days?","request":{"type":"CSP.SuperUsers.Get","version":"1.0","data":{"dormantDays":180}},"response":{"status":"Success","companyName":"","dormantDays":180,"count":1,"users":[{"userSecurityId":"5f1c2d3e-0000-4000-8000-000000000001","userName":"ADMIN","state":"Enabled","roles":["SUPER"],"allCompanies":true,"companies":[],"grantedVia":["Direct"],"securityGroups":[],"lastLoginDateTime":"2026-12-05T08:00:00Z","dormant":false}],"warnings":[],"partial":false}}]');
         exit(true);
     end;
 
