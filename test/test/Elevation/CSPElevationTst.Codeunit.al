@@ -1320,35 +1320,34 @@ codeunit 98424 "CSP Elevation Tst ori"
     end;
 
     local procedure VerifyUnreadableValues(LanguageId: Integer)
+    begin
+        VerifyUnreadable(LanguageId, false, 'reminderMinutes', ReminderText(LanguageId));
+        VerifyUnreadable(LanguageId, false, 'approveAutoRevoke', ConsentText(LanguageId));
+        VerifyUnreadable(LanguageId, true, 'reminderMinutes', ReminderText(LanguageId));
+        VerifyUnreadable(LanguageId, true, 'approveAutoRevoke', ConsentText(LanguageId));
+    end;
+
+    local procedure VerifyUnreadable(LanguageId: Integer; Extend: Boolean; MemberName: Text; ExpectedText: Text)
     var
-        UserSid: Guid;
         Data: JsonObject;
-        Before: Integer;
+        Payload: JsonObject;
+        ConfirmUrl: Text;
         SavedLanguage: Integer;
     begin
+        // Each case has its own user: asserterror rolls back what the case created.
         Initialize();
-        UserSid := Arrange(LanguageId, Data);
-        Before := CountRequests();
+        if Extend then
+            Payload := ExtendRequest(Arrange(LanguageId, Data))
+        else
+            Payload := ElevatedRequest(NewUser(), Clock() + 3600000);
+        Payload.Replace(MemberName, '');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
         // Create runs the check without the message type, which refuses these values earlier with its own text.
-        VerifyUnreadable(ElevatedRequest(NewUser(), Clock() + 3600000), LanguageId);
-        VerifyUnreadable(ExtendRequest(UserSid), LanguageId);
+        asserterror ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, 'x', ConfirmUrl);
         GlobalLanguage(SavedLanguage);
-        Assert.AreEqual(Before, CountRequests(), 'No change request is created by a refusal.');
+        Assert.AreEqual(ExpectedText, GetLastErrorText(), 'The text names ' + MemberName);
         Cleanup();
-    end;
-
-    local procedure VerifyUnreadable(Payload: JsonObject; LanguageId: Integer)
-    var
-        ConfirmUrl: Text;
-    begin
-        Payload.Replace('reminderMinutes', '');
-        asserterror ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, 'x', ConfirmUrl);
-        Assert.AreEqual(ReminderText(LanguageId), GetLastErrorText(), 'The text names reminderMinutes.');
-        Payload.Replace('approveAutoRevoke', '');
-        asserterror ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, 'x', ConfirmUrl);
-        Assert.AreEqual(ConsentText(LanguageId), GetLastErrorText(), 'The text names approveAutoRevoke.');
     end;
 
     local procedure ExtendRequest(UserSid: Guid) Request: JsonObject
