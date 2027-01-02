@@ -1234,7 +1234,8 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         // The change type is still checked first, and an empty object is still a payload.
         VerifyExactRefusal(LanguageId, StepRequest('x', ''),
             StepText(LanguageId, LanguageText(LanguageId, 'The change type x cannot be used in a bulk request.', 'Ekki er hægt að nota breytingartegundina x í magnbeiðni.')));
-        VerifyExactRefusal(LanguageId, StepRequest('UserState', '{}'), NoneValidText(LanguageId));
+        VerifyExactRefusal(LanguageId, StepRequest('UserState', '{}'),
+            StepText(LanguageId, LanguageText(LanguageId, 'The payload must contain userSecurityId.', 'Gögnin verða að innihalda userSecurityId.')));
     end;
 
     local procedure VerifyStepNotObject(LanguageId: Integer)
