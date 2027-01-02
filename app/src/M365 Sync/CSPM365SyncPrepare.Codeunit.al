@@ -146,6 +146,7 @@ codeunit 73741165 "CSP M365 Sync Prepare ori" implements "Msg Interface ori", "M
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Support/CSP gate refused.', 'Ask a customer administrator for the CSP role.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Business Central is on-premises.', 'Stage in Business Central online.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
 

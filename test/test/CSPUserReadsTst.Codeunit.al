@@ -19,6 +19,7 @@ codeunit 98416 "CSP User Reads Tst ori"
         Assert: Codeunit "Library Assert";
         PermissionsMock: Codeunit "Permissions Mock";
         B200: DateTime;
+        UnassignedPlanTok: Label '00000000-0000-0000-0000-0000000000ff', Locked = true;
 
     /// <summary>CspReads through the real Dispatcher in LCID 1033.</summary>
     [Test]
@@ -559,6 +560,118 @@ codeunit 98416 "CSP User Reads Tst ori"
     procedure Scenario_206_UnavailableFieldsAbsent1039()
     begin
         VerifyUnavailableFields(1039);
+    end;
+
+    /// <summary>Issue 202: isSuper alone that does not match gives RecordNotFound. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_IsSuperMismatch1033()
+    begin
+        VerifySuperMismatch(1033);
+    end;
+
+    /// <summary>Issue 202: isSuper alone that does not match gives RecordNotFound. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_IsSuperMismatch1039()
+    begin
+        VerifySuperMismatch(1039);
+    end;
+
+    /// <summary>Issue 202: company alone that does not match gives RecordNotFound. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_CompanyMismatch1033()
+    begin
+        VerifyCompanyMismatch(1033);
+    end;
+
+    /// <summary>Issue 202: company alone that does not match gives RecordNotFound. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_CompanyMismatch1039()
+    begin
+        VerifyCompanyMismatch(1039);
+    end;
+
+    /// <summary>Issue 202: plan alone that does not match gives RecordNotFound. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_PlanMismatch1033()
+    begin
+        VerifyPlanMismatch(1033);
+    end;
+
+    /// <summary>Issue 202: plan alone that does not match gives RecordNotFound. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_PlanMismatch1039()
+    begin
+        VerifyPlanMismatch(1039);
+    end;
+
+    /// <summary>Issue 202: company and isSuper together give RecordNotFound. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_CompanyAndSuperMismatch1033()
+    begin
+        VerifyCompanyAndSuperMismatch(1033);
+    end;
+
+    /// <summary>Issue 202: company and isSuper together give RecordNotFound. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_CompanyAndSuperMismatch1039()
+    begin
+        VerifyCompanyAndSuperMismatch(1039);
+    end;
+
+    /// <summary>Issue 202: the answer is the same when no user has the selector and when only a filter does not match. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_SameAnswer1033()
+    begin
+        VerifySameAnswer(1033);
+    end;
+
+    /// <summary>Issue 202: the answer is the same when no user has the selector and when only a filter does not match. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_SameAnswer1039()
+    begin
+        VerifySameAnswer(1039);
+    end;
+
+    /// <summary>Issue 202: an unreadable plan leaves the answer open; a definite mismatch decides it. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_UnreadablePlanPartial1033()
+    begin
+        VerifyUnreadablePlan(1033);
+    end;
+
+    /// <summary>Issue 202: an unreadable plan leaves the answer open; a definite mismatch decides it. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_UnreadablePlanPartial1039()
+    begin
+        VerifyUnreadablePlan(1039);
+    end;
+
+    /// <summary>Issue 202: unreadable Access Control leaves the answer open; a plan that does not match decides it. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_UnreadableAccessControl1033()
+    begin
+        VerifyUnreadableAccessControl(1033);
+    end;
+
+    /// <summary>Issue 202: unreadable Access Control leaves the answer open; a plan that does not match decides it. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_UnreadableAccessControl1039()
+    begin
+        VerifyUnreadableAccessControl(1039);
+    end;
+
+    /// <summary>Issue 202: Users.List and DormantUsers.Get keep Success with an empty list. Language 1033.</summary>
+    [Test]
+    procedure Scenario_202_ListsUnchanged1033()
+    begin
+        VerifyListsUnchanged(1033);
+    end;
+
+    /// <summary>Issue 202: Users.List and DormantUsers.Get keep Success with an empty list. Language 1039.</summary>
+    [Test]
+    procedure Scenario_202_ListsUnchanged1039()
+    begin
+        VerifyListsUnchanged(1039);
     end;
 
     local procedure VerifyOldLogin(LanguageId: Integer)
@@ -1488,6 +1601,254 @@ codeunit 98416 "CSP User Reads Tst ori"
         Assert.AreNotEqual(TextAt(English, 'nextStep'), TextAt(Icelandic, 'nextStep'), 'The next step must follow the call language: ' + Input);
         Assert.AreEqual(TextAt(English, 'parameter'), TextAt(Icelandic, 'parameter'), 'The refused key must not be translated: ' + Input);
         Assert.AreEqual(TextAt(English, 'received'), TextAt(Icelandic, 'received'), 'The sent value must not be translated: ' + Input);
+    end;
+
+    local procedure VerifySuperMismatch(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        Request: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 SUPER');
+        Request.Add('userName', TargetUser."User Name");
+        Request.Add('isSuper', false);
+        VerifyFound(Request, TargetUser, LanguageId);
+        Request.Replace('isSuper', true);
+        VerifyNoMatch(Request, LanguageId);
+        AssignSuper(TargetUser);
+        VerifyFound(Request, TargetUser, LanguageId);
+        Request.Replace('isSuper', false);
+        VerifyNoMatch(Request, LanguageId);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyCompanyMismatch(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        Request: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 COMPANY');
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        Request.Add('company', CompanyName());
+        VerifyNoMatch(Request, LanguageId);
+        // A direct assignment for all companies (blank company name) matches every company.
+        AssignSuper(TargetUser);
+        VerifyFound(Request, TargetUser, LanguageId);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyPlanMismatch(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        PlanMock: Codeunit "CSP Plan Mock ori";
+        Request: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 PLAN');
+        Request.Add('userName', TargetUser."User Name");
+        Request.Add('plan', UnassignedPlanTok);
+        VerifyNoMatch(Request, LanguageId);
+        BindSubscription(PlanMock);
+        PlanMock.SetAssigned(TargetUser."User Security ID");
+        VerifyFound(Request, TargetUser, LanguageId);
+        UnbindSubscription(PlanMock);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyCompanyAndSuperMismatch(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        Request: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 BOTH');
+        Request.Add('userName', TargetUser."User Name");
+        Request.Add('company', CompanyName());
+        Request.Add('isSuper', true);
+        VerifyNoMatch(Request, LanguageId);
+        // isSuper matches here, so company alone decides.
+        Request.Replace('isSuper', false);
+        VerifyNoMatch(Request, LanguageId);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifySameAnswer(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        Request: JsonObject;
+        Unknown: Text;
+        Mismatch: Text;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 SAME');
+        Request.Add('userName', 'X-CSP202-NO-SUCH-USER');
+        Unknown := VerifyNoMatch(Request, LanguageId);
+        Request.Replace('userName', TargetUser."User Name");
+        Request.Add('state', 'Enabled');
+        Mismatch := VerifyNoMatch(Request, LanguageId);
+        Assert.AreEqual(Unknown, Mismatch, 'A filter on state must not show that the user exists.');
+        Request.Remove('state');
+        Request.Add('isSuper', true);
+        Mismatch := VerifyNoMatch(Request, LanguageId);
+        Assert.AreEqual(Unknown, Mismatch, 'A filter on isSuper must not show that the user exists.');
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyUnreadablePlan(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        PlanMock: Codeunit "CSP Plan Mock ori";
+        Request: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 NOPLAN');
+        BindSubscription(PlanMock);
+        PlanMock.SetFail(TargetUser."User Security ID");
+        Request.Add('userName', TargetUser."User Name");
+        Request.Add('plan', UnassignedPlanTok);
+        VerifyUndecided(Request, 'planFilter', 'SourceReadFailed', LanguageId);
+        // A filter that matches does not decide the answer.
+        Request.Add('isSuper', false);
+        VerifyUndecided(Request, 'planFilter', 'SourceReadFailed', LanguageId);
+        // One definite mismatch does.
+        Request.Replace('isSuper', true);
+        VerifyNoMatch(Request, LanguageId);
+        UnbindSubscription(PlanMock);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyUnreadableAccessControl(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        AccessControl: Record "Access Control";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        PlanMock: Codeunit "CSP Plan Mock ori";
+        SuperRequest: JsonObject;
+        CompanyRequest: JsonObject;
+        Response: JsonObject;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 NOACCESS');
+        BindSubscription(PlanMock);
+        SuperRequest.Add('userName', TargetUser."User Name");
+        SuperRequest.Add('isSuper', true);
+        CompanyRequest.Add('userName', TargetUser."User Name");
+        CompanyRequest.Add('company', CompanyName());
+        LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('CSP No AC Read ori');
+        LowerPermissions.AddPermissionSet('CSP User Exec ori');
+        LowerPermissions.AddPermissionSet('CSP User Read ori');
+        Assert.IsTrue(TargetUser.ReadPermission(), 'The permission fixture must allow User table data.');
+        Assert.IsFalse(AccessControl.ReadPermission(), 'The permission fixture must deny Access Control table data.');
+        VerifyUndecided(SuperRequest, 'permissionSets', 'PermissionDenied', LanguageId);
+        VerifyUndecided(CompanyRequest, 'company', 'PermissionDenied', LanguageId);
+        // The plan is read after the unreadable filter and decides the answer.
+        SuperRequest.Add('plan', UnassignedPlanTok);
+        CompanyRequest.Add('plan', UnassignedPlanTok);
+        VerifyNoMatch(SuperRequest, LanguageId);
+        VerifyNoMatch(CompanyRequest, LanguageId);
+        // A plan that matches leaves it open.
+        PlanMock.SetAssigned(TargetUser."User Security ID");
+        VerifyUndecided(SuperRequest, 'permissionSets', 'PermissionDenied', LanguageId);
+        // Users.List still stops at the first filter it cannot read, so it never reads the plan.
+        PlanMock.SetFail(TargetUser."User Security ID");
+        Response := Call("Message Type ori"::"CSP.Users.List", SuperRequest, LanguageId);
+        Assert.AreEqual(0, IntegerAt(Response, 'count'), 'Users.List leaves out a user it cannot check.');
+        Assert.IsTrue(HasMissing(Response, 'permissionSets', 'PermissionDenied'), 'Users.List names the unreadable source.');
+        Assert.IsFalse(HasArea(Response, 'planFilter'), 'Users.List lists the same sources as before.');
+        PermissionsMock.Set('SUPER');
+        UnbindSubscription(PlanMock);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyListsUnchanged(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        MessageType: Enum "Message Type ori";
+        Request: JsonObject;
+        Filters: List of [Text];
+        FilterText: Text;
+    begin
+        Initialize();
+        NewUser(TargetUser, '202 LIST');
+        Filters.Add('{"isSuper":true}');
+        Filters.Add('{"plan":"' + UnassignedPlanTok + '"}');
+        foreach FilterText in Filters do
+            foreach MessageType in UserTypes() do
+                if MessageType <> "Message Type ori"::"CSP.Users.Get" then begin
+                    Request.ReadFrom(FilterText);
+                    Request.Add('userName', TargetUser."User Name");
+                    VerifyEmptyList(MessageType, Request, LanguageId);
+                end;
+        Clear(Request);
+        Request.Add('userName', TargetUser."User Name");
+        Request.Add('company', CompanyName());
+        VerifyEmptyList("Message Type ori"::"CSP.Users.List", Request, LanguageId);
+        VerifyEmptyList("Message Type ori"::"CSP.DormantUsers.Get", Request, LanguageId);
+        RemoveUser(TargetUser);
+    end;
+
+    local procedure VerifyEmptyList(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        Response := Call(MessageType, Request, LanguageId);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), Format(MessageType) + ' keeps Success when nothing matches.');
+        Assert.AreEqual(0, IntegerAt(Response, 'count'), Format(MessageType) + ' answers an empty list.');
+    end;
+
+    local procedure VerifyFound(Request: JsonObject; TargetUser: Record User; LanguageId: Integer)
+    begin
+        Assert.AreEqual(TargetUser."User Name", TextAt(FirstItem(Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId)), 'userName'), 'A filter that matches returns the user.');
+    end;
+
+    local procedure VerifyNoMatch(Request: JsonObject; LanguageId: Integer) ResponseText: Text
+    var
+        Response: JsonObject;
+        Input: Text;
+        EnglishErrorTok: Label 'No user matches the selector and the other filters sent.', Locked = true;
+        IcelandicErrorTok: Label 'Enginn notandi passar við notandavalið og hinar síurnar sem voru sendar.', Locked = true;
+        EnglishNextTok: Label 'Check the selector and the filters, for example with CSP.Users.List, and repeat the read.', Locked = true;
+        IcelandicNextTok: Label 'Athugaðu notandavalið og síurnar, til dæmis með CSP.Users.List, og endurtaktu lesturinn.', Locked = true;
+    begin
+        Request.WriteTo(Input);
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('Error', TextAt(Response, 'status'), 'Nobody matches: ' + Input);
+        Assert.AreEqual('RecordNotFound', TextAt(Response, 'code'), 'The documented code: ' + Input);
+        Assert.AreEqual('userName', TextAt(Response, 'parameter'), 'The parameter is stable: ' + Input);
+        Assert.IsFalse(Response.Contains('items'), 'A refusal has no list: ' + Input);
+        if LanguageId = 1039 then begin
+            Assert.AreEqual(IcelandicErrorTok, TextAt(Response, 'error'), 'The Icelandic text: ' + Input);
+            Assert.AreEqual(IcelandicNextTok, TextAt(Response, 'nextStep'), 'The Icelandic next step: ' + Input);
+        end else begin
+            Assert.AreEqual(EnglishErrorTok, TextAt(Response, 'error'), 'The English text: ' + Input);
+            Assert.AreEqual(EnglishNextTok, TextAt(Response, 'nextStep'), 'The English next step: ' + Input);
+        end;
+        Response.WriteTo(ResponseText);
+    end;
+
+    local procedure VerifyUndecided(Request: JsonObject; SourceArea: Text; Reason: Text; LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Input: Text;
+    begin
+        Request.WriteTo(Input);
+        Response := Call("Message Type ori"::"CSP.Users.Get", Request, LanguageId);
+        Assert.AreEqual('Success', TextAt(Response, 'status'), 'An open answer is not a refusal: ' + Input);
+        Assert.AreEqual(0, IntegerAt(Response, 'count'), 'The user is not returned: ' + Input);
+        Assert.IsTrue(BoolAt(Response, 'partial'), 'The answer is partial: ' + Input);
+        Assert.IsTrue(HasMissing(Response, SourceArea, Reason), 'The unreadable source is named: ' + Input);
+    end;
+
+    local procedure RemoveUser(var TargetUser: Record User)
+    var
+        AccessControl: Record "Access Control";
+    begin
+        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+        AccessControl.DeleteAll();
+        TargetUser.Delete(true);
     end;
 
     local procedure VerifyUnknownHistory(LanguageId: Integer)

@@ -19,6 +19,8 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
         DeniedFixTxt: Label 'Use an approved CSP role or all-companies SUPER. For such a copy, ask for a role with read access to users and permission sets, then repeat the call.', Locked = true;
         InvalidWhenTxt: Label 'payload is missing or not an object, changeType is missing or unknown, or the payload fails the validation of its change type, for example an unknown user or a change that would change nothing.', Locked = true;
         InvalidFixTxt: Label 'Correct changeType or payload as the error text says, then repeat the call.', Locked = true;
+        UnknownKeyWhenTxt: Label 'The request contains a key this type does not accept.', Locked = true;
+        UnknownKeyFixTxt: Label 'Remove the key.', Locked = true;
         MissingErr: Label 'The request must contain changeType and payload.', Comment = 'is-IS=Beiðnin verður að innihalda changeType og payload.';
         BadTypeErr: Label 'The change type must be one of UserState, UserSettings, UserCopy or UserBulk.', Comment = 'is-IS=Breytingartegundin verður að vera UserState, UserSettings, UserCopy eða UserBulk.';
         ExpectedTxt: Label 'changeType (UserState, UserSettings, UserCopy or UserBulk) and payload.', Comment = 'is-IS=changeType (UserState, UserSettings, UserCopy eða UserBulk) og payload.';
@@ -291,6 +293,7 @@ codeunit 73741142 "CSP Msg Users Prepare ori" implements "Msg Interface ori", "M
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenTxt, DeniedFixTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenTxt, InvalidFixTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownKeyWhenTxt, UnknownKeyFixTxt));
         exit(true);
     end;
 

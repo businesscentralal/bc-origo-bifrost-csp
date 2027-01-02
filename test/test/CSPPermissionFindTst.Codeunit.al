@@ -883,6 +883,8 @@ codeunit 98413 "CSP Permission Find Tst ori"
                 Assert.IsTrue(TextValue(Parameter.AsObject(), 'description').Contains('Required without errorText.'), 'The help says when permission is required.');
         end;
         Assert.IsTrue(LastResponse.Contains('"MissingParameter"'), 'The errors chapter lists MissingParameter.');
+        VerifyErrorRow(Response, 'code', 'RecordNotFound', 'The user in user or the company in company does not exist. For a company, parameter in the answer is companyName.');
+        VerifyErrorRow(Response, 'error', 'Microsoft admin permission error', 'Caller cannot manage users and requests another user.');
         Assert.AreEqual(11, Names.Count(), 'Every read key has an explicit contract entry.');
         Assert.IsTrue(Names.Contains('objectName'), 'Exact object names are documented.');
         Assert.IsTrue(Names.Contains('user'), 'The user input is documented.');
@@ -892,6 +894,24 @@ codeunit 98413 "CSP Permission Find Tst ori"
             Assert.IsTrue(LastResponse.Contains('heimildasamstæður'), 'Contract is translated into Icelandic.')
         else
             Assert.IsTrue(LastResponse.Contains('permission sets'), 'Contract is in English.');
+    end;
+
+    // One row of the published errors chapter has the name and the English text in every call language.
+    local procedure VerifyErrorRow(Response: JsonObject; NameKey: Text; ExpectedName: Text; ExpectedWhen: Text)
+    var
+        Errors: JsonToken;
+        Entry: JsonToken;
+        Found: Integer;
+    begin
+        Assert.IsTrue(Response.SelectToken('$..errors', Errors), 'The help has no errors chapter. ' + LastResponse);
+        foreach Entry in Errors.AsArray() do
+            if Entry.AsObject().Contains(NameKey) then
+                if TextValue(Entry.AsObject(), NameKey) = ExpectedName then begin
+                    Found += 1;
+                    Assert.AreEqual(ExpectedWhen, TextValue(Entry.AsObject(), 'when'), ExpectedName);
+                    Assert.AreNotEqual('', TextValue(Entry.AsObject(), 'fix'), ExpectedName);
+                end;
+        Assert.AreEqual(1, Found, 'One row is expected: ' + ExpectedName);
     end;
 
     local procedure VerifyUserDiagnosis(LanguageId: Integer)
@@ -961,6 +981,7 @@ codeunit 98413 "CSP Permission Find Tst ori"
     local procedure VerifyUserInvalid(LanguageId: Integer)
     var
         Request: JsonObject;
+        Response: JsonObject;
     begin
         NewTargetUser();
         // [WHEN] company is sent without user [THEN] InvalidParameter.
@@ -979,7 +1000,10 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Request := RequestFor('read');
         Request.Add('user', Format(TargetUser."User Security ID", 0, 4));
         Request.Add('company', 'CSP No Such Company');
-        Assert.AreEqual('RecordNotFound', TextValue(Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId), 'code'), LastResponse);
+        Response := Dispatch("Message Type ori"::"CSP.PermissionSets.Find", Request, LanguageId);
+        Assert.AreEqual('RecordNotFound', TextValue(Response, 'code'), LastResponse);
+        // [THEN] the answer names companyName, as the help says.
+        Assert.AreEqual('companyName', TextValue(Response, 'parameter'), LastResponse);
     end;
 
     local procedure NewTargetUser()

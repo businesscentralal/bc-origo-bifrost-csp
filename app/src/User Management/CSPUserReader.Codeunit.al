@@ -23,7 +23,8 @@ codeunit 73741104 "CSP User Reader ori"
         MissingUserTxt: Label 'Neither userName nor userSecurityId was sent. One of them is required.', Comment = 'is-IS=Hvorki userName né userSecurityId var sent. Annað þeirra er áskilið.';
         ExpectedUserTxt: Label 'userName (text of at most 50 characters) or userSecurityId (a GUID).', Comment = 'is-IS=userName (texti sem er mest 50 stafir) eða userSecurityId (GUID-auðkenni).';
         NextUserTxt: Label 'Send userName or userSecurityId and repeat the read.', Comment = 'is-IS=Sendu userName eða userSecurityId og endurtaktu lesturinn.';
-        NotFoundTxt: Label 'The requested user does not exist.', Comment = 'is-IS=Umbeðinn notandi er ekki til.';
+        NotFoundTxt: Label 'No user matches the selector and the other filters sent.', Comment = 'is-IS=Enginn notandi passar við notandavalið og hinar síurnar sem voru sendar.';
+        NextNotFoundTxt: Label 'Check the selector and the filters, for example with CSP.Users.List, and repeat the read.', Comment = 'is-IS=Athugaðu notandavalið og síurnar, til dæmis með CSP.Users.List, og endurtaktu lesturinn.';
 
     /// <summary>Dispatches one of the three approved reads after validating all input.</summary>
     procedure Execute(MessageType: Enum "Message Type ori"; var Argument: Record "Message Argument ori")
@@ -57,6 +58,7 @@ codeunit 73741104 "CSP User Reader ori"
         HasMore: Boolean;
         Match: Boolean;
         UserDormant: Boolean;
+        Undecided: Boolean;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -127,9 +129,10 @@ codeunit 73741104 "CSP User Reader ori"
                     Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingUserTxt, 'userName', '', ExpectedUserTxt, NextUserTxt);
                 exit;
             end;
-        if not TargetUser.ReadPermission() then
-            AddMissing(Missing, 'users', 'PermissionDenied')
-        else begin
+        if not TargetUser.ReadPermission() then begin
+            AddMissing(Missing, 'users', 'PermissionDenied');
+            Undecided := true;
+        end else begin
             TargetUser.ReadIsolation := IsolationLevel::ReadCommitted;
             TargetUser.SetCurrentKey("User Security ID");
             if UserName <> '' then
@@ -153,7 +156,8 @@ codeunit 73741104 "CSP User Reader ori"
                     if Match then begin
                         Clear(Entry);
                         ReadUser(TargetUser, Entry, Missing, MessageType <> "Message Type ori"::"CSP.Users.List", Days, UserDormant);
-                        Match := MatchesOptional(TargetUser, Entry, Missing, CompanyFilter, Plan, Request.Contains('isSuper'), SuperFilter);
+                        Match := MatchesOptional(TargetUser, Entry, Missing, CompanyFilter, Plan, Request.Contains('isSuper'), SuperFilter,
+                            MessageType = "Message Type ori"::"CSP.Users.Get", Undecided);
                         if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
                             Match := Match and UserDormant;
                         if Match then
@@ -166,8 +170,9 @@ codeunit 73741104 "CSP User Reader ori"
                     end;
                 until (TargetUser.Next() = 0) or HasMore or ((MessageType = "Message Type ori"::"CSP.Users.Get") and (Items.Count() > 0));
         end;
-        if (MessageType = "Message Type ori"::"CSP.Users.Get") and (Items.Count() = 0) and (Missing.Count() = 0) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundTxt, 'userName', '', ExpectedTxt, NextTxt);
+        // An unrelated unavailable source never hides the refusal: only an unreadable User table or sent filter leaves the result open.
+        if (MessageType = "Message Type ori"::"CSP.Users.Get") and (Items.Count() = 0) and not Undecided then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundTxt, 'userName', '', ExpectedTxt, NextNotFoundTxt);
             exit;
         end;
         Result.Add('items', Items);
@@ -307,6 +312,12 @@ codeunit 73741104 "CSP User Reader ori"
         AzureADPlan: Codeunit "Azure AD Plan";
     begin
         Matches := AzureADPlan.IsPlanAssignedToUser(PlanId, UserSid);
+        OnAfterMatchPlan(UserSid, PlanId, Matches);
+    end;
+
+    [InternalEvent(false)]
+    local procedure OnAfterMatchPlan(UserSid: Guid; PlanId: Guid; var Matches: Boolean)
+    begin
     end;
 
     local procedure ReadSettings(TargetUser: Record User; var Entry: JsonObject; var Missing: JsonArray)
@@ -351,40 +362,49 @@ codeunit 73741104 "CSP User Reader ori"
             AddMissing(Missing, 'approvalSetup', 'PermissionDenied');
     end;
 
-    local procedure MatchesOptional(TargetUser: Record User; Entry: JsonObject; var Missing: JsonArray; CompanyFilter: Text; PlanFilter: Text; HasSuper: Boolean; SuperFilter: Boolean): Boolean
+    /// <summary>Checks the isSuper, company and plan filters that were sent.</summary>
+    /// <param name="EvaluateAll">True: check every filter, so that one definite mismatch wins over an unreadable source. False: stop at the first filter that does not match or cannot be read.</param>
+    /// <param name="Undecided">True when a filter could not be read and no checked filter definitely mismatches.</param>
+    /// <returns>True when every sent filter was read and matches.</returns>
+    local procedure MatchesOptional(TargetUser: Record User; Entry: JsonObject; var Missing: JsonArray; CompanyFilter: Text; PlanFilter: Text; HasSuper: Boolean; SuperFilter: Boolean; EvaluateAll: Boolean; var Undecided: Boolean): Boolean
     var
         AccessControl: Record "Access Control";
         Token: JsonToken;
         PlanId: Guid;
         PlanFound: Boolean;
+        Unreadable: Boolean;
     begin
-        if HasSuper then begin
-            if not Entry.Get('isSuper', Token) then
-                exit(false);
-            if Token.AsValue().AsBoolean() <> SuperFilter then
-                exit(false);
-        end;
-        if CompanyFilter <> '' then begin
-            if not AccessControl.ReadPermission() then begin
+        Undecided := false;
+        if HasSuper then
+            if Entry.Get('isSuper', Token) then begin
+                if Token.AsValue().AsBoolean() <> SuperFilter then
+                    exit(false);
+            end else
+                // ReadAssignments has already listed permissionSets as unavailable.
+                Unreadable := true;
+        if (CompanyFilter <> '') and (EvaluateAll or not Unreadable) then
+            if AccessControl.ReadPermission() then begin
+                AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
+                AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
+                AccessControl.SetFilter("Company Name", '%1|%2', '', CompanyFilter);
+                if AccessControl.IsEmpty() then
+                    exit(false);
+            end else begin
                 AddMissing(Missing, 'company', 'PermissionDenied');
-                exit(false);
+                Unreadable := true;
             end;
-            AccessControl.ReadIsolation := IsolationLevel::ReadCommitted;
-        AccessControl.SetRange("User Security ID", TargetUser."User Security ID");
-            AccessControl.SetFilter("Company Name", '%1|%2', '', CompanyFilter);
-            if AccessControl.IsEmpty() then
-                exit(false);
-        end;
-        if PlanFilter <> '' then begin
+        if (PlanFilter <> '') and (EvaluateAll or not Unreadable) then begin
             Evaluate(PlanId, PlanFilter);
-            if not TryMatchPlan(TargetUser."User Security ID", PlanId, PlanFound) then begin
+            if TryMatchPlan(TargetUser."User Security ID", PlanId, PlanFound) then begin
+                if not PlanFound then
+                    exit(false);
+            end else begin
                 AddMissing(Missing, 'planFilter', 'SourceReadFailed');
-                exit(false);
+                Unreadable := true;
             end;
-            if not PlanFound then
-                exit(false);
         end;
-        exit(true);
+        Undecided := Unreadable;
+        exit(not Unreadable);
     end;
 
     local procedure MatchesText(TargetUser: Record User; Search: Text; FullName: Text; AuthEmail: Text; LicenseType: Text): Boolean

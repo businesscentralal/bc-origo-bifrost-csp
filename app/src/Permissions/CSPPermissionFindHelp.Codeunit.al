@@ -25,6 +25,11 @@ codeunit 73741152 "CSP Permission Find Help ori"
         InvalidTxt: Label 'Invalid input. Use the documented object/permission or errorText shape and parameter bounds.', Comment = 'is-IS=Ógilt inntak. Notaðu skjalfest form object/permission eða errorText og mörk færibreyta.';
         MissingWhenTxt: Label 'errorText is not sent, and objectType, both objectId and objectName, or permission is missing.', Locked = true;
         MissingFixTxt: Label 'Send objectType, one of objectId and objectName, and permission; or send only errorText.', Locked = true;
+        NotFoundWhenTxt: Label 'The user in user or the company in company does not exist. For a company, parameter in the answer is companyName.', Locked = true;
+        NotFoundFixTxt: Label 'Use an existing user name or user security id in user, and an existing company name in company.', Locked = true;
+        AdminErrorTok: Label 'Microsoft admin permission error', Locked = true;
+        AdminWhenTxt: Label 'Caller cannot manage users and requests another user.', Locked = true;
+        AdminFixTxt: Label 'Ask a SUPER or SECURITY administrator, or check your own permissions.', Locked = true;
         GateTxt: Label 'The caller must pass CSP Gate ori using an approved CSP role or all-companies SUPER. Source access uses existing caller permissions.', Comment = 'is-IS=Notandi verður að standast CSP Gate ori með samþykktu CSP-hlutverki eða SUPER fyrir öll fyrirtæki. Uppruni er lesinn með núverandi heimildum notandans.';
         EffectTxt: Label 'Reads permission metadata only. Does not change users, assignments, staging, licences or business data.', Comment = 'is-IS=Les aðeins lýsigögn heimilda. Breytir ekki notendum, úthlutunum, undirbúnum breytingum, leyfum eða viðskiptagögnum.';
         WorkflowTxt: Label 'Inspect narrow direct candidates and their exclusions before requesting a separately reviewed staged grant.', Comment = 'is-IS=Skoðaðu þröngar beinar tillögur og undanþágur þeirra áður en óskað er eftir sérstaklega yfirfarinni undirbúinni úthlutun.';
@@ -247,6 +252,16 @@ codeunit 73741152 "CSP Permission Find Help ori"
         Entry.Add('code', 'PermissionDenied');
         Entry.Add('when', GateTxt);
         Entry.Add('fix', GateTxt);
+        Errors.Add(Entry);
+        Clear(Entry);
+        Entry.Add('error', AdminErrorTok);
+        Entry.Add('when', AdminWhenTxt);
+        Entry.Add('fix', AdminFixTxt);
+        Errors.Add(Entry);
+        Clear(Entry);
+        Entry.Add('code', 'RecordNotFound');
+        Entry.Add('when', NotFoundWhenTxt);
+        Entry.Add('fix', NotFoundFixTxt);
         Errors.Add(Entry);
         Gate.AddUnknownParameterError(Errors);
         exit(MessageType.AsInteger() <> 0);

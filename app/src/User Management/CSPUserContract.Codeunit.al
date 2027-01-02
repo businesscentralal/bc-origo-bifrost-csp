@@ -39,7 +39,7 @@ codeunit 73741105 "CSP User Contract ori"
         FormatWhenTxt: Label 'userSecurityId is not a GUID, for example other text, an object or an array, or cursor or plan is text within its length limit that is not a GUID.', Locked = true;
         FormatFixTxt: Label 'Send a user security GUID in userSecurityId, the nextCursor value in cursor and a plan GUID in plan.', Locked = true;
         NotFoundWhenTxt: Label 'No user matches userName, userSecurityId and the other filters sent.', Locked = true;
-        NotFoundFixTxt: Label 'Check the selector, for example with CSP.Users.List.', Locked = true;
+        NotFoundFixTxt: Label 'Check the selector and the filters, for example with CSP.Users.List.', Locked = true;
         ExampleTxt: Label 'Read users', Comment = 'is-IS=Lesa notendur';
         WorkflowTxt: Label 'Inspect availability first. Use CSP.Sessions.Get with userId for sessions and CSP.UserPermissions.Get for effective permission details.', Comment = 'is-IS=Skoðaðu aðgengi fyrst. Notaðu CSP.Sessions.Get með userId fyrir lotur og CSP.UserPermissions.Get fyrir nákvæmar virkar heimildir.';
 
