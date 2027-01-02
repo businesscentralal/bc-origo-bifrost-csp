@@ -49,6 +49,10 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         FixRoleLbl: Label 'Check the permission set id in the Permission Sets list, then repeat the call.', Comment = 'is-IS=Athugaðu auðkenni heimildasamstæðunnar í lista yfir heimildasamstæður og endurtaktu kallið.';
         FixCompanyLbl: Label 'Send an existing company name, or leave companyName out for all companies.', Comment = 'is-IS=Sendu heiti fyrirtækis sem er til, eða slepptu companyName fyrir öll fyrirtæki.';
         FixPreconditionLbl: Label 'Check the current permission sets of the user, then prepare a change that is still needed.', Comment = 'is-IS=Athugaðu núverandi heimildasamstæður notandans og undirbúðu breytingu sem enn er þörf á.';
+        FixReasonLbl: Label 'Send reason with the purpose of the access, then repeat the call.', Comment = 'is-IS=Sendu reason með tilgangi aðgangsins og endurtaktu kallið.';
+        FixConsentLbl: Label 'Send approveAutoRevoke as true if the access may be removed automatically at the end time, then repeat the call.', Comment = 'is-IS=Sendu approveAutoRevoke sem true ef fjarlægja má aðganginn sjálfkrafa á lokatíma og endurtaktu kallið.';
+        FixReminderLbl: Label 'Send reminderMinutes from 0 to 10080, or leave it out, then repeat the call.', Comment = 'is-IS=Sendu reminderMinutes frá 0 til 10080, eða slepptu því, og endurtaktu kallið.';
+        FixValidUntilLbl: Label 'Correct validUntil as the error says, then repeat the call.', Comment = 'is-IS=Leiðréttu validUntil eins og villan segir til um og endurtaktu kallið.';
         FixInputLbl: Label 'Correct the parameter and repeat the call.', Comment = 'is-IS=Leiðréttu færibreytuna og endurtaktu kallið.';
         BadDateTimeErr: Label 'The parameter %1 must be a date and time in ISO 8601 format, for example 2026-12-05T16:00:00Z.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera dagsetning og tími á ISO 8601 sniði, til dæmis 2026-12-05T16:00:00Z.';
         BadIntegerErr: Label 'The parameter %1 must be a whole number.', Comment = '%1 = the parameter name, is-IS=Færibreytan %1 verður að vera heiltala.';
@@ -156,11 +160,11 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Parameters.Add(ScopeParameter);
         Parameters.Add(ContractMgt.Parameter('appId', 'string', false, 'The id of the app that ships the permission set. Omitted, the app of the single permission set with this roleId is used.'));
         Parameters.Add(ContractMgt.Parameter('companyName', 'string', false, 'Limits the assignment to one company. Omitted, the assignment covers all companies.'));
-        Parameters.Add(ContractMgt.Parameter('validUntil', 'string', false, 'For SUPER and SECURITY the Add is always time-bound: omitted, the access ends 2 hours after the request is applied; the end time can be at most 8 hours after the check time. For other permission sets it makes the Add time-bound: the end time in ISO 8601, for example 2026-12-05T16:00:00Z, rounded down to whole seconds. Required for Extend (the new end time). Needs reason and approveAutoRevoke true.'));
-        Parameters.Add(ContractMgt.Parameter('reason', 'string', false, 'Why the elevated access is needed. Required with validUntil, and always required for SUPER and SECURITY.'));
-        Parameters.Add(ContractMgt.Parameter('ticketReference', 'string', false, 'The support ticket the access belongs to.'));
-        Parameters.Add(ContractMgt.Parameter('reminderMinutes', 'integer', false, 'Minutes before the end time when the access is flagged as expiring, 0 to 10080 (default 0).'));
-        Parameters.Add(ContractMgt.Parameter('approveAutoRevoke', 'boolean', false, 'Must be true with validUntil, and always for SUPER and SECURITY: whoever applies the request also approves the scheduled revoke at the end time (decision D5, option a). The revoke is audited as auto-revoke by pre-approval.'));
+        Parameters.Add(ContractMgt.Parameter('validUntil', 'string', false, 'For SUPER and SECURITY the Add is always time-bound: omitted, the access ends 2 hours after the request is applied; the end time can be at most 8 hours after the check time. For other permission sets it makes the Add time-bound: the end time in ISO 8601, for example 2026-12-05T16:00:00Z, rounded down to whole seconds. Required for Extend (the new end time). Needs reason and approveAutoRevoke true. A request is time-bound when it is Extend, Add with validUntil, or Add of SUPER or SECURITY. Remove does not read validUntil.'));
+        Parameters.Add(ContractMgt.Parameter('reason', 'string', false, 'Why the elevated access is needed. Required when the request is time-bound: Extend, Add with validUntil, and every Add of SUPER or SECURITY. A number or boolean is stored as its text; null, an empty text, an object or an array counts as missing. Read only when the request is time-bound (see validUntil), otherwise ignored.'));
+        Parameters.Add(ContractMgt.Parameter('ticketReference', 'string', false, 'The support ticket the access belongs to. A number or boolean is stored as its text; null, an empty text, an object or an array is stored as empty. Read only when the request is time-bound (see validUntil), otherwise ignored.'));
+        Parameters.Add(ContractMgt.Parameter('reminderMinutes', 'integer', false, 'Minutes before the end time when the access is flagged as expiring, 0 to 10080 (default 0). A whole number; a JSON number with decimals is rounded to a whole number before the range is checked. Read only when the request is time-bound (see validUntil), otherwise ignored.'));
+        Parameters.Add(ContractMgt.Parameter('approveAutoRevoke', 'boolean', false, 'Must be true when the request is time-bound (Extend, Add with validUntil, and every Add of SUPER or SECURITY): whoever applies the request also approves the scheduled revoke at the end time (decision D5, option a). The revoke is audited as auto-revoke by pre-approval. Read only when the request is time-bound (see validUntil), otherwise ignored.'));
         Parameters.Add(ContractMgt.Parameter('requireDifferentConfirmer', 'boolean', false, 'True requires that someone other than the caller applies the change. Optional for other permission sets (default false); for SUPER and SECURITY, Add and Remove, it is always true whatever is sent.'));
         exit(true);
     end;
@@ -210,9 +214,9 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'action or roleId is missing, or neither userSecurityId nor userName is sent.', 'Send the missing parameter.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'action is not Add, Remove or Extend, validUntil is not an ISO 8601 date and time, reminderMinutes is not a whole number, approveAutoRevoke is not a boolean, scope is not System or Tenant, userSecurityId or appId is not a GUID, or requireDifferentConfirmer is not a boolean.', 'Correct the parameter and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'action is not Add, Remove or Extend, validUntil of an Add or Extend is not an ISO 8601 date and time, scope is not System or Tenant, userSecurityId or appId is not a GUID, or requireDifferentConfirmer is not a boolean. Only when the request is time-bound (see validUntil): reminderMinutes cannot be read as a whole number (for example the text x, 1.5 sent as text, an empty text or null), or approveAutoRevoke is not a boolean.', 'Correct the parameter and repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The user, the permission set or the company does not exist.', 'Check the name or id, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove, Extend), validUntil is not in the future, validUntil for SUPER or SECURITY is more than 8 hours ahead, an Extend of SUPER or SECURITY would end more than 8 hours after the first grant, reason is empty, approveAutoRevoke is not true, reminderMinutes is outside 0 to 10080, Extend finds no active time-bound access or the new end time is not later, the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'Check the current assignments; send appId and scope when the roleId is ambiguous.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The change is not possible now: the user already has the permission set (Add), does not have it (Remove, Extend), validUntil is not in the future, validUntil for SUPER or SECURITY is more than 8 hours ahead, an Extend of SUPER or SECURITY would end more than 8 hours after the first grant, reason is empty, approveAutoRevoke is not true, reminderMinutes is outside 0 to 10080, Extend finds no active time-bound access or the new end time is not later, the last enabled SUPER user would lose SUPER, or more than one permission set has the roleId.', 'When the answer names validUntil, reason, approveAutoRevoke or reminderMinutes, correct that parameter as nextStep says. Otherwise check the current assignments; send appId and scope when the roleId is ambiguous.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
@@ -585,8 +589,24 @@ codeunit 73741121 "CSP AccessCtrl Prepare ori" implements "Msg Interface ori", "
         RefusedParameter := ElevationMgt.GetRefusedParameter();
         if RefusedParameter = '' then
             RefusedParameter := 'action';
-        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), RefusedParameter, '', '', FixPreconditionLbl);
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotPossibleErr, GetLastErrorText()), RefusedParameter, '', '', FixRefusedText(RefusedParameter));
         exit(false);
+    end;
+
+    local procedure FixRefusedText(RefusedParameter: Text): Text
+    begin
+        case RefusedParameter of
+            'validUntil':
+                exit(FixValidUntilLbl);
+            'reason':
+                exit(FixReasonLbl);
+            'approveAutoRevoke':
+                exit(FixConsentLbl);
+            'reminderMinutes':
+                exit(FixReminderLbl);
+            else
+                exit(FixPreconditionLbl);
+        end;
     end;
 
     [TryFunction]

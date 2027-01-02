@@ -108,8 +108,8 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
         Clear(Parameters);
         Parameters.Add(ContractMgt.Parameter('userSecurityId', 'string', false, 'Only the records of this user.'));
         Parameters.Add(ContractMgt.Parameter('includeClosed', 'boolean', false, 'True also returns Expired, Revoked and Extended records. Default false: only Active records.'));
-        Parameters.Add(ContractMgt.Parameter('expiringWithinMinutes', 'integer', false, 'Only Active records that end within this many minutes from now.'));
-        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, 'Maximum number of records to return. Default 100. A value below 1 is used as 1, and a value above 500 is used as 500.'));
+        Parameters.Add(ContractMgt.Parameter('expiringWithinMinutes', 'integer', false, 'Only Active records that end within this many minutes from now. A whole number; a JSON number with decimals is rounded to a whole number.'));
+        Parameters.Add(ContractMgt.Parameter('limit', 'integer', false, 'Maximum number of records to return. Default 100. A whole number; a JSON number with decimals is rounded to a whole number first. A value below 1 is used as 1, and a value above 500 is used as 500.'));
         exit(true);
     end;
 
@@ -144,7 +144,7 @@ codeunit 73741115 "CSP Msg ElevAccess List ori" implements "Msg Interface ori", 
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori, and no all-company SUPER).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'userSecurityId is not a GUID, includeClosed is not a boolean, or expiringWithinMinutes or limit is not a whole number.', 'Correct the parameter and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'userSecurityId is not a GUID, includeClosed is not a boolean, or expiringWithinMinutes or limit cannot be read as a whole number (for example the text x, 1.5 sent as text, an empty text or null).', 'Correct the parameter and repeat the call.'));
         Gate.AddUnknownParameterError(Errors);
         exit(true);
     end;

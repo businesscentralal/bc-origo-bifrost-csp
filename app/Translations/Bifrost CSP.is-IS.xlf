@@ -1389,6 +1389,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu heiti fyrirtækis sem er til, eða slepptu companyName fyrir öll fyrirtæki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixCompanyLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 1042078597" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send approveAutoRevoke as true if the access may be removed automatically at the end time, then repeat the call.</source>
+          <target>Sendu approveAutoRevoke sem true ef fjarlægja má aðganginn sjálfkrafa á lokatíma og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu approveAutoRevoke sem true ef fjarlægja má aðganginn sjálfkrafa á lokatíma og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixConsentLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 2582546037" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the parameter and repeat the call.</source>
           <target>Leiðréttu færibreytuna og endurtaktu kallið.</target>
@@ -1401,6 +1407,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu núverandi heimildasamstæður notandans og undirbúðu breytingu sem enn er þörf á.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixPreconditionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 4064518475" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send reason with the purpose of the access, then repeat the call.</source>
+          <target>Sendu reason með tilgangi aðgangsins og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu reason með tilgangi aðgangsins og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixReasonLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 3519393205" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send reminderMinutes from 0 to 10080, or leave it out, then repeat the call.</source>
+          <target>Sendu reminderMinutes frá 0 til 10080, eða slepptu því, og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu reminderMinutes frá 0 til 10080, eða slepptu því, og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixReminderLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 768939387" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the permission set id in the Permission Sets list, then repeat the call.</source>
           <target>Athugaðu auðkenni heimildasamstæðunnar í lista yfir heimildasamstæður og endurtaktu kallið.</target>
@@ -1412,6 +1430,12 @@
           <target>Athugaðu notandanafnið eða öryggisauðkennið í notendalistanum og endurtaktu kallið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu notandanafnið eða öryggisauðkennið í notendalistanum og endurtaktu kallið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixUserLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281812948 - NamedType 1886736651" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct validUntil as the error says, then repeat the call.</source>
+          <target>Leiðréttu validUntil eins og villan segir til um og endurtaktu kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu validUntil eins og villan segir til um og endurtaktu kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP AccessCtrl Prepare ori - NamedType FixValidUntilLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3281812948 - NamedType 3673665722" size-unit="char" translate="yes" xml:space="preserve">
           <source>A GUID, for example 00000000-0000-0000-0000-000000000000</source>

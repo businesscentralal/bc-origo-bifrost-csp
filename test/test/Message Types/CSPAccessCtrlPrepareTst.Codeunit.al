@@ -361,6 +361,67 @@ codeunit 98421 "CSP AccessCtrl Prepare Tst ori"
         Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"CSP.AccessControl.Prepare", Contract), 'The type must publish a contract.');
     end;
 
+    /// <summary>CSP#205: the help of both elevated access types says what is rounded, stored as text and ignored, in English in both languages.</summary>
+    [Test]
+    procedure Scenario_205_HelpDescribesAcceptedValues()
+    var
+        PrepareHelp: Text;
+        ListHelp: Text;
+        ParameterName: Text;
+    begin
+        Initialize(true);
+        PrepareHelp := HelpText("Message Type ori"::"CSP.AccessControl.Prepare", 1033);
+        ListHelp := HelpText("Message Type ori"::"CSP.ElevatedAccess.List", 1033);
+        Assert.AreEqual(PrepareHelp, HelpText("Message Type ori"::"CSP.AccessControl.Prepare", 1039), 'The Prepare help is English in both languages.');
+        Assert.AreEqual(ListHelp, HelpText("Message Type ori"::"CSP.ElevatedAccess.List", 1039), 'The List help is English in both languages.');
+
+        foreach ParameterName in 'limit,expiringWithinMinutes'.Split(',') do
+            Assert.IsTrue(ParameterHelp("Message Type ori"::"CSP.ElevatedAccess.List", ParameterName).Contains('a JSON number with decimals is rounded to a whole number'), 'Rounding of ' + ParameterName);
+        Assert.IsTrue(ListHelp.Contains('expiringWithinMinutes or limit cannot be read as a whole number'), 'The List refusal: ' + ListHelp);
+
+        Assert.IsTrue(ParameterHelp("Message Type ori"::"CSP.AccessControl.Prepare", 'reminderMinutes').Contains('a JSON number with decimals is rounded to a whole number'), 'Rounding of reminderMinutes');
+        foreach ParameterName in 'reason,ticketReference'.Split(',') do
+            Assert.IsTrue(ParameterHelp("Message Type ori"::"CSP.AccessControl.Prepare", ParameterName).Contains('A number or boolean is stored as its text'), 'The stored text of ' + ParameterName);
+        foreach ParameterName in 'reason,ticketReference,reminderMinutes,approveAutoRevoke'.Split(',') do
+            Assert.IsTrue(ParameterHelp("Message Type ori"::"CSP.AccessControl.Prepare", ParameterName).Contains('Read only when the request is time-bound (see validUntil), otherwise ignored.'), 'When it is read: ' + ParameterName);
+        Assert.IsTrue(ParameterHelp("Message Type ori"::"CSP.AccessControl.Prepare", 'validUntil').Contains('A request is time-bound when it is Extend, Add with validUntil, or Add of SUPER or SECURITY. Remove does not read validUntil.'), 'validUntil defines time-bound.');
+        Assert.IsTrue(PrepareHelp.Contains('Only when the request is time-bound (see validUntil): reminderMinutes cannot be read as a whole number'), 'The condition in the format refusal: ' + PrepareHelp);
+        Assert.IsTrue(PrepareHelp.Contains('correct that parameter as nextStep says. Otherwise check the current assignments; send appId and scope'), 'The advice for a failed precondition: ' + PrepareHelp);
+    end;
+
+    local procedure HelpText(MessageType: Enum "Message Type ori"; LanguageId: Integer) Result: Text
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Errors: JsonArray;
+        ErrorsText: Text;
+        SavedLanguage: Integer;
+    begin
+        Contract := MessageType;
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract.GetParameters(Parameters);
+        Contract.GetErrors(Errors);
+        GlobalLanguage(SavedLanguage);
+        Parameters.WriteTo(Result);
+        Errors.WriteTo(ErrorsText);
+        Result += ErrorsText;
+    end;
+
+    local procedure ParameterHelp(MessageType: Enum "Message Type ori"; ParameterName: Text): Text
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+    begin
+        Contract := MessageType;
+        Contract.GetParameters(Parameters);
+        foreach Parameter in Parameters do
+            if GetText(Parameter.AsObject(), 'name') = ParameterName then
+                exit(GetText(Parameter.AsObject(), 'description'));
+        Assert.Fail(ParameterName + ' must be declared.');
+    end;
+
     local procedure Call(RequestJson: JsonObject; LanguageId: Integer) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";

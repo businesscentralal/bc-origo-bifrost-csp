@@ -34,6 +34,12 @@ All notable changes to Bifrost CSP are documented here.
 - The text and `nextStep` of the refusal are new in English and Icelandic, and the same whether no user has the selector or only a filter does not match. The help tells the caller to check the filters too.
 - `CSP.Users.List` and `CSP.DormantUsers.Get` answer as before.
 - Changed: codeunits 73741104 and 73741105; tests in 98416. New test objects: codeunit 98479 `CSP Plan Mock ori`, permission set 98479 `CSP No AC Read ori`. No new app object.
+### Fixed — CSP#205: a refused time-bound access says what to correct, and the help describes the values that are accepted
+
+- `CSP.AccessControl.Prepare`: when `validUntil`, `reason`, `approveAutoRevoke` or `reminderMinutes` is refused with `PreconditionFailed`, `nextStep` now says what to correct in that parameter, for Add and Extend, in English and Icelandic. A refusal about the assignment itself (parameter `action`) keeps its text. Code, error text and parameter are unchanged.
+- The help now says what the calls have always done: a JSON number with decimals in `limit` and `expiringWithinMinutes` (`CSP.ElevatedAccess.List`) and `reminderMinutes` is rounded to a whole number; a number or boolean in `reason` and `ticketReference` is stored as its text; `reason`, `ticketReference`, `reminderMinutes` and `approveAutoRevoke` are read only when the request is time-bound.
+- No call that was accepted is refused, and no refused call is accepted.
+- Changed: codeunits 73741115 and 73741121; tests in 98421 and 98424. New object IDs: none.
 
 ### Fixed — CSP#200: an empty or null requestId is refused as missing
 
