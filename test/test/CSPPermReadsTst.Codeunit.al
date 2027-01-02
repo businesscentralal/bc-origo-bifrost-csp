@@ -403,6 +403,24 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         VerifyLeftOutHelp(1039);
     end;
 
+    /// <summary>Issue 206: the help of CSP.PermissionDiff.Get names each answered field, with and without effective rights, proposal and warnings. Language 1033.</summary>
+    [Test]
+    procedure Scenario_Diff_HelpMatchesAnswer1033()
+    begin
+        // [SCENARIO] The help chapter and the answers are compared through Dispatcher.
+        Initialize();
+        VerifyDiffHelp(1033);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.PermissionDiff.Get names each answered field, with and without effective rights, proposal and warnings. Language 1039.</summary>
+    [Test]
+    procedure Scenario_Diff_HelpMatchesAnswer1039()
+    begin
+        // [SCENARIO] The help chapter and the answers are compared through Dispatcher.
+        Initialize();
+        VerifyDiffHelp(1039);
+    end;
+
     local procedure VerifySetsList(LanguageId: Integer)
     var
         Response: JsonObject;
@@ -1553,5 +1571,48 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         Clear(LastResponse);
         ResponseContent.GetSubText(LastResponse, 1);
         Assert.IsTrue(Response.ReadFrom(LastResponse), 'Dispatcher must return JSON. ' + CopyStr(LastResponse, 1, 500));
+    end;
+
+    local procedure VerifyDiffHelp(LanguageId: Integer)
+    var
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Request: JsonObject;
+        ObjectRef: JsonObject;
+        Objects: JsonArray;
+        Response: JsonObject;
+    begin
+        // [GIVEN] User A holds SUPER, RoleA and RoleBase; user B holds RoleBase and a set of its own.
+        HelpCompare.Load("Message Type ori"::"CSP.PermissionDiff.Get", LanguageId);
+        AssignSystemSet(UserA."User Security ID", 'SUPER');
+        AssignRole(UserB."User Security ID", CreateSet(true), true);
+
+        // [WHEN] The sets are compared only [THEN] effective rights, proposal and warnings are not returned.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest(''), '', LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsFalse(BoolValue(Response, 'effectiveCompared') or Response.Contains('proposal') or Response.Contains('warnings'), LastResponse);
+        Assert.AreEqual(0, ArrayCount(Response, 'effectiveDifferences'), LastResponse);
+
+        // [WHEN] A proposal for B is requested [THEN] the proposal and the warning about SUPER are returned.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('B'), '', LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue((ArrayCount(Response, 'proposal') > 0) and Response.Contains('warnings'), LastResponse);
+
+        // [WHEN] A proposal for A is requested [THEN] nothing was left out and warnings is absent.
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", DiffRequest('A'), '', LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue(Response.Contains('proposal') and not Response.Contains('warnings'), LastResponse);
+
+        // [WHEN] The signed-in administrator is compared with B on one object [THEN] the different rights are returned.
+        Request.Add('userSecurityIdA', Format(UserSecurityId(), 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        ObjectRef.Add('objectType', 0);
+        ObjectRef.Add('objectId', 293);
+        Objects.Add(ObjectRef);
+        Request.Add('objects', Objects);
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue(BoolValue(Response, 'effectiveCompared'), LastResponse);
+        Assert.AreEqual(1, ArrayCount(Response, 'effectiveDifferences'), LastResponse);
+        HelpCompare.AssertEveryFieldSeen('');
     end;
 }
