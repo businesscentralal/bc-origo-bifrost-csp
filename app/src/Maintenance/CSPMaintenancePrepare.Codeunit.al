@@ -241,6 +241,7 @@ codeunit 73741124 "CSP Maintenance Prepare ori" implements "Msg Interface ori", 
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user.', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'changeType or payload is missing or wrong, the policy, period or feature does not exist, nothing would change, the feature needs a data update or is one way, or validFrom is after the expiry.', 'Correct the request and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;
 

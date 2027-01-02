@@ -10,6 +10,20 @@ All notable changes to Bifrost CSP are documented here.
 - The example answers of `CSP.PermissionSets.Prepare`, `CSP.UsageLimit.Get`, `CSP.UsageLimit.Prepare` and `CSP.SuperUsers.Get` show the fields at the top level. The examples of `CSP.UsageLimit.Prepare`, `CSP.SuperUsers.Get` and the feature example of `CSP.Maintenance.Prepare` now show every field of the answer, for example `requestId`.
 - The answers and refusals are unchanged. `CSP.AccessControl.Prepare` and `CSP.ElevatedAccess.List` do answer under `data`, and their help still says so.
 - Changed codeunits 73741124, 73741154, 73741156, 73741190 and 73741191. New test codeunit: 98480 `CSP Help Shape Tst ori`.
+### Fixed — CSP#204: the help of seven types lists every refusal, and `objects` says which numbers it takes
+
+- The errors chapter of `CSP.AccessControl.Prepare`, `CSP.Maintenance.Prepare`, `CSP.PermissionSets.Prepare`, `CSP.Users.Prepare` and `CSP.Users.SyncFromM365` lists `UnknownParameter`.
+- The errors chapter of `CSP.PermissionSets.Find` lists `RecordNotFound` (the user or the company does not exist) and the Microsoft admin permission error (the caller cannot manage users and asks about another user).
+- The help of `objects` in `CSP.PermissionDiff.Get` lists the object type numbers, says that names are not accepted and that each entry needs `objectType` and `objectId`. A new example sends `objects`.
+- Help only: no answer changes.
+- Changed: codeunits 73741121, 73741124, 73741142, 73741152, 73741156, 73741165 and 73741173; tests in 98413, 98431, 98450, 98463 and 98472. New object IDs: none.
+### Fixed — CSP#202: CSP.Users.Get answers RecordNotFound when isSuper, company or plan does not match
+
+- `CSP.Users.Get` answered `Success` with an empty list when the user existed but `isSuper`, `company` or `plan` did not match. It now answers `RecordNotFound`, as the help says and as `state` and `licenseType` did already.
+- When the User table or a sent filter cannot be read, the answer is still `Success` with an empty list, `partial: true` and the source in `notAvailable`. If another sent filter was read and does not match, the answer is `RecordNotFound`, whatever the order.
+- The text and `nextStep` of the refusal are new in English and Icelandic, and the same whether no user has the selector or only a filter does not match. The help tells the caller to check the filters too.
+- `CSP.Users.List` and `CSP.DormantUsers.Get` answer as before.
+- Changed: codeunits 73741104 and 73741105; tests in 98416. New test objects: codeunit 98479 `CSP Plan Mock ori`, permission set 98479 `CSP No AC Read ori`. No new app object.
 
 ### Fixed — CSP#200: an empty or null requestId is refused as missing
 

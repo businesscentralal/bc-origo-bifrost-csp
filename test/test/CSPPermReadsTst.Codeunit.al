@@ -503,6 +503,128 @@ codeunit 98463 "CSP Perm Reads Tst ori"
         Assert.IsTrue(ArrayContains(Response, 'assignments', 'userName', UserA."User Name"), LastResponse);
     end;
 
+    /// <summary>The nine object type numbers in the help of objects are accepted (CSP#204). Language 1033.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectTypeNumbers1033()
+    begin
+        Initialize();
+        VerifyObjectTypesAccepted(1033);
+    end;
+
+    /// <summary>The nine object type numbers in the help of objects are accepted (CSP#204). Language 1039.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectTypeNumbers1039()
+    begin
+        Initialize();
+        VerifyObjectTypesAccepted(1039);
+    end;
+
+    /// <summary>Other numbers, names and incomplete entries of objects are refused (CSP#204). Language 1033.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectsRefused1033()
+    begin
+        Initialize();
+        VerifyObjectsRefused(1033);
+    end;
+
+    /// <summary>Other numbers, names and incomplete entries of objects are refused (CSP#204). Language 1039.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectsRefused1039()
+    begin
+        Initialize();
+        VerifyObjectsRefused(1039);
+    end;
+
+    /// <summary>The help of objects lists the numbers, and the published example runs (CSP#204). Language 1033.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectsHelpAndExample1033()
+    begin
+        Initialize();
+        VerifyObjectsHelp(1033);
+    end;
+
+    /// <summary>The help of objects lists the numbers, and the published example runs (CSP#204). Language 1039.</summary>
+    [Test]
+    procedure Scenario_204_Diff_ObjectsHelpAndExample1039()
+    begin
+        Initialize();
+        VerifyObjectsHelp(1039);
+    end;
+
+    local procedure VerifyObjectTypesAccepted(LanguageId: Integer)
+    var
+        TypeNumber: Text;
+    begin
+        foreach TypeNumber in '0,1,3,5,6,7,8,9,10'.Split(',') do begin
+            AssertSuccess(Call("Message Type ori"::"CSP.PermissionDiff.Get", ObjectsRequest('[{"objectType":' + TypeNumber + ',"objectId":18}]'), '', LanguageId));
+            Assert.IsTrue(LastResponse.Contains('"effectiveCompared":true'), 'objectType ' + TypeNumber + ': ' + LastResponse);
+        end;
+    end;
+
+    local procedure VerifyObjectsRefused(LanguageId: Integer)
+    begin
+        // Numbers the help does not list, and an objectId that is not positive, are refused on objects.
+        AssertObjectsRefused('[{"objectType":2,"objectId":18}]', 'objects', LanguageId);
+        AssertObjectsRefused('[{"objectType":11,"objectId":18}]', 'objects', LanguageId);
+        AssertObjectsRefused('[{"objectType":-1,"objectId":18}]', 'objects', LanguageId);
+        AssertObjectsRefused('[{"objectType":0,"objectId":0}]', 'objects', LanguageId);
+        // Both keys are required in each entry, also after a valid one.
+        AssertObjectsRefused('[{"objectId":18}]', 'objects', LanguageId);
+        AssertObjectsRefused('[{"objectType":0,"objectId":18},{"objectType":0}]', 'objects', LanguageId);
+        // A name is not a number.
+        AssertObjectsRefused('[{"objectType":"TableData","objectId":18}]', 'objectType', LanguageId);
+    end;
+
+    local procedure AssertObjectsRefused(ObjectsText: Text; ExpectedParameter: Text; LanguageId: Integer)
+    var
+        Response: JsonObject;
+    begin
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", ObjectsRequest(ObjectsText), '', LanguageId);
+        AssertFailure(Response, 'InvalidParameterFormat');
+        Assert.AreEqual(ExpectedParameter, TextValue(Response, 'parameter'), ObjectsText + ' ' + LastResponse);
+    end;
+
+    local procedure VerifyObjectsHelp(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Examples: JsonToken;
+        Example: JsonToken;
+        Data: JsonToken;
+        Found: Integer;
+    begin
+        // [WHEN] The help of CSP.PermissionDiff.Get is read.
+        Request.Add('messageType', 'CSP.PermissionDiff.Get');
+        Response := Dispatch("Message Type ori"::"Help.Implementation.Get", Request, 'CSP.PermissionDiff.Get', LanguageId);
+        AssertSuccess(Response);
+        // [THEN] The English text names each number and says what an entry needs.
+        Assert.IsTrue(LastResponse.Contains('each entry needs both. objectType is a number, not a name: 0 TableData, 1 Table, 3 Report, 5 Codeunit, 6 XMLport, 7 MenuSuite, 8 Page, 9 Query, 10 System. objectId is a positive whole number.'), LastResponse);
+        // [THEN] The example with objects runs for two existing users.
+        Assert.IsTrue(Response.SelectToken('$..examples', Examples), 'The help has no examples chapter.');
+        foreach Example in Examples.AsArray() do
+            if Example.SelectToken('request.data.objects', Data) then begin
+                Found += 1;
+                Example.SelectToken('request.data', Data);
+                Request := Data.AsObject();
+            end;
+        Assert.AreEqual(1, Found, 'One example shows objects.');
+        Request.Replace('userNameA', UserA."User Name");
+        Request.Replace('userNameB', UserB."User Name");
+        Response := Call("Message Type ori"::"CSP.PermissionDiff.Get", Request, '', LanguageId);
+        AssertSuccess(Response);
+        Assert.IsTrue(BoolValue(Response, 'effectiveCompared'), LastResponse);
+    end;
+
+    local procedure ObjectsRequest(ObjectsText: Text) Request: JsonObject
+    var
+        Objects: JsonArray;
+    begin
+        Objects.ReadFrom(ObjectsText);
+        Request.Add('userSecurityIdA', Format(UserA."User Security ID", 0, 4));
+        Request.Add('userSecurityIdB', Format(UserB."User Security ID", 0, 4));
+        Request.Add('objects', Objects);
+    end;
+
     local procedure VerifyDiff(LanguageId: Integer)
     var
         Response: JsonObject;
