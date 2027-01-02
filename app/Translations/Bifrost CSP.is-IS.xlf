@@ -5433,6 +5433,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Hvorki userName né userSecurityId var sent. Annað þeirra er áskilið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType MissingUserTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2592322620 - NamedType 543671784" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the selector and the filters, for example with CSP.Users.List, and repeat the read.</source>
+          <target>Athugaðu notandavalið og síurnar, til dæmis með CSP.Users.List, og endurtaktu lesturinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu notandavalið og síurnar, til dæmis með CSP.Users.List, og endurtaktu lesturinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType NextNotFoundTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 3268343153" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the parameter and repeat the read.</source>
           <target>Leiðréttu færibreytuna og endurtaktu lesturinn.</target>
@@ -5446,9 +5452,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType NextUserTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2592322620 - NamedType 3886226461" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The requested user does not exist.</source>
-          <target>Umbeðinn notandi er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn notandi er ekki til.</note>
+          <source>No user matches the selector and the other filters sent.</source>
+          <target>Enginn notandi passar við notandavalið og hinar síurnar sem voru sendar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Enginn notandi passar við notandavalið og hinar síurnar sem voru sendar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Reader ori - NamedType NotFoundTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2976425621 - NamedType 2152290791" size-unit="char" translate="yes" xml:space="preserve">
