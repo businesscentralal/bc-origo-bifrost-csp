@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#202: CSP.Users.Get answers RecordNotFound when isSuper, company or plan does not match
+
+- `CSP.Users.Get` answered `Success` with an empty list when the user existed but `isSuper`, `company` or `plan` did not match. It now answers `RecordNotFound`, as the help says and as `state` and `licenseType` did already.
+- When the User table or a sent filter cannot be read, the answer is still `Success` with an empty list, `partial: true` and the source in `notAvailable`. If another sent filter was read and does not match, the answer is `RecordNotFound`, whatever the order.
+- The text and `nextStep` of the refusal are new in English and Icelandic, and the same whether no user has the selector or only a filter does not match. The help tells the caller to check the filters too.
+- `CSP.Users.List` and `CSP.DormantUsers.Get` answer as before.
+- Changed: codeunits 73741104 and 73741105; tests in 98416. New test objects: codeunit 98479 `CSP Plan Mock ori`, permission set 98479 `CSP No AC Read ori`. No new app object.
+
 ### Fixed — CSP#200: an empty or null requestId is refused as missing
 
 - `CSP.ChangeRequest.Get`, `CSP.ChangeRequest.Preview`, `CSP.ChangeRequest.Cancel` and `CSP.ChangeAudit.Get` answered a platform error (`BusinessCentralError`) when `requestId` was empty or null. They now answer `MissingParameter` for `requestId`, as when it is left out, in English and Icelandic. Nothing is written.
