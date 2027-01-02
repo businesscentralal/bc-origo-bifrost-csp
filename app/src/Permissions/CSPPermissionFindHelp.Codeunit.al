@@ -20,10 +20,7 @@ codeunit 73741152 "CSP Permission Find Help ori"
         SkipTxt: Label 'Number of ranked candidates to skip, 0..1000000; default 0.', Comment = 'is-IS=Fjöldi raðaðra tillagna sem sleppt er, 0..1000000; sjálfgefið 0.';
         UserTxt: Label 'Optional user name or user security id. Marks candidates the user already has (alreadyAssigned), adds the shared CSP.EffectivePermissions.Check diagnosis per requested permission and, when access is missing, a CSP.AccessControl.Prepare proposal for the best candidate. Nothing is staged or written.', Comment = 'is-IS=Valfrjálst notandanafn eða öryggiskenni notanda. Merkir tillögur sem notandinn hefur nú þegar (alreadyAssigned), bætir við sameiginlegri greiningu CSP.EffectivePermissions.Check fyrir hverja umbeðna heimild og, ef aðgang vantar, tillögu að CSP.AccessControl.Prepare fyrir bestu tillöguna. Engu er breytt eða það undirbúið.';
         CompanyTxt: Label 'Optional company name for the user diagnosis; defaults to the current company. Requires user.', Comment = 'is-IS=Valfrjálst heiti fyrirtækis fyrir greiningu notandans; sjálfgefið er núverandi fyrirtæki. Krefst user.';
-        SetsTxt: Label 'Direct candidates with roleId, name, scope, app id/name/publisher, grantingEntries with include/exclude paths and Direct/Indirect/None permissions, excluded, objectCount, broad and effectivePermissions.', Comment = 'is-IS=Beinar tillögur með roleId, name, scope, auðkenni/heiti/útgefanda forrits, grantingEntries með slóðum innifalinna/undanskilinna samstæðna og Direct/Indirect/None heimildum, excluded, objectCount, broad og effectivePermissions.';
-        IndirectTxt: Label 'Candidates requiring indirect access for at least one requested operation. These permit access through authorized code, not direct user access.', Comment = 'is-IS=Tillögur sem krefjast óbeins aðgangs fyrir að minnsta kosti eina umbeðna aðgerð. Þær heimila aðgang gegnum heimilaðan kóða, ekki beinan aðgang notanda.';
         ParsedTxt: Label 'Resolved objectType, objectId, objectName and canonical permissions.', Comment = 'is-IS=Greind objectType, objectId, objectName og stöðluð permissions.';
-        PartialTxt: Label 'True when a source cannot be read or a relation tree exceeds the traversal bound; notAvailable identifies the missing source. Incomplete results are not proof that no grant exists.', Comment = 'is-IS=Satt þegar ekki er hægt að lesa uppruna eða venslatré fer yfir leitarmörk; notAvailable tilgreinir upprunann sem vantar. Ófullkomnar niðurstöður sanna ekki að heimild sé engin.';
         NotesTxt: Label 'SUPER and SECURITY are flagged and ranked last. Non-excluded direct grants precede indirect grants; exact operations precede extra rights, then object count and the object app. Object count is an indicator: wildcard entries count all objects of that type and can overlap exact entries. Include paths are bounded to 32 levels and cycles mark partial. Scope+appId+roleId identifies a set. Source security-filter values are never disclosed. Results reflect a live snapshot. User-specific diagnosis reuses CSP.EffectivePermissions.Check. Proposals contain a CSP.AccessControl.Prepare request; Find never stages or applies it.', Comment = 'is-IS=SUPER og SECURITY eru merkt og raðast síðast. Beinar heimildir sem eru ekki undanskildar koma á undan óbeinum; nákvæmar aðgerðir koma á undan umframheimildum, síðan fjöldi hluta og forrit hlutarins. Fjöldi hluta er vísbending: algildar færslur telja alla hluti af gerðinni og geta skarast við nákvæmar færslur. Slóðir eru takmarkaðar við 32 stig og hringir merkja partial. Scope+appId+roleId auðkennir heimildasamstæðu. Gildi öryggissía eru aldrei birt. Niðurstöður endurspegla núverandi stöðu. Greining fyrir notanda endurnýtir CSP.EffectivePermissions.Check. Tillögur innihalda CSP.AccessControl.Prepare-beiðni; Find undirbýr hana aldrei né framkvæmir.';
         InvalidTxt: Label 'Invalid input. Use the documented object/permission or errorText shape and parameter bounds.', Comment = 'is-IS=Ógilt inntak. Notaðu skjalfest form object/permission eða errorText og mörk færibreyta.';
         MissingWhenTxt: Label 'errorText is not sent, and objectType, both objectId and objectName, or permission is missing.', Locked = true;
@@ -66,28 +63,169 @@ codeunit 73741152 "CSP Permission Find Help ori"
         exit(MessageType.AsInteger() <> 0);
     end;
 
-    /// <summary>Describes both candidate collections and completeness markers.</summary>
+    /// <summary>Describes the candidates, the user diagnosis and the completeness markers, in English in every language.</summary>
     procedure GetResponse(MessageType: Enum "Message Type ori"; var Response: JsonObject): Boolean
     var
         Fields: JsonArray;
     begin
-        AddField(Fields, 'parsed', 'object', ParsedTxt);
-        AddField(Fields, 'permissionSets', 'array', SetsTxt);
-        AddField(Fields, 'indirectPermissionSets', 'array', IndirectTxt);
-        AddField(Fields, 'partial', 'boolean', PartialTxt);
-        AddField(Fields, 'notAvailable', 'array', PartialTxt);
-        AddField(Fields, 'count', 'integer', TakeTxt);
-        AddField(Fields, 'totalCount', 'integer', SetsTxt);
-        AddField(Fields, 'hasMore', 'boolean', TakeTxt);
-        AddField(Fields, 'nextSkip', 'integer', SkipTxt);
-        AddField(Fields, 'user', 'object', UserTxt);
-        AddField(Fields, 'allowed', 'boolean', UserTxt);
-        AddField(Fields, 'diagnosis', 'array', UserTxt);
-        AddField(Fields, 'missingReasons', 'array', UserTxt);
-        AddField(Fields, 'proposal', 'object', UserTxt);
+        AddParent(Fields, 'parsed', 'object', 'The object and the operations that were looked up, also when they came from errorText.', ParsedFields());
+        AddParent(Fields, 'permissionSets', 'array', 'Permission sets on this page that grant every requested operation directly, best match first. Sets in which an exclusion removes the right are included, with excluded true.', CandidateFields());
+        AddParent(Fields, 'indirectPermissionSets', 'array', 'Permission sets on this page that grant at least one requested operation only indirectly: through code that has the right, not directly to the user. The fields are the same as in permissionSets.', CandidateFields());
+        AddField(Fields, 'count', 'integer', 'Number of permission sets on this page, in permissionSets and indirectPermissionSets together.');
+        AddField(Fields, 'totalCount', 'integer', 'Number of permission sets found on all pages.');
+        AddField(Fields, 'hasMore', 'boolean', 'True when there are more permission sets after this page.');
+        AddField(Fields, 'nextSkip', 'integer', 'Only when hasMore is true: the skip value that reads the next page.');
+        AddField(Fields, 'partial', 'boolean', 'True when a source could not be read or a tree of included sets was too deep. An incomplete result is not proof that no permission set grants the right.');
+        AddParent(Fields, 'notAvailable', 'array', 'The sources or values that are missing. Empty when partial is false.', NotAvailableFields());
+        AddParent(Fields, 'user', 'object', 'Only when user is sent: the user the diagnosis is for.', UserFields());
+        AddField(Fields, 'allowed', 'boolean', 'Only when user is sent: true when the user has every requested operation directly in the company.');
+        AddParent(Fields, 'diagnosis', 'array', 'Only when user is sent: one entry for each requested operation, as CSP.EffectivePermissions.Check explains it.', DiagnosisFields());
+        AddParent(Fields, 'missingReasons', 'array', 'Only when user is sent: the reasons from diagnosis for the operations that are not allowed, each once. Empty when allowed is true.', ReasonFields());
+        AddParent(Fields, 'proposal', 'object', 'Only when user is sent, allowed is false and permissionSets on this page has a set to propose: one that is not excluded, broad or already assigned. A request to grant the best such set. Nothing is staged.', ProposalFields());
         Response.Add('contentType', 'application/json');
         Response.Add('fields', Fields);
         exit(MessageType.AsInteger() <> 0);
+    end;
+
+    // The fields of parsed.
+    local procedure ParsedFields() Children: JsonArray
+    begin
+        AddField(Children, 'objectType', 'string', 'Object type: TableData, Table, Page, Report, Codeunit, XMLport, Query or System.');
+        AddField(Children, 'objectId', 'integer', 'ID of the object.');
+        AddField(Children, 'objectName', 'string', 'AL name of the object.');
+        AddField(Children, 'permissions', 'array', 'The requested operations as text: read, insert, modify, delete or execute.');
+    end;
+
+    // The fields of one candidate in permissionSets or indirectPermissionSets.
+    local procedure CandidateFields() Children: JsonArray
+    begin
+        AddField(Children, 'roleId', 'string', 'ID of the permission set.');
+        AddField(Children, 'name', 'string', 'Name of the permission set.');
+        AddField(Children, 'scope', 'string', 'System for a set that comes with an app or the platform, Tenant for a set created in this environment.');
+        AddParent(Children, 'app', 'object', 'The app that owns the permission set.', AppFields());
+        AddParent(Children, 'grantingEntries', 'array', 'The permission lines that concern a requested operation on the object, in this set and in the sets it includes or excludes.', EntryFields());
+        AddField(Children, 'excluded', 'boolean', 'True when the set has a matching line but an exclusion removes the right, so that assigning the set does not grant it.');
+        AddField(Children, 'indirectOnly', 'boolean', 'True when at least one requested operation is granted only indirectly.');
+        AddField(Children, 'objectCount', 'integer', 'Indicator of how wide the set is: its permission lines, where a line for all objects counts every object of that type.');
+        AddField(Children, 'broad', 'boolean', 'True for SUPER and SECURITY, which are ranked last.');
+        AddParent(Children, 'effectivePermissions', 'object', 'What the set grants on the object after inclusions and exclusions.', RightFields());
+        AddField(Children, 'alreadyAssigned', 'boolean', 'Only when user is sent: true when the user already has the set for the company, directly or from another source in diagnosis.');
+    end;
+
+    // The fields of app.
+    local procedure AppFields() Children: JsonArray
+    begin
+        AddField(Children, 'id', 'string', 'ID of the app; an all-zero GUID when no app owns the permission set.');
+        AddField(Children, 'name', 'string', 'Name of the app; empty when no app owns the permission set.');
+        AddField(Children, 'publisher', 'string', 'Publisher of the app; empty when no app owns the permission set. Absent when it cannot be read; notAvailable then lists app.publisher.');
+    end;
+
+    // The fields of one entry in grantingEntries.
+    local procedure EntryFields() Children: JsonArray
+    begin
+        AddField(Children, 'objectId', 'integer', 'Object ID on the permission line; 0 when the line covers all objects of the type.');
+        AddField(Children, 'wildcard', 'boolean', 'True when the line covers all objects of the type.');
+        AddField(Children, 'excluded', 'boolean', 'True when the line, or the way the set is included, removes rights instead of granting them.');
+        AddParent(Children, 'path', 'array', 'The permission sets from the candidate down to the set that has the line. One entry when the candidate has the line itself.', PathFields());
+        AddParent(Children, 'permissions', 'object', 'The rights on the permission line.', RightFields());
+    end;
+
+    // The fields of one permission set in path.
+    local procedure PathFields() Children: JsonArray
+    begin
+        AddField(Children, 'roleId', 'string', 'ID of the permission set.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the permission set; an all-zero GUID when no app owns it.');
+        AddField(Children, 'scope', 'string', 'System or Tenant.');
+        AddField(Children, 'excluded', 'boolean', 'True when the set is reached through an exclusion.');
+    end;
+
+    // One field for each operation.
+    local procedure RightFields() Children: JsonArray
+    begin
+        AddField(Children, 'read', 'string', 'Read right: Direct, Indirect or None.');
+        AddField(Children, 'insert', 'string', 'Insert right: Direct, Indirect or None.');
+        AddField(Children, 'modify', 'string', 'Modify right: Direct, Indirect or None.');
+        AddField(Children, 'delete', 'string', 'Delete right: Direct, Indirect or None.');
+        AddField(Children, 'execute', 'string', 'Execute right: Direct, Indirect or None.');
+    end;
+
+    // The fields of user.
+    local procedure UserFields() Children: JsonArray
+    begin
+        AddField(Children, 'userSecurityId', 'string', 'Security ID of the user.');
+        AddField(Children, 'userName', 'string', 'User name.');
+        AddField(Children, 'companyName', 'string', 'Company the diagnosis is for: the company sent, or the current company.');
+    end;
+
+    // The fields of one entry in diagnosis; the same values as in CSP.EffectivePermissions.Check.
+    local procedure DiagnosisFields() Children: JsonArray
+    begin
+        AddField(Children, 'permission', 'string', 'The operation this entry is about: read, insert, modify, delete or execute.');
+        AddField(Children, 'effectiveRight', 'string', 'The right the user has in the company: Yes, Indirect or None.');
+        AddField(Children, 'allowed', 'boolean', 'True only when effectiveRight is Yes.');
+        AddField(Children, 'indirectOnly', 'boolean', 'True when effectiveRight is Indirect: only through code that has the right.');
+        AddParent(Children, 'grantingSources', 'array', 'The sources that give the user the right. Empty when there are none.', SourceFields());
+        AddParent(Children, 'reasons', 'array', 'Why access is missing or limited. Empty when nothing limits it.', ReasonFields());
+        AddParent(Children, 'suggestedFix', 'object', 'Only when allowed is false: what can give the user the right.', FixFields());
+        AddField(Children, 'partial', 'boolean', 'True when exclusions could not be read, so that reasons can be incomplete.');
+    end;
+
+    // The fields of one entry in grantingSources.
+    local procedure SourceFields() Children: JsonArray
+    begin
+        AddField(Children, 'source', 'string', 'PermissionSet, Entitlement, SecurityGroup or Inherent.');
+        AddField(Children, 'permissionSet', 'string', 'ID of the permission set or entitlement; can be empty for an inherent right.');
+        AddField(Children, 'permissionSetType', 'string', 'UserDefined, Extension or System.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the source; an all-zero GUID when no app owns it.');
+        AddField(Children, 'right', 'string', 'The right this source gives: Yes or Indirect.');
+        AddField(Children, 'hasSecurityFilter', 'boolean', 'True when the source limits the records with a security filter. The filter itself is never returned.');
+    end;
+
+    // The fields of one reason, in diagnosis and in missingReasons.
+    local procedure ReasonFields() Children: JsonArray
+    begin
+        AddField(Children, 'reason', 'string', 'MissingPermission, ExcludeEntry, SecurityFilter or Entitlement.');
+        AddField(Children, 'permissionSet', 'string', 'The permission set that removes the right when reason is ExcludeEntry; empty otherwise.');
+        AddField(Children, 'detail', 'string', 'Explanation for people, in the language of the call. Do not parse it; read reason.');
+    end;
+
+    // The fields of suggestedFix.
+    local procedure FixFields() Children: JsonArray
+    begin
+        AddField(Children, 'action', 'string', 'AssignPermissionSet, EditPermissionSet or ReviewEntitlement.');
+        AddField(Children, 'detail', 'string', 'Explanation for people, in the language of the call. Do not parse it; read action.');
+        AddField(Children, 'messageType', 'string', 'Only when action is AssignPermissionSet: CSP.AccessControl.Prepare.');
+        AddParent(Children, 'request', 'object', 'Only when action is AssignPermissionSet: a request template for messageType. Fill in roleId before you send it.', RequestFields(false));
+    end;
+
+    // The fields of proposal.
+    local procedure ProposalFields() Children: JsonArray
+    begin
+        AddField(Children, 'messageType', 'string', 'The message type that takes the request: CSP.AccessControl.Prepare.');
+        AddParent(Children, 'request', 'object', 'The data to send to messageType.', RequestFields(true));
+        AddField(Children, 'detail', 'string', 'Explanation for people, in the language of the call.');
+    end;
+
+    // The fields of a CSP.AccessControl.Prepare request; only the proposal has chosen a permission set.
+    local procedure RequestFields(WithSet: Boolean) Children: JsonArray
+    begin
+        AddField(Children, 'action', 'string', 'Always Add.');
+        AddField(Children, 'userSecurityId', 'string', 'Security ID of the user who gets the permission set.');
+        AddField(Children, 'companyName', 'string', 'Company of the assignment.');
+        if not WithSet then begin
+            AddField(Children, 'roleId', 'string', 'Always empty: choose the permission set yourself.');
+            exit;
+        end;
+        AddField(Children, 'roleId', 'string', 'ID of the proposed permission set.');
+        AddField(Children, 'scope', 'string', 'Scope of the proposed permission set: System or Tenant.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the proposed permission set; an all-zero GUID when no app owns it.');
+    end;
+
+    // The fields of one entry in notAvailable; here path is text, unlike path in grantingEntries.
+    local procedure NotAvailableFields() Children: JsonArray
+    begin
+        AddField(Children, 'path', 'string', 'Name of the source or field that is missing, as text: for example permissionSets, grantingEntries, tenantPermissions or app.publisher.');
+        AddField(Children, 'reason', 'string', 'Stable English reason code: PermissionDenied, SourceReadFailed, CycleOrDepthLimit or NotAvailable.');
     end;
 
     /// <summary>Documents structured validation and gate failures.</summary>
@@ -188,5 +326,16 @@ codeunit 73741152 "CSP Permission Find Help ori"
         Entry.Add('type', TypeName);
         Entry.Add('description', Description);
         Fields.Add(Entry);
+    end;
+
+    local procedure AddParent(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text; Children: JsonArray)
+    var
+        ResponseField: JsonObject;
+    begin
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        ResponseField.Add('children', Children);
+        Fields.Add(ResponseField);
     end;
 }

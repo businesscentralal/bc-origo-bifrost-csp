@@ -85,26 +85,89 @@ codeunit 73741105 "CSP User Contract ori"
         exit(MessageType.AsInteger() <> 0);
     end;
 
-    /// <summary>Describes the exact returned field names and JSON types.</summary>
+    /// <summary>Describes the exact returned field names and JSON types, in English in every language.</summary>
     procedure GetResponse(MessageType: Enum "Message Type ori"; var Response: JsonObject): Boolean
     var
         Fields: JsonArray;
-        Children: JsonArray;
-        Collection: JsonObject;
     begin
-        AddSchema(Fields, 'count:integer;partial:boolean;notAvailable:array;hasMore:boolean;nextCursor:string;observedAt:string;company:string;days:integer');
-        // lastLoginDateTime is returned only by the detail readers. Users.List leaves before that read.
-        if MessageType <> "Message Type ori"::"CSP.Users.List" then
-            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;approvalSetup:object;lastLoginDateTime:string;loginHistoryKnown:boolean;licenseCostHint:string')
-        else
-            AddSchema(Children, 'userSecurityId:string;userName:string;fullName:string;contactEmail:string;authenticationEmail:string;state:string;licenseType:string;serviceOrSystem:boolean;isSuper:boolean;permissionSets:array;plans:array;settings:object;currentSessionsCount:integer;approvalSetup:object;loginHistoryKnown:boolean;licenseCostHint:string');
-        Collection.Add('name', 'items');
-        Collection.Add('type', 'array');
-        Collection.Add('children', Children);
-        Fields.Add(Collection);
+        AddField(Fields, 'count', 'integer', 'Number of users in items.');
+        AddField(Fields, 'partial', 'boolean', 'True when notAvailable has entries. Missing fields and empty lists are then not proof that nothing exists.');
+        AddParent(Fields, 'notAvailable', 'array', 'What could not be read or is not exposed, one entry for each area. Empty when everything was read.', NotAvailableFields());
+        // Users.Get stops at its first match, so it never has a next page.
+        if MessageType = "Message Type ori"::"CSP.Users.Get" then
+            AddField(Fields, 'hasMore', 'boolean', 'Always false for this type, which returns at most one user.')
+        else begin
+            AddField(Fields, 'hasMore', 'boolean', 'True when more users match after this page.');
+            AddField(Fields, 'nextCursor', 'string', 'Only when hasMore is true: the security ID of the last user in items. Send it as cursor, with the same filters, to read the next page.');
+        end;
+        AddField(Fields, 'observedAt', 'string', 'Date and time of the read, in UTC.');
+        AddField(Fields, 'company', 'string', 'Company in which the call ran. Activity and settings are read there.');
+        if MessageType = "Message Type ori"::"CSP.DormantUsers.Get" then
+            AddField(Fields, 'days', 'integer', 'Inactivity threshold in days that was used: the days sent, or 90.');
+        AddParent(Fields, 'items', 'array', 'The users that match, ordered by security ID.', UserFields(MessageType));
         Response.Add('contentType', 'application/json');
         Response.Add('fields', Fields);
         exit(MessageType.AsInteger() <> 0);
+    end;
+
+    // The fields of one user in items.
+    local procedure UserFields(MessageType: Enum "Message Type ori") Children: JsonArray
+    begin
+        AddField(Children, 'userSecurityId', 'string', 'Security ID of the user, a GUID without braces.');
+        AddField(Children, 'userName', 'string', 'User name used to sign in.');
+        AddField(Children, 'fullName', 'string', 'Full name of the user; empty when it is not filled in.');
+        AddField(Children, 'contactEmail', 'string', 'Contact email address; empty when it is not filled in.');
+        AddField(Children, 'authenticationEmail', 'string', 'Email address of the Microsoft Entra account; empty when it is not filled in.');
+        AddField(Children, 'state', 'string', 'Enabled or Disabled.');
+        AddField(Children, 'licenseType', 'string', 'License type of the user: Full User, Limited User, Device Only User, Windows Group, External User, External Administrator, External Accountant, Application, AAD Group, Agent or Unknown.');
+        AddField(Children, 'serviceOrSystem', 'boolean', 'True for a user that is not treated as a person: an application, group, device or agent, a blank name, SYSTEM or NT AUTHORITY.');
+        AddParent(Children, 'permissionSets', 'array', 'Permission sets assigned directly to the user, in every company. Absent when assignments cannot be read; notAvailable then lists permissionSets.', PermissionSetFields());
+        AddField(Children, 'isSuper', 'boolean', 'True when SUPER is assigned directly for all companies. Absent when assignments cannot be read; notAvailable then lists permissionSets.');
+        AddField(Children, 'plans', 'array', 'IDs (GUIDs as text) of the recognized plans assigned to the user. Names and other plans are not available. Empty also when plans cannot be read; notAvailable then lists plans.');
+        // Users.List leaves the reader before the fields below are added.
+        if MessageType = "Message Type ori"::"CSP.Users.List" then
+            exit;
+        AddParent(Children, 'settings', 'object', 'Personal settings of the user. An empty object when the user has no settings record. Absent when settings cannot be read; notAvailable then lists settings.', SettingsFields());
+        AddField(Children, 'currentSessionsCount', 'integer', 'Number of sessions the user has now. Absent when sessions cannot be read; notAvailable then lists currentSessionsCount.');
+        AddParent(Children, 'approvalSetup', 'object', 'Approval setup of the user in the current company. An empty object when the user has no User Setup record. Absent when it cannot be read; notAvailable then lists approvalSetup.', ApprovalFields());
+        AddField(Children, 'lastLoginDateTime', 'string', 'Date and time of the previous recorded sign-in in the current company, in UTC. Absent when no previous sign-in is recorded or the date cannot be read; see loginHistoryKnown.');
+        AddField(Children, 'loginHistoryKnown', 'boolean', 'True when the login date was read, also when no previous sign-in is recorded. False when it could not be read; notAvailable then lists lastLogin.');
+        AddField(Children, 'licenseCostHint', 'string', 'Always ReviewAssignedPlansNoPriceEstimate: review the assigned plans; no price is estimated.');
+    end;
+
+    // The fields of one direct assignment.
+    local procedure PermissionSetFields() Children: JsonArray
+    begin
+        AddField(Children, 'roleId', 'string', 'ID of the permission set.');
+        AddField(Children, 'company', 'string', 'Company the assignment is for; empty means all companies.');
+        AddField(Children, 'appId', 'string', 'ID of the app that owns the permission set; an all-zero GUID when no app owns it.');
+        AddField(Children, 'scope', 'string', 'Number as text: 0 for a set that comes with an app or the platform, 1 for a set created in this environment.');
+    end;
+
+    // The fields of settings, present only when the user has a settings record.
+    local procedure SettingsFields() Children: JsonArray
+    begin
+        AddField(Children, 'languageId', 'integer', 'Windows language ID, for example 1033 for English (United States) or 1039 for Icelandic; 0 when not chosen.');
+        AddField(Children, 'localeId', 'integer', 'Windows locale ID for the region format; 0 when not chosen.');
+        AddField(Children, 'timeZone', 'string', 'Windows time zone ID; empty when not chosen.');
+        AddField(Children, 'profileId', 'string', 'ID of the profile (role) of the user; empty when not chosen.');
+        AddField(Children, 'profileAppId', 'string', 'ID of the app that owns the profile; an all-zero GUID when no app is recorded.');
+        AddField(Children, 'company', 'string', 'Company the user opens at sign-in; empty when not chosen.');
+    end;
+
+    // The fields of approvalSetup, present only when the user has a User Setup record.
+    local procedure ApprovalFields() Children: JsonArray
+    begin
+        AddField(Children, 'approverId', 'string', 'User ID of the approver; empty when none is set.');
+        AddField(Children, 'substitute', 'string', 'User ID of the substitute approver; empty when none is set.');
+        AddField(Children, 'approvalAdministrator', 'boolean', 'True when the user is an approval administrator.');
+    end;
+
+    // The fields of one entry in notAvailable.
+    local procedure NotAvailableFields() Children: JsonArray
+    begin
+        AddField(Children, 'area', 'string', 'The field or source that is missing, for example permissionSets, settings, lastLogin or securityGroups.');
+        AddField(Children, 'reason', 'string', 'Stable English reason code: PermissionDenied, SourceReadFailed, NotExposedToCloudAL or ExternalLookupExcluded.');
     end;
 
     /// <summary>Describes input and access errors.</summary>
@@ -229,17 +292,14 @@ codeunit 73741105 "CSP User Contract ori"
         Fields.Add(ResponseField);
     end;
 
-    local procedure AddSchema(var Fields: JsonArray; Schema: Text)
+    local procedure AddParent(var Fields: JsonArray; Name: Text; JsonType: Text; Description: Text; Children: JsonArray)
     var
-        Entries: List of [Text];
-        Pair: List of [Text];
-        Entry: Text;
+        ResponseField: JsonObject;
     begin
-        Entries := Schema.Split(';');
-        foreach Entry in Entries do begin
-            Pair := Entry.Split(':');
-            AddField(Fields, Pair.Get(1), Pair.Get(2), '');
-        end;
+        ResponseField.Add('name', Name);
+        ResponseField.Add('type', JsonType);
+        ResponseField.Add('description', Description);
+        ResponseField.Add('children', Children);
+        Fields.Add(ResponseField);
     end;
-
 }

@@ -403,6 +403,26 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Cleanup();
     end;
 
+    /// <summary>Issue 206: the help names each answered field at its path, without a user and with granted and missing access. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_HelpMatches1033()
+    begin
+        // [SCENARIO] The help chapter and the answers are compared through the production Dispatcher route.
+        Initialize();
+        VerifyHelpMatches(1033);
+        Cleanup();
+    end;
+
+    /// <summary>Issue 206: the help names each answered field at its path, without a user and with granted and missing access. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_HelpMatches1039()
+    begin
+        // [SCENARIO] The help chapter and the answers are compared through the production Dispatcher route.
+        Initialize();
+        VerifyHelpMatches(1039);
+        Cleanup();
+    end;
+
     local procedure VerifyUnfiltered(LanguageId: Integer)
     var
         RoleId: Code[20];
@@ -1160,5 +1180,91 @@ codeunit 98413 "CSP Permission Find Tst ori"
         Assert.IsTrue(Index >= 0, 'Expected candidate ' + RoleId + ': ' + LastResponse);
         Entries.Get(Index, Token);
         exit(Token.AsObject());
+    end;
+
+    local procedure VerifyHelpMatches(LanguageId: Integer)
+    var
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Assigned: Code[20];
+        Request: JsonObject;
+        Response: JsonObject;
+        FieldName: Text;
+    begin
+        // [GIVEN] A user who holds only Customer read. The missing access is read first: later grants change what the platform finds.
+        HelpCompare.Load("Message Type ori"::"CSP.PermissionSets.Find", LanguageId);
+        Assigned := NewRole('C');
+        Grant(Assigned, 18, 1, 0, 0, false);
+        NewTargetUser();
+        AssignTenantRole(Assigned);
+
+        // [WHEN] The user misses the right and a set can be proposed [THEN] the reasons, the fix and the proposal are returned.
+        Request := UserRequest(293, 'insert');
+        Request.Replace('scope', 'extension');
+        Request.Add('appId', '70caae4d-a6b2-4d94-9145-1440168ae2c0');
+        Response := Call(Request, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsFalse(BooleanValue(Response, 'allowed'), LastResponse);
+        Assert.IsTrue(Response.Contains('proposal'), LastResponse);
+        Assert.IsTrue(Response.GetArray('diagnosis').GetObject(0).Contains('suggestedFix'), LastResponse);
+
+        // [WHEN] The right is missing but no set can be proposed [THEN] there is no proposal.
+        Request.Replace('appId', Format(CreateGuid(), 0, 4));
+        Response := Call(Request, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsFalse(BooleanValue(Response, 'allowed') or Response.Contains('proposal'), LastResponse);
+
+        // [GIVEN] Two direct sets, an indirect set and a set of an app that is not installed.
+        Grant(NewRole('A'), 98408, 1, 0, 0, false);
+        Grant(NewRole('B'), 98408, 1, 0, 0, false);
+        Grant(NewRole('I'), 98408, 0, 0, 2, false);
+        GrantFromUnknownApp();
+
+        // [WHEN] One set per page is read without a user [THEN] the page names the next one and has no user fields.
+        Request := RequestFor('read');
+        Request.Replace('take', 1);
+        Response := Call(Request, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue(BooleanValue(Response, 'hasMore') and Response.Contains('nextSkip'), LastResponse);
+        foreach FieldName in 'user,allowed,diagnosis,missingReasons,proposal'.Split(',') do
+            Assert.IsFalse(Response.Contains(FieldName), FieldName + ' needs a user.');
+        Assert.IsFalse(Response.GetArray('permissionSets').GetObject(0).Contains('alreadyAssigned'), 'alreadyAssigned needs a user.');
+
+        // [WHEN] All sets are read [THEN] there is no next page, and the publisher of an app that is not installed is absent and named.
+        Response := Call(RequestFor('read'), LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsFalse(BooleanValue(Response, 'hasMore') or Response.Contains('nextSkip'), LastResponse);
+        Assert.IsTrue(BooleanValue(Response, 'partial'), LastResponse);
+        Assert.IsTrue(LastResponse.Contains('{"path":"app.publisher","reason":"NotAvailable"}'), LastResponse);
+
+        // [WHEN] An indirect right is read for the user.
+        Response := Call(UserRequest(98408, 'modify'), LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue(ArrayValue(Response, 'indirectPermissionSets').Count() > 0, LastResponse);
+
+        // [WHEN] The user has the right [THEN] the sources are returned, without a fix, missing reasons or a proposal.
+        Response := Call(UserRequest(18, 'read'), LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsTrue(BooleanValue(Response, 'allowed'), LastResponse);
+        Assert.AreEqual(0, ArrayValue(Response, 'missingReasons').Count(), LastResponse);
+        Assert.IsFalse(Response.Contains('proposal') or Response.GetArray('diagnosis').GetObject(0).Contains('suggestedFix'), LastResponse);
+        HelpCompare.AssertEveryFieldSeen('');
+    end;
+
+    local procedure GrantFromUnknownApp()
+    var
+        TenantSet: Record "Tenant Permission Set";
+        Permission: Record "Tenant Permission";
+    begin
+        TenantSet."App ID" := CreateGuid();
+        TenantSet."Role ID" := CopyStr('XPFU' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 20);
+        TenantSet.Name := TenantSet."Role ID";
+        TenantSet.Insert();
+        FixtureRoles.Add(TenantSet."Role ID");
+        Permission."App ID" := TenantSet."App ID";
+        Permission."Role ID" := TenantSet."Role ID";
+        Permission."Object Type" := Permission."Object Type"::"Table Data";
+        Permission."Object ID" := 98408;
+        Permission."Read Permission" := Permission."Read Permission"::Yes;
+        Permission.Insert();
     end;
 }

@@ -7,6 +7,7 @@ using System.Environment.Configuration;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 using System.Utilities;
+using System.Security.User;
 
 /// <summary>Issue 16: user reads through Dispatcher. Issue 72: Users.Get and DormantUsers.Get share the SuperUsers.Get login source.</summary>
 codeunit 98416 "CSP User Reads Tst ori"
@@ -502,6 +503,62 @@ codeunit 98416 "CSP User Reads Tst ori"
     procedure Scenario_ListNotesNameAppStatus1039()
     begin
         VerifyListNotesNameAppStatus(1039);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.Users.List names each answered field at its path, and no field the type never returns. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_ListHelpMatches1033()
+    begin
+        VerifyListHelp(1033);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.Users.List names each answered field at its path, and no field the type never returns. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_ListHelpMatches1039()
+    begin
+        VerifyListHelp(1039);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.Users.Get names each answered field, also when the user has settings, an approval setup and a recorded sign-in. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_GetHelpMatches1033()
+    begin
+        VerifyGetHelp(1033);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.Users.Get names each answered field, also when the user has settings, an approval setup and a recorded sign-in. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_GetHelpMatches1039()
+    begin
+        VerifyGetHelp(1039);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.DormantUsers.Get names each answered field and days. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_DormantHelpMatches1033()
+    begin
+        VerifyDormantHelp(1033);
+    end;
+
+    /// <summary>Issue 206: the help of CSP.DormantUsers.Get names each answered field and days. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_DormantHelpMatches1039()
+    begin
+        VerifyDormantHelp(1039);
+    end;
+
+    /// <summary>Issue 206: fields from a source the caller cannot read are absent and named in notAvailable, as the help says. Language 1033.</summary>
+    [Test]
+    procedure Scenario_206_UnavailableFieldsAbsent1033()
+    begin
+        VerifyUnavailableFields(1033);
+    end;
+
+    /// <summary>Issue 206: fields from a source the caller cannot read are absent and named in notAvailable, as the help says. Language 1039.</summary>
+    [Test]
+    procedure Scenario_206_UnavailableFieldsAbsent1039()
+    begin
+        VerifyUnavailableFields(1039);
     end;
 
     local procedure VerifyOldLogin(LanguageId: Integer)
@@ -1552,5 +1609,167 @@ codeunit 98416 "CSP User Reads Tst ori"
             if (TextAt(Entry.AsObject(), 'area') = SourceArea) and (TextAt(Entry.AsObject(), 'reason') = Reason) then
                 exit(true);
         exit(false);
+    end;
+
+    local procedure VerifyListHelp(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Response: JsonObject;
+        Path: Text;
+    begin
+        // [GIVEN] Four users with a SUPER assignment.
+        LoginFixture(A, B, C, D, LoginMock);
+        HelpCompare.Load("Message Type ori"::"CSP.Users.List", LanguageId);
+        // [THEN] Fields of the detail types are not in the help.
+        foreach Path in 'days,items.settings,items.currentSessionsCount,items.approvalSetup,items.lastLoginDateTime,items.loginHistoryKnown,items.licenseCostHint'.Split(',') do
+            Assert.IsFalse(HelpCompare.IsDocumented(Path), 'CSP.Users.List never returns ' + Path);
+        // [WHEN] The first and the only page are read [THEN] nextCursor is there only when another page exists.
+        Response := FixturePage("Message Type ori"::"CSP.Users.List", 1, LanguageId);
+        Assert.IsTrue(BoolAt(Response, 'hasMore') and Response.Contains('nextCursor'), 'The first page names the next one.');
+        HelpCompare.CompareAnswer(Response);
+        Response := FixturePage("Message Type ori"::"CSP.Users.List", 200, LanguageId);
+        Assert.IsFalse(BoolAt(Response, 'hasMore') or Response.Contains('nextCursor'), 'The last page names no next one.');
+        HelpCompare.CompareAnswer(Response);
+        HelpCompare.AssertEveryFieldSeen('');
+    end;
+
+    local procedure VerifyGetHelp(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Response: JsonObject;
+    begin
+        // [GIVEN] User B has settings, an approval setup and a recorded sign-in; user A has none of them.
+        LoginFixture(A, B, C, D, LoginMock);
+        AddUserDetails(B);
+        HelpCompare.Load("Message Type ori"::"CSP.Users.Get", LanguageId);
+        // [THEN] The help leaves out the paging cursor and the day threshold, which this type never returns.
+        Assert.IsFalse(HelpCompare.IsDocumented('days') or HelpCompare.IsDocumented('nextCursor'), 'CSP.Users.Get returns no days and no nextCursor.');
+        // [WHEN] B is read [THEN] every documented field is returned.
+        Response := UsersGet(B, LanguageId);
+        Assert.IsFalse(BoolAt(Response, 'hasMore') or Response.Contains('nextCursor') or Response.Contains('days'), 'One user has no next page.');
+        HelpCompare.CompareAnswer(Response);
+        HelpCompare.AssertEveryFieldSeen('');
+        // [WHEN] A is read [THEN] settings and approvalSetup are empty objects and the sign-in date is absent.
+        Response := UsersGet(A, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        AssertNoUserDetails(FirstItem(Response));
+        Assert.IsTrue(BoolAt(FirstItem(Response), 'loginHistoryKnown'), 'The missing sign-in was read.');
+        // [WHEN] The sign-in of D cannot be read [THEN] the date is absent and the area is named.
+        Response := UsersGet(D, LanguageId);
+        HelpCompare.CompareAnswer(Response);
+        Assert.IsFalse(FirstItem(Response).Contains('lastLoginDateTime'), 'An unreadable sign-in has no date.');
+        Assert.IsTrue(HasMissing(Response, 'lastLogin', 'SourceReadFailed'), 'The unreadable sign-in is named.');
+    end;
+
+    local procedure VerifyDormantHelp(LanguageId: Integer)
+    var
+        A: Record User;
+        B: Record User;
+        C: Record User;
+        D: Record User;
+        LoginMock: Codeunit "CSP Login Mock ori";
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        Response: JsonObject;
+        Item: JsonObject;
+    begin
+        // [GIVEN] Dormant users A (never signed in) and B (200 days, with settings and an approval setup).
+        LoginFixture(A, B, C, D, LoginMock);
+        AddUserDetails(B);
+        HelpCompare.Load("Message Type ori"::"CSP.DormantUsers.Get", LanguageId);
+        // [WHEN] Both pages are read [THEN] every documented field is returned and nextCursor only on the first.
+        Response := FixturePage("Message Type ori"::"CSP.DormantUsers.Get", 1, LanguageId);
+        Assert.IsTrue(BoolAt(Response, 'hasMore') and Response.Contains('nextCursor'), 'The first page names the next one.');
+        HelpCompare.CompareAnswer(Response);
+        Response := Dormant180(LanguageId);
+        Assert.IsFalse(BoolAt(Response, 'hasMore') or Response.Contains('nextCursor'), 'The last page names no next one.');
+        Assert.AreEqual(180, IntegerAt(Response, 'days'), 'The threshold is returned.');
+        HelpCompare.CompareAnswer(Response);
+        HelpCompare.AssertEveryFieldSeen('');
+        Assert.IsTrue(FindBySid(Response, A, Item), 'A never signed in and is dormant.');
+        AssertNoUserDetails(Item);
+    end;
+
+    local procedure VerifyUnavailableFields(LanguageId: Integer)
+    var
+        TargetUser: Record User;
+        AccessControl: Record "Access Control";
+        HelpCompare: Codeunit "CSP Help Compare ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        MessageType: Enum "Message Type ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        Request: JsonObject;
+        Response: JsonObject;
+        SourceArea: Text;
+    begin
+        Initialize();
+        NewUser(TargetUser, '206 RESTRICTED');
+        Request.Add('userSecurityId', Format(TargetUser."User Security ID", 0, 4));
+        MessageTypes := UserTypes();
+        foreach MessageType in MessageTypes do begin
+            PermissionsMock.Set('SUPER');
+            HelpCompare.Load(MessageType, LanguageId);
+            // [GIVEN] A caller who reads users but not assignments, settings or the approval setup. The CSP role grants the sessions.
+            LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+            LowerPermissions.AddPermissionSet('BIFROST Full ori');
+            LowerPermissions.AddPermissionSet('CSP Help No AC ori');
+            LowerPermissions.AddPermissionSet('CSP User Exec ori');
+            LowerPermissions.AddPermissionSet('CSP User Read ori');
+            Assert.IsFalse(AccessControl.ReadPermission(), 'The permission fixture must deny Access Control table data.');
+            // [WHEN] The user is read.
+            Response := Call(MessageType, Request, LanguageId);
+            // [THEN] The answer still matches the help, the fields are absent and notAvailable names them.
+            HelpCompare.CompareAnswer(Response);
+            Assert.IsTrue(BoolAt(Response, 'partial'), 'The answer is partial.');
+            Assert.IsTrue(HasMissing(Response, 'permissionSets', 'PermissionDenied'), 'permissionSets is named.');
+            Assert.IsFalse(FirstItem(Response).Contains('permissionSets') or FirstItem(Response).Contains('isSuper'), 'permissionSets and isSuper are absent.');
+            if MessageType <> "Message Type ori"::"CSP.Users.List" then
+                foreach SourceArea in 'settings,approvalSetup'.Split(',') do begin
+                    Assert.IsTrue(HasMissing(Response, SourceArea, 'PermissionDenied'), SourceArea + ' is named.');
+                    Assert.IsFalse(FirstItem(Response).Contains(SourceArea), SourceArea + ' is absent.');
+                end;
+        end;
+        PermissionsMock.Set('SUPER');
+    end;
+
+    local procedure FixturePage(MessageType: Enum "Message Type ori"; Top: Integer; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('top', Top);
+        Request.Add('search', 'X-CSP16 Demo 72');
+        exit(Call(MessageType, Request, LanguageId));
+    end;
+
+    local procedure AddUserDetails(TargetUser: Record User)
+    var
+        Personalization: Record "User Personalization";
+        UserSetup: Record "User Setup";
+    begin
+        Personalization."User SID" := TargetUser."User Security ID";
+        Personalization."Language ID" := 1039;
+        Personalization."Locale ID" := 1039;
+        Personalization."Time Zone" := 'UTC';
+        Personalization.Company := CopyStr(CompanyName(), 1, MaxStrLen(Personalization.Company));
+        Personalization.Insert();
+        UserSetup."User ID" := TargetUser."User Name";
+        UserSetup."Approval Administrator" := true;
+        UserSetup.Insert();
+    end;
+
+    local procedure AssertNoUserDetails(Item: JsonObject)
+    begin
+        Assert.AreEqual(0, Item.GetObject('settings').Keys().Count(), 'No settings record gives an empty object.');
+        Assert.AreEqual(0, Item.GetObject('approvalSetup').Keys().Count(), 'No User Setup record gives an empty object.');
+        Assert.IsFalse(Item.Contains('lastLoginDateTime'), 'No recorded sign-in gives no date.');
     end;
 }

@@ -4,6 +4,14 @@ All notable changes to Bifrost CSP are documented here.
 
 ## [Unreleased]
 
+### Fixed — CSP#206: the help of ten types describes every field they answer
+
+- The response chapter of `CSP.Users.List`, `CSP.Users.Get`, `CSP.DormantUsers.Get`, `CSP.PermissionSets.Find`, `CSP.PermissionDiff.Get`, `CSP.Environment.Get`, `CSP.Apps.List`, `CSP.RetentionPolicies.List`, `CSP.TableSizes.Get` and `CSP.License.Get` names each answered field at its path (`children`), with its JSON type, what it holds and when it is absent. The texts are English in both languages.
+- Removed from the help, because the type never returns them: `settings`, `currentSessionsCount`, `approvalSetup`, `loginHistoryKnown`, `licenseCostHint` and `days` in `CSP.Users.List`; `days` and `nextCursor` in `CSP.Users.Get`.
+- The help says that `items` in `CSP.TableSizes.Get` and `logs` in `CSP.RetentionPolicies.List` are currently always empty. No answer changes.
+- `CSP.Companies.List` and `CSP.Features.List` share the new texts for the paging fields, `partial` and `notAvailable`.
+- Changed: codeunits 73741105, 73741140, 73741152 and 73741173 (help only). New test objects: codeunit 98481 `CSP Help Compare ori`, permission set 98481 `CSP Help No AC ori`; tests in 98413, 98416, 98423 and 98463.
+
 ### Fixed — CSP#200: an empty or null requestId is refused as missing
 
 - `CSP.ChangeRequest.Get`, `CSP.ChangeRequest.Preview`, `CSP.ChangeRequest.Cancel` and `CSP.ChangeAudit.Get` answered a platform error (`BusinessCentralError`) when `requestId` was empty or null. They now answer `MissingParameter` for `requestId`, as when it is left out, in English and Icelandic. Nothing is written.
