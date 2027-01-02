@@ -16,6 +16,8 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         NoStepsErr: Label 'The payload must contain a steps array with 1 to %1 steps.', Comment = '%1 = the maximum number of steps, is-IS=Gögnin verða að innihalda steps lista með 1 til %1 skrefum.';
         BadStepErr: Label 'Step %1 is not valid: %2', Comment = '%1 = step number, %2 = reason, is-IS=Skref %1 er ekki gilt: %2';
         BadTypeErr: Label 'The change type %1 cannot be used in a bulk request.', Comment = '%1 = the change type, is-IS=Ekki er hægt að nota breytingartegundina %1 í magnbeiðni.';
+        StepObjectErr: Label 'The step must be a JSON object with changeType and payload.', Comment = 'is-IS=Skrefið verður að vera JSON-hlutur með changeType og payload.';
+        StepPayloadErr: Label 'The step must contain payload, a JSON object.', Comment = 'is-IS=Skrefið verður að innihalda payload, sem er JSON-hlutur.';
         NoneValidErr: Label 'None of the steps can be applied.', Comment = 'is-IS=Ekkert skrefanna er framkvæmanlegt.';
         StepLbl: Label 'Step %1: %2', Comment = '%1 = step number, %2 = change type, is-IS=Skref %1: %2';
         WillApplyLbl: Label 'Will be applied', Comment = 'is-IS=Verður framkvæmt';
@@ -206,6 +208,8 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         TypeIndex: Integer;
     begin
         Steps.Get(Index - 1, Token);
+        if not Token.IsObject() then
+            Error(StepObjectErr);
         StepObject := Token.AsObject();
         TypeName := Helper.GetText(StepObject, 'changeType');
         // Use the same canonical names as the approval check; captions and ordinals must not bypass D3.
@@ -217,7 +221,8 @@ codeunit 73741141 "CSP User Bulk Applier ori" implements "CSP Change Applier ori
         ChangeType := Enum::"CSP Change Type ori".FromInteger(TypeOrdinals.Get(TypeIndex));
         if ChangeType = ChangeType::UserBulk then
             Error(BadTypeErr, TypeName);
-        StepObject.Get('payload', PayloadToken);
+        if not StepObject.Get('payload', PayloadToken) or not PayloadToken.IsObject() then
+            Error(StepPayloadErr);
         TempStepRequest.Reset();
         TempStepRequest.DeleteAll();
         TempStepRequest.Init();

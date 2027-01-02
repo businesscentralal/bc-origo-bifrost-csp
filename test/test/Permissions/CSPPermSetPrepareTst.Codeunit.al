@@ -1097,6 +1097,48 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         VerifyCompareRefused(1039, 'er áskilið');
     end;
 
+    /// <summary>CSP#212 AC1, AC2, AC5, AC6: Compare that adds SUPER names an elevation value that cannot be read, English.</summary>
+    [Test]
+    procedure Scenario_212_Compare_WrongValues1033()
+    begin
+        VerifyCompareWrongValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2, AC5, AC6: Compare that adds SUPER names an elevation value that cannot be read, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Compare_WrongValues1039()
+    begin
+        VerifyCompareWrongValues(1039);
+    end;
+
+    /// <summary>CSP#212 AC7: Compare still accepts every elevation value that can be read, and stores it, English.</summary>
+    [Test]
+    procedure Scenario_212_Compare_AcceptedValues1033()
+    begin
+        VerifyCompareAcceptedValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC7: Compare still accepts every elevation value that can be read, and stores it, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Compare_AcceptedValues1039()
+    begin
+        VerifyCompareAcceptedValues(1039);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: ApplyTemplate with SUPER names an elevation value that cannot be read, English.</summary>
+    [Test]
+    procedure Scenario_212_Template_WrongValues1033()
+    begin
+        VerifyTemplateWrongValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: ApplyTemplate with SUPER names an elevation value that cannot be read, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Template_WrongValues1039()
+    begin
+        VerifyTemplateWrongValues(1039);
+    end;
+
     local procedure VerifyTemplateRefused(LanguageId: Integer; ExpectedText: Text)
     var
         Request: Record "CSP Change Request ori";
@@ -1137,6 +1179,166 @@ codeunit 98450 "CSP PermSet Prepare Tst ori"
         Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), LastResponse);
         Response.Get('error', Token);
         Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'The refusal names the rule. ' + LastResponse);
+    end;
+
+    local procedure VerifyCompareWrongValues(LanguageId: Integer)
+    var
+        Request: JsonObject;
+        Value: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        Request := SuperCompareRequest();
+        foreach Value in '""|"x"|false|null|{}|[]|'.Split('|') do begin
+            SetElevationValue(Request, 'approveAutoRevoke', Value);
+            VerifyExactRefusal(LanguageId, Request, StepText(LanguageId, ConsentText(LanguageId)));
+        end;
+        SetElevationValue(Request, 'approveAutoRevoke', 'true');
+        foreach Value in '""|"x"|"1.5"|"99999999999"|99999999999'.Split('|') do begin
+            SetElevationValue(Request, 'reminderMinutes', Value);
+            VerifyExactRefusal(LanguageId, Request, StepText(LanguageId, ReminderText(LanguageId)));
+        end;
+        // A whole number outside the limits keeps its own text.
+        foreach Value in '-1|10081|"10081"'.Split('|') do begin
+            SetElevationValue(Request, 'reminderMinutes', Value);
+            VerifyExactRefusal(LanguageId, Request, StepText(LanguageId, ReminderRangeText(LanguageId)));
+        end;
+    end;
+
+    local procedure VerifyCompareAcceptedValues(LanguageId: Integer)
+    begin
+        VerifyStoredReminder(LanguageId, 'true', '', 0);
+        VerifyStoredReminder(LanguageId, '"true"', '0', 0);
+        VerifyStoredReminder(LanguageId, 'true', '10080', 10080);
+        VerifyStoredReminder(LanguageId, 'true', '"30"', 30);
+        VerifyStoredReminder(LanguageId, 'true', 'null', 0);
+        VerifyStoredReminder(LanguageId, 'true', '{}', 0);
+        VerifyStoredReminder(LanguageId, 'true', '[]', 0);
+    end;
+
+    local procedure VerifyStoredReminder(LanguageId: Integer; Consent: Text; Reminder: Text; Expected: Integer)
+    var
+        Elevated: Record "CSP Elevated Access ori";
+        Request: JsonObject;
+        Payload: JsonToken;
+        Target: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Request := SuperCompareRequest();
+        SetElevationValue(Request, 'approveAutoRevoke', Consent);
+        SetElevationValue(Request, 'reminderMinutes', Reminder);
+        ConfirmStaged(Call(LanguageId, Request));
+        Request.Get('payload', Payload);
+        Evaluate(Target, ReadMember(Payload.AsObject(), 'userSecurityId'));
+        Elevated.SetRange("User Security ID", Target);
+        Elevated.FindFirst();
+        Assert.AreEqual(Expected, Elevated."Reminder Minutes", 'The stored value of ' + Reminder);
+        Assert.IsTrue(Elevated."Auto Revoke Approved", 'The consent is stored.');
+    end;
+
+    local procedure VerifyTemplateWrongValues(LanguageId: Integer)
+    var
+        Request: JsonObject;
+    begin
+        Initialize();
+        AssignCspRole();
+        ResetTemplate('XT212', 'SUPER');
+        Request := ElevatedTemplateRequest('XT212');
+        SetElevationValue(Request, 'approveAutoRevoke', '""');
+        VerifyExactRefusal(LanguageId, Request, StepText(LanguageId, ConsentText(LanguageId)));
+        SetElevationValue(Request, 'approveAutoRevoke', 'true');
+        SetElevationValue(Request, 'reminderMinutes', '""');
+        VerifyExactRefusal(LanguageId, Request, StepText(LanguageId, ReminderText(LanguageId)));
+    end;
+
+    local procedure SuperCompareRequest() Request: JsonObject
+    var
+        Source: Guid;
+    begin
+        Source := NewUser();
+        AssignRole(Source, 'SUPER');
+        Request := CompareRequest(NewUser(), Source);
+        AddElevationFields(Request);
+    end;
+
+    local procedure SetElevationValue(var Request: JsonObject; Name: Text; ValueAsJson: Text)
+    var
+        Inner: JsonObject;
+        Token: JsonToken;
+    begin
+        Request.Get('payload', Token);
+        Inner := Token.AsObject();
+        SetValue(Inner, Name, ValueAsJson);
+        Request.Replace('payload', Inner);
+    end;
+
+    local procedure ConsentText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', 'approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.'));
+    end;
+
+    local procedure ReminderText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'reminderMinutes must be a whole number from 0 to 10080.', 'reminderMinutes verður að vera heiltala frá 0 til 10080.'));
+    end;
+
+    local procedure ReminderRangeText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'reminderMinutes must be between 0 and 10080.', 'reminderMinutes verður að vera á bilinu 0 til 10080.'));
+    end;
+
+    local procedure StepText(LanguageId: Integer; Reason: Text): Text
+    begin
+        exit(LanguageText(LanguageId, 'Step 1 is not valid: ', 'Skref 1 er ekki gilt: ') + Reason);
+    end;
+
+    local procedure LanguageText(LanguageId: Integer; English: Text; Icelandic: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(Icelandic);
+        exit(English);
+    end;
+
+    local procedure SetValue(var Target: JsonObject; Name: Text; ValueAsJson: Text)
+    var
+        Value: JsonToken;
+    begin
+        // ValueAsJson is JSON, so a test can send text, numbers, null, objects and arrays; empty leaves the key out.
+        if Target.Contains(Name) then
+            Target.Remove(Name);
+        if ValueAsJson = '' then
+            exit;
+        Value.ReadFrom(ValueAsJson);
+        Target.Add(Name, Value);
+    end;
+
+    local procedure VerifyExactRefusal(LanguageId: Integer; Payload: JsonObject; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Before: Integer;
+    begin
+        Before := Request.Count();
+        Response := Call(LanguageId, Payload);
+        Assert.AreEqual('InvalidParameter', ReadMember(Response, 'code'), LastResponse);
+        Assert.AreEqual(ExpectedText, ReadMember(Response, 'error'), LastResponse);
+        Assert.AreEqual('', ReadMember(Response, 'parameter'), 'The text names the member, parameter stays empty. ' + LastResponse);
+        Assert.AreEqual(
+            LanguageText(LanguageId, 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', 'Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.'),
+            ReadMember(Response, 'nextStep'), LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure ReadMember(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Response.Get(Name, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsText());
+        exit('');
     end;
 
     local procedure ConfirmStaged(Response: JsonObject)

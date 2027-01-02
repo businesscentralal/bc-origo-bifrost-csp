@@ -415,7 +415,7 @@ codeunit 73741156 "CSP Msg PermSets Prepare ori" implements "Msg Interface ori",
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller is not a Support/CSP user (no BIFROST CSP ori or BIFROST CSPFull ori, and no all-company SUPER).', 'Ask a user administrator to assign BIFROST CSP ori, then repeat the call.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'payload is missing or not valid for the action: unknown action, a roleId that exists for Create or Clone or is not a tenant set for Edit (system and extension sets are refused), an unknown template, no or more than 50 users, assignments or steps, an unknown user, or the same user as source.', 'Correct the payload as the message says and repeat the call.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'payload is missing or not valid for the action: unknown action, a roleId that exists for Create or Clone or is not a tenant set for Edit (system and extension sets are refused), an unknown template, no or more than 50 users, assignments or steps, an unknown user, the same user as source, or an approveAutoRevoke or reminderMinutes that cannot be read when SUPER or SECURITY would be added.', 'Correct the payload as the message says and repeat the call.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', 'Remove the key.'));
         exit(true);
     end;

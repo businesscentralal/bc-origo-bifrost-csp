@@ -1128,9 +1128,301 @@ codeunit 98431 "CSP User Mgmt Tst ori"
         SetFullName(UserSid, 'CSP102 Original');
     end;
 
+    /// <summary>CSP#212 AC3, AC4, AC7: a bulk step without a payload object is refused with a text that says what it takes, English.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_StepPayload1033()
+    begin
+        VerifyStepPayload(1033);
+    end;
+
+    /// <summary>CSP#212 AC3, AC4, AC7: a bulk step without a payload object is refused with a text that says what it takes, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_StepPayload1039()
+    begin
+        VerifyStepPayload(1039);
+    end;
+
+    /// <summary>CSP#212 AC5: a bulk step that is not an object is refused with a text in the language of the call, English.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_StepNotObject1033()
+    begin
+        VerifyStepNotObject(1033);
+    end;
+
+    /// <summary>CSP#212 AC5: a bulk step that is not an object is refused with a text in the language of the call, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_StepNotObject1039()
+    begin
+        VerifyStepNotObject(1039);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: a UserCopy that grants SUPER names an elevation value that cannot be read, alone and as a step, English.</summary>
+    [Test]
+    procedure Scenario_212_Copy_ElevationValues1033()
+    begin
+        VerifyCopyElevationValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: a UserCopy that grants SUPER names an elevation value that cannot be read, alone and as a step, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Copy_ElevationValues1039()
+    begin
+        VerifyCopyElevationValues(1039);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: an AccessControl step that adds SUPER or SECURITY names an elevation value that cannot be read, English.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_ElevationValues1033()
+    begin
+        VerifyStepElevationValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2: an AccessControl step that adds SUPER or SECURITY names an elevation value that cannot be read, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_ElevationValues1039()
+    begin
+        VerifyStepElevationValues(1039);
+    end;
+
+    /// <summary>CSP#212 AC7: a wrong elevation value in a step that adds no SUPER or SECURITY is handled as before, English.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_OtherStepsUnchanged1033()
+    begin
+        VerifyOtherSteps(1033);
+    end;
+
+    /// <summary>CSP#212 AC7: a wrong elevation value in a step that adds no SUPER or SECURITY is handled as before, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_OtherStepsUnchanged1039()
+    begin
+        VerifyOtherSteps(1039);
+    end;
+
+    /// <summary>CSP#212 AC4: a caller with the restricted sets gets the same refusal for a step without payload.</summary>
+    [Test]
+    procedure Scenario_212_Bulk_StepPayload_RestrictedCaller()
+    var
+        AccessControlProbe: Record "Access Control";
+    begin
+        Initialize();
+        AssignCspRole();
+        LowerPermissions.SetExactPermissionSet('BIFROST CSP ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('CSP Setup Test ori');
+        LowerPermissions.AddPermissionSet('CSP User Exec ori');
+        Assert.IsFalse(AccessControlProbe.WritePermission(), 'The caller cannot change permission sets.');
+        VerifyExactRefusal(1033, StepRequest('AccessControl', ''), StepText(1033, StepPayloadText(1033)));
+        VerifyExactRefusal(1039, StepRequest('AccessControl', ''), StepText(1039, StepPayloadText(1039)));
+        PermissionsMock.Set('SUPER');
+    end;
+
     local procedure Clock(): DateTime
     begin
         exit(CreateDateTime(20260601D, 120000T));
+    end;
+
+    local procedure VerifyStepPayload(LanguageId: Integer)
+    var
+        Value: Text;
+        TypeName: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        foreach TypeName in 'UserState|UserSettings|UserCopy|AccessControl'.Split('|') do
+            foreach Value in '|""|"x"|5|true|null|[]'.Split('|') do
+                VerifyExactRefusal(LanguageId, StepRequest(TypeName, Value), StepText(LanguageId, StepPayloadText(LanguageId)));
+        // The change type is still checked first, and an empty object is still a payload.
+        VerifyExactRefusal(LanguageId, StepRequest('x', ''),
+            StepText(LanguageId, LanguageText(LanguageId, 'The change type x cannot be used in a bulk request.', 'Ekki er hægt að nota breytingartegundina x í magnbeiðni.')));
+        VerifyExactRefusal(LanguageId, StepRequest('UserState', '{}'),
+            StepText(LanguageId, LanguageText(LanguageId, 'The payload must contain userSecurityId.', 'Gögnin verða að innihalda userSecurityId.')));
+    end;
+
+    local procedure VerifyStepNotObject(LanguageId: Integer)
+    var
+        Steps: JsonArray;
+        Value: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        foreach Value in '["x"]|[""]|[5]|[null]|[[]]'.Split('|') do begin
+            Clear(Steps);
+            Steps.ReadFrom(Value);
+            VerifyExactRefusal(LanguageId, BulkRequest(Steps),
+                StepText(LanguageId, LanguageText(LanguageId, 'The step must be a JSON object with changeType and payload.', 'Skrefið verður að vera JSON-hlutur með changeType og payload.')));
+        end;
+    end;
+
+    local procedure VerifyCopyElevationValues(LanguageId: Integer)
+    var
+        Inner: JsonObject;
+        Request: JsonObject;
+        Steps: JsonArray;
+        Template: Guid;
+    begin
+        Initialize();
+        AssignCspRole();
+        Template := NewUser(false);
+        AssignRole(Template, 'SUPER');
+        Inner := ElevatedCopyPayload(NewUser(false), Template);
+        SetValue(Inner, 'approveAutoRevoke', '""');
+        Request.Add('changeType', 'UserCopy');
+        Request.Add('payload', Inner);
+        VerifyExactRefusal(LanguageId, Request, ConsentText(LanguageId));
+        Steps.Add(BulkStep('UserCopy', Inner));
+        VerifyExactRefusal(LanguageId, BulkRequest(Steps), StepText(LanguageId, ConsentText(LanguageId)));
+        SetValue(Inner, 'approveAutoRevoke', 'true');
+        SetValue(Inner, 'reminderMinutes', '""');
+        Request.Replace('payload', Inner);
+        VerifyExactRefusal(LanguageId, Request, ReminderText(LanguageId));
+        Clear(Steps);
+        Steps.Add(BulkStep('UserCopy', Inner));
+        VerifyExactRefusal(LanguageId, BulkRequest(Steps), StepText(LanguageId, ReminderText(LanguageId)));
+    end;
+
+    local procedure VerifyStepElevationValues(LanguageId: Integer)
+    var
+        Inner: JsonObject;
+        RoleId: Text;
+    begin
+        Initialize();
+        AssignCspRole();
+        foreach RoleId in 'SUPER|SECURITY'.Split('|') do begin
+            Inner := AccessPayload('Add', NewUser(false), RoleId);
+            Inner.Add('reason', 'CSP#212 test');
+            SetValue(Inner, 'approveAutoRevoke', '"x"');
+            SetValue(Inner, 'reminderMinutes', '"x"');
+            // Both are wrong: the order of the checks is unchanged, the consent comes first.
+            VerifyExactRefusal(LanguageId, StepRequest('AccessControl', Format(Inner)), StepText(LanguageId, ConsentText(LanguageId)));
+            SetValue(Inner, 'approveAutoRevoke', 'true');
+            VerifyExactRefusal(LanguageId, StepRequest('AccessControl', Format(Inner)), StepText(LanguageId, ReminderText(LanguageId)));
+        end;
+    end;
+
+    local procedure VerifyOtherSteps(LanguageId: Integer)
+    var
+        Inner: JsonObject;
+        Steps: JsonArray;
+    begin
+        Initialize();
+        AssignCspRole();
+        // Not time-bound: the two values are not read.
+        Inner := AccessPayload('Add', NewUser(false), 'D365 BASIC');
+        SetValue(Inner, 'approveAutoRevoke', '""');
+        SetValue(Inner, 'reminderMinutes', '""');
+        Steps.Add(BulkStep('AccessControl', Inner));
+        VerifyStaged(LanguageId, BulkRequest(Steps));
+        // Time-bound: the step cannot be applied, so alone it refuses the request and beside a valid step it is skipped.
+        Inner.Add('validUntil', Format(CurrentDateTime() + 3600000, 0, 9));
+        Inner.Add('reason', 'CSP#212 test');
+        Clear(Steps);
+        Steps.Add(BulkStep('AccessControl', Inner));
+        VerifyExactRefusal(LanguageId, BulkRequest(Steps), NoneValidText(LanguageId));
+        Steps.Add(BulkStep('AccessControl', AccessPayload('Add', NewUser(false), 'D365 BASIC')));
+        VerifyStaged(LanguageId, BulkRequest(Steps));
+    end;
+
+    local procedure VerifyStaged(LanguageId: Integer; Payload: JsonObject)
+    var
+        Request: Record "CSP Change Request ori";
+        Before: Integer;
+    begin
+        Before := Request.Count();
+        Assert.AreEqual('Success', ReadMember(Call(LanguageId, Payload), 'status'), LastResponse);
+        Assert.AreEqual(Before + 1, Request.Count(), 'The request is staged.');
+    end;
+
+    local procedure StepRequest(TypeName: Text; PayloadAsJson: Text): JsonObject
+    var
+        Step: JsonObject;
+        Steps: JsonArray;
+    begin
+        Step.Add('changeType', TypeName);
+        SetValue(Step, 'payload', PayloadAsJson);
+        Steps.Add(Step);
+        exit(BulkRequest(Steps));
+    end;
+
+    local procedure BulkRequest(Steps: JsonArray) Result: JsonObject
+    var
+        Inner: JsonObject;
+    begin
+        Inner.Add('steps', Steps);
+        Result.Add('changeType', 'UserBulk');
+        Result.Add('payload', Inner);
+    end;
+
+    local procedure StepPayloadText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'The step must contain payload, a JSON object.', 'Skrefið verður að innihalda payload, sem er JSON-hlutur.'));
+    end;
+
+    local procedure NoneValidText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'None of the steps can be applied.', 'Ekkert skrefanna er framkvæmanlegt.'));
+    end;
+
+    local procedure ConsentText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', 'approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.'));
+    end;
+
+    local procedure ReminderText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'reminderMinutes must be a whole number from 0 to 10080.', 'reminderMinutes verður að vera heiltala frá 0 til 10080.'));
+    end;
+
+    local procedure StepText(LanguageId: Integer; Reason: Text): Text
+    begin
+        exit(LanguageText(LanguageId, 'Step 1 is not valid: ', 'Skref 1 er ekki gilt: ') + Reason);
+    end;
+
+    local procedure LanguageText(LanguageId: Integer; English: Text; Icelandic: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(Icelandic);
+        exit(English);
+    end;
+
+    local procedure SetValue(var Target: JsonObject; Name: Text; ValueAsJson: Text)
+    var
+        Value: JsonToken;
+    begin
+        // ValueAsJson is JSON, so a test can send text, numbers, null, objects and arrays; empty leaves the key out.
+        if Target.Contains(Name) then
+            Target.Remove(Name);
+        if ValueAsJson = '' then
+            exit;
+        Value.ReadFrom(ValueAsJson);
+        Target.Add(Name, Value);
+    end;
+
+    local procedure VerifyExactRefusal(LanguageId: Integer; Payload: JsonObject; ExpectedText: Text)
+    var
+        Request: Record "CSP Change Request ori";
+        Response: JsonObject;
+        Before: Integer;
+    begin
+        Before := Request.Count();
+        Response := Call(LanguageId, Payload);
+        Assert.AreEqual('InvalidParameter', ReadMember(Response, 'code'), LastResponse);
+        Assert.AreEqual(ExpectedText, ReadMember(Response, 'error'), LastResponse);
+        Assert.AreEqual('', ReadMember(Response, 'parameter'), 'The text names the member, parameter stays empty. ' + LastResponse);
+        Assert.AreEqual(
+            LanguageText(LanguageId, 'Correct the request and repeat the call. Call this type with help for the payload of each change type.', 'Leiðréttu beiðnina og endurtaktu kallið. Kallaðu í þessa gerð með help til að sjá gögn hverrar breytingartegundar.'),
+            ReadMember(Response, 'nextStep'), LastResponse);
+        Assert.AreEqual(Before, Request.Count(), 'Nothing may be staged.');
+    end;
+
+    local procedure ReadMember(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Response.Get(Name, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    exit(Token.AsValue().AsText());
+        exit('');
     end;
 
     local procedure ElevatedCopyPayload(Target: Guid; Template: Guid) Result: JsonObject

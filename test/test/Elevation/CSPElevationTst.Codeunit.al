@@ -490,6 +490,20 @@ codeunit 98424 "CSP Elevation Tst ori"
         VerifyUnusedValues(1039);
     end;
 
+    /// <summary>CSP#212 AC1, AC2, AC5: the elevation check names a value that cannot be read, for Add and Extend, English.</summary>
+    [Test]
+    procedure Scenario_212_UnreadableValues1033()
+    begin
+        VerifyUnreadableValues(1033);
+    end;
+
+    /// <summary>CSP#212 AC1, AC2, AC5: the elevation check names a value that cannot be read, for Add and Extend, Icelandic.</summary>
+    [Test]
+    procedure Scenario_212_UnreadableValues1039()
+    begin
+        VerifyUnreadableValues(1039);
+    end;
+
     local procedure VerifyDefaultGrant(LanguageId: Integer; RoleId: Text)
     var
         Elevated: Record "CSP Elevated Access ori";
@@ -1303,6 +1317,53 @@ codeunit 98424 "CSP Elevation Tst ori"
         VerifyFormatRefused("Message Type ori"::"CSP.AccessControl.Prepare", TimeBound, LanguageId, 'reminderMinutes');
         TimeBound.Replace('reminderMinutes', 30);
         VerifyFormatRefused("Message Type ori"::"CSP.AccessControl.Prepare", TimeBound, LanguageId, 'approveAutoRevoke');
+    end;
+
+    local procedure VerifyUnreadableValues(LanguageId: Integer)
+    begin
+        VerifyUnreadable(LanguageId, false, 'reminderMinutes', ReminderText(LanguageId));
+        VerifyUnreadable(LanguageId, false, 'approveAutoRevoke', ConsentText(LanguageId));
+        VerifyUnreadable(LanguageId, true, 'reminderMinutes', ReminderText(LanguageId));
+        VerifyUnreadable(LanguageId, true, 'approveAutoRevoke', ConsentText(LanguageId));
+    end;
+
+    local procedure VerifyUnreadable(LanguageId: Integer; Extend: Boolean; MemberName: Text; ExpectedText: Text)
+    var
+        Data: JsonObject;
+        Payload: JsonObject;
+        ConfirmUrl: Text;
+        SavedLanguage: Integer;
+    begin
+        // Each case has its own user: asserterror rolls back what the case created.
+        Initialize();
+        if Extend then
+            Payload := ExtendRequest(Arrange(LanguageId, Data))
+        else
+            Payload := ElevatedRequest(NewUser(), Clock() + 3600000);
+        Payload.Replace(MemberName, '');
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // Create runs the check without the message type, which refuses these values earlier with its own text.
+        asserterror ChangeRequestMgt.Create("CSP Change Type ori"::AccessControl, Payload, 'x', ConfirmUrl);
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual(ExpectedText, GetLastErrorText(), 'The text names ' + MemberName);
+        Cleanup();
+    end;
+
+    local procedure ExtendRequest(UserSid: Guid) Request: JsonObject
+    begin
+        Request := BaseRequest('Extend', UserSid);
+        AddElevation(Request, Clock() + 7200000);
+    end;
+
+    local procedure ConsentText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', 'approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.'));
+    end;
+
+    local procedure ReminderText(LanguageId: Integer): Text
+    begin
+        exit(LanguageText(LanguageId, 'reminderMinutes must be a whole number from 0 to 10080.', 'reminderMinutes verður að vera heiltala frá 0 til 10080.'));
     end;
 
     local procedure VerifyStoredReminder(Request: JsonObject; LanguageId: Integer; Sent: Decimal; Expected: Text)

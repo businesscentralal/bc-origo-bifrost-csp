@@ -2091,6 +2091,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ReminderErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2630081471 - NamedType 2764138132" size-unit="char" translate="yes" xml:space="preserve">
+          <source>reminderMinutes must be a whole number from 0 to 10080.</source>
+          <target>reminderMinutes verður að vera heiltala frá 0 til 10080.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=reminderMinutes verður að vera heiltala frá 0 til 10080.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP Elevation Mgt ori - NamedType ReminderFormatErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2630081471 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
           <source>validUntil must not be later than %1: SUPER and SECURITY are granted for at most 8 hours.</source>
           <target>validUntil má ekki vera síðar en %1: SUPER og SECURITY eru veitt í mesta lagi í 8 klukkustundir.</target>
@@ -5078,6 +5084,18 @@
           <target>Skref %1: %2</target>
           <note from="Developer" annotates="general" priority="2">%1 = step number, %2 = change type, is-IS=Skref %1: %2</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType StepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1215513874 - NamedType 2550127526" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The step must be a JSON object with changeType and payload.</source>
+          <target>Skrefið verður að vera JSON-hlutur með changeType og payload.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrefið verður að vera JSON-hlutur með changeType og payload.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType StepObjectErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1215513874 - NamedType 2253174531" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The step must contain payload, a JSON object.</source>
+          <target>Skrefið verður að innihalda payload, sem er JSON-hlutur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrefið verður að innihalda payload, sem er JSON-hlutur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit CSP User Bulk Applier ori - NamedType StepPayloadErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1215513874 - NamedType 2419807604" size-unit="char" translate="yes" xml:space="preserve">
           <source>Will be applied</source>

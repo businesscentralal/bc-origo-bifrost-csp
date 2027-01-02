@@ -29,6 +29,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         ReasonErr: Label 'reason is required for time-bound access.', Comment = 'is-IS=reason er áskilið fyrir tímabundinn aðgang.';
         ConsentErr: Label 'approveAutoRevoke must be true: the approver also approves the scheduled revoke.', Comment = 'is-IS=approveAutoRevoke verður að vera true: samþykkjandi samþykkir einnig fyrirhugaða afturköllun.';
         ReminderErr: Label 'reminderMinutes must be between 0 and 10080.', Comment = 'is-IS=reminderMinutes verður að vera á bilinu 0 til 10080.';
+        ReminderFormatErr: Label 'reminderMinutes must be a whole number from 0 to 10080.', Comment = 'is-IS=reminderMinutes verður að vera heiltala frá 0 til 10080.';
         NoConsentErr: Label 'The request carries no approval of the auto-revoke.', Comment = 'is-IS=Beiðnin inniheldur ekki samþykki fyrir sjálfvirkri afturköllun.';
         TooLongErr: Label 'validUntil must not be later than %1: SUPER and SECURITY are granted for at most 8 hours.', Comment = '%1 = the latest allowed end time, is-IS=validUntil má ekki vera síðar en %1: SUPER og SECURITY eru veitt í mesta lagi í 8 klukkustundir.';
         ExtendTooLongErr: Label 'SUPER and SECURITY can be extended to at most 8 hours after the first grant. The latest allowed end time is %1.', Comment = '%1 = the latest allowed end time, is-IS=SUPER og SECURITY má framlengja í mesta lagi í 8 klukkustundir frá fyrstu veitingu. Síðasti leyfilegi lokatími er %1.';
@@ -243,7 +244,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         if GetText(Payload, 'reason') = '' then
             Error(ReasonErr);
         CheckedParameter := 'approveAutoRevoke';
-        if not GetBoolean(Payload, 'approveAutoRevoke') then
+        if not GetConsent(Payload) then
             Error(ConsentErr);
         CheckedParameter := 'reminderMinutes';
         Reminder := GetReminder(Payload);
@@ -454,7 +455,7 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         Elevated.Reason := CopyStr(GetText(Payload, 'reason'), 1, MaxStrLen(Elevated.Reason));
         Elevated."Ticket Reference" := CopyStr(GetText(Payload, 'ticketReference'), 1, MaxStrLen(Elevated."Ticket Reference"));
         Elevated."Reminder Minutes" := GetReminder(Payload);
-        Elevated."Auto Revoke Approved" := GetBoolean(Payload, 'approveAutoRevoke');
+        Elevated."Auto Revoke Approved" := GetConsent(Payload);
         Elevated.Status := Elevated.Status::Active;
         Elevated.Insert();
     end;
@@ -548,14 +549,38 @@ codeunit 73741114 "CSP Elevation Mgt ori"
         exit(false);
     end;
 
+    local procedure GetConsent(Payload: JsonObject): Boolean
+    var
+        Consent: Boolean;
+    begin
+        // A value that is not a boolean is no consent; the platform text of the failed conversion must not reach the caller.
+        if not TryGetConsent(Payload, Consent) then
+            Error(ConsentErr);
+        exit(Consent);
+    end;
+
+    [TryFunction]
+    local procedure TryGetConsent(Payload: JsonObject; var Consent: Boolean)
+    begin
+        Consent := GetBoolean(Payload, 'approveAutoRevoke');
+    end;
+
     local procedure GetReminder(Payload: JsonObject): Integer
     var
         Token: JsonToken;
+        Reminder: Integer;
     begin
         if Payload.Get('reminderMinutes', Token) then
             if Token.IsValue() then
                 if not Token.AsValue().IsNull() then
-                    exit(Token.AsValue().AsInteger());
-        exit(0);
+                    if not TryGetInteger(Token.AsValue(), Reminder) then
+                        Error(ReminderFormatErr);
+        exit(Reminder);
+    end;
+
+    [TryFunction]
+    local procedure TryGetInteger(Value: JsonValue; var Result: Integer)
+    begin
+        Result := Value.AsInteger();
     end;
 }
